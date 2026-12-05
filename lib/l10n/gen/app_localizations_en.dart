@@ -14815,6 +14815,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get syncConflictKindPhoto => 'Product photo not synced';
+
+  @override
+  String syncConflictSubjectPhoto(String name) {
+    return 'photo of “$name”';
+  }
+
+  @override
+  String syncConflictPhotoRejectedBody(String name) {
+    return 'The photo of “$name” came from the cloud damaged or from an incompatible app version, so it was skipped: this register keeps its previous photo. Everything else syncs as usual.';
+  }
+
+  @override
+  String syncConflictPhotoNotSentBody(String name) {
+    return 'The photo of “$name” could not be prepared for sending (the file is damaged or unreadable), so it was not sent to the other registers. Choose the product photo again.';
+  }
+
+  @override
   String get syncErrEmailExists =>
       'An account with this email already exists. Sign in with it or use another email.';
 

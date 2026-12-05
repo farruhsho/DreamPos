@@ -13,6 +13,9 @@ class _MemoryPhotos implements PhotoBlobStore {
   Future<Map<String, Uint8List>> scan() async => Map.of(data);
 
   @override
+  Future<Uint8List?> get(String productId) async => data[productId];
+
+  @override
   Future<void> put(String productId, Uint8List bytes) async => data[productId] = bytes;
 
   @override

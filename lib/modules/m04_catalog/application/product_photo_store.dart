@@ -5,7 +5,13 @@
 //
 // Backups copy the folder next to the backup file and restore it (M22
 // BackupService / `DbLocation.applyPendingRestore`).
-// TODO(E6): photos are not synced between registers until the cloud stage.
+//
+// Sync («добавил фото — у всех вышло»): every save, replacement and removal
+// made here through [ProductPhotosNotifier] is recorded in the sync outbox
+// (`AppDatabase.recordPhotoChange`); the engine sends the photo re-encoded
+// as a small JPEG in the change log and writes photos of other registers
+// back through [ProductPhotosNotifier.applySynced] /
+// [ProductPhotosNotifier.removeSynced] (`product_photo_sync.dart`).
 //
 // Web build (docs/WEB.md): no folder; the photos are bytes in the browser's
 // IndexedDB ([PhotoBlobStore], key = product id) and are shown through
@@ -20,8 +26,13 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/db/database.dart';
 import '../../../core/db/db_location.dart';
+import '../../../core/image_format.dart';
 import '../../../core/platform/browser_storage.dart';
+import '../../../core/providers.dart' show databaseProvider;
+
+export '../../../core/image_format.dart' show imageHeaderSize, sniffImageFormat;
 
 /// The chosen file is not an image this app can read (wrong format or
 /// corrupt), or is [tooLarge] to decode safely. The UI shows its own
@@ -45,28 +56,6 @@ class PreparedPhoto {
   final String ext;
   final int width;
   final int height;
-}
-
-/// Format of [bytes] by its signature: `jpg`, `png`, `webp` or null.
-String? sniffImageFormat(List<int> bytes) {
-  if (bytes.length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) return 'jpg';
-  if (bytes.length >= 8 &&
-      bytes[0] == 0x89 &&
-      bytes[1] == 0x50 &&
-      bytes[2] == 0x4E &&
-      bytes[3] == 0x47 &&
-      bytes[4] == 0x0D &&
-      bytes[5] == 0x0A &&
-      bytes[6] == 0x1A &&
-      bytes[7] == 0x0A) {
-    return 'png';
-  }
-  if (bytes.length >= 12 &&
-      String.fromCharCodes(bytes.sublist(0, 4)) == 'RIFF' &&
-      String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP') {
-    return 'webp';
-  }
-  return null;
 }
 
 /// Checks and downscales [bytes]: an image whose long side is at most
@@ -183,53 +172,6 @@ Future<PreparedPhoto> _preparePhotoWeb(Uint8List bytes, String format,
     image?.dispose();
     codec?.dispose();
   }
-}
-
-/// Width and height stored in the header of a jpg, png or webp file
-/// ([format] from [sniffImageFormat]), without decoding it; null when the
-/// header cannot be read. For a jpg this is the stored size, before any EXIF
-/// rotation (same pixel count, so it serves the size limits).
-(int, int)? imageHeaderSize(Uint8List b, String format) {
-  int be16(int i) => (b[i] << 8) | b[i + 1];
-  int le16(int i) => b[i] | (b[i + 1] << 8);
-  int le24(int i) => b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
-  switch (format) {
-    case 'png':
-      if (b.length < 24) return null;
-      return ((be16(16) << 16) | be16(18), (be16(20) << 16) | be16(22));
-    case 'webp':
-      if (b.length < 30) return null;
-      final chunk = String.fromCharCodes(b.sublist(12, 16));
-      if (chunk == 'VP8 ') return (le16(26) & 0x3FFF, le16(28) & 0x3FFF);
-      if (chunk == 'VP8L') {
-        final bits = b[21] | (b[22] << 8) | (b[23] << 16) | (b[24] << 24);
-        return ((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1);
-      }
-      if (chunk == 'VP8X') return (le24(24) + 1, le24(27) + 1);
-      return null;
-    case 'jpg':
-      var i = 2;
-      while (i + 9 < b.length) {
-        if (b[i] != 0xFF) return null;
-        final m = b[i + 1];
-        if (m == 0xFF) {
-          i++; // fill byte
-          continue;
-        }
-        if (m == 0x01 || (m >= 0xD0 && m <= 0xD8)) {
-          i += 2; // markers without a length
-          continue;
-        }
-        // SOF0..SOF15 except DHT (C4), JPG (C8) and DAC (CC)
-        if (m >= 0xC0 && m <= 0xCF && m != 0xC4 && m != 0xC8 && m != 0xCC) {
-          return (be16(i + 7), be16(i + 5));
-        }
-        if (m == 0xDA || m == 0xD9) return null; // scan data before any frame header
-        i += 2 + be16(i + 2);
-      }
-      return null;
-  }
-  return null;
 }
 
 /// Moves [tmp] over [target], replacing it. Injected in tests to simulate a
@@ -457,6 +399,9 @@ class ProductPhotos {
 /// Photos as bytes by product id (web build: IndexedDB).
 abstract class PhotoBlobStore {
   Future<Map<String, Uint8List>> scan();
+
+  /// The photo of [productId] or null.
+  Future<Uint8List?> get(String productId);
   Future<void> put(String productId, Uint8List bytes);
   Future<bool> delete(String productId);
 }
@@ -474,6 +419,9 @@ class BrowserPhotoBlobStore implements PhotoBlobStore {
     }
     return out;
   }
+
+  @override
+  Future<Uint8List?> get(String productId) => _store.get(productId);
 
   @override
   Future<void> put(String productId, Uint8List bytes) => _store.put(productId, bytes);
@@ -602,19 +550,33 @@ class ProductPhotosNotifier extends Notifier<ProductPhotos> {
     }
   }
 
-  /// Stores [bytes] as the photo of [productId]. Throws
-  /// [ProductPhotoException] when the bytes are not a readable image.
+  /// Stores [bytes] as the photo of [productId] and records it for sync.
+  /// Throws [ProductPhotoException] when the bytes are not a readable image.
   Future<void> setPhoto(String productId, Uint8List bytes) async {
     if (ref.read(productPhotoBlobStoreProvider) != null) {
       ProductPhotoStore._checkId(productId);
       return setPrepared(productId, await preparePhoto(bytes));
     }
     _stored(productId, await ref.read(productPhotoStoreProvider).save(productId, bytes));
+    await _recordSync(productId, removed: false);
   }
 
   /// Stores a photo already prepared by [preparePhoto] (the editor did it
-  /// when the file was picked): no second decode.
+  /// when the file was picked): no second decode. Recorded for sync.
   Future<void> setPrepared(String productId, PreparedPhoto prepared) async {
+    await _put(productId, prepared);
+    await _recordSync(productId, removed: false);
+  }
+
+  /// A photo received from another register (sync engine): stored and
+  /// shown like [setPrepared] (the image cache entry of the old photo is
+  /// evicted, tiles get a new image key) but NOT recorded for sync.
+  Future<void> applySynced(String productId, PreparedPhoto prepared) => _put(productId, prepared);
+
+  /// Another register removed the photo: like [removePhoto], not recorded.
+  Future<void> removeSynced(String productId) => _remove(productId);
+
+  Future<void> _put(String productId, PreparedPhoto prepared) async {
     final blobs = ref.read(productPhotoBlobStoreProvider);
     if (blobs != null) {
       await blobs.put(ProductPhotoStore._checkId(productId), prepared.bytes);
@@ -622,6 +584,25 @@ class ProductPhotosNotifier extends Notifier<ProductPhotos> {
       return;
     }
     _stored(productId, await ref.read(productPhotoStoreProvider).savePrepared(productId, prepared));
+  }
+
+  /// Records a change made here in the sync outbox (after the photo was
+  /// written: a failed save sends nothing). Without a database (tests of
+  /// the photo widgets that never sync) there is nothing to record. The
+  /// photo is saved either way: a database that cannot be written right now
+  /// (closed by a store switch) only costs the sync of this change.
+  Future<void> _recordSync(String productId, {required bool removed}) async {
+    final AppDatabase db;
+    try {
+      db = ref.read(databaseProvider);
+    } catch (_) {
+      return;
+    }
+    try {
+      await db.recordPhotoChange(productId, removed: removed);
+    } catch (e) {
+      debugPrint('Product photo change not recorded for sync: $e');
+    }
   }
 
   void _storedBytes(String productId, Uint8List bytes) {
@@ -650,8 +631,14 @@ class ProductPhotosNotifier extends Notifier<ProductPhotos> {
     );
   }
 
-  /// Removes the photo of [productId] (file and index).
+  /// Removes the photo of [productId] (file and index) and records it for
+  /// sync.
   Future<void> removePhoto(String productId) async {
+    await _remove(productId);
+    await _recordSync(productId, removed: true);
+  }
+
+  Future<void> _remove(String productId) async {
     final blobs = ref.read(productPhotoBlobStoreProvider);
     if (blobs != null) {
       await blobs.delete(ProductPhotoStore._checkId(productId));

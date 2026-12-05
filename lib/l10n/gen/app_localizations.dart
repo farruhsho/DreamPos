@@ -24843,6 +24843,30 @@ abstract class AppLocalizations {
   /// **'Изменение записи {entity} ({id}) пришло из облака повреждённым или от несовместимой версии программы, поэтому оно пропущено. Остальные данные синхронизируются как обычно. Проверьте, что на всех кассах установлена одна версия DreamPOS.'**
   String syncConflictRejectedBody(String entity, String id);
 
+  /// No description provided for @syncConflictKindPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото товара не синхронизировано'**
+  String get syncConflictKindPhoto;
+
+  /// No description provided for @syncConflictSubjectPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'фото «{name}»'**
+  String syncConflictSubjectPhoto(String name);
+
+  /// No description provided for @syncConflictPhotoRejectedBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото товара «{name}» пришло из облака повреждённым или от несовместимой версии программы, поэтому оно пропущено: на этой кассе осталось прежнее фото. Остальные данные синхронизируются как обычно.'**
+  String syncConflictPhotoRejectedBody(String name);
+
+  /// No description provided for @syncConflictPhotoNotSentBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото товара «{name}» не удалось подготовить к отправке (файл повреждён или не читается), поэтому на другие кассы оно не отправлено. Выберите фото товара заново.'**
+  String syncConflictPhotoNotSentBody(String name);
+
   /// No description provided for @syncErrEmailExists.
   ///
   /// In ru, this message translates to:

@@ -11644,6 +11644,31 @@
       }
     }
   },
+  "syncConflictKindPhoto": "Фото товара не синхронизировано",
+  "syncConflictSubjectPhoto": "фото «{name}»",
+  "@syncConflictSubjectPhoto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictPhotoRejectedBody": "Фото товара «{name}» пришло из облака повреждённым или от несовместимой версии программы, поэтому оно пропущено: на этой кассе осталось прежнее фото. Остальные данные синхронизируются как обычно.",
+  "@syncConflictPhotoRejectedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictPhotoNotSentBody": "Фото товара «{name}» не удалось подготовить к отправке (файл повреждён или не читается), поэтому на другие кассы оно не отправлено. Выберите фото товара заново.",
+  "@syncConflictPhotoNotSentBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "syncErrEmailExists": "Аккаунт с этим email уже есть. Войдите с ним («Войти») или укажите другой email.",
   "syncErrWeakPassword": "Облако не приняло пароль: он слишком простой. Придумайте пароль длиннее (не менее 8 символов, буквы и цифры).",
   "syncErrInvalidEmail": "Облако не приняло этот email. Проверьте адрес.",

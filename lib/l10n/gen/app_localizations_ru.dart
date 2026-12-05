@@ -14827,6 +14827,24 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get syncConflictKindPhoto => 'Фото товара не синхронизировано';
+
+  @override
+  String syncConflictSubjectPhoto(String name) {
+    return 'фото «$name»';
+  }
+
+  @override
+  String syncConflictPhotoRejectedBody(String name) {
+    return 'Фото товара «$name» пришло из облака повреждённым или от несовместимой версии программы, поэтому оно пропущено: на этой кассе осталось прежнее фото. Остальные данные синхронизируются как обычно.';
+  }
+
+  @override
+  String syncConflictPhotoNotSentBody(String name) {
+    return 'Фото товара «$name» не удалось подготовить к отправке (файл повреждён или не читается), поэтому на другие кассы оно не отправлено. Выберите фото товара заново.';
+  }
+
+  @override
   String get syncErrEmailExists =>
       'Аккаунт с этим email уже есть. Войдите с ним («Войти») или укажите другой email.';
 

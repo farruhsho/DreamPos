@@ -478,6 +478,27 @@ abstract interface class SubscriptionReader {
   Future<int> activeDeviceCount(String storeId, {String? exceptDeviceId, Duration within});
 }
 
+/// One page of [EntityLogReader.changesOfEntity].
+class EntityLogPage {
+  const EntityLogPage(this.changes, {this.next});
+  final List<SyncChange> changes;
+
+  /// Cursor of the next page, null after the last one.
+  final String? next;
+}
+
+/// A transport that can read the changes of ONE entity from the store's log,
+/// whatever their seq (Firebase: a query on `changes` with `entity ==`,
+/// ordered by document id: the automatic single-field index, no composite
+/// index). Used once per register for the photo catch-up of registers
+/// that skipped photo changes before they were updated (`SyncService`).
+abstract interface class EntityLogReader {
+  /// Up to [max] changes of [entity] in [storeId], in a stable order that
+  /// is NOT the seq order (document id); [after] = [EntityLogPage.next] of
+  /// the previous page.
+  Future<EntityLogPage> changesOfEntity(String storeId, String entity, {String? after, int max});
+}
+
 /// Creates the transport for an endpoint. The Firebase implementation is
 /// provided through `syncTransportFactoryProvider` (m22_data/application/providers.dart).
 typedef SyncTransportFactory = SyncTransport Function(SyncEndpoint endpoint);

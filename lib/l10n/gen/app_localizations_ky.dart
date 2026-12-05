@@ -14832,6 +14832,24 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String get syncConflictKindPhoto => 'Товардын сүрөтү синхрондолгон жок';
+
+  @override
+  String syncConflictSubjectPhoto(String name) {
+    return '«$name» сүрөтү';
+  }
+
+  @override
+  String syncConflictPhotoRejectedBody(String name) {
+    return '«$name» товарынын сүрөтү булуттан бузулган же шайкеш келбеген программа версиясынан келди, ошондуктан ал өткөрүлүп жиберилди: бул кассада мурунку сүрөт калды. Калган маалыматтар кадимкидей синхрондолот.';
+  }
+
+  @override
+  String syncConflictPhotoNotSentBody(String name) {
+    return '«$name» товарынын сүрөтүн жөнөтүүгө даярдоо мүмкүн болгон жок (файл бузулган же окулбайт), ошондуктан ал башка кассаларга жөнөтүлгөн жок. Товардын сүрөтүн кайра тандаңыз.';
+  }
+
+  @override
   String get syncErrEmailExists =>
       'Бул email менен аккаунт мурунтан бар. Аны менен кириңиз («Кирүү») же башка email көрсөтүңүз.';
 

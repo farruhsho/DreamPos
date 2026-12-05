@@ -18,8 +18,18 @@ import '../../../core/money.dart';
 import 'sync_service.dart' show SyncConflictKind;
 import '../../../core/registries/conflict_kinds.g.dart';
 
+/// Message ids of payloads that are not a kind of their own: the product
+/// photo cases of [SyncConflictKind.rejected].
+abstract final class SyncConflictMessage {
+  /// A photo from the cloud was broken and skipped.
+  static const photoRejected = 'photo_rejected';
+
+  /// A photo of this register could not be sent (unreadable file).
+  static const photoNotSent = 'photo_not_sent';
+}
+
 /// Language-neutral description of one conflict ([message] = a
-/// [SyncConflictKind] value, [args] = raw data).
+/// [SyncConflictKind] value or a [SyncConflictMessage], [args] = raw data).
 class SyncConflictPayload {
   const SyncConflictPayload(this.message, this.args);
 
@@ -87,6 +97,16 @@ class SyncConflictPayload {
   factory SyncConflictPayload.rejected({required String entity, required String id}) =>
       SyncConflictPayload(SyncConflictKind.rejected, {'entity': entity, 'id': id});
 
+  /// The photo of product [name] that came from the cloud could not be
+  /// stored (kind [SyncConflictKind.rejected]).
+  factory SyncConflictPayload.photoRejected({required String name}) =>
+      SyncConflictPayload(SyncConflictMessage.photoRejected, {'name': name});
+
+  /// The photo of product [name] could not be prepared for sending and was
+  /// not sent (kind [SyncConflictKind.rejected]).
+  factory SyncConflictPayload.photoNotSent({required String name}) =>
+      SyncConflictPayload(SyncConflictMessage.photoNotSent, {'name': name});
+
   /// Users of this database deactivated when it joined a store.
   factory SyncConflictPayload.joinUsers({required List<String> names}) =>
       SyncConflictPayload(SyncConflictKind.joinUsers, {'names': names});
@@ -148,6 +168,14 @@ abstract final class ConflictText {
         _ => l.syncConflictKindOther,
       };
 
+  /// [kindLabel], or the label of the payload's own message when it has one
+  /// (product photos under [SyncConflictKind.rejected]).
+  static String labelOf(AppLocalizations l, String kind, String? details) =>
+      switch (SyncConflictPayload.decode(details)?.message) {
+        SyncConflictMessage.photoRejected || SyncConflictMessage.photoNotSent => l.syncConflictKindPhoto,
+        _ => kindLabel(l, kind),
+      };
+
   /// Title of the conflict («Конфликт синхронизации: штрихкод …»); the kind
   /// label for plain-text rows.
   static String title(AppLocalizations l, SyncConflict c) => titleOf(l, c.kind, c.details);
@@ -197,6 +225,7 @@ abstract final class ConflictText {
       SyncConflictKind.negativeStock => l.syncConflictSubjectStock(_s(a['name'])),
       SyncConflictKind.negativeBonus => l.syncConflictSubjectBonus(_s(a['name'])),
       SyncConflictKind.joinUsers => l.syncConflictSubjectJoinUsers,
+      SyncConflictMessage.photoRejected || SyncConflictMessage.photoNotSent => l.syncConflictSubjectPhoto(_s(a['name'])),
       _ => null,
     };
   }
@@ -228,6 +257,8 @@ abstract final class ConflictText {
       SyncConflictKind.joinUsers =>
         l.syncConflictJoinUsersBody([for (final n in a['names']! as List) '$n'].join(', ')),
       SyncConflictKind.rejected => l.syncConflictRejectedBody(_s(a['entity']), _s(a['id'])),
+      SyncConflictMessage.photoRejected => l.syncConflictPhotoRejectedBody(_s(a['name'])),
+      SyncConflictMessage.photoNotSent => l.syncConflictPhotoNotSentBody(_s(a['name'])),
       ConflictKinds.clockSkew => l.syncConflictClockSkewBody(
           clockSkewMinutes(Duration(milliseconds: _int(a['skewMs']))),
           formatDateTime(DateTime.fromMillisecondsSinceEpoch(_int(a['serverAt']))),

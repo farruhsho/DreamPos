@@ -53,6 +53,10 @@ dependencies:
   sqlite3_flutter_libs: ^0.5.42
   sqlite3: 2.9.4
   file_selector: ^1.1.0
+  # Product photo sync (lib/modules/m04_catalog/application/product_photo_sync.dart):
+  # JPEG re-encoding in pure Dart (also on the web). Already locked as a
+  # dependency of pdf/printing; listed so lib/ may import it.
+  image: ^4.8.0
   # Browser build (docs/WEB.md): dart:js_interop bindings, already locked.
   web: ^1.1.1
   # Mobile stock (Android only, docs/MOBILE.md): exact pins on purpose, the

@@ -14854,6 +14854,24 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get syncConflictKindPhoto => 'Mahsulot rasmi sinxronlanmadi';
+
+  @override
+  String syncConflictSubjectPhoto(String name) {
+    return '“$name” rasmi';
+  }
+
+  @override
+  String syncConflictPhotoRejectedBody(String name) {
+    return '“$name” mahsulotining rasmi bulutdan buzilgan holda yoki mos kelmaydigan dastur versiyasidan keldi, shuning uchun u oʻtkazib yuborildi: bu kassada avvalgi rasm qoldi. Qolgan maʼlumotlar odatdagidek sinxronlanadi.';
+  }
+
+  @override
+  String syncConflictPhotoNotSentBody(String name) {
+    return '“$name” mahsulotining rasmini yuborishga tayyorlab boʻlmadi (fayl buzilgan yoki oʻqilmaydi), shuning uchun u boshqa kassalarga yuborilmadi. Mahsulot rasmini qaytadan tanlang.';
+  }
+
+  @override
   String get syncErrEmailExists =>
       'Bu email bilan hisob allaqachon mavjud. U bilan kiring («Kirish») yoki boshqa email kiriting.';
 

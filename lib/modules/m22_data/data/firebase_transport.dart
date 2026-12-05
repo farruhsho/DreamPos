@@ -21,6 +21,13 @@
 // the store (both stay readable) and reports [SyncErrorKind.blocked]
 // (detail `account` / `store`) instead of «not a member».
 //
+// Product photos (entity `product_photo`) travel in the same change
+// documents: a push commit is split by payload bytes as well as by count
+// ([FirebaseTransport.maxCommitBytes]; Firestore refuses a commit over
+// 10 MiB), and [changesOfEntity] reads the photo changes of the whole log
+// once for the catch-up of a register updated from a version that skipped
+// them (an equality filter ordered by document id: no composite index).
+//
 // Bridge 1.9 item 2: a store moved to the new DreamPOS carries
 // `stores/{id}.migratedTo` (written by the v8 migration tooling, the rules
 // do not change for it). Push reads the store document anyway and refuses
@@ -37,7 +44,8 @@ import 'transport.dart';
 
 const _uuid = Uuid();
 
-class FirebaseTransport extends FirebaseRestClient implements SyncTransport, StoreRenamer, SubscriptionReader {
+class FirebaseTransport extends FirebaseRestClient
+    implements SyncTransport, StoreRenamer, SubscriptionReader, EntityLogReader {
   /// [client], [timeout], [clock] and [retryDelay] are for tests; the app
   /// uses the defaults.
   FirebaseTransport(
@@ -51,6 +59,15 @@ class FirebaseTransport extends FirebaseRestClient implements SyncTransport, Sto
   /// Writes per Firestore commit (the hard limit is 500): a push chunk is
   /// this many change documents minus the store and device updates.
   static const maxCommitWrites = 400;
+
+  /// Payload bytes per push commit. Firestore refuses a commit request over
+  /// 10 MiB; product photos (≈ 110 KB each in a change) would reach it with
+  /// about 90 photos, so a chunk also ends at this many bytes (at least one
+  /// change per chunk; one change is at most 1 MiB, the document limit).
+  static const maxCommitBytes = 4 * 1024 * 1024;
+
+  /// Page size of [changesOfEntity] (photo payloads make big documents).
+  static const entityPageSize = 50;
 
   /// Attempts of a transaction that hits contention (ABORTED).
   static const maxAttempts = FirebaseRestClient.maxAttempts;
@@ -356,20 +373,45 @@ class FirebaseTransport extends FirebaseRestClient implements SyncTransport, Sto
         }
         final list = unique.values.toList();
         await ensureProfile();
-        // Store + device update share the commit with the change documents.
-        const chunk = maxCommitWrites - 2;
         var accepted = 0;
         var maxSeq = 0;
-        var i = 0;
-        do {
-          final part = list.sublist(i, math.min(i + chunk, list.length));
+        for (final part in commitChunks(list)) {
           final r = await _unlessBlocked(storeId, () => _pushChunk(storeId, deviceId, part));
           accepted += r.accepted;
           maxSeq = r.maxSeq;
-          i += chunk;
-        } while (i < list.length);
+        }
         return PushResult(accepted: accepted, maxSeq: maxSeq);
       });
+
+  /// [changes] in push commits: at most [maxCommitWrites] − 2 changes (the
+  /// store and device updates share the commit) and [maxCommitBytes] of
+  /// payload each, in order; never an empty chunk (an empty list is one
+  /// empty chunk, as before: the transaction still checks the store).
+  static List<List<SyncChange>> commitChunks(List<SyncChange> changes,
+      {int maxChanges = maxCommitWrites - 2, int maxBytes = maxCommitBytes}) {
+    final out = <List<SyncChange>>[];
+    var cur = <SyncChange>[];
+    var bytes = 0;
+    for (final c in changes) {
+      final size = payloadBytes(c);
+      if (cur.isNotEmpty && (cur.length >= maxChanges || bytes + size > maxBytes)) {
+        out.add(cur);
+        cur = [];
+        bytes = 0;
+      }
+      cur.add(c);
+      bytes += size;
+    }
+    out.add(cur);
+    return out;
+  }
+
+  /// Bytes [c] takes in a commit: its payload as the JSON string the
+  /// document stores (UTF-8) plus the other fields.
+  static int payloadBytes(SyncChange c) {
+    final p = c.payload;
+    return 256 + (p == null ? 0 : utf8.encode(jsonEncode(p)).length);
+  }
 
   Future<PushResult> _pushChunk(String storeId, String deviceId, List<SyncChange> part) {
     final storeDoc = doc('stores/$storeId');
@@ -485,5 +527,65 @@ class FirebaseTransport extends FirebaseRestClient implements SyncTransport, Sto
           }
         }
         return PullResult(out);
+      });
+
+  /// The changes of [entity] (photo catch-up): `runQuery` on parent
+  /// `stores/{storeId}`, `from changes where entity == [entity] order by
+  /// __name__ limit max`, the next page `startAt` after the last document
+  /// name. An equality filter ordered by document id is served by the
+  /// automatic single-field index on `entity` (`payload` alone is exempt,
+  /// firestore.indexes.json): no composite index. The rules allow it like
+  /// the pull (active members read the log).
+  @override
+  Future<EntityLogPage> changesOfEntity(String storeId, String entity, {String? after, int max = entityPageSize}) =>
+      _guard('entity_changes', () async {
+        requireSession();
+        if (!_docId.hasMatch(storeId)) throw SyncException(SyncErrorKind.storeNotFound);
+        final limit = max.clamp(1, maxPullPage);
+        final collection = doc('stores/$storeId/changes');
+        if (after != null && !(after.startsWith('$collection/') && _docId.hasMatch(_idOf(after)))) {
+          throw ArgumentError.value(after, 'after');
+        }
+        await ensureProfile();
+        final j = await _unlessBlocked(storeId, () => fs('$root/stores/$storeId:runQuery', body: {
+              'structuredQuery': {
+                'from': [
+                  {'collectionId': 'changes'},
+                ],
+                'where': {
+                  'fieldFilter': {
+                    'field': {'fieldPath': 'entity'},
+                    'op': 'EQUAL',
+                    'value': encodeValue(entity),
+                  },
+                },
+                'orderBy': [
+                  {
+                    'field': {'fieldPath': '__name__'},
+                    'direction': 'ASCENDING',
+                  },
+                ],
+                if (after != null)
+                  'startAt': {
+                    'values': [
+                      {'referenceValue': after},
+                    ],
+                    'before': false,
+                  },
+                'limit': limit,
+              },
+            }));
+        final out = <SyncChange>[];
+        String? last;
+        for (final e in j as List) {
+          _throwStreamError(e);
+          final d = (e as Map)['document'];
+          if (d == null) continue;
+          final c = _change(d);
+          if (c.entity != entity) throw const FormatException('entity');
+          out.add(c);
+          last = (d as Map)['name'] as String;
+        }
+        return EntityLogPage(out, next: out.length < limit ? null : last);
       });
 }

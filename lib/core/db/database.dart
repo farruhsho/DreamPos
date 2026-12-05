@@ -446,6 +446,34 @@ class AppDatabase extends _$AppDatabase {
     ));
   }
 
+  /// The photo of product [productId] was saved / replaced (or, with
+  /// [removed], removed) on this register. Photos are files, not rows, so no
+  /// trigger sees them: the photo store calls this after the file was
+  /// written, and the outbox entry is recorded like a trigger would
+  /// ([productPhotoEntity], op `upsert` / `delete`). Like the triggers it
+  /// writes nothing while the sync engine applies remote changes, and only
+  /// for a product of the synced `products` table that is not deleted (a
+  /// photo of a deleted or unknown product is never uploaded). The outbox of
+  /// a database never connected to a store is pruned on open, as for rows.
+  /// Notifies [productPhotoEntity] so the sync scheduler reacts like after a
+  /// row write.
+  Future<void> recordPhotoChange(String productId, {required bool removed}) async {
+    final n = await customUpdate(
+      'INSERT INTO sync_outbox (entity, entity_id, op, at) '
+      'SELECT ?, ?, ?, $sqlNowMs WHERE $syncNotApplyingSql '
+      'AND EXISTS (SELECT 1 FROM products WHERE id = ? AND deleted_at IS NULL)',
+      variables: [
+        Variable.withString(productPhotoEntity),
+        Variable.withString(productId),
+        Variable.withString(removed ? 'delete' : 'upsert'),
+        Variable.withString(productId),
+      ],
+      updates: {syncOutbox},
+      updateKind: UpdateKind.insert,
+    );
+    if (n > 0) notifyUpdates({const TableUpdate(productPhotoEntity)});
+  }
+
   /// No-op since schema v5 (D-025): SQLite triggers on every synced table
   /// write `sync_outbox` themselves, including rows that callers never marked
   /// (sale items, payments, movements…). Calling it as well would only add
