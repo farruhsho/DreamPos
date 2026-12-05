@@ -6510,6 +6510,146 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String platformSubsConfirmed(String count) {
+    return '$count ырасталган';
+  }
+
+  @override
+  String platformSubsMonthly(String amount) {
+    return 'акыркы төлөмдөр боюнча айына ≈ $amount';
+  }
+
+  @override
+  String get platformSubsTabs => 'Жазылуунун абалы';
+
+  @override
+  String get platformSubsTabNeedPayment => 'Төлөм керек';
+
+  @override
+  String platformSubsTabEndingSoon(String days) {
+    return '≤ $days күндө бүтөт';
+  }
+
+  @override
+  String get platformSubsTabTrial => 'Сынактагылар';
+
+  @override
+  String platformSubsRemindTitle(String names) {
+    return 'Бүгүн кимге эскертүү керек: $names';
+  }
+
+  @override
+  String platformSubsRemindMore(String count) {
+    return 'дагы $count';
+  }
+
+  @override
+  String get platformSubsRemindHint =>
+      'Автоматтык эскертүүлөр жок: SMS жана e-mail үчүн сервер керек. Өзүңүз байланышыңыз: төлөм үчүн байланыш дүкөндүн карточкасында.';
+
+  @override
+  String get platformSubsColUntil => 'Мөөнөтү';
+
+  @override
+  String get platformSubsColTrialUntil => 'Сынак бүтөт';
+
+  @override
+  String get platformSubsColGraceEnd => 'Жеңилдик бүтөт';
+
+  @override
+  String get platformSubsColLastPayment => 'Акыркы төлөм';
+
+  @override
+  String get platformSubsColMonthly => '≈ айына';
+
+  @override
+  String platformSubsDaysLeft(String days) {
+    return '$days күн калды';
+  }
+
+  @override
+  String platformSubsOverdue(String days) {
+    return '$days күн кечикти';
+  }
+
+  @override
+  String platformSubsWaiting(String days) {
+    return '$days күн күтүүдө';
+  }
+
+  @override
+  String get platformSubsSellingYes => 'кийин сатуу: ооба';
+
+  @override
+  String get platformSubsSellingNo => 'кийин сатуу: жок';
+
+  @override
+  String get platformSubsStatusPending => 'Ырастала элек';
+
+  @override
+  String platformSubsPerMonth(String amount) {
+    return 'айына ≈ $amount';
+  }
+
+  @override
+  String platformSubsLastPayment(String date, String amount) {
+    return 'Акыркы төлөм $date · $amount';
+  }
+
+  @override
+  String platformSubsGraceUntil(String date) {
+    return 'жеңилдик $date чейин';
+  }
+
+  @override
+  String platformSubsTills(String count) {
+    return 'Кассалар: $count';
+  }
+
+  @override
+  String get platformSubsConfirm => 'Ырастоо';
+
+  @override
+  String get platformSubsEmptyNeedPayment => 'Карыздарлар жок';
+
+  @override
+  String get platformSubsEmptyNeedPaymentHint =>
+      'Бардык ырасталган дүкөндөр төлөнгөн, сынак мөөнөтүндө же пилотто.';
+
+  @override
+  String platformSubsEmptyEndingSoon(String days) {
+    return 'Кийинки $days күндө эч кимдин мөөнөтү бүтпөйт';
+  }
+
+  @override
+  String get platformSubsEmptyTrial => 'Сынак мөөнөтүндөгү дүкөндөр жок';
+
+  @override
+  String get platformSubsEmptyPilot => 'Пилоттогу дүкөндөр жок';
+
+  @override
+  String get platformSubsEmptyPending => 'Бардык дүкөндөр ырасталган';
+
+  @override
+  String get platformSubsEmptyPendingHint =>
+      'Касса булутта дүкөн түзгөндө ал ушул жерде пайда болот. Сиз ырастамайынча анын кассалары сатпайт.';
+
+  @override
+  String get platformSubsCsvDaysLeft => 'Калган күндөр';
+
+  @override
+  String get platformSubsCsvDaysOverdue => 'Кечиккен күндөр';
+
+  @override
+  String get platformSubsCsvLastAmount => 'Акыркы төлөмдүн суммасы';
+
+  @override
+  String get platformSubsCsvCurrency => 'Валюта';
+
+  @override
+  String get platformSubsCsvMonthly => 'Акыркы төлөм боюнча айына ≈';
+
+  @override
   String posNotFound(String code) {
     return 'Табылган жок: $code';
   }
