@@ -17,6 +17,7 @@ import '../../core/money.dart';
 import '../../core/platform/platform_providers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
+import 'platform_approve.dart';
 import '../../l10n/subscription_labels.dart';
 import 'platform_widgets.dart';
 
@@ -37,9 +38,12 @@ DdTone subscriptionTone(SubStatus s) => switch (s) {
       SubStatus.expired || SubStatus.blocked => DdTone.danger,
     };
 
-/// «Бизнес · Активна · Осталось 23 дн.» of [sub] (null = «Пилот») for a
-/// store that is [blocked] or not, at [now].
+/// «Бизнес · Активна · Осталось 23 дн.» of [sub] for a store that is
+/// [blocked] or not, at [now]. A store without a subscription document is
+/// «Ожидает подтверждения» (the platform owner's control: its tills do not
+/// sell until he confirms it).
 String subscriptionSummary(AppLocalizations l, StoreSubscription? sub, {required bool blocked, required DateTime now}) {
+  if (sub == null && !blocked) return l.platformSubPending;
   final s = sub ?? StoreSubscription.pilot;
   final status = s.statusAt(now, blocked: blocked);
   final days = s.daysLeftAt(now);
@@ -65,7 +69,7 @@ class PlatformSubscriptionPill extends StatelessWidget {
     final s = subscription ?? StoreSubscription.pilot;
     return DdStatusPill(
       label: subscriptionSummary(context.l10n, subscription, blocked: blocked, now: t),
-      tone: subscriptionTone(s.statusAt(t, blocked: blocked)),
+      tone: subscription == null && !blocked ? DdTone.warning : subscriptionTone(s.statusAt(t, blocked: blocked)),
     );
   }
 }
@@ -291,11 +295,50 @@ class _PlatformSubscriptionSectionState extends ConsumerState<PlatformSubscripti
     );
   }
 
+  /// The platform owner's control: a store without a subscription document
+  /// waits for him; confirming writes its first document (a trial of the
+  /// days he chooses, a paid term, or the free pilot). Selling stops after
+  /// the grace days of an ended term (`sellWhenExpired` off).
+  Future<void> _approve() async {
+    if (busy) return;
+    final l = context.l10n;
+    final a = await showDialog<PlatformApproval>(
+      context: context,
+      builder: (_) => PlatformApproveDialog(storeName: widget.store.name),
+    );
+    if (a == null || !mounted) return;
+    final next = a.subscription(DateTime.now().toUtc());
+    final summary = subscriptionSummary(l, next, blocked: false, now: DateTime.now());
+    await _change('create', l.platformApproveLog(summary), (_) => next, success: l.platformApproveSaved);
+  }
+
+  Widget _pending(BuildContext context) {
+    final l = context.l10n;
+    final dd = context.dd;
+    return Column(
+      key: const ValueKey('platform-sub-pending'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PlatformSubscriptionPill(subscription: null, blocked: widget.store.blocked),
+        const SizedBox(height: DdSpace.s8),
+        Text(l.platformApproveHint, style: dd.type.bodySm.copyWith(color: dd.colors.textSecondary)),
+        const SizedBox(height: DdSpace.s12),
+        FilledButton.icon(
+          key: const ValueKey('platform-sub-approve'),
+          onPressed: busy ? null : _approve,
+          icon: const DdIcon(DdIcons.check, size: DdSizesTokens.iconSm),
+          label: Text(l.platformApprove),
+        ),
+      ],
+    );
+  }
+
   Widget _body(BuildContext context, StoreSubscription? current) {
+    if (current == null) return _pending(context);
     final l = context.l10n;
     final dd = context.dd;
     final c = dd.colors;
-    final s = current ?? StoreSubscription.pilot;
+    final s = current;
     final now = DateTime.now();
     String date(DateTime? d) => d == null ? l.platformSubNoTerm : formatDate(d.toLocal());
     const small = Size(0, DdSizesTokens.controlSm);
@@ -401,10 +444,6 @@ class _PlatformSubscriptionSectionState extends ConsumerState<PlatformSubscripti
             PlatformSubscriptionPill(subscription: current, blocked: widget.store.blocked, now: now),
           ],
         ),
-        if (current == null) ...[
-          const SizedBox(height: DdSpace.s8),
-          Text(l.platformSubNone, key: const ValueKey('platform-sub-none'), style: dd.type.bodySm.copyWith(color: c.textSecondary)),
-        ],
         const SizedBox(height: DdSpace.s8),
         PlatformFact(l.platformSubTariff, tariffLabel(l, s.tariff)),
         PlatformFact(l.platformSubStatus, subStatusLabel(l, s.statusAt(now, blocked: widget.store.blocked))),

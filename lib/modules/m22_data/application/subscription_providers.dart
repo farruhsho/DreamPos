@@ -3,12 +3,17 @@
 // 6 hours), the state the UI enforces and the gate the permission guard
 // asks (lib/core/platform/subscription.dart).
 //
-// Nothing here ever restricts a store that has no subscription document
-// («Пилот»), a store never read (fail-open), or a database that never cached
-// a subscription (an offline-only shop keeps the local trial of «О
-// программе»). A database that DID cache one keeps enforcing it after
-// «Отключить» (disconnecting must not lift a limit; only joining another
-// store replaces the cache).
+// Dev and test builds: nothing here ever restricts a store that has no
+// subscription document («Пилот»), a store never read (fail-open), or a
+// database that never cached a subscription. A database that DID cache one
+// keeps enforcing it after «Отключить» (disconnecting must not lift a limit;
+// only joining another store replaces the cache).
+//
+// Prod builds (`AppEnv.licenceEnforced`, the platform owner's control of
+// 2026-12-04) fail closed instead: a store that is not connected, not
+// checked yet, not confirmed by the platform owner, blocked, not checked for
+// three days or whose register clock was set back does not sell
+// (`LicenceIssue`).
 //
 // The enforcement time is the register clock corrected by the last measured
 // server difference, never earlier than the latest time this database is
@@ -17,6 +22,7 @@
 // the clock back while offline does not bring an expired subscription back.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/env/app_env.dart' show appEnvProvider;
 import '../../../core/platform/subscription.dart';
 import '../../../core/providers.dart';
 import '../data/sync_service.dart' show SyncStatus;
@@ -34,10 +40,18 @@ String? _enforcedStore(SyncStatus st) => st.storeId ?? st.subscription?.storeId;
 /// What the shop enforces now (see the file header for the time).
 final subscriptionProvider = Provider<SubscriptionState>((ref) {
   final st = ref.watch(syncStatusProvider);
+  final enforced = ref.watch(appEnvProvider).licenceEnforced;
   final storeId = _enforcedStore(st);
-  if (storeId == null) return SubscriptionState.none;
-  final now = subscriptionNow(ref.watch(subscriptionClockProvider)().add(st.clockSkew ?? Duration.zero), st.timeMark);
-  return SubscriptionState.of(st.subscription, storeId: storeId, now: now);
+  if (storeId == null) return enforced ? SubscriptionState.notConnected : SubscriptionState.none;
+  final clock = ref.watch(subscriptionClockProvider)().add(st.clockSkew ?? Duration.zero);
+  final now = subscriptionNow(clock, st.timeMark);
+  return SubscriptionState.of(st.subscription,
+      storeId: storeId,
+      now: now,
+      enforced: enforced,
+      connected: st.storeId != null,
+      clock: clock,
+      timeMark: st.timeMark);
 });
 
 /// Installs the [SubscriptionGate] of the database (the permission guard
@@ -48,15 +62,18 @@ final subscriptionGateProvider = Provider<void>((ref) {
   final st = ref.watch(syncStatusProvider);
   final cache = st.subscription;
   final storeId = _enforcedStore(st);
+  final enforced = ref.watch(appEnvProvider).licenceEnforced;
   SubscriptionGate.install(
     db,
-    cache == null || storeId == null
+    !enforced && (cache == null || storeId == null)
         ? null
         : SubscriptionGate(cache,
             storeId: storeId,
             clockOffset: st.clockSkew ?? Duration.zero,
             clock: ref.watch(subscriptionClockProvider),
-            timeFloor: st.timeMark),
+            timeFloor: st.timeMark,
+            enforced: enforced,
+            connected: st.storeId != null),
   );
   ref.onDispose(() => SubscriptionGate.install(db, null));
 });

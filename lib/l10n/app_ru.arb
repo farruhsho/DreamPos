@@ -4516,7 +4516,7 @@
     }
   },
   "platformBlockStoreTitle": "Заблокировать магазин?",
-  "platformBlockStoreMessage": "Кассы магазина «{name}» перестанут синхронизироваться и не смогут подключаться к облаку. Работа на кассах продолжится без облака. Данные не удаляются.",
+  "platformBlockStoreMessage": "Кассы магазина «{name}» перестанут продавать в течение нескольких минут (без интернета — при следующем подключении) и не смогут синхронизироваться. Данные не удаляются.",
   "@platformBlockStoreMessage": {
     "placeholders": {
       "name": {
@@ -5035,6 +5035,32 @@
   },
   "platformSubOn": "Вкл.",
   "platformSubOff": "Выкл.",
+  "platformSubPending": "Ожидает подтверждения",
+  "platformApprove": "Подтвердить магазин",
+  "platformApproveTitle": "Подтвердить магазин «{store}»",
+  "@platformApproveTitle": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "platformApproveHint": "Пока магазин не подтверждён, его кассы не продают.",
+  "platformApproveTariff": "Тариф",
+  "platformApproveTrial": "Пробный период",
+  "platformApprovePaid": "Оплаченный срок",
+  "platformApprovePilot": "Пилот — бесплатно, без срока",
+  "platformApproveDays": "Дней",
+  "platformApproveLog": "Магазин подтверждён: {summary}",
+  "@platformApproveLog": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "platformApproveSaved": "Магазин подтверждён: кассы начнут продавать в течение нескольких минут",
+  "platformSubOnlyPending": "Ожидают подтверждения",
   "posNotFound": "Не найдено: {code}",
   "@posNotFound": {
     "placeholders": {
@@ -10992,6 +11018,70 @@
     }
   },
   "subscriptionLimitedNote": "Новые записи недоступны; всё, что создано раньше, можно открыть и довести до конца (например, принять оплату долга).",
+  "subscriptionLicenceTitleNotConnected": "Подключите магазин к DreamPOS",
+  "subscriptionLicenceMsgNotConnected": "Магазин работает только подключённым к DreamPOS и подтверждённым владельцем платформы. Войдите в аккаунт и нажмите «Создать магазин в облаке» (или подключитесь к своему магазину).",
+  "subscriptionLicenceMsgNotConnectedCashier": "Магазин не подключён к DreamPOS. Обратитесь к владельцу магазина.",
+  "subscriptionLicenceTitleUnchecked": "Проверка магазина",
+  "subscriptionLicenceMsgUnchecked": "Касса ещё не проверила магазин в DreamPOS. Подключите интернет и нажмите «Проверить сейчас».",
+  "subscriptionLicenceTitlePending": "Магазин ожидает подтверждения",
+  "subscriptionLicenceMsgPending": "Владелец DreamPOS должен подтвердить магазин «{store}». Сообщите ему e‑mail аккаунта: {email}. После подтверждения продажи откроются сами.",
+  "@subscriptionLicenceMsgPending": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionLicenceTitleBlocked": "Магазин заблокирован",
+  "subscriptionLicenceMsgBlocked": "Владелец DreamPOS заблокировал магазин. Причина: {reason}",
+  "@subscriptionLicenceMsgBlocked": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionLicenceMsgBlockedNoReason": "Владелец DreamPOS заблокировал магазин.",
+  "subscriptionLicenceTitleOffline": "Нет связи с DreamPOS",
+  "subscriptionLicenceMsgOffline": "Касса не проверяла магазин в DreamPOS больше {days} дн. Подключите интернет и нажмите «Проверить сейчас»: продажи откроются после проверки.",
+  "@subscriptionLicenceMsgOffline": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionLicenceTitleClockBack": "Неверное время на устройстве",
+  "subscriptionLicenceMsgClockBack": "Часы устройства переведены назад. Исправьте дату и время, подключите интернет и нажмите «Проверить сейчас».",
+  "subscriptionLicenceCheckNow": "Проверить сейчас",
+  "subscriptionLicenceConnect": "Подключить магазин",
+  "subscriptionLicenceStillAllowed": "Данные, отчёты, возвраты и закрытие смены доступны.",
+  "subscriptionLicenceOfflineWarning": "Нет связи с DreamPOS больше 2 дней: подключите интернет, иначе через {left} дн. продажи остановятся.",
+  "@subscriptionLicenceOfflineWarning": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionLicenceStripStopped": "Продажи остановлены: {reason}.",
+  "@subscriptionLicenceStripStopped": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionLicenceShortNotConnected": "магазин не подключён к DreamPOS",
+  "subscriptionLicenceShortUnchecked": "магазин ещё не проверен в DreamPOS",
+  "subscriptionLicenceShortPending": "магазин ожидает подтверждения владельцем DreamPOS",
+  "subscriptionLicenceShortBlocked": "магазин заблокирован владельцем DreamPOS",
+  "subscriptionLicenceShortOffline": "нет связи с DreamPOS больше 3 дней",
+  "subscriptionLicenceShortClockBack": "время на устройстве переведено назад",
+  "subscriptionLicenceChecked": "Магазин проверен",
   "syncErrNetwork": "Нет связи с сервером синхронизации. Проверьте интернет.",
   "syncErrAuth": "Неверный email или пароль, либо сессия истекла. Войдите снова.",
   "syncErrForbidden": "Нет доступа к этому магазину.",

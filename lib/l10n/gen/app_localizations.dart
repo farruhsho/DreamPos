@@ -9440,7 +9440,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformBlockStoreMessage.
   ///
   /// In ru, this message translates to:
-  /// **'Кассы магазина «{name}» перестанут синхронизироваться и не смогут подключаться к облаку. Работа на кассах продолжится без облака. Данные не удаляются.'**
+  /// **'Кассы магазина «{name}» перестанут продавать в течение нескольких минут (без интернета — при следующем подключении) и не смогут синхронизироваться. Данные не удаляются.'**
   String platformBlockStoreMessage(String name);
 
   /// No description provided for @platformUnblockStoreTitle.
@@ -10474,6 +10474,78 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Выкл.'**
   String get platformSubOff;
+
+  /// No description provided for @platformSubPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидает подтверждения'**
+  String get platformSubPending;
+
+  /// No description provided for @platformApprove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердить магазин'**
+  String get platformApprove;
+
+  /// No description provided for @platformApproveTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердить магазин «{store}»'**
+  String platformApproveTitle(String store);
+
+  /// No description provided for @platformApproveHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока магазин не подтверждён, его кассы не продают.'**
+  String get platformApproveHint;
+
+  /// No description provided for @platformApproveTariff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тариф'**
+  String get platformApproveTariff;
+
+  /// No description provided for @platformApproveTrial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный период'**
+  String get platformApproveTrial;
+
+  /// No description provided for @platformApprovePaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплаченный срок'**
+  String get platformApprovePaid;
+
+  /// No description provided for @platformApprovePilot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пилот — бесплатно, без срока'**
+  String get platformApprovePilot;
+
+  /// No description provided for @platformApproveDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дней'**
+  String get platformApproveDays;
+
+  /// No description provided for @platformApproveLog.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин подтверждён: {summary}'**
+  String platformApproveLog(String summary);
+
+  /// No description provided for @platformApproveSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин подтверждён: кассы начнут продавать в течение нескольких минут'**
+  String get platformApproveSaved;
+
+  /// No description provided for @platformSubOnlyPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидают подтверждения'**
+  String get platformSubOnlyPending;
 
   /// No description provided for @posNotFound.
   ///
@@ -23459,6 +23531,162 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Новые записи недоступны; всё, что создано раньше, можно открыть и довести до конца (например, принять оплату долга).'**
   String get subscriptionLimitedNote;
+
+  /// No description provided for @subscriptionLicenceTitleNotConnected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подключите магазин к DreamPOS'**
+  String get subscriptionLicenceTitleNotConnected;
+
+  /// No description provided for @subscriptionLicenceMsgNotConnected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин работает только подключённым к DreamPOS и подтверждённым владельцем платформы. Войдите в аккаунт и нажмите «Создать магазин в облаке» (или подключитесь к своему магазину).'**
+  String get subscriptionLicenceMsgNotConnected;
+
+  /// No description provided for @subscriptionLicenceMsgNotConnectedCashier.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин не подключён к DreamPOS. Обратитесь к владельцу магазина.'**
+  String get subscriptionLicenceMsgNotConnectedCashier;
+
+  /// No description provided for @subscriptionLicenceTitleUnchecked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка магазина'**
+  String get subscriptionLicenceTitleUnchecked;
+
+  /// No description provided for @subscriptionLicenceMsgUnchecked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса ещё не проверила магазин в DreamPOS. Подключите интернет и нажмите «Проверить сейчас».'**
+  String get subscriptionLicenceMsgUnchecked;
+
+  /// No description provided for @subscriptionLicenceTitlePending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин ожидает подтверждения'**
+  String get subscriptionLicenceTitlePending;
+
+  /// No description provided for @subscriptionLicenceMsgPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Владелец DreamPOS должен подтвердить магазин «{store}». Сообщите ему e‑mail аккаунта: {email}. После подтверждения продажи откроются сами.'**
+  String subscriptionLicenceMsgPending(String store, String email);
+
+  /// No description provided for @subscriptionLicenceTitleBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин заблокирован'**
+  String get subscriptionLicenceTitleBlocked;
+
+  /// No description provided for @subscriptionLicenceMsgBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Владелец DreamPOS заблокировал магазин. Причина: {reason}'**
+  String subscriptionLicenceMsgBlocked(String reason);
+
+  /// No description provided for @subscriptionLicenceMsgBlockedNoReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Владелец DreamPOS заблокировал магазин.'**
+  String get subscriptionLicenceMsgBlockedNoReason;
+
+  /// No description provided for @subscriptionLicenceTitleOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи с DreamPOS'**
+  String get subscriptionLicenceTitleOffline;
+
+  /// No description provided for @subscriptionLicenceMsgOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса не проверяла магазин в DreamPOS больше {days} дн. Подключите интернет и нажмите «Проверить сейчас»: продажи откроются после проверки.'**
+  String subscriptionLicenceMsgOffline(String days);
+
+  /// No description provided for @subscriptionLicenceTitleClockBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверное время на устройстве'**
+  String get subscriptionLicenceTitleClockBack;
+
+  /// No description provided for @subscriptionLicenceMsgClockBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часы устройства переведены назад. Исправьте дату и время, подключите интернет и нажмите «Проверить сейчас».'**
+  String get subscriptionLicenceMsgClockBack;
+
+  /// No description provided for @subscriptionLicenceCheckNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить сейчас'**
+  String get subscriptionLicenceCheckNow;
+
+  /// No description provided for @subscriptionLicenceConnect.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подключить магазин'**
+  String get subscriptionLicenceConnect;
+
+  /// No description provided for @subscriptionLicenceStillAllowed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные, отчёты, возвраты и закрытие смены доступны.'**
+  String get subscriptionLicenceStillAllowed;
+
+  /// No description provided for @subscriptionLicenceOfflineWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи с DreamPOS больше 2 дней: подключите интернет, иначе через {left} дн. продажи остановятся.'**
+  String subscriptionLicenceOfflineWarning(String left);
+
+  /// No description provided for @subscriptionLicenceStripStopped.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажи остановлены: {reason}.'**
+  String subscriptionLicenceStripStopped(String reason);
+
+  /// No description provided for @subscriptionLicenceShortNotConnected.
+  ///
+  /// In ru, this message translates to:
+  /// **'магазин не подключён к DreamPOS'**
+  String get subscriptionLicenceShortNotConnected;
+
+  /// No description provided for @subscriptionLicenceShortUnchecked.
+  ///
+  /// In ru, this message translates to:
+  /// **'магазин ещё не проверен в DreamPOS'**
+  String get subscriptionLicenceShortUnchecked;
+
+  /// No description provided for @subscriptionLicenceShortPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'магазин ожидает подтверждения владельцем DreamPOS'**
+  String get subscriptionLicenceShortPending;
+
+  /// No description provided for @subscriptionLicenceShortBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'магазин заблокирован владельцем DreamPOS'**
+  String get subscriptionLicenceShortBlocked;
+
+  /// No description provided for @subscriptionLicenceShortOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'нет связи с DreamPOS больше 3 дней'**
+  String get subscriptionLicenceShortOffline;
+
+  /// No description provided for @subscriptionLicenceShortClockBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'время на устройстве переведено назад'**
+  String get subscriptionLicenceShortClockBack;
+
+  /// No description provided for @subscriptionLicenceChecked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин проверен'**
+  String get subscriptionLicenceChecked;
 
   /// No description provided for @syncErrNetwork.
   ///

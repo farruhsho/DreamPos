@@ -67,7 +67,7 @@
   "platformReasonValue": "Себеби: {reason}",
   "platformBlockedAt": "Качан: {date}",
   "platformBlockStoreTitle": "Дүкөндү бөгөттөйсүзбү?",
-  "platformBlockStoreMessage": "«{name}» дүкөнүнүн кассалары синхрондолбой калат жана булутка туташа албайт. Кассалардагы иш булутсуз уланат. Маалыматтар өчүрүлбөйт.",
+  "platformBlockStoreMessage": "«{name}» дүкөнүнүн кассалары бир нече мүнөттө сатууну токтотот (интернетсиз — кийинки туташууда) жана синхрондоштура албайт. Маалыматтар өчүрүлбөйт.",
   "platformUnblockStoreTitle": "Дүкөндү бөгөттөн чыгарасызбы?",
   "platformUnblockStoreMessage": "«{name}» дүкөнүнүн кассалары кайра синхрондоло алат.",
   "platformStoreBlockedToast": "«{name}» дүкөнү бөгөттөлдү",
@@ -239,5 +239,17 @@
   "platformSubOnlyExpiring": "Бүтүп жаткан / мөөнөтү өткөн",
   "platformSubInvalidNumber": "{min} дан {max} чейин бүтүн сан киргизиңиз",
   "platformSubOn": "Күйг.",
-  "platformSubOff": "Өчүр."
+  "platformSubOff": "Өчүр.",
+  "platformSubPending": "Ырастоону күтүүдө",
+  "platformApprove": "Дүкөндү ырастоо",
+  "platformApproveTitle": "«{store}» дүкөнүн ырастоо",
+  "platformApproveHint": "Дүкөн ырастала электе анын кассалары сатпайт.",
+  "platformApproveTariff": "Тариф",
+  "platformApproveTrial": "Сыноо мөөнөтү",
+  "platformApprovePaid": "Төлөнгөн мөөнөт",
+  "platformApprovePilot": "Пилот — акысыз, мөөнөтсүз",
+  "platformApproveDays": "Күн",
+  "platformApproveLog": "Дүкөн ырасталды: {summary}",
+  "platformApproveSaved": "Дүкөн ырасталды: кассалар бир нече мүнөттө сата баштайт",
+  "platformSubOnlyPending": "Ырастоону күтүүдө"
 }

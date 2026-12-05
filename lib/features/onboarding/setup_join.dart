@@ -354,12 +354,6 @@ class SetupJoinPanelState extends ConsumerState<SetupJoinPanel> {
                 label: Text(l.setupJoinNewStore),
               ),
             ),
-            const SizedBox(height: DdSpace.s16),
-            DdBanner(
-              key: const ValueKey('sync-sign-up-disable-hint'),
-              variant: DdBannerVariant.warning,
-              message: l.syncSignUpDisableHint,
-            ),
           ] else ...[
             Text(l.syncChooseStore, style: dd.type.label.copyWith(color: c.textPrimary)),
             const SizedBox(height: DdSpace.s8),

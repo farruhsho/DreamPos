@@ -5624,7 +5624,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformBlockStoreMessage(String name) {
-    return 'The registers of “$name” stop syncing and cannot connect to the cloud. They keep working without the cloud. No data is deleted.';
+    return 'The tills of «$name» stop selling within a few minutes (without internet, at their next connection) and cannot sync. No data is deleted.';
   }
 
   @override
@@ -6250,6 +6250,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformSubOff => 'Off';
+
+  @override
+  String get platformSubPending => 'Waiting for confirmation';
+
+  @override
+  String get platformApprove => 'Confirm the store';
+
+  @override
+  String platformApproveTitle(String store) {
+    return 'Confirm the store «$store»';
+  }
+
+  @override
+  String get platformApproveHint =>
+      'Until the store is confirmed, its tills do not sell.';
+
+  @override
+  String get platformApproveTariff => 'Tariff';
+
+  @override
+  String get platformApproveTrial => 'Trial period';
+
+  @override
+  String get platformApprovePaid => 'Paid term';
+
+  @override
+  String get platformApprovePilot => 'Pilot — free, no term';
+
+  @override
+  String get platformApproveDays => 'Days';
+
+  @override
+  String platformApproveLog(String summary) {
+    return 'Store confirmed: $summary';
+  }
+
+  @override
+  String get platformApproveSaved =>
+      'Store confirmed: its tills start selling within a few minutes';
+
+  @override
+  String get platformSubOnlyPending => 'Waiting for confirmation';
 
   @override
   String posNotFound(String code) {
@@ -13966,6 +14008,108 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get subscriptionLimitedNote =>
       'New records are not available; everything created earlier can be opened and completed (for example, accepting a debt payment).';
+
+  @override
+  String get subscriptionLicenceTitleNotConnected =>
+      'Connect the store to DreamPOS';
+
+  @override
+  String get subscriptionLicenceMsgNotConnected =>
+      'A store works only connected to DreamPOS and confirmed by the platform owner. Sign in and tap «Create a cloud store» (or connect to your store).';
+
+  @override
+  String get subscriptionLicenceMsgNotConnectedCashier =>
+      'The store is not connected to DreamPOS. Ask the store owner.';
+
+  @override
+  String get subscriptionLicenceTitleUnchecked => 'Checking the store';
+
+  @override
+  String get subscriptionLicenceMsgUnchecked =>
+      'This till has not checked the store in DreamPOS yet. Connect to the internet and tap «Check now».';
+
+  @override
+  String get subscriptionLicenceTitlePending =>
+      'The store is waiting for confirmation';
+
+  @override
+  String subscriptionLicenceMsgPending(String store, String email) {
+    return 'The DreamPOS owner has to confirm the store «$store». Tell them the account e‑mail: $email. Once it is confirmed, selling opens by itself.';
+  }
+
+  @override
+  String get subscriptionLicenceTitleBlocked => 'The store is blocked';
+
+  @override
+  String subscriptionLicenceMsgBlocked(String reason) {
+    return 'The DreamPOS owner blocked the store. Reason: $reason';
+  }
+
+  @override
+  String get subscriptionLicenceMsgBlockedNoReason =>
+      'The DreamPOS owner blocked the store.';
+
+  @override
+  String get subscriptionLicenceTitleOffline => 'No connection to DreamPOS';
+
+  @override
+  String subscriptionLicenceMsgOffline(String days) {
+    return 'This till has not checked the store in DreamPOS for more than $days days. Connect to the internet and tap «Check now»: selling opens after the check.';
+  }
+
+  @override
+  String get subscriptionLicenceTitleClockBack => 'Wrong time on this device';
+
+  @override
+  String get subscriptionLicenceMsgClockBack =>
+      'The device clock was set back. Correct the date and time, connect to the internet and tap «Check now».';
+
+  @override
+  String get subscriptionLicenceCheckNow => 'Check now';
+
+  @override
+  String get subscriptionLicenceConnect => 'Connect the store';
+
+  @override
+  String get subscriptionLicenceStillAllowed =>
+      'Data, reports, returns and closing the shift stay available.';
+
+  @override
+  String subscriptionLicenceOfflineWarning(String left) {
+    return 'No connection to DreamPOS for more than 2 days: connect to the internet, otherwise selling stops in $left days.';
+  }
+
+  @override
+  String subscriptionLicenceStripStopped(String reason) {
+    return 'Selling is stopped: $reason.';
+  }
+
+  @override
+  String get subscriptionLicenceShortNotConnected =>
+      'the store is not connected to DreamPOS';
+
+  @override
+  String get subscriptionLicenceShortUnchecked =>
+      'the store is not checked in DreamPOS yet';
+
+  @override
+  String get subscriptionLicenceShortPending =>
+      'the store is waiting for confirmation by the DreamPOS owner';
+
+  @override
+  String get subscriptionLicenceShortBlocked =>
+      'the store is blocked by the DreamPOS owner';
+
+  @override
+  String get subscriptionLicenceShortOffline =>
+      'no connection to DreamPOS for more than 3 days';
+
+  @override
+  String get subscriptionLicenceShortClockBack =>
+      'the device clock was set back';
+
+  @override
+  String get subscriptionLicenceChecked => 'The store is checked';
 
   @override
   String get syncErrNetwork =>

@@ -5627,7 +5627,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String platformBlockStoreMessage(String name) {
-    return '“$name” doʻkoni kassalari sinxronlanishni toʻxtatadi va bulutga ulana olmaydi. Kassalardagi ish bulutsiz davom etadi. Maʼlumotlar oʻchirilmaydi.';
+    return '«$name» doʻkonining kassalari bir necha daqiqada savdoni toʻxtatadi (internetsiz — keyingi ulanishda) va sinxronlana olmaydi. Maʼlumotlar oʻchirilmaydi.';
   }
 
   @override
@@ -6255,6 +6255,48 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get platformSubOff => 'Oʻch.';
+
+  @override
+  String get platformSubPending => 'Tasdiqlashni kutmoqda';
+
+  @override
+  String get platformApprove => 'Doʻkonni tasdiqlash';
+
+  @override
+  String platformApproveTitle(String store) {
+    return '«$store» doʻkonini tasdiqlash';
+  }
+
+  @override
+  String get platformApproveHint =>
+      'Doʻkon tasdiqlanmaguncha uning kassalari savdo qilmaydi.';
+
+  @override
+  String get platformApproveTariff => 'Tarif';
+
+  @override
+  String get platformApproveTrial => 'Sinov muddati';
+
+  @override
+  String get platformApprovePaid => 'Toʻlangan muddat';
+
+  @override
+  String get platformApprovePilot => 'Pilot — bepul, muddatsiz';
+
+  @override
+  String get platformApproveDays => 'Kun';
+
+  @override
+  String platformApproveLog(String summary) {
+    return 'Doʻkon tasdiqlandi: $summary';
+  }
+
+  @override
+  String get platformApproveSaved =>
+      'Doʻkon tasdiqlandi: kassalar bir necha daqiqada savdoni boshlaydi';
+
+  @override
+  String get platformSubOnlyPending => 'Tasdiqlashni kutmoqda';
 
   @override
   String posNotFound(String code) {
@@ -14002,6 +14044,107 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get subscriptionLimitedNote =>
       'Yangi yozuvlar mavjud emas; avval yaratilganlarni ochish va yakunlash mumkin (masalan, qarz toʻlovini qabul qilish).';
+
+  @override
+  String get subscriptionLicenceTitleNotConnected =>
+      'Doʻkonni DreamPOSga ulang';
+
+  @override
+  String get subscriptionLicenceMsgNotConnected =>
+      'Doʻkon faqat DreamPOSga ulangan va platforma egasi tasdiqlagan holda ishlaydi. Akkauntga kiring va «Bulutda doʻkon yaratish» tugmasini bosing (yoki oʻz doʻkoningizga ulaning).';
+
+  @override
+  String get subscriptionLicenceMsgNotConnectedCashier =>
+      'Doʻkon DreamPOSga ulanmagan. Doʻkon egasiga murojaat qiling.';
+
+  @override
+  String get subscriptionLicenceTitleUnchecked => 'Doʻkon tekshiruvi';
+
+  @override
+  String get subscriptionLicenceMsgUnchecked =>
+      'Kassa hali doʻkonni DreamPOSda tekshirmagan. Internetga ulaning va «Hozir tekshirish» tugmasini bosing.';
+
+  @override
+  String get subscriptionLicenceTitlePending => 'Doʻkon tasdiqlashni kutmoqda';
+
+  @override
+  String subscriptionLicenceMsgPending(String store, String email) {
+    return 'DreamPOS egasi «$store» doʻkonini tasdiqlashi kerak. Unga akkaunt e‑mailini ayting: $email. Tasdiqlangach, savdo oʻzi ochiladi.';
+  }
+
+  @override
+  String get subscriptionLicenceTitleBlocked => 'Doʻkon bloklangan';
+
+  @override
+  String subscriptionLicenceMsgBlocked(String reason) {
+    return 'DreamPOS egasi doʻkonni blokladi. Sabab: $reason';
+  }
+
+  @override
+  String get subscriptionLicenceMsgBlockedNoReason =>
+      'DreamPOS egasi doʻkonni blokladi.';
+
+  @override
+  String get subscriptionLicenceTitleOffline => 'DreamPOS bilan aloqa yoʻq';
+
+  @override
+  String subscriptionLicenceMsgOffline(String days) {
+    return 'Kassa doʻkonni DreamPOSda $days kundan ortiq tekshirmagan. Internetga ulaning va «Hozir tekshirish» tugmasini bosing: tekshiruvdan keyin savdo ochiladi.';
+  }
+
+  @override
+  String get subscriptionLicenceTitleClockBack => 'Qurilmada vaqt notoʻgʻri';
+
+  @override
+  String get subscriptionLicenceMsgClockBack =>
+      'Qurilma soati orqaga surilgan. Sana va vaqtni toʻgʻrlang, internetga ulaning va «Hozir tekshirish» tugmasini bosing.';
+
+  @override
+  String get subscriptionLicenceCheckNow => 'Hozir tekshirish';
+
+  @override
+  String get subscriptionLicenceConnect => 'Doʻkonni ulash';
+
+  @override
+  String get subscriptionLicenceStillAllowed =>
+      'Maʼlumotlar, hisobotlar, qaytarishlar va smenani yopish mavjud.';
+
+  @override
+  String subscriptionLicenceOfflineWarning(String left) {
+    return 'DreamPOS bilan 2 kundan ortiq aloqa yoʻq: internetga ulaning, aks holda $left kundan keyin savdo toʻxtaydi.';
+  }
+
+  @override
+  String subscriptionLicenceStripStopped(String reason) {
+    return 'Savdo toʻxtatildi: $reason.';
+  }
+
+  @override
+  String get subscriptionLicenceShortNotConnected =>
+      'doʻkon DreamPOSga ulanmagan';
+
+  @override
+  String get subscriptionLicenceShortUnchecked =>
+      'doʻkon hali DreamPOSda tekshirilmagan';
+
+  @override
+  String get subscriptionLicenceShortPending =>
+      'doʻkon DreamPOS egasining tasdiqlashini kutmoqda';
+
+  @override
+  String get subscriptionLicenceShortBlocked =>
+      'doʻkon DreamPOS egasi tomonidan bloklangan';
+
+  @override
+  String get subscriptionLicenceShortOffline =>
+      'DreamPOS bilan 3 kundan ortiq aloqa yoʻq';
+
+  @override
+  String get subscriptionLicenceShortClockBack =>
+      'qurilma soati orqaga surilgan';
+
+  @override
+  String get subscriptionLicenceChecked => 'Doʻkon tekshirildi';
 
   @override
   String get syncErrNetwork =>

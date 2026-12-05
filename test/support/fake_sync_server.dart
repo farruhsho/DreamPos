@@ -246,6 +246,8 @@ class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader,
         name: st.name,
         environment: st.environment,
         hasData: _s.changeStore.values.any((v) => v == st.id),
+        blocked: _s.blockedStores.contains(st.id),
+        blockedReason: _s.blockedStores.contains(st.id) ? 'test block' : null,
       );
 
   // --------------------------------------------------------- SyncTransport

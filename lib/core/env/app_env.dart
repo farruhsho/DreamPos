@@ -62,6 +62,12 @@ class AppEnv {
   /// The build has an appcast to check for updates.
   bool get hasUpdateUrl => updateUrl.trim().isNotEmpty;
 
+  /// The platform owner's control of stores applies (a prod build with its
+  /// cloud): a store sells only connected, confirmed and checked within
+  /// three days (lib/core/platform/subscription.dart, `LicenceIssue`). Dev
+  /// and test builds (and the tests) keep the stores unrestricted.
+  bool get licenceEnforced => environment == AppEnvironment.prod && hasSyncEndpoint;
+
   @override
   String toString() => 'AppEnv(${environment.name}, project=$firebaseProjectId, channel=$updateChannel)';
 }

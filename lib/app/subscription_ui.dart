@@ -29,10 +29,11 @@ import '../core/design/design.dart';
 import '../core/permissions.dart';
 import '../core/providers.dart';
 import '../core/registries/error_codes.g.dart';
-import '../core/widgets/widgets.dart' show showError;
+import '../core/widgets/widgets.dart' show showError, showSuccess;
 import '../domain/errors.dart';
 import '../l10n/l10n.dart';
 import '../l10n/subscription_labels.dart';
+import '../modules/m22_data/application/providers.dart' show syncServiceProvider, syncStatusProvider;
 import '../modules/m22_data/application/subscription_providers.dart';
 import 'update_ui.dart' show canOpenUpdateSettings, openUpdateSettings;
 
@@ -198,17 +199,77 @@ class FeatureLockedView extends ConsumerWidget {
   }
 }
 
-/// The till of an expired store whose selling is switched off (only shown
-/// with an empty cart). [onLock] locks the session like the top bar.
-class SubscriptionSellingGate extends ConsumerWidget {
+/// The till of a store that may not sell (only shown with an empty cart):
+/// an expired store whose selling is switched off, or — prod builds — the
+/// platform owner's control ([LicenceIssue]: not connected, not checked,
+/// waiting for confirmation, blocked, not checked for three days, clock set
+/// back). It says why and what to do: «Проверить сейчас» (a sync that reads
+/// the store's state at once), «Подключить магазин» (Settings → Облако) for
+/// those who manage the store; backup and the lock stay. [onLock] locks the
+/// session like the top bar.
+class SubscriptionSellingGate extends ConsumerStatefulWidget {
   const SubscriptionSellingGate({super.key, required this.onLock});
   final VoidCallback onLock;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SubscriptionSellingGate> createState() => _SubscriptionSellingGateState();
+}
+
+class _SubscriptionSellingGateState extends ConsumerState<SubscriptionSellingGate> {
+  bool _checking = false;
+
+  Future<void> _check() async {
+    if (_checking) return;
+    setState(() => _checking = true);
+    try {
+      await ref.read(syncServiceProvider).syncNow(checkSubscription: true);
+    } catch (e) {
+      // A blocked store's pull is refused after its state was read: the
+      // screen shows the block; anything else is said.
+      if (mounted && ref.read(subscriptionProvider).licence != LicenceIssue.blocked) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
+    if (mounted && ref.read(subscriptionProvider).sellingAllowed) {
+      showSuccess(context, context.l10n.subscriptionLicenceChecked);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final s = ref.watch(subscriptionProvider);
+    final sync = ref.watch(syncStatusProvider);
     final canSettings = canOpenUpdateSettings(ref);
+    final issue = s.licence;
+    final (String title, String message) = switch (issue) {
+      LicenceIssue.notConnected => (
+          l.subscriptionLicenceTitleNotConnected,
+          canSettings ? l.subscriptionLicenceMsgNotConnected : l.subscriptionLicenceMsgNotConnectedCashier,
+        ),
+      LicenceIssue.unchecked => (l.subscriptionLicenceTitleUnchecked, l.subscriptionLicenceMsgUnchecked),
+      LicenceIssue.pending => (
+          l.subscriptionLicenceTitlePending,
+          l.subscriptionLicenceMsgPending(sync.storeName ?? '', sync.email ?? ''),
+        ),
+      LicenceIssue.blocked => (
+          l.subscriptionLicenceTitleBlocked,
+          (s.blockedReason ?? '').trim().isEmpty
+              ? l.subscriptionLicenceMsgBlockedNoReason
+              : l.subscriptionLicenceMsgBlocked(s.blockedReason!.trim()),
+        ),
+      LicenceIssue.offline => (
+          l.subscriptionLicenceTitleOffline,
+          l.subscriptionLicenceMsgOffline('${SubscriptionState.offlineLimit.inDays}'),
+        ),
+      LicenceIssue.clockBack => (l.subscriptionLicenceTitleClockBack, l.subscriptionLicenceMsgClockBack),
+      null => (l.subscriptionPosBlockedTitle, l.subscriptionErrSelling),
+    };
+    final contact = issue == null || issue == LicenceIssue.blocked || issue == LicenceIssue.pending
+        ? '\n${subscriptionContactLine(l, s.subscription)}'
+        : '';
+    final connect = issue == LicenceIssue.notConnected && canSettings;
+    final check = issue != LicenceIssue.notConnected && sync.storeId != null;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(DdSpace.s16),
@@ -220,9 +281,16 @@ class SubscriptionSellingGate extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               DdBanner(
+                key: ValueKey('subscription-gate-${issue?.name ?? 'expired'}'),
                 variant: DdBannerVariant.danger,
-                title: l.subscriptionPosBlockedTitle,
-                message: '${l.subscriptionErrSelling}\n${subscriptionContactLine(l, s.subscription)}',
+                title: title,
+                message: '$message$contact',
+              ),
+              const SizedBox(height: DdSpace.s8),
+              Text(
+                l.subscriptionLicenceStillAllowed,
+                textAlign: TextAlign.center,
+                style: context.dd.type.bodySm.copyWith(color: context.dd.colors.textSecondary),
               ),
               const SizedBox(height: DdSpace.s16),
               Wrap(
@@ -230,6 +298,25 @@ class SubscriptionSellingGate extends ConsumerWidget {
                 runSpacing: DdSpace.s8,
                 alignment: WrapAlignment.center,
                 children: [
+                  if (connect)
+                    FilledButton.icon(
+                      key: const ValueKey('subscription-gate-connect'),
+                      onPressed: () => openUpdateSettings(context, ref, section: 'sync'),
+                      icon: const DdIcon(DdIcons.cloud, size: DdSizesTokens.iconSm),
+                      label: Text(l.subscriptionLicenceConnect),
+                    ),
+                  if (check)
+                    FilledButton.icon(
+                      key: const ValueKey('subscription-gate-check'),
+                      onPressed: _checking ? null : _check,
+                      icon: _checking
+                          ? const SizedBox.square(
+                              dimension: DdSizesTokens.iconSm,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const DdIcon(DdIcons.refresh, size: DdSizesTokens.iconSm),
+                      label: Text(l.subscriptionLicenceCheckNow),
+                    ),
                   if (canSettings)
                     OutlinedButton.icon(
                       key: const ValueKey('subscription-gate-backup'),
@@ -239,7 +326,7 @@ class SubscriptionSellingGate extends ConsumerWidget {
                     ),
                   OutlinedButton.icon(
                     key: const ValueKey('subscription-gate-lock'),
-                    onPressed: onLock,
+                    onPressed: widget.onLock,
                     icon: const DdIcon(DdIcons.lock, size: DdSizesTokens.iconSm),
                     label: Text(l.appUpdateBlockLock),
                   ),
@@ -253,6 +340,16 @@ class SubscriptionSellingGate extends ConsumerWidget {
   }
 }
 
+/// The short reason of a [LicenceIssue] («магазин ожидает подтверждения…»).
+String licenceShortReason(AppLocalizations l, LicenceIssue issue) => switch (issue) {
+      LicenceIssue.notConnected => l.subscriptionLicenceShortNotConnected,
+      LicenceIssue.unchecked => l.subscriptionLicenceShortUnchecked,
+      LicenceIssue.pending => l.subscriptionLicenceShortPending,
+      LicenceIssue.blocked => l.subscriptionLicenceShortBlocked,
+      LicenceIssue.offline => l.subscriptionLicenceShortOffline,
+      LicenceIssue.clockBack => l.subscriptionLicenceShortClockBack,
+    };
+
 /// The subscription strip of [AppStatusBanner], or null. Expired is shown
 /// to everyone (they meet the refusals); the warnings only to those who
 /// manage the store (settings permission): cashiers do not see billing.
@@ -260,6 +357,26 @@ Widget? subscriptionStrip(BuildContext context, WidgetRef ref) {
   final l = context.l10n;
   final s = ref.watch(subscriptionProvider);
   final manager = ref.watch(sessionProvider)?.can(Perm.manageSettings) ?? false;
+  // Prod builds: the platform owner's control, to everyone (they meet the
+  // stopped till), and the warning before the offline limit.
+  final issue = s.licence;
+  if (issue != null) {
+    return DdBanner(
+      key: const ValueKey('app-banner-licence'),
+      variant: DdBannerVariant.danger,
+      message: l.subscriptionLicenceStripStopped(licenceShortReason(l, issue)),
+      strip: true,
+    );
+  }
+  final offlineLeft = s.offlineDaysLeft;
+  if (offlineLeft != null) {
+    return DdBanner(
+      key: const ValueKey('app-banner-licence-offline'),
+      variant: DdBannerVariant.warning,
+      message: l.subscriptionLicenceOfflineWarning('$offlineLeft'),
+      strip: true,
+    );
+  }
   if (s.status == SubStatus.pilot) return null;
   if (s.readOnly) {
     return DdBanner(

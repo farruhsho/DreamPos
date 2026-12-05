@@ -5621,7 +5621,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String platformBlockStoreMessage(String name) {
-    return '«$name» дүкөнүнүн кассалары синхрондолбой калат жана булутка туташа албайт. Кассалардагы иш булутсуз уланат. Маалыматтар өчүрүлбөйт.';
+    return '«$name» дүкөнүнүн кассалары бир нече мүнөттө сатууну токтотот (интернетсиз — кийинки туташууда) жана синхрондоштура албайт. Маалыматтар өчүрүлбөйт.';
   }
 
   @override
@@ -6250,6 +6250,48 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get platformSubOff => 'Өчүр.';
+
+  @override
+  String get platformSubPending => 'Ырастоону күтүүдө';
+
+  @override
+  String get platformApprove => 'Дүкөндү ырастоо';
+
+  @override
+  String platformApproveTitle(String store) {
+    return '«$store» дүкөнүн ырастоо';
+  }
+
+  @override
+  String get platformApproveHint =>
+      'Дүкөн ырастала электе анын кассалары сатпайт.';
+
+  @override
+  String get platformApproveTariff => 'Тариф';
+
+  @override
+  String get platformApproveTrial => 'Сыноо мөөнөтү';
+
+  @override
+  String get platformApprovePaid => 'Төлөнгөн мөөнөт';
+
+  @override
+  String get platformApprovePilot => 'Пилот — акысыз, мөөнөтсүз';
+
+  @override
+  String get platformApproveDays => 'Күн';
+
+  @override
+  String platformApproveLog(String summary) {
+    return 'Дүкөн ырасталды: $summary';
+  }
+
+  @override
+  String get platformApproveSaved =>
+      'Дүкөн ырасталды: кассалар бир нече мүнөттө сата баштайт';
+
+  @override
+  String get platformSubOnlyPending => 'Ырастоону күтүүдө';
 
   @override
   String posNotFound(String code) {
@@ -13980,6 +14022,108 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get subscriptionLimitedNote =>
       'Жаңы жазуулар жеткиликсиз; мурда түзүлгөндөрдү ачып, аягына чыгарууга болот (мисалы, карызды төлөөнү кабыл алуу).';
+
+  @override
+  String get subscriptionLicenceTitleNotConnected =>
+      'Дүкөндү DreamPOSко туташтырыңыз';
+
+  @override
+  String get subscriptionLicenceMsgNotConnected =>
+      'Дүкөн DreamPOSко туташып, платформанын ээси ырастагандан кийин гана иштейт. Аккаунтка кирип, «Булутта дүкөн түзүү» баскычын басыңыз (же өз дүкөнүңүзгө туташыңыз).';
+
+  @override
+  String get subscriptionLicenceMsgNotConnectedCashier =>
+      'Дүкөн DreamPOSко туташкан эмес. Дүкөндүн ээсине кайрылыңыз.';
+
+  @override
+  String get subscriptionLicenceTitleUnchecked => 'Дүкөндү текшерүү';
+
+  @override
+  String get subscriptionLicenceMsgUnchecked =>
+      'Касса дүкөндү DreamPOSто азырынча текшере элек. Интернетке туташып, «Азыр текшерүү» баскычын басыңыз.';
+
+  @override
+  String get subscriptionLicenceTitlePending => 'Дүкөн ырастоону күтүүдө';
+
+  @override
+  String subscriptionLicenceMsgPending(String store, String email) {
+    return 'DreamPOS ээси «$store» дүкөнүн ырасташы керек. Ага аккаунттун e‑mail дарегин айтыңыз: $email. Ырасталгандан кийин сатуу өзү ачылат.';
+  }
+
+  @override
+  String get subscriptionLicenceTitleBlocked => 'Дүкөн бөгөттөлгөн';
+
+  @override
+  String subscriptionLicenceMsgBlocked(String reason) {
+    return 'DreamPOS ээси дүкөндү бөгөттөдү. Себеби: $reason';
+  }
+
+  @override
+  String get subscriptionLicenceMsgBlockedNoReason =>
+      'DreamPOS ээси дүкөндү бөгөттөдү.';
+
+  @override
+  String get subscriptionLicenceTitleOffline => 'DreamPOS менен байланыш жок';
+
+  @override
+  String subscriptionLicenceMsgOffline(String days) {
+    return 'Касса дүкөндү DreamPOSто $days күндөн ашык текшерген жок. Интернетке туташып, «Азыр текшерүү» баскычын басыңыз: текшерүүдөн кийин сатуу ачылат.';
+  }
+
+  @override
+  String get subscriptionLicenceTitleClockBack =>
+      'Түзмөктөгү убакыт туура эмес';
+
+  @override
+  String get subscriptionLicenceMsgClockBack =>
+      'Түзмөктүн сааты артка жылдырылган. Күндү жана убакытты оңдоп, интернетке туташып, «Азыр текшерүү» баскычын басыңыз.';
+
+  @override
+  String get subscriptionLicenceCheckNow => 'Азыр текшерүү';
+
+  @override
+  String get subscriptionLicenceConnect => 'Дүкөндү туташтыруу';
+
+  @override
+  String get subscriptionLicenceStillAllowed =>
+      'Маалыматтар, отчеттор, кайтаруулар жана сменаны жабуу жеткиликтүү.';
+
+  @override
+  String subscriptionLicenceOfflineWarning(String left) {
+    return 'DreamPOS менен 2 күндөн ашык байланыш жок: интернетке туташыңыз, болбосо $left күндөн кийин сатуу токтойт.';
+  }
+
+  @override
+  String subscriptionLicenceStripStopped(String reason) {
+    return 'Сатуу токтотулду: $reason.';
+  }
+
+  @override
+  String get subscriptionLicenceShortNotConnected =>
+      'дүкөн DreamPOSко туташкан эмес';
+
+  @override
+  String get subscriptionLicenceShortUnchecked =>
+      'дүкөн DreamPOSто азырынча текшерилген эмес';
+
+  @override
+  String get subscriptionLicenceShortPending =>
+      'дүкөн DreamPOS ээсинин ырастоосун күтүүдө';
+
+  @override
+  String get subscriptionLicenceShortBlocked =>
+      'дүкөн DreamPOS ээси тарабынан бөгөттөлгөн';
+
+  @override
+  String get subscriptionLicenceShortOffline =>
+      'DreamPOS менен 3 күндөн ашык байланыш жок';
+
+  @override
+  String get subscriptionLicenceShortClockBack =>
+      'түзмөктүн сааты артка жылдырылган';
+
+  @override
+  String get subscriptionLicenceChecked => 'Дүкөн текшерилди';
 
   @override
   String get syncErrNetwork =>

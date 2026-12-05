@@ -66,6 +66,10 @@ class _PlatformStoresTabState extends ConsumerState<PlatformStoresTab> {
   /// R3: only stores whose subscription ends within 7 days or is overdue.
   bool _onlyExpiring = false;
 
+  /// Only stores waiting for the platform owner's confirmation (no
+  /// subscription document; their tills do not sell).
+  bool _onlyPending = false;
+
   void _reload() {
     ref.invalidate(platformStoresPageProvider);
     setState(() => _tokens = const [null]);
@@ -88,6 +92,7 @@ class _PlatformStoresTabState extends ConsumerState<PlatformStoresTab> {
   bool _matches(PlatformStore s, Map<String, StoreSubscription?> subs, DateTime now) {
     if (_onlyBlocked && !s.blocked) return false;
     if (_onlyExpiring && !subscriptionNeedsAttention(subs[s.id], now)) return false;
+    if (_onlyPending && !(subs.containsKey(s.id) && subs[s.id] == null)) return false;
     final q = _query.toLowerCase();
     return q.isEmpty || s.name.toLowerCase().contains(q) || s.id.toLowerCase().contains(q);
   }
@@ -106,7 +111,7 @@ class _PlatformStoresTabState extends ConsumerState<PlatformStoresTab> {
     final now = DateTime.now();
     final shown = loaded.where((s) => _matches(s, subs, now)).toList();
     final last = pages.last;
-    final filtering = _query.isNotEmpty || _onlyBlocked || _onlyExpiring;
+    final filtering = _query.isNotEmpty || _onlyBlocked || _onlyExpiring || _onlyPending;
     final table = !DdLayout.of(context).isPhone;
     final wide = DdLayout.of(context).atLeast(DdLayout.desktop);
     final cols = [
@@ -219,6 +224,18 @@ class _PlatformStoresTabState extends ConsumerState<PlatformStoresTab> {
                   color: _onlyExpiring ? context.dd.colors.primaryText : context.dd.colors.textTertiary,
                 ),
                 onSelected: (v) => setState(() => _onlyExpiring = v),
+              ),
+              FilterChip(
+                key: const ValueKey('platform-stores-only-pending'),
+                label: Text(l.platformSubOnlyPending),
+                selected: _onlyPending,
+                showCheckmark: false,
+                avatar: DdIcon(
+                  DdIcons.hourglass,
+                  size: DdSizesTokens.iconSm,
+                  color: _onlyPending ? context.dd.colors.primaryText : context.dd.colors.textTertiary,
+                ),
+                onSelected: (v) => setState(() => _onlyPending = v),
               ),
             ],
             summary: filtering && last.value?.hasMore == true ? l.platformSearchLoadedOnly('${loaded.length}') : null,

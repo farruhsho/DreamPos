@@ -365,7 +365,7 @@ void main() {
     expect(tester.widget<ButtonStyleButton>(next).enabled, isTrue);
     expect(find.ancestor(of: find.text('Создать новый магазин'), matching: find.byWidgetPredicate((w) => w is FilledButton)),
         findsOneWidget);
-    expect(find.byKey(const ValueKey('sync-sign-up-disable-hint')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sync-sign-up-disable-hint')), findsNothing, reason: 'the Firebase sign-up hint is for the platform owner, never shown in a shop');
     final st = await syncState(tester, db);
     expect(st[SyncKeys.email], _newEmail);
     expect(st.values.any((v) => v.contains(_newPassword)), isFalse);
@@ -405,8 +405,8 @@ void main() {
     server.signUpGate = null;
     await settle(tester);
     expect(find.text('Аккаунт создан: $_newEmail'), findsOneWidget);
-    expect(find.byKey(const ValueKey('sync-sign-up-disable-hint')), findsOneWidget);
-    expect(find.textContaining('Enable create (sign-up)'), findsOneWidget);
+    expect(find.byKey(const ValueKey('sync-sign-up-disable-hint')), findsNothing, reason: 'the Firebase sign-up hint is for the platform owner, never shown in a shop');
+    expect(find.textContaining('Enable create (sign-up)'), findsNothing, reason: 'the Firebase sign-up hint is for the platform owner, never shown in a shop');
     expect(tester.widget<IconButton>(close).onPressed, isNotNull);
     await dispose(tester, f.db, c);
   });

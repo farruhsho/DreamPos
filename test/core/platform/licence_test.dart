@@ -1,0 +1,191 @@
+// The platform owner's control of stores (owner decisions of 2026-12-04),
+// prod builds only: a store sells only connected to DreamPOS, confirmed by
+// the platform owner (a subscription document), checked within three days
+// and with its clock not set back; a block stops selling at once; an ended
+// term after its grace days. Dev / test builds keep the old rules. Also the
+// cache with the store's block, the data-layer gate and the console's
+// confirmation.
+import 'package:dreampos/core/platform/subscription.dart';
+import 'package:dreampos/features/platform/platform_approve.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final _now = DateTime.utc(2026, 12, 5, 12);
+
+CachedSubscription _cache({
+  String storeId = 'st',
+  StoreSubscription? sub = const StoreSubscription(tariff: Tariff.business),
+  Duration age = const Duration(minutes: 10),
+  bool blocked = false,
+  String? reason,
+}) =>
+    CachedSubscription(
+      storeId: storeId,
+      subscription: sub,
+      fetchedAt: _now.subtract(age),
+      blocked: blocked,
+      blockedReason: reason,
+    );
+
+SubscriptionState _of(CachedSubscription? cache,
+        {String? storeId = 'st', bool connected = true, DateTime? clock, DateTime? timeMark, bool enforced = true}) =>
+    SubscriptionState.of(cache,
+        storeId: storeId, now: _now, enforced: enforced, connected: connected, clock: clock ?? _now, timeMark: timeMark);
+
+void main() {
+  group('dev and test builds: unchanged', () {
+    test('no store, no cache, a store without a document: «Пилот», everything allowed', () {
+      for (final s in [
+        SubscriptionState.of(null, storeId: null, now: _now),
+        _of(null, enforced: false),
+        _of(_cache(sub: null), enforced: false),
+        _of(_cache(blocked: true), enforced: false),
+      ]) {
+        expect(s.licence, isNull);
+        expect(s.sellingAllowed, isTrue);
+        expect(s.readOnly, isFalse);
+      }
+    });
+  });
+
+  group('prod builds', () {
+    test('a store never connected to DreamPOS does not sell', () {
+      final s = SubscriptionState.notConnected;
+      expect(s.licence, LicenceIssue.notConnected);
+      expect(s.sellingAllowed, isFalse);
+      expect(s.readOnly, isTrue);
+      expect(_of(null, storeId: null).licence, LicenceIssue.notConnected);
+    });
+
+    test('disconnected («Отключить»): the cached confirmation does not keep it selling', () {
+      final s = _of(_cache(), connected: false);
+      expect(s.licence, LicenceIssue.notConnected);
+      expect(s.sellingAllowed, isFalse);
+    });
+
+    test('connected but not checked yet (no cache, or the cache of another store)', () {
+      expect(_of(null).licence, LicenceIssue.unchecked);
+      expect(_of(_cache(storeId: 'other')).licence, LicenceIssue.unchecked);
+      expect(_of(null).sellingAllowed, isFalse);
+    });
+
+    test('checked, no subscription document: waiting for the platform owner', () {
+      final s = _of(_cache(sub: null));
+      expect(s.licence, LicenceIssue.pending);
+      expect(s.sellingAllowed, isFalse);
+      expect(s.readOnly, isTrue);
+    });
+
+    test('blocked: stops at once, with its reason, also disconnected or with a paid term', () {
+      final paid = StoreSubscription(tariff: Tariff.business, paidUntil: _now.add(const Duration(days: 300)));
+      for (final s in [
+        _of(_cache(sub: paid, blocked: true, reason: 'Не оплачено')),
+        _of(_cache(sub: paid, blocked: true, reason: 'Не оплачено'), connected: false),
+      ]) {
+        expect(s.licence, LicenceIssue.blocked);
+        expect(s.status, SubStatus.blocked);
+        expect(s.blockedReason, 'Не оплачено');
+        expect(s.sellingAllowed, isFalse);
+      }
+    });
+
+    test('three days without a check: stops; from two days a warning with the days left', () {
+      final sub = StoreSubscription(tariff: Tariff.business, paidUntil: _now.add(const Duration(days: 30)));
+      expect(_of(_cache(sub: sub, age: const Duration(days: 2))).offlineDaysLeft, isNull, reason: 'not yet');
+      final warn = _of(_cache(sub: sub, age: const Duration(days: 2, hours: 1)));
+      expect(warn.licence, isNull);
+      expect(warn.sellingAllowed, isTrue);
+      expect(warn.offlineDaysLeft, 1);
+      final last = _of(_cache(sub: sub, age: const Duration(days: 3)));
+      expect(last.licence, isNull, reason: 'exactly three days still sells');
+      final off = _of(_cache(sub: sub, age: const Duration(days: 3, minutes: 1)));
+      expect(off.licence, LicenceIssue.offline);
+      expect(off.sellingAllowed, isFalse);
+      expect(off.offlineDaysLeft, isNull, reason: 'stopped: no countdown');
+      expect(off.staleDays, isNull, reason: 'prod builds use the offline limit, not the 7-day reminder');
+    });
+
+    test('the clock set back more than an hour below the time mark: stops until an online check', () {
+      final mark = _now;
+      expect(_of(_cache(), clock: mark.subtract(const Duration(minutes: 59)), timeMark: mark).licence, isNull);
+      final back = _of(_cache(), clock: mark.subtract(const Duration(hours: 2)), timeMark: mark);
+      expect(back.licence, LicenceIssue.clockBack);
+      expect(back.sellingAllowed, isFalse);
+    });
+
+    test('confirmed: a trial or a paid term sells; after the grace days of an ended term it stops', () {
+      final trial = StoreSubscription(tariff: Tariff.business, trialUntil: _now.add(const Duration(days: 5)), sellWhenExpired: false);
+      expect(_of(_cache(sub: trial)).sellingAllowed, isTrue);
+      final grace = StoreSubscription(
+          tariff: Tariff.business, paidUntil: _now.subtract(const Duration(days: 2)), graceDays: 3, sellWhenExpired: false);
+      final g = _of(_cache(sub: grace));
+      expect(g.status, SubStatus.grace);
+      expect(g.sellingAllowed, isTrue, reason: 'a banner during the grace days');
+      final ended = grace.copyWith(paidUntil: _now.subtract(const Duration(days: 4)));
+      final e = _of(_cache(sub: ended));
+      expect(e.licence, isNull);
+      expect(e.status, SubStatus.expired);
+      expect(e.sellingAllowed, isFalse);
+      expect(e.readOnly, isTrue);
+      final allowed = ended.copyWith(sellWhenExpired: true);
+      expect(_of(_cache(sub: allowed)).sellingAllowed, isTrue, reason: 'the owner may let one store sell after the end');
+      expect(_of(_cache(sub: StoreSubscription.pilot)).sellingAllowed, isTrue, reason: 'the confirmed free pilot');
+    });
+  });
+
+  test('the cache keeps the block and its reason; an old cache reads as not blocked', () {
+    final c = _cache(blocked: true, reason: 'Долг за ноябрь');
+    final d = CachedSubscription.decode(c.encode())!;
+    expect(d.blocked, isTrue);
+    expect(d.blockedReason, 'Долг за ноябрь');
+    expect(d.storeId, 'st');
+    final old = CachedSubscription.decode('{"v":1,"storeId":"st","doc":null,"fetchedAt":"${_now.toIso8601String()}"}')!;
+    expect(old.blocked, isFalse);
+    expect(old.subscription, isNull);
+  });
+
+  group('the data-layer gate', () {
+    SubscriptionGate gate(CachedSubscription? cache, {bool connected = true}) => SubscriptionGate(cache,
+        storeId: cache?.storeId, clock: () => _now, enforced: true, connected: connected);
+
+    test('a prod build refuses selling and new documents without a confirmed, checked store', () {
+      for (final g in [gate(null), gate(_cache(sub: null)), gate(_cache(blocked: true)), gate(_cache(), connected: false)]) {
+        expect(g.refusal('pos.sell'), SubscriptionGate.codeSelling);
+        expect(g.refusal('pos.sell.debt'), SubscriptionGate.codeSelling);
+        expect(g.refusal('stock.receive'), SubscriptionGate.codeReadOnly);
+        expect(g.refusal('pos.return'), isNull, reason: 'returns stay');
+        expect(g.refusal('shift.close'), isNull, reason: 'closing the shift stays');
+        expect(g.refusal('pos.sell', openReceiptMaySell: true), isNull, reason: 'never over an open receipt');
+      }
+      final ok = gate(_cache(sub: StoreSubscription(tariff: Tariff.business, paidUntil: _now.add(const Duration(days: 9)))));
+      expect(ok.refusal('pos.sell'), isNull);
+      expect(ok.refusal('stock.receive'), isNull);
+    });
+
+    test('a clock set back while the app runs stops selling', () {
+      var t = _now;
+      final g = SubscriptionGate(_cache(), storeId: 'st', clock: () => t, enforced: true);
+      expect(g.refusal('pos.sell'), isNull);
+      t = _now.subtract(const Duration(days: 2));
+      expect(g.state.licence, LicenceIssue.clockBack);
+      expect(g.refusal('pos.sell'), SubscriptionGate.codeSelling);
+    });
+  });
+
+  group('the console confirms a store', () {
+    final now = DateTime.utc(2026, 1, 31, 9);
+
+    test('a trial of the days the owner chose, a paid term, or the free pilot; selling stops after the end', () {
+      final trial = const PlatformApproval(term: PlatformApprovalTerm.trial, tariff: Tariff.start, amount: 30).subscription(now);
+      expect(trial.tariff, Tariff.start);
+      expect(trial.trialUntil, now.add(const Duration(days: 30)));
+      expect(trial.paidUntil, isNull);
+      expect(trial.sellWhenExpired, isFalse);
+      final paid = const PlatformApproval(term: PlatformApprovalTerm.paid, tariff: Tariff.business, amount: 1).subscription(now);
+      expect(paid.paidUntil, DateTime.utc(2026, 2, 28, 9), reason: 'calendar months');
+      expect(paid.sellWhenExpired, isFalse);
+      final pilot = const PlatformApproval(term: PlatformApprovalTerm.pilot, tariff: Tariff.business, amount: 0).subscription(now);
+      expect(pilot.tariff, Tariff.pilot);
+      expect(pilot.statusAt(now), SubStatus.pilot);
+    });
+  });
+}

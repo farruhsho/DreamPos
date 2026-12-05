@@ -57,13 +57,24 @@ class SyncSession {
 
 /// A store as returned by `store_info` / the store list.
 class StoreInfo {
-  const StoreInfo({required this.id, required this.name, required this.environment, this.hasData = false});
+  const StoreInfo({
+    required this.id,
+    required this.name,
+    required this.environment,
+    this.hasData = false,
+    this.blocked = false,
+    this.blockedReason,
+  });
   final String id;
   final String name;
   final StoreEnvironment environment;
 
   /// True when the store already has changes on the server.
   final bool hasData;
+
+  /// The platform owner blocked the store (D-027), with the reason.
+  final bool blocked;
+  final String? blockedReason;
 
   @override
   String toString() => 'StoreInfo($id, $name, ${environment.wire}, hasData=$hasData)';

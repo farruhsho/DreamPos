@@ -67,7 +67,7 @@
   "platformReasonValue": "Причина: {reason}",
   "platformBlockedAt": "Когда: {date}",
   "platformBlockStoreTitle": "Заблокировать магазин?",
-  "platformBlockStoreMessage": "Кассы магазина «{name}» перестанут синхронизироваться и не смогут подключаться к облаку. Работа на кассах продолжится без облака. Данные не удаляются.",
+  "platformBlockStoreMessage": "Кассы магазина «{name}» перестанут продавать в течение нескольких минут (без интернета — при следующем подключении) и не смогут синхронизироваться. Данные не удаляются.",
   "platformUnblockStoreTitle": "Разблокировать магазин?",
   "platformUnblockStoreMessage": "Кассы магазина «{name}» снова смогут синхронизироваться.",
   "platformStoreBlockedToast": "Магазин «{name}» заблокирован",
@@ -245,5 +245,17 @@
   "platformSubOnlyExpiring": "Истекают / просрочены",
   "platformSubInvalidNumber": "Введите целое число от {min} до {max}",
   "platformSubOn": "Вкл.",
-  "platformSubOff": "Выкл."
+  "platformSubOff": "Выкл.",
+  "platformSubPending": "Ожидает подтверждения",
+  "platformApprove": "Подтвердить магазин",
+  "platformApproveTitle": "Подтвердить магазин «{store}»",
+  "platformApproveHint": "Пока магазин не подтверждён, его кассы не продают.",
+  "platformApproveTariff": "Тариф",
+  "platformApproveTrial": "Пробный период",
+  "platformApprovePaid": "Оплаченный срок",
+  "platformApprovePilot": "Пилот — бесплатно, без срока",
+  "platformApproveDays": "Дней",
+  "platformApproveLog": "Магазин подтверждён: {summary}",
+  "platformApproveSaved": "Магазин подтверждён: кассы начнут продавать в течение нескольких минут",
+  "platformSubOnlyPending": "Ожидают подтверждения"
 }

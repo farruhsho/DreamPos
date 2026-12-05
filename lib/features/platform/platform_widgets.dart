@@ -1027,7 +1027,12 @@ class PlatformToolbar extends StatelessWidget {
     return Row(
       children: [
         SizedBox(width: 320, child: search),
-        for (final a in actions) ...[const SizedBox(width: DdSpace.s8), a],
+        if (actions.isNotEmpty) ...[
+          const SizedBox(width: DdSpace.s8),
+          // The filters wrap onto a second line when they do not fit (the
+          // stores tab has three).
+          Flexible(flex: 4, child: Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: actions)),
+        ],
         const SizedBox(width: DdSpace.s12),
         Expanded(
           child: summaryText == null

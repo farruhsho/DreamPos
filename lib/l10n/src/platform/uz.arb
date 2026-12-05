@@ -67,7 +67,7 @@
   "platformReasonValue": "Sabab: {reason}",
   "platformBlockedAt": "Qachon: {date}",
   "platformBlockStoreTitle": "Doʻkon bloklansinmi?",
-  "platformBlockStoreMessage": "“{name}” doʻkoni kassalari sinxronlanishni toʻxtatadi va bulutga ulana olmaydi. Kassalardagi ish bulutsiz davom etadi. Maʼlumotlar oʻchirilmaydi.",
+  "platformBlockStoreMessage": "«{name}» doʻkonining kassalari bir necha daqiqada savdoni toʻxtatadi (internetsiz — keyingi ulanishda) va sinxronlana olmaydi. Maʼlumotlar oʻchirilmaydi.",
   "platformUnblockStoreTitle": "Doʻkon blokdan chiqarilsinmi?",
   "platformUnblockStoreMessage": "“{name}” doʻkoni kassalari yana sinxronlana oladi.",
   "platformStoreBlockedToast": "“{name}” doʻkoni bloklandi",
@@ -239,5 +239,17 @@
   "platformSubOnlyExpiring": "Tugayotgan / muddati oʻtgan",
   "platformSubInvalidNumber": "{min} dan {max} gacha butun son kiriting",
   "platformSubOn": "Yoq.",
-  "platformSubOff": "Oʻch."
+  "platformSubOff": "Oʻch.",
+  "platformSubPending": "Tasdiqlashni kutmoqda",
+  "platformApprove": "Doʻkonni tasdiqlash",
+  "platformApproveTitle": "«{store}» doʻkonini tasdiqlash",
+  "platformApproveHint": "Doʻkon tasdiqlanmaguncha uning kassalari savdo qilmaydi.",
+  "platformApproveTariff": "Tarif",
+  "platformApproveTrial": "Sinov muddati",
+  "platformApprovePaid": "Toʻlangan muddat",
+  "platformApprovePilot": "Pilot — bepul, muddatsiz",
+  "platformApproveDays": "Kun",
+  "platformApproveLog": "Doʻkon tasdiqlandi: {summary}",
+  "platformApproveSaved": "Doʻkon tasdiqlandi: kassalar bir necha daqiqada savdoni boshlaydi",
+  "platformSubOnlyPending": "Tasdiqlashni kutmoqda"
 }

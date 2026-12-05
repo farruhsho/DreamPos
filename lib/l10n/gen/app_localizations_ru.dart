@@ -5631,7 +5631,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String platformBlockStoreMessage(String name) {
-    return 'Кассы магазина «$name» перестанут синхронизироваться и не смогут подключаться к облаку. Работа на кассах продолжится без облака. Данные не удаляются.';
+    return 'Кассы магазина «$name» перестанут продавать в течение нескольких минут (без интернета — при следующем подключении) и не смогут синхронизироваться. Данные не удаляются.';
   }
 
   @override
@@ -6258,6 +6258,48 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get platformSubOff => 'Выкл.';
+
+  @override
+  String get platformSubPending => 'Ожидает подтверждения';
+
+  @override
+  String get platformApprove => 'Подтвердить магазин';
+
+  @override
+  String platformApproveTitle(String store) {
+    return 'Подтвердить магазин «$store»';
+  }
+
+  @override
+  String get platformApproveHint =>
+      'Пока магазин не подтверждён, его кассы не продают.';
+
+  @override
+  String get platformApproveTariff => 'Тариф';
+
+  @override
+  String get platformApproveTrial => 'Пробный период';
+
+  @override
+  String get platformApprovePaid => 'Оплаченный срок';
+
+  @override
+  String get platformApprovePilot => 'Пилот — бесплатно, без срока';
+
+  @override
+  String get platformApproveDays => 'Дней';
+
+  @override
+  String platformApproveLog(String summary) {
+    return 'Магазин подтверждён: $summary';
+  }
+
+  @override
+  String get platformApproveSaved =>
+      'Магазин подтверждён: кассы начнут продавать в течение нескольких минут';
+
+  @override
+  String get platformSubOnlyPending => 'Ожидают подтверждения';
 
   @override
   String posNotFound(String code) {
@@ -13980,6 +14022,108 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get subscriptionLimitedNote =>
       'Новые записи недоступны; всё, что создано раньше, можно открыть и довести до конца (например, принять оплату долга).';
+
+  @override
+  String get subscriptionLicenceTitleNotConnected =>
+      'Подключите магазин к DreamPOS';
+
+  @override
+  String get subscriptionLicenceMsgNotConnected =>
+      'Магазин работает только подключённым к DreamPOS и подтверждённым владельцем платформы. Войдите в аккаунт и нажмите «Создать магазин в облаке» (или подключитесь к своему магазину).';
+
+  @override
+  String get subscriptionLicenceMsgNotConnectedCashier =>
+      'Магазин не подключён к DreamPOS. Обратитесь к владельцу магазина.';
+
+  @override
+  String get subscriptionLicenceTitleUnchecked => 'Проверка магазина';
+
+  @override
+  String get subscriptionLicenceMsgUnchecked =>
+      'Касса ещё не проверила магазин в DreamPOS. Подключите интернет и нажмите «Проверить сейчас».';
+
+  @override
+  String get subscriptionLicenceTitlePending => 'Магазин ожидает подтверждения';
+
+  @override
+  String subscriptionLicenceMsgPending(String store, String email) {
+    return 'Владелец DreamPOS должен подтвердить магазин «$store». Сообщите ему e‑mail аккаунта: $email. После подтверждения продажи откроются сами.';
+  }
+
+  @override
+  String get subscriptionLicenceTitleBlocked => 'Магазин заблокирован';
+
+  @override
+  String subscriptionLicenceMsgBlocked(String reason) {
+    return 'Владелец DreamPOS заблокировал магазин. Причина: $reason';
+  }
+
+  @override
+  String get subscriptionLicenceMsgBlockedNoReason =>
+      'Владелец DreamPOS заблокировал магазин.';
+
+  @override
+  String get subscriptionLicenceTitleOffline => 'Нет связи с DreamPOS';
+
+  @override
+  String subscriptionLicenceMsgOffline(String days) {
+    return 'Касса не проверяла магазин в DreamPOS больше $days дн. Подключите интернет и нажмите «Проверить сейчас»: продажи откроются после проверки.';
+  }
+
+  @override
+  String get subscriptionLicenceTitleClockBack =>
+      'Неверное время на устройстве';
+
+  @override
+  String get subscriptionLicenceMsgClockBack =>
+      'Часы устройства переведены назад. Исправьте дату и время, подключите интернет и нажмите «Проверить сейчас».';
+
+  @override
+  String get subscriptionLicenceCheckNow => 'Проверить сейчас';
+
+  @override
+  String get subscriptionLicenceConnect => 'Подключить магазин';
+
+  @override
+  String get subscriptionLicenceStillAllowed =>
+      'Данные, отчёты, возвраты и закрытие смены доступны.';
+
+  @override
+  String subscriptionLicenceOfflineWarning(String left) {
+    return 'Нет связи с DreamPOS больше 2 дней: подключите интернет, иначе через $left дн. продажи остановятся.';
+  }
+
+  @override
+  String subscriptionLicenceStripStopped(String reason) {
+    return 'Продажи остановлены: $reason.';
+  }
+
+  @override
+  String get subscriptionLicenceShortNotConnected =>
+      'магазин не подключён к DreamPOS';
+
+  @override
+  String get subscriptionLicenceShortUnchecked =>
+      'магазин ещё не проверен в DreamPOS';
+
+  @override
+  String get subscriptionLicenceShortPending =>
+      'магазин ожидает подтверждения владельцем DreamPOS';
+
+  @override
+  String get subscriptionLicenceShortBlocked =>
+      'магазин заблокирован владельцем DreamPOS';
+
+  @override
+  String get subscriptionLicenceShortOffline =>
+      'нет связи с DreamPOS больше 3 дней';
+
+  @override
+  String get subscriptionLicenceShortClockBack =>
+      'время на устройстве переведено назад';
+
+  @override
+  String get subscriptionLicenceChecked => 'Магазин проверен';
 
   @override
   String get syncErrNetwork =>

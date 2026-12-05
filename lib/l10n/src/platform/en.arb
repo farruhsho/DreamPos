@@ -67,7 +67,7 @@
   "platformReasonValue": "Reason: {reason}",
   "platformBlockedAt": "When: {date}",
   "platformBlockStoreTitle": "Block the store?",
-  "platformBlockStoreMessage": "The registers of “{name}” stop syncing and cannot connect to the cloud. They keep working without the cloud. No data is deleted.",
+  "platformBlockStoreMessage": "The tills of «{name}» stop selling within a few minutes (without internet, at their next connection) and cannot sync. No data is deleted.",
   "platformUnblockStoreTitle": "Unblock the store?",
   "platformUnblockStoreMessage": "The registers of “{name}” can sync again.",
   "platformStoreBlockedToast": "Store “{name}” blocked",
@@ -239,5 +239,17 @@
   "platformSubOnlyExpiring": "Ending / overdue",
   "platformSubInvalidNumber": "Enter a whole number from {min} to {max}",
   "platformSubOn": "On",
-  "platformSubOff": "Off"
+  "platformSubOff": "Off",
+  "platformSubPending": "Waiting for confirmation",
+  "platformApprove": "Confirm the store",
+  "platformApproveTitle": "Confirm the store «{store}»",
+  "platformApproveHint": "Until the store is confirmed, its tills do not sell.",
+  "platformApproveTariff": "Tariff",
+  "platformApproveTrial": "Trial period",
+  "platformApprovePaid": "Paid term",
+  "platformApprovePilot": "Pilot — free, no term",
+  "platformApproveDays": "Days",
+  "platformApproveLog": "Store confirmed: {summary}",
+  "platformApproveSaved": "Store confirmed: its tills start selling within a few minutes",
+  "platformSubOnlyPending": "Waiting for confirmation"
 }

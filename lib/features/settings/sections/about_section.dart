@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/subscription_ui.dart' show licenceShortReason;
 import '../../../app/update_ui.dart' show explainInstallPermission, launchUpdate, prepareUpdate, updateErrorText;
 import '../../../core/app_version.g.dart';
 import '../../../core/design/design.dart';
@@ -508,6 +509,8 @@ class _CrashLogGroup extends ConsumerWidget {
   }
 }
 
+String _capitalized(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
 /// «Лицензия»: tariff and status of the store's subscription as the shop app
 /// enforces it ([subscriptionProvider]), the end date and the contact for
 /// payments. The pilot store (no subscription document) shows «Пилот».
@@ -539,10 +542,15 @@ class _SubscriptionGroup extends ConsumerWidget {
             SettingRow(
               title: l.subscriptionSettingsRow,
               control: DdStatusPill(
-                label: sub.status == SubStatus.pilot
-                    ? tariffLabel(l, sub.tariff)
-                    : l.subscriptionSettingsValue(tariffLabel(l, sub.tariff), subStatusLabel(l, sub.status)),
-                tone: toneOf(sub.status),
+                key: const ValueKey('about-subscription-pill'),
+                // Prod builds: why the store does not sell (the platform
+                // owner's control) before the tariff.
+                label: sub.licence != null
+                    ? _capitalized(licenceShortReason(l, sub.licence!))
+                    : sub.status == SubStatus.pilot
+                        ? tariffLabel(l, sub.tariff)
+                        : l.subscriptionSettingsValue(tariffLabel(l, sub.tariff), subStatusLabel(l, sub.status)),
+                tone: sub.licence != null ? DdTone.danger : toneOf(sub.status),
               ),
             ),
             if (showTerm || sub.status != SubStatus.pilot) ...[

@@ -1042,35 +1042,61 @@ class SyncService {
         return info;
       });
 
-  /// R3: how often the store's subscription is read (after a sync).
-  static const subscriptionEvery = Duration(hours: 6);
+  /// R3: how often the store's state (subscription document and block) is
+  /// read, before a sync, while the store is confirmed and not blocked.
+  /// Prod builds stop selling three days after the last successful read
+  /// (`SubscriptionState.offlineLimit`), so it is read every hour.
+  static const subscriptionEvery = Duration(hours: 1);
 
-  /// R3: how long a failed subscription read waits before it is tried again.
-  static const subscriptionRetry = Duration(hours: 1);
+  /// R3: the same while the platform owner has not confirmed the store yet,
+  /// or blocked it: a confirmation or an unblock reaches the till within
+  /// minutes.
+  static const subscriptionEveryWaiting = Duration(minutes: 2);
 
-  /// R3: reads the store's subscription after a successful sync, at most
-  /// every [subscriptionEvery] (or at once after [syncNow] with
-  /// `checkSubscription`), and caches it in `sync_state`. A failure is never
-  /// a sync error: the cache stays (rules older than R3 refuse the read; a
-  /// store never read counts as «Пилот»).
+  /// R3: how long a failed read waits before it is tried again.
+  static const subscriptionRetry = Duration(minutes: 5);
+
+  /// R3: reads the store's subscription and its block, before the pull (a
+  /// blocked store's pull is refused, and it must still learn about the
+  /// block and its end), at most every [subscriptionEvery] /
+  /// [subscriptionEveryWaiting] (or at once after [syncNow] with
+  /// `checkSubscription`), and caches them in `sync_state` with the server
+  /// time of the read. A failure is never a sync error: the cache stays
+  /// (rules older than R3 refuse the read; a store never read counts as
+  /// «Пилот», in a prod build as not checked).
   Future<void> _refreshSubscription(SyncTransport t, String storeId, {bool force = false}) async {
     if (t is! SubscriptionReader) return;
     final forced = force || _subscriptionForced;
     _subscriptionForced = false;
     final now = DateTime.now();
+    final skewMs = int.tryParse(await _get(SyncKeys.clockSkewMs) ?? '') ?? 0;
+    final serverNow = now.toUtc().add(Duration(milliseconds: skewMs));
     if (!forced) {
       final cache = CachedSubscription.decode(await _get(SyncKeys.subscription));
-      if (cache != null && cache.storeId == storeId && now.difference(cache.fetchedAt.toLocal()) < subscriptionEvery) {
-        return;
+      if (cache != null && cache.storeId == storeId) {
+        final every = cache.subscription == null || cache.blocked ? subscriptionEveryWaiting : subscriptionEvery;
+        final age = serverNow.difference(cache.fetchedAt);
+        if (!age.isNegative && age < every) return;
       }
       final failed = int.tryParse(await _get(SyncKeys.subscriptionFailedAt) ?? '');
       if (failed != null && now.difference(DateTime.fromMillisecondsSinceEpoch(failed)) < subscriptionRetry) return;
     }
     try {
+      final info = await t.storeInfo(storeId);
       final f = await (t as SubscriptionReader).readSubscription(storeId);
       final sub = f == null ? null : StoreSubscription.fromFields(f);
+      // The server's time of this read (the offline limit counts from it).
+      final k = t is ClockSkewSource ? (t as ClockSkewSource).clockSkew : null;
+      final at = k == null ? serverNow : DateTime.now().toUtc().add(k.skew);
       await _set(
-          SyncKeys.subscription, CachedSubscription(storeId: storeId, subscription: sub, fetchedAt: now).encode());
+          SyncKeys.subscription,
+          CachedSubscription(
+            storeId: storeId,
+            subscription: sub,
+            fetchedAt: at,
+            blocked: info.blocked,
+            blockedReason: info.blockedReason,
+          ).encode());
       await _del(SyncKeys.subscriptionFailedAt);
     } catch (e) {
       debugPrint('Subscription not read: $e');
@@ -1265,12 +1291,14 @@ class SyncService {
       // new — device id. A reidentification owed by an earlier failed sync
       // is done before anything else.
       await _reidentifyIfPending(t, storeId, report);
+      // R3: the store's state first, so a blocked store (whose pull the
+      // rules refuse) still learns about its block and its end.
+      await _refreshSubscription(t, storeId);
       await _pull(t, storeId, await deviceId(), report);
       await _retireJoinLocalUsers(report);
       await _reidentifyIfPending(t, storeId, report);
       report.pushed = await _push(t, storeId, await deviceId());
       await _propagateStoreName(t, storeId);
-      await _refreshSubscription(t, storeId);
       await _persistSession();
       await _noteClockSkew();
       await cleanupOutbox();

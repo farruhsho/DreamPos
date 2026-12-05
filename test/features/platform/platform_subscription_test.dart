@@ -1,7 +1,9 @@
 // «Подписка» in the platform console (platform-plus R3) against the
 // in-memory Firestore emulator that mirrors firebase/firestore.rules: the
 // store list shows tariff + status + days left (a store without a document
-// is «Пилот»), «Истекают / просрочены» filters; the store page changes the
+// is «Ожидает подтверждения»: its tills do not sell until the platform owner
+// confirms it), «Истекают / просрочены» and «Ожидают подтверждения»
+// filter; the store page confirms the store («Пилот»), then changes the
 // tariff, extends, records a payment (by hand), switches a feature for this
 // store only and back to the tariff, sets a limit and whether the till sells
 // after expiry; every change lands in the history. Desktop and phone width.
@@ -86,7 +88,7 @@ void main() {
     'desktop': const Size(1400, 1000),
     'phone': const Size(375, 812),
   }.entries) {
-    testWidgets('$name: list chips, «Пилот» → tariff, extend, payment, feature, limit, selling, history',
+    testWidgets('$name: list chips, confirm → tariff, extend, payment, feature, limit, selling, history',
         (tester) async {
       final w = (await tester.runAsync(seedPlatform))!;
       final id = w.marketId!;
@@ -105,8 +107,13 @@ void main() {
 
       await app.tapKey('platform-tab-stores');
       expect(find.byKey(ValueKey('platform-store-sub-$id')), findsOneWidget);
-      expect(find.descendant(of: find.byKey(ValueKey('platform-store-sub-$id')), matching: find.text('Пилот')),
+      expect(
+          find.descendant(of: find.byKey(ValueKey('platform-store-sub-$id')), matching: find.text('Ожидает подтверждения')),
           findsOneWidget);
+      await app.tapKey('platform-stores-only-pending');
+      expect(find.byKey(ValueKey('platform-store-$id')), findsOneWidget);
+      expect(find.byKey(ValueKey('platform-store-${w.testStoreId}')), findsNothing, reason: 'it has a subscription');
+      await app.tapKey('platform-stores-only-pending');
       expect(
           find.descendant(
               of: find.byKey(ValueKey('platform-store-sub-${w.testStoreId}')),
@@ -119,14 +126,23 @@ void main() {
 
       await app.tapKey('platform-store-$id', 14);
       expect(find.byKey(const ValueKey('platform-subscription')), findsOneWidget);
-      expect(find.byKey(const ValueKey('platform-sub-none')), findsOneWidget);
+      expect(find.byKey(const ValueKey('platform-sub-pending')), findsOneWidget);
+      expect(find.byKey(const ValueKey('platform-sub-tariff')), findsNothing, reason: 'confirm first');
+
+      // Confirm the store: the free pilot (the first document, rev 1).
+      await app.tapKey('platform-sub-approve');
+      await app.tapKey('platform-approve-term-pilot');
+      await app.tapKey('platform-approve-ok', 14);
+      expect(w.emu.fields(sub)['tariff'], 'pilot');
+      expect(w.emu.fields(sub)['sellWhenExpired'], false);
+      expect(w.emu.fields(sub)['rev'], 1);
+      expect(find.byKey(const ValueKey('platform-sub-pending')), findsNothing);
 
       // Tariff.
       await app.tapKey('platform-sub-tariff');
       await app.tapKey('platform-sub-tariff-start', 14);
       expect(w.emu.fields(sub)['tariff'], 'start');
-      expect(w.emu.fields(sub)['rev'], 1);
-      expect(find.byKey(const ValueKey('platform-sub-none')), findsNothing);
+      expect(w.emu.fields(sub)['rev'], 2);
 
       // Extend by 2 months.
       await app.tapKey('platform-sub-extend');
@@ -136,7 +152,7 @@ void main() {
       // A bad number writes nothing.
       await app.tapKey('platform-sub-extend');
       await app.text('99');
-      expect(w.emu.fields(sub)['rev'], 2);
+      expect(w.emu.fields(sub)['rev'], 3);
 
       // Record a payment with one more month.
       await app.tapKey('platform-sub-payment');
@@ -165,9 +181,10 @@ void main() {
       await app.text('5');
       expect(w.emu.fields(sub)['limits'], {'staff': 5});
 
-      // Selling after expiry: off.
+      // Selling after expiry: off since the confirmation; the owner lets this
+      // one store sell after the end.
       await app.tapKey('platform-sub-selling', 14);
-      expect(w.emu.fields(sub)['sellWhenExpired'], isFalse);
+      expect(w.emu.fields(sub)['sellWhenExpired'], isTrue);
 
       // Contact for the shop's messages.
       await app.tapKey('platform-sub-contact-edit');

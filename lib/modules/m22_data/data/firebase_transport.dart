@@ -97,6 +97,8 @@ class FirebaseTransport extends FirebaseRestClient implements SyncTransport, Sto
       name: f['name'] as String,
       environment: StoreEnvironment.parse(env is String ? env : null),
       hasData: f['hasData'] == true,
+      blocked: f['blocked'] == true,
+      blockedReason: f['blockedReason'] is String ? f['blockedReason'] as String : null,
     );
   }
 

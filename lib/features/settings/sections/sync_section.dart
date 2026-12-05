@@ -1049,15 +1049,6 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
             ),
           ],
         ),
-        if (_newAccount) ...[
-          const SizedBox(height: DdSpace.s12),
-          InfoBanner(
-            key: const ValueKey('sync-sign-up-disable-hint'),
-            lucide: DdIcons.lock,
-            tone: DdTone.warning,
-            text: l.syncSignUpDisableHint,
-          ),
-        ],
         const SizedBox(height: DdSpace.s20),
         Text(l.syncChooseAction, style: sectionStyle),
         const SizedBox(height: DdSpace.s8),

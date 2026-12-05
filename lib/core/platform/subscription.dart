@@ -18,6 +18,16 @@
 //  * Being offline never restricts anything by itself: the cached dates are
 //    used, and after [SubscriptionState.staleAfter] without a successful
 //    check the shop only sees a reminder to connect.
+//
+// The platform owner's control (owner decisions of 2026-12-04, prod builds
+// only — `AppEnv.licenceEnforced`; dev and test builds keep the rules
+// above): a store sells only when it is connected to DreamPOS, the platform
+// owner confirmed it (wrote its subscription document) and a register
+// checked it within [SubscriptionState.offlineLimit]. Otherwise
+// ([LicenceIssue]) no new receipt is made and no new back-office document;
+// the data, reports, returns, closing the shift, backup and the cloud
+// settings stay. A block stops selling at once; an expired term after its
+// grace days. See docs/PLATFORM_OWNER.md «Контроль магазинов».
 import 'dart:convert';
 
 /// Tariffs. [wire] is the value in the cloud document.
@@ -349,22 +359,36 @@ class StoreSubscription {
 }
 
 /// The subscription as a register cached it (`sync_state.sub_json`): the
-/// store it belongs to, the document (null = no document = «Пилот») and
-/// when it was last read from the cloud.
+/// store it belongs to, the document (null = no document = «Пилот», in a
+/// prod build «ожидает подтверждения»), the store's block and when it was
+/// last read from the cloud (server time).
 class CachedSubscription {
-  const CachedSubscription({required this.storeId, required this.subscription, required this.fetchedAt});
+  const CachedSubscription({
+    required this.storeId,
+    required this.subscription,
+    required this.fetchedAt,
+    this.blocked = false,
+    this.blockedReason,
+  });
 
   final String storeId;
 
-  /// Null: the store has no subscription document («Пилот»).
+  /// Null: the store has no subscription document («Пилот»; in a prod build
+  /// the platform owner has not confirmed the store yet).
   final StoreSubscription? subscription;
   final DateTime fetchedAt;
 
+  /// The platform owner blocked the store (`stores/{id}.blocked`).
+  final bool blocked;
+  final String? blockedReason;
+
   String encode() => jsonEncode({
-        'v': 1,
+        'v': 2,
         'storeId': storeId,
         'doc': subscription?.toJson(),
         'fetchedAt': fetchedAt.toUtc().toIso8601String(),
+        if (blocked) 'blocked': true,
+        if (blocked && blockedReason != null) 'blockedReason': blockedReason,
       });
 
   /// Null for anything unreadable (then the store counts as «Пилот»).
@@ -380,6 +404,8 @@ class CachedSubscription {
         storeId: j['storeId'] as String,
         subscription: doc == null ? null : StoreSubscription.fromJson(doc),
         fetchedAt: at,
+        blocked: j['blocked'] == true,
+        blockedReason: j['blockedReason'] is String ? j['blockedReason'] as String : null,
       );
     } on Object {
       return null;
@@ -387,31 +413,139 @@ class CachedSubscription {
   }
 }
 
+/// Why a register of a prod build may not sell (the platform owner's
+/// control, 2026-12-04). Checked in this order.
+enum LicenceIssue {
+  /// The platform owner blocked the store: selling stops at once.
+  blocked,
+
+  /// The store is not connected to DreamPOS (a store set up on this device
+  /// only, or disconnected).
+  notConnected,
+
+  /// Connected, but this register has not read the store's state yet.
+  unchecked,
+
+  /// The device clock was set back (more than [SubscriptionState.clockBackTolerance]
+  /// before the time this database already reached): only an online check
+  /// sets it right.
+  clockBack,
+
+  /// No successful check for longer than [SubscriptionState.offlineLimit].
+  offline,
+
+  /// Connected and checked, but the platform owner has not confirmed the
+  /// store yet (no subscription document).
+  pending,
+}
+
 /// What the shop app enforces (`subscriptionProvider`).
 class SubscriptionState {
-  const SubscriptionState({required this.subscription, required this.status, this.daysLeft, this.fetchedAt, this.now});
+  const SubscriptionState({
+    required this.subscription,
+    required this.status,
+    this.daysLeft,
+    this.fetchedAt,
+    this.now,
+    this.licence,
+    this.blockedReason,
+    this.enforced = false,
+  });
 
   /// No subscription known: «Пилот», nothing restricted.
   static const none = SubscriptionState(subscription: StoreSubscription.pilot, status: SubStatus.pilot);
 
+  /// A prod-build register of a store that was never connected to DreamPOS.
+  static const notConnected = SubscriptionState(
+    subscription: StoreSubscription.pilot,
+    status: SubStatus.pilot,
+    licence: LicenceIssue.notConnected,
+    enforced: true,
+  );
+
   /// After this long without a successful check the shop is reminded to
-  /// connect (nothing is restricted because of it).
+  /// connect (nothing is restricted because of it; not in prod builds,
+  /// where [offlineLimit] applies).
   static const staleAfter = Duration(days: 7);
+
+  /// Prod builds: a register sells at most this long after its last
+  /// successful check of the store (the owner's decision: 3 days).
+  static const offlineLimit = Duration(days: 3);
+
+  /// Prod builds: from this long after the last check the shop is warned
+  /// that selling stops at [offlineLimit].
+  static const offlineWarnAfter = Duration(days: 2);
+
+  /// A device clock this far behind the time the database already reached
+  /// counts as set back ([LicenceIssue.clockBack]); smaller differences are
+  /// ordinary corrections.
+  static const clockBackTolerance = Duration(hours: 1);
 
   /// Warnings start this many days before the end.
   static const warnDays = 7;
 
-  /// The state of [cache] for [storeId] at [now] (server-corrected time).
-  /// A cache of another store, or none, is «Пилот».
-  factory SubscriptionState.of(CachedSubscription? cache, {required String? storeId, required DateTime now}) {
-    if (cache == null || storeId == null || cache.storeId != storeId) return none;
+  /// The state of [cache] for [storeId] at [now] (server-corrected time,
+  /// never below the database's time mark). A cache of another store, or
+  /// none, is «Пилот».
+  ///
+  /// [enforced] (prod builds) applies the platform owner's control
+  /// ([LicenceIssue]): [connected] says whether the store is connected now,
+  /// [clock] is the server-corrected device clock before the time mark was
+  /// applied (to see a clock set back) and [timeMark] the mark itself.
+  factory SubscriptionState.of(
+    CachedSubscription? cache, {
+    required String? storeId,
+    required DateTime now,
+    bool enforced = false,
+    bool connected = true,
+    DateTime? clock,
+    DateTime? timeMark,
+  }) {
+    final mine = cache != null && storeId != null && cache.storeId == storeId;
+    if (!enforced) {
+      if (!mine) return none;
+      return SubscriptionState._of(cache, now: now);
+    }
+    if (storeId == null) return notConnected;
+    final LicenceIssue? issue;
+    if (mine && cache.blocked) {
+      issue = LicenceIssue.blocked;
+    } else if (!connected) {
+      issue = LicenceIssue.notConnected;
+    } else if (!mine) {
+      issue = LicenceIssue.unchecked;
+    } else if (clock != null && timeMark != null && clock.isBefore(timeMark.subtract(clockBackTolerance))) {
+      issue = LicenceIssue.clockBack;
+    } else if (now.difference(cache.fetchedAt) > offlineLimit) {
+      issue = LicenceIssue.offline;
+    } else if (cache.subscription == null) {
+      issue = LicenceIssue.pending;
+    } else {
+      issue = null;
+    }
+    if (!mine) {
+      return SubscriptionState(
+        subscription: StoreSubscription.pilot,
+        status: SubStatus.pilot,
+        now: now,
+        licence: issue,
+        enforced: true,
+      );
+    }
+    return SubscriptionState._of(cache, now: now, licence: issue, enforced: true);
+  }
+
+  factory SubscriptionState._of(CachedSubscription cache, {required DateTime now, LicenceIssue? licence, bool enforced = false}) {
     final s = cache.subscription ?? StoreSubscription.pilot;
     return SubscriptionState(
       subscription: s,
-      status: s.statusAt(now),
+      status: licence == LicenceIssue.blocked ? SubStatus.blocked : s.statusAt(now),
       daysLeft: s.daysLeftAt(now),
       fetchedAt: cache.fetchedAt,
       now: now,
+      licence: licence,
+      blockedReason: cache.blocked ? cache.blockedReason : null,
+      enforced: enforced,
     );
   }
 
@@ -421,28 +555,52 @@ class SubscriptionState {
   final DateTime? fetchedAt;
   final DateTime? now;
 
+  /// Prod builds: why this register may not sell now (null: it may, as far
+  /// as the platform owner's control goes).
+  final LicenceIssue? licence;
+
+  /// The platform owner's reason of a block ([LicenceIssue.blocked]).
+  final String? blockedReason;
+
+  /// The platform owner's control applies (a prod build).
+  final bool enforced;
+
   Tariff get tariff => subscription.tariff;
 
   bool feature(String id) => subscription.feature(id);
   int? limit(String id) => subscription.limit(id);
 
   /// New back-office documents are refused.
-  bool get readOnly => status == SubStatus.expired;
+  bool get readOnly => licence != null || status == SubStatus.expired;
 
-  /// Selling is allowed (always, except expired with selling switched off).
-  bool get sellingAllowed => status != SubStatus.expired || subscription.sellWhenExpired;
+  /// Selling is allowed: never with a [licence] issue; otherwise always,
+  /// except expired with selling switched off.
+  bool get sellingAllowed => licence == null && (status != SubStatus.expired || subscription.sellWhenExpired);
 
   /// «Подписка заканчивается через N дн.» (paid or trial term).
   bool get endingSoon =>
       (status == SubStatus.active || status == SubStatus.trial) && daysLeft != null && daysLeft! <= warnDays;
 
   /// Days since the last successful check, when it is older than
-  /// [staleAfter]; else null.
+  /// [staleAfter]; else null. Prod builds use [offlineDaysLeft] instead.
   int? get staleDays {
+    if (enforced) return null;
     final f = fetchedAt, n = now;
     if (f == null || n == null) return null;
     final d = n.difference(f);
     return d > staleAfter ? d.inDays : null;
+  }
+
+  /// Prod builds: whole days (rounded up) until selling stops for want of a
+  /// check, once [offlineWarnAfter] passed without one; else null.
+  int? get offlineDaysLeft {
+    if (!enforced || licence != null) return null;
+    final f = fetchedAt, n = now;
+    if (f == null || n == null) return null;
+    final since = n.difference(f);
+    if (since <= offlineWarnAfter) return null;
+    final left = offlineLimit - since;
+    return left.isNegative ? 0 : (left.inMilliseconds / Duration.millisecondsPerDay).ceil();
   }
 
   /// [feature] is in the store's tariff but the platform owner switched it
@@ -464,12 +622,22 @@ class SubscriptionState {
 /// the cached subscription; never in tests unless they install one).
 final class SubscriptionGate {
   SubscriptionGate(this.cache,
-      {required this.storeId, Duration clockOffset = Duration.zero, DateTime Function()? clock, this.timeFloor})
+      {required this.storeId,
+      Duration clockOffset = Duration.zero,
+      DateTime Function()? clock,
+      this.timeFloor,
+      this.enforced = false,
+      this.connected = true})
       : _offset = clockOffset,
         _clock = clock ?? DateTime.now;
 
   final CachedSubscription? cache;
   final String? storeId;
+
+  /// Prod builds: the platform owner's control ([LicenceIssue]) applies;
+  /// [connected]: the store is connected to DreamPOS now.
+  final bool enforced;
+  final bool connected;
   final Duration _offset;
   final DateTime Function() _clock;
 
@@ -481,6 +649,10 @@ final class SubscriptionGate {
   /// Highest enforcement time this gate handed out (monotonic while the app
   /// runs, also when the clock is set back in the meantime).
   DateTime? _highWater;
+
+  /// The corrected clock of the last [now], before the floors (a clock set
+  /// back shows here).
+  DateTime? _rawNow;
 
   static final Expando<SubscriptionGate> _byDb = Expando('SubscriptionGate');
 
@@ -523,6 +695,7 @@ final class SubscriptionGate {
   /// never below [timeFloor] nor below a time handed out before.
   DateTime get now {
     var t = _clock().add(_offset);
+    _rawNow = t;
     final f = timeFloor, h = _highWater;
     if (f != null && f.isAfter(t)) t = f;
     if (h != null && h.isAfter(t)) t = h;
@@ -558,13 +731,30 @@ final class SubscriptionGate {
   static const codeSelling = 'pos_blocked_subscription';
   static const codeFeature = 'module_not_in_plan';
 
-  SubscriptionState get state => SubscriptionState.of(cache, storeId: storeId, now: now);
+  SubscriptionState get state {
+    final n = now;
+    return SubscriptionState.of(cache,
+        storeId: storeId,
+        now: n,
+        enforced: enforced,
+        connected: connected,
+        // [n] is the corrected clock raised to the time mark and to every
+        // time handed out before: a clock set back shows as [_rawNow] far
+        // below it.
+        clock: _rawNow,
+        timeMark: n);
+  }
 
   /// The registry error code refusing [key] now, or null when allowed.
   /// [openReceiptMaySell]: the receipt being paid was opened while selling
   /// was allowed ([noteReceipt]); selling it is not refused.
   String? refusal(String key, {bool openReceiptMaySell = false}) {
     final s = state;
+    if (s.licence != null) {
+      if (readOnlyKeys.contains(key)) return codeReadOnly;
+      if (sellKeys.contains(key) && !openReceiptMaySell) return codeSelling;
+      return null;
+    }
     if (s.status == SubStatus.pilot) return null;
     final f = featureKeys[key];
     if (f != null && !s.feature(f)) return codeFeature;
