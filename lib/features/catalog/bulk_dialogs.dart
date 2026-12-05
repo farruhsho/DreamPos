@@ -9,7 +9,10 @@ import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
+import '../../modules/m04_catalog/domain/phone_name_convert.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
+import 'phone_names_dialog.dart';
+import 'phone_specs_ui.dart';
 import 'price_labels.dart';
 import 'product_ui.dart';
 import 'product_widgets.dart';
@@ -323,4 +326,40 @@ Future<bool> generateBarcodesAction(BuildContext context, WidgetRef ref, {Set<St
     await showPriceLabelsDialog(context, {for (final m in made) m.$1});
   }
   return true;
+}
+
+/// «Привести телефоны к формату» (phone shops, the catalog's «Ещё»): every
+/// active product whose name carries phone memory typed by hand («Poco C85
+/// 5G 8/256 black») gets the chips-format name in the UI language («Poco C85
+/// 5G, 256 ГБ, ОЗУ 8 ГБ, Чёрный»); the preview shows «было → станет» and the
+/// ticked ones are renamed (synced and audited like an edit; barcodes,
+/// prices and stock stay). Returns true when something was renamed.
+Future<bool> convertPhoneNamesAction(BuildContext context, WidgetRef ref) async {
+  final repo = ref.read(productsRepoProvider);
+  final l = context.l10n;
+  final List<ProductBrief> briefs;
+  try {
+    briefs = await repo.productBriefs();
+  } catch (e) {
+    if (context.mounted) showError(context, e);
+    return false;
+  }
+  if (!context.mounted) return false;
+  final items = planPhoneRenames(briefs, phoneSpecLabels(l), formats: phoneSpecLabelSets(l));
+  if (items.isEmpty) {
+    showSuccess(context, l.prodPhoneNamesNone);
+    return false;
+  }
+  return showPhoneNamesPreview(context, items, apply: (chosen) async {
+    var done = 0;
+    final ok = await runGuarded(context, () async {
+      done = await repo.renameProducts({for (final i in chosen) i.id: (from: i.from, to: i.to)},
+          userId: ref.read(sessionProvider)?.user.id);
+    });
+    if (ok && context.mounted) {
+      final skipped = chosen.length - done;
+      showSuccess(context, skipped > 0 ? l.prodPhoneNamesSkipped('$done', '$skipped') : l.prodPhoneNamesDone('$done'));
+    }
+    return ok;
+  });
 }

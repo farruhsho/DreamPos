@@ -14,7 +14,7 @@ import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m04_catalog/domain/phone_specs.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
-import 'phone_specs_ui.dart' show phoneSpecLabelSets;
+import 'phone_specs_ui.dart' show phoneSpecLabelSets, phoneSpecParts;
 import 'product_ui.dart';
 import '../../modules/m04_catalog/data/products_repo.dart';
 
@@ -52,18 +52,9 @@ pw.Barcode? labelBarcode(String? code) {
 /// [readPhoneName] in any UI language of [sets]).
 ({String model, List<String> lines})? labelPhoneSpecs(
     String name, List<PhoneSpecLabels> sets, AppLocalizations pl) {
-  final r = readPhoneName(name, sets);
+  final r = phoneSpecParts(name, sets, pl);
   if (r == null) return null;
-  final s = r.specs;
-  final color = s.color != null ? r.labels.color(s.color!) : s.otherColor?.trim();
-  return (
-    model: r.model,
-    lines: [
-      if (s.storageGb != null) '${pl.prodPhoneStorage}: ${r.labels.size(s.storageGb!)}',
-      if (s.ramGb != null) '${pl.prodPhoneRam}: ${r.labels.size(s.ramGb!)}',
-      if (color != null && color.isNotEmpty) '${pl.prodPhoneColor}: $color',
-    ],
-  );
+  return (model: r.model, lines: [for (final (h, v) in r.parts) '$h: $v']);
 }
 
 /// Builds the price label PDF. [fonts] can be injected in tests.

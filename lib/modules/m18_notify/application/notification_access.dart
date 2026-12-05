@@ -25,6 +25,9 @@ String? notificationPermission(String kind) => switch (kind) {
       NotificationKind.debtDue => PermKeys.debtsManage,
       NotificationKind.birthday => PermKeys.customersView,
       NotificationKind.shift => PermKeys.shiftViewAll,
+      // «N товаров без себестоимости»: those who see the cost and fix the
+      // cards (owner, admin, manager, storekeeper; not the cashier).
+      NotificationKind.catalogGap => PermKeys.catalogCostView,
       _ => null,
     };
 

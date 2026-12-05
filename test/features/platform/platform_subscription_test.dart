@@ -5,8 +5,10 @@
 // confirms it), the «Ожидают подтверждения» and «Активные» tabs; the store
 // page confirms the store («Пилот»), then changes the
 // tariff, extends, records a payment (by hand), switches a feature for this
-// store only and back to the tariff, sets a limit and whether the till sells
-// after expiry; every change lands in the history. Desktop and phone width.
+// store only and back to the tariff, turns «Магазин телефонов» on and off
+// (its own switch: in no tariff, never «По тарифу»), sets a limit and whether
+// the till sells after expiry; every change lands in the history. Desktop
+// and phone width.
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:dreampos/app/app.dart';
 import 'package:dreampos/app/router.dart';
@@ -203,6 +205,22 @@ void main() {
       await app.tapKey('platform-sub-feature-reset-credit', 14);
       expect(w.emu.fields(sub)['features'], isEmpty);
 
+      // «Магазин телефонов»: its own switch, not a tariff feature.
+      expect(find.byKey(const ValueKey('platform-sub-feature-phone_shop')), findsNothing,
+          reason: 'not in «Функции», never «По тарифу»');
+      SwitchListTile phoneShop() => tester.widget<SwitchListTile>(find.byKey(const ValueKey('platform-sub-phone-shop')));
+      expect(phoneShop().value, isFalse, reason: 'off: in no tariff');
+      expect(find.text('Магазин телефонов'), findsOneWidget);
+      await app.tapKey('platform-sub-phone-shop', 14);
+      expect(w.emu.fields(sub)['features'], {'phone_shop': true});
+      expect(phoneShop().value, isTrue, reason: 'read back from the document');
+      final logBefore = w.emu.docIds('stores/$id/subscriptionLog').length;
+      await app.tapKey('platform-sub-phone-shop', 14);
+      expect(w.emu.fields(sub)['features'], isEmpty, reason: 'off is the default: no override kept');
+      expect(w.emu.docIds('stores/$id/subscriptionLog'), hasLength(logBefore + 1));
+      await app.tapKey('platform-sub-phone-shop', 14);
+      expect(w.emu.fields(sub)['features'], {'phone_shop': true});
+
       // Staff limit 5, then back to the tariff.
       await app.tapKey('platform-sub-limit-edit-staff');
       await app.text('5');
@@ -226,6 +244,12 @@ void main() {
       expect(find.textContaining('Оплата 300'), findsWidgets);
       expect(find.text('Выключено: Продажа в долг'), findsNothing, reason: 'it was switched on, then reset');
       expect(find.text('Включено: Продажа в долг'), findsOneWidget);
+      expect(find.text('Включено: Магазин телефонов'), findsNWidgets(2));
+      expect(find.text('Выключено: Магазин телефонов'), findsOneWidget);
+      final entries = [
+        for (final e in w.emu.docIds('stores/$id/subscriptionLog')) w.emu.fields('stores/$id/subscriptionLog/$e')
+      ];
+      expect(entries.where((e) => e['action'] == 'feature' && e['summary'] == 'Включено: Магазин телефонов'), hasLength(2));
       await app.dispose();
     });
   }

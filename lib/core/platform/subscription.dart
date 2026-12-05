@@ -78,7 +78,27 @@ abstract final class SubFeature {
   /// Several stores for one owner (store profiles on one device).
   static const multiStore = 'multi_store';
 
+  /// The features of the tariffs (the console's «Функции» list; the pilot
+  /// tariff has all of them).
   static const all = [mobileStock, crmLoyalty, credit, reportsAdvanced, purchasing, warranty, multiStore];
+
+  /// «Магазин телефонов» (the owner, 2026-12-05: the phone features only in
+  /// phone shops, turned on by him as the platform owner): memory / RAM /
+  /// colour chips in the product editor, «Шаблон телефона», «Добавить
+  /// вариант». In no tariff and not in the pilot's «everything»: off until
+  /// the platform owner switches it on for the store (its own switch in the
+  /// console, never «по тарифу»). Registers of older versions drop the key
+  /// (they keep only the ids they know). Dev and test builds follow
+  /// [SubscriptionState.feature] as everywhere: a store without a document
+  /// («Пилот») has it off too.
+  static const phoneShop = 'phone_shop';
+
+  /// The platform owner's per-store switches: in no tariff.
+  static const storeSwitches = [phoneShop];
+
+  /// Every feature key the document may carry ([StoreSubscription.fromFields]
+  /// keeps only these).
+  static const known = [...all, ...storeSwitches];
 }
 
 /// Limit ids (keys of the `limits` override map).
@@ -199,7 +219,7 @@ class StoreSubscription {
     final rawF = f['features'];
     if (rawF is Map) {
       for (final e in rawF.entries) {
-        if (e.key is String && e.value is bool && SubFeature.all.contains(e.key)) features[e.key as String] = e.value as bool;
+        if (e.key is String && e.value is bool && SubFeature.known.contains(e.key)) features[e.key as String] = e.value as bool;
       }
     }
     final limits = <String, int>{};

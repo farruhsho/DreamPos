@@ -316,5 +316,6 @@
   "platformAgoDays": "{n} kun oldin",
   "platformOpUnsurePayment": "Yozish paytida bulut bilan aloqa uzildi: toʻlov saqlangan boʻlishi mumkin. Uni qayta kiritishdan oldin doʻkon kartasidagi “Toʻlovlar” boʻlimini tekshiring.",
   "platformOpUnsureExtend": "Yozish paytida bulut bilan aloqa uzildi: uzaytirish saqlangan boʻlishi mumkin. Qayta uzaytirishdan oldin doʻkon kartasidagi obuna tarixini tekshiring.",
-  "platformApproveSaving": "Doʻkon tasdiqlanmoqda…"
+  "platformApproveSaving": "Doʻkon tasdiqlanmoqda…",
+  "platformSubPhoneShopHint": "Ushbu doʻkon katalogida telefonlarning xotirasi, RAM, rangi va variantlari. Hech qaysi tarifga kirmaydi."
 }

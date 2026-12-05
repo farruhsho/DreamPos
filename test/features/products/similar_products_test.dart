@@ -13,6 +13,7 @@ import 'package:dreampos/features/catalog/import_export.dart';
 import 'package:dreampos/features/catalog/product_editor.dart';
 import 'package:dreampos/l10n/l10n.dart' show L;
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
+import 'package:dreampos/modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,6 +64,8 @@ void main() {
     container = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
       sessionProvider.overrideWith(() => _TestSession(owner)),
+      // A phone shop (the platform owner's «Магазин телефонов»).
+      phoneShopProvider.overrideWithValue(true),
     ]);
     addTearDown(container.dispose);
     returned = null;

@@ -42,5 +42,12 @@
   "notifMarkUnread": "Oʻqilmagan deb belgilash",
   "notifMarkRead": "Oʻqilgan deb belgilash",
   "notifUserLockedTitle": "{name}: kirish bloklandi",
-  "notifUserLockedBody": "PIN ketma-ket {count} marta notoʻgʻri kiritildi, kirish {time} gacha yopiq. Blokni «Xodimlar» boʻlimida olib tashlash mumkin"
+  "notifUserLockedBody": "PIN ketma-ket {count} marta notoʻgʻri kiritildi, kirish {time} gacha yopiq. Blokni «Xodimlar» boʻlimida olib tashlash mumkin",
+  "notifKindCatalog": "Katalog",
+  "notifGapNoCostTitle": "{count, plural, other{{count} ta tovar tannarxsiz — hisobotlardagi foyda notoʻgʻri}}",
+  "notifGapNoCostBody": "Katalogni “Tannarxsiz” filtri bilan oching va tannarxni kiriting",
+  "notifGapBelowCostTitle": "{count, plural, other{{count} ta tovar tannarxdan arzon sotilmoqda}}",
+  "notifGapBelowCostBody": "Har bir bunday sotuv — zarar. Narx yoki tannarxni tekshiring",
+  "notifGapNoPriceTitle": "{count, plural, other{{count} ta tovar narxsiz}}",
+  "notifGapNoPriceBody": "Tovar kartochkasida chakana narxni koʻrsating"
 }

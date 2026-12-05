@@ -5387,6 +5387,51 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String get notifKindCatalog => 'Каталог';
+
+  @override
+  String notifGapNoCostTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count товардын өздүк наркы жок — отчёттордогу пайда так эмес',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapNoCostBody =>
+      'Каталогду «Өздүк наркы жок» чыпкасы менен ачып, өздүк наркты толтуруңуз';
+
+  @override
+  String notifGapBelowCostTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count товар өздүк наркынан арзан сатылууда',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapBelowCostBody =>
+      'Ар бир мындай сатуу — зыян. Бааны же өздүк наркты текшериңиз';
+
+  @override
+  String notifGapNoPriceTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count товардын баасы жок',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapNoPriceBody =>
+      'Товардын карточкасында чекене бааны көрсөтүңүз';
+
+  @override
   String get platformTitle => 'DreamPOS платформасы';
 
   @override
@@ -6529,6 +6574,10 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get platformApproveSaving => 'Дүкөн ырасталууда…';
+
+  @override
+  String get platformSubPhoneShopHint =>
+      'Бул дүкөндүн каталогунда телефондордун эс тутуму, ОЗУ, түсү жана варианттары. Эч бир тарифке кирбейт.';
 
   @override
   String platformMoneyPaymentsCount(int count) {
@@ -9584,6 +9633,204 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get prodPrintSpecs => 'Телефондун мүнөздөмөлөрү (эс тутум, ОЗУ, түс)';
+
+  @override
+  String get prodGapFilter => 'Толтурулган эмес';
+
+  @override
+  String get prodGapAll => 'Бардык товарлар';
+
+  @override
+  String get prodGapNoCost => 'Өздүк наркы жок';
+
+  @override
+  String get prodGapBelowCost => 'Баасы өздүк наркынан төмөн';
+
+  @override
+  String get prodGapNoPrice => 'Баасы жок';
+
+  @override
+  String get prodGapNoBarcode => 'Штрихкоду жок';
+
+  @override
+  String get prodGapNoCategory => 'Категориясы жок';
+
+  @override
+  String get prodGapNoPhoto => 'Сүрөтү жок';
+
+  @override
+  String get prodGapTooltip => 'Карточкасында бир нерсе жетишпеген товарлар';
+
+  @override
+  String prodGapMissing(String list) {
+    return 'Толтурулган эмес: $list';
+  }
+
+  @override
+  String get prodSpecCardPrint => 'Мүнөздөмөлөрдү басып чыгаруу';
+
+  @override
+  String get prodSpecCardIntro =>
+      'Витрина үчүн карточка: сүрөт, мүнөздөмөлөр, баа жана штрихкод.';
+
+  @override
+  String get prodSpecCardFormat => 'Формат';
+
+  @override
+  String get prodSpecCardA4 => 'A4 баракта бирөө';
+
+  @override
+  String get prodSpecCardA5 => 'A5 баракта бирөө';
+
+  @override
+  String get prodSpecCardA6 => 'A4 баракта төртөө, кесүү белгилери';
+
+  @override
+  String get prodSpecCardWholesale => 'Дүң бааны көрсөтүү';
+
+  @override
+  String prodSpecCardSheets(String count, String sheets) {
+    return 'Товарлар: $count · барактар: $sheets';
+  }
+
+  @override
+  String get prodSpecCardPreview => 'Алдын ала көрүү';
+
+  @override
+  String prodSpecCardStore(String name) {
+    return 'Жогоруда — жөндөөлөрдөгү дүкөндүн аталышы: $name';
+  }
+
+  @override
+  String get prodSpecCardNoStore =>
+      'Дүкөндүн аталышы жөндөөлөрдө көрсөтүлгөн эмес — карточка аны жок басылат.';
+
+  @override
+  String get prodCardPrice => 'Баа';
+
+  @override
+  String prodCardWholesale(String price) {
+    return 'Дүң: $price';
+  }
+
+  @override
+  String prodCardPrinted(String date) {
+    return 'Басылды: $date';
+  }
+
+  @override
+  String get prodDescriptionHint =>
+      '«Ачкыч: маани» түрүндөгү саптар мүнөздөмөлөр карточкасында таблица болуп басылат.';
+
+  @override
+  String get prodPhoneTemplate => 'Телефон шаблону';
+
+  @override
+  String get prodPhoneTemplateTip =>
+      'Сыпаттамага телефондун адаттагы мүнөздөмөлөрүн кошуу';
+
+  @override
+  String get prodTplScreen => 'Экран';
+
+  @override
+  String get prodTplCpu => 'Процессор';
+
+  @override
+  String get prodTplMainCamera => 'Негизги камера';
+
+  @override
+  String get prodTplFrontCamera => 'Алдыңкы камера';
+
+  @override
+  String get prodTplBattery => 'Аккумулятор';
+
+  @override
+  String get prodTplSim => 'SIM';
+
+  @override
+  String get prodTplOs => 'ОС';
+
+  @override
+  String get prodAddVariant => 'Вариант кошуу';
+
+  @override
+  String get prodVariantTitle => 'Жаңы вариант';
+
+  @override
+  String get prodVariantHint =>
+      'Ошол эле модель, башка эс тутум же түс: аларды тандаңыз, бул варианттын штрих-кодун сканерлеңиз жана баасын текшериңиз.';
+
+  @override
+  String get prodPhoneNamesAction => 'Телефондорду форматка келтирүү';
+
+  @override
+  String get prodPhoneNamesActionSub => '8/256 black → 256 ГБ, ОЗУ 8 ГБ, Кара';
+
+  @override
+  String get prodPhoneNamesIntro =>
+      'Аталыштар эс тутум, ОЗУ жана түс баскычтары менен киргизилген телефондордукундай болот. Штрих-коддор, баалар жана калдыктар өзгөрбөйт.';
+
+  @override
+  String prodPhoneNamesSure(String count) {
+    return 'Таанылды: $count';
+  }
+
+  @override
+  String prodPhoneNamesUnsure(String count) {
+    return 'Ишеним жок: $count';
+  }
+
+  @override
+  String get prodPhoneNamesUnsureHint =>
+      'Жаңы аталышты текшерип, туура болсо белгилеңиз.';
+
+  @override
+  String get prodPhoneNamesNone =>
+      'Келтире турган эч нерсе жок: телефондордун аталышында «8/256» же «128GB» түрүндөгү эс тутум жок, же алар буга чейин форматта.';
+
+  @override
+  String prodPhoneNamesDone(String count) {
+    return 'Аты өзгөртүлгөн товарлар: $count';
+  }
+
+  @override
+  String prodPhoneNamesSkipped(String done, String skipped) {
+    return 'Аты өзгөртүлдү: $done. $skipped өткөрүлүп жиберилди: алар буга чейин өзгөртүлгөн.';
+  }
+
+  @override
+  String get prodPhoneDoubtBare => '«ГБ»сыз сан';
+
+  @override
+  String get prodPhoneDoubtOneSize => 'бир сан: эс тутум же ОЗУ?';
+
+  @override
+  String get prodPhoneDoubtTwoSizes => 'эс тутумдун эки башка көлөмү';
+
+  @override
+  String get prodPhoneDoubtOrder => 'адегенде эс тутум, андан кийин ОЗУ?';
+
+  @override
+  String prodPhoneDoubtWord(String words) {
+    return 'түшүнүксүз сөз: $words';
+  }
+
+  @override
+  String get prodPhoneDoubtAccessory => 'аксессуарга окшош';
+
+  @override
+  String get prodPhoneDoubtSameName => 'мындай аталыш мурунтан эле бар';
+
+  @override
+  String get prodScanTitle => 'Товарды код боюнча табуу';
+
+  @override
+  String get prodScanNotFoundTitle => 'Бул товар каталогдо жок';
+
+  @override
+  String prodScanNotFoundMessage(String code) {
+    return '$code коду эч бир товардан табылган жок.';
+  }
 
   @override
   String get profilesSwitch => 'Дүкөндү алмаштыруу';
@@ -15185,6 +15432,9 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get subscriptionLicenceSetupAllowed =>
       'Дүкөн ырасталганга чейин товарларды, бааларды жана кабыл алууну киргизсе болот — сатуу ырасталгандан кийин ачылат. Маалыматтар, отчеттор жана сменаны жабуу жеткиликтүү.';
+
+  @override
+  String get subscriptionFeaturePhoneShop => 'Телефон дүкөнү';
 
   @override
   String get syncErrNetwork =>

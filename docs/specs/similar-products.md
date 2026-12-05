@@ -44,6 +44,9 @@ New products only (also a copy, an invoice line, an unknown scan):
   name back into the field.
 - No schema change on the 1.x line: the specs live in the name, so the till's search finds them and receipts print
   them.
+- Since D-035 the switch (and the remembered choice) is shown only in stores where the platform owner turned on
+  «Магазин телефонов» (`phone_shop`); a name written by the chips opens with its chips in any store
+  (`docs/specs/catalog-gaps-and-spec-card.md`).
 
 ## Import (`lib/features/catalog/import_export.dart`)
 New rows that strongly match an existing product get «Похож на «…»» and the badge «Похожих: N» (OP-M04-14: only a

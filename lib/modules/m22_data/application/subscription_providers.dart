@@ -56,6 +56,14 @@ final subscriptionProvider = Provider<SubscriptionState>((ref) {
       timeMark: st.clockMark);
 });
 
+/// «Магазин телефонов» is on for this store ([SubFeature.phoneShop]: the
+/// platform owner's switch, in no tariff): the product editor's memory /
+/// RAM / colour chips, «Шаблон телефона» and «Добавить вариант». Follows
+/// [SubscriptionState.feature] in every build, so a store without a
+/// subscription document («Пилот», dev and test builds included) has it
+/// off. Names written by the chips earlier still open with their chips.
+final phoneShopProvider = Provider<bool>((ref) => ref.watch(subscriptionProvider).feature(SubFeature.phoneShop));
+
 /// Installs the [SubscriptionGate] of the database (the permission guard
 /// refuses new documents / selling / features outside the tariff with the
 /// registry codes). Watched by the session scope.

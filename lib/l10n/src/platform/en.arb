@@ -316,5 +316,6 @@
   "platformAgoDays": "{n} d ago",
   "platformOpUnsurePayment": "The connection to the cloud broke during the write: the payment may have been saved. Check “Payments” on the store card before entering it again.",
   "platformOpUnsureExtend": "The connection to the cloud broke during the write: the extension may have been saved. Check the subscription history on the store card before extending again.",
-  "platformApproveSaving": "Confirming the store…"
+  "platformApproveSaving": "Confirming the store…",
+  "platformSubPhoneShopHint": "Memory, RAM, color and variants of phones in this store's catalog. Not part of any tariff."
 }

@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/commands.dart';
 import '../../core/db/database.dart';
 import '../../core/design/design.dart';
+import '../../core/hardware/camera/camera_scan.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/widgets.dart';
@@ -19,14 +21,18 @@ import 'product_editor.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
 import 'product_ui.dart';
 import 'product_widgets.dart';
+import 'spec_card_dialog.dart';
+import '../../modules/m04_catalog/application/product_photo_store.dart';
 import '../../modules/m04_catalog/data/products_repo.dart';
 import '../../app/subscription_ui.dart' show ensureNewDocumentsAllowed;
+import '../../modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
 
 const _pageSize = 100;
 
 /// Products catalog (CAT-01): search/filter/sort a live list (paged in SQL),
 /// product detail (master-detail on wide screens), editor, categories, bulk
-/// actions, CSV import/export and price labels.
+/// actions, CSV import/export, price labels and spec cards. `?missing=<gap>`
+/// (a notification's link) opens it filtered by «Не заполнено».
 class ProductsScreen extends ConsumerStatefulWidget {
   const ProductsScreen({super.key});
 
@@ -44,6 +50,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   List<Product>? _last;
   int _requestedLimit = _pageSize;
 
+  /// The `?missing=` link already applied (the same link is not re-applied
+  /// over the user's own filters).
+  String? _handledMissing;
+
   @override
   void initState() {
     super.initState();
@@ -51,6 +61,30 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     listenShellCommand(ref, ShellCommand.newProduct, mounted: () => mounted, run: () {
       if (ref.read(sessionProvider)?.can(Perm.editProducts) ?? false) _create();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    String? missing;
+    try {
+      missing = GoRouterState.of(context).uri.queryParameters['missing'];
+    } catch (_) {
+      missing = null; // not under go_router (tests)
+    }
+    if (missing == null) {
+      _handledMissing = null; // allow the same link to be opened again later
+    } else if (missing != _handledMissing) {
+      _handledMissing = missing;
+      final gap = ProductGap.byName(missing);
+      if (gap != null) {
+        // A notification's «N товаров без себестоимости»: exactly those.
+        _searchCtl.clear();
+        _q = ProductQuery(limit: _pageSize, gap: gap);
+        _requestedLimit = _pageSize;
+        _openId = null;
+      }
+    }
   }
 
   @override
@@ -92,6 +126,12 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       _toggle(p.id, !_checked.contains(p.id));
       return;
     }
+    _showCard(p);
+  }
+
+  /// The product card: the pane beside the list on wide screens, a page on
+  /// phones and narrow tablets.
+  void _showCard(Product p) {
     if (context.isWide) {
       setState(() => _openId = p.id);
     } else {
@@ -133,6 +173,32 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     }
   }
 
+  /// A code from the camera button of the search (phones and tablets; a
+  /// desktop's USB scanner keeps Enter above): the same exact barcode / SKU
+  /// lookup opens the product's card; an unknown code offers «Создать товар»
+  /// with the code as its barcode. Only looks up: nothing goes to a sale.
+  Future<void> _onCameraCode(String raw) async {
+    final code = raw.trim();
+    if (code.isEmpty) return;
+    final p = await ref.read(productsRepoProvider).findByCode(code);
+    if (!mounted) return;
+    if (p != null) {
+      _showCard(p);
+      return;
+    }
+    final l = context.l10n;
+    if (!(ref.read(sessionProvider)?.can(Perm.editProducts) ?? false)) {
+      showError(context, l.invLookupNotFound(code));
+      return;
+    }
+    final ok = await confirm(context,
+        title: l.prodScanNotFoundTitle,
+        message: l.prodScanNotFoundMessage(code),
+        ok: l.coreScanCreateProduct,
+        cancel: l.commonClose);
+    if (ok && mounted) await _create(barcode: code);
+  }
+
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(sessionProvider);
@@ -141,14 +207,20 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final canEdit = session.can(Perm.editProducts);
     final canPrices = session.can(Perm.editPrices);
     final canCost = session.can(Perm.viewCost);
+    // «Магазин телефонов»: rows get a «⋯» menu with «Добавить вариант».
+    final phoneShop = ref.watch(phoneShopProvider);
     final wide = context.isWide;
     final compact = context.isCompact;
     final dd = context.dd;
     final c = dd.colors;
 
-    final listAsync = ref.watch(productListProvider(_q));
+    // Photos are files on this device: «Без фото» filters by their ids.
+    final photos = ref.watch(productPhotosProvider.select((s) => (ids: s.ids.toSet(), loaded: s.loaded)));
+    final q = _q.copyWith(withPhoto: photos.ids);
+    final listAsync = ref.watch(productListProvider(q));
     if (listAsync.hasValue) _last = listAsync.value;
-    final count = ref.watch(productCountProvider(_q.unlimited)).value;
+    final count = ref.watch(productCountProvider(q.unlimited)).value;
+    final gapCounts = ref.watch(productGapCountsProvider(GapCountsQuery(_q, photos.ids))).value;
     final cats = ref.watch(productCategoriesProvider).value ?? const <Category>[];
     final catById = {for (final c in cats) c.id: c};
     final l = context.l10n;
@@ -160,6 +232,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         );
 
     final menu = PopupMenuButton<String>(
+      key: const ValueKey('products-more'),
       tooltip: l.commonMore,
       icon: DdIcon(DdIcons.moreHorizontal, size: DdSizesTokens.iconMd, color: c.textSecondary),
       onSelected: (v) {
@@ -169,9 +242,11 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           case 'import':
             showImportDialog(context);
           case 'export':
-            exportProductsCsv(context, ref, _q);
+            exportProductsCsv(context, ref, q);
           case 'barcodes':
             generateBarcodesAction(context, ref);
+          case 'phoneNames':
+            convertPhoneNamesAction(context, ref);
         }
       },
       itemBuilder: (_) => [
@@ -182,6 +257,12 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               key: const ValueKey('products-gen-barcodes-all'),
               value: 'barcodes',
               child: menuRow(DdIcons.scan, l.prodGenBarcodesAll, subtitle: l.prodGenBarcodesAllSub)),
+        // «Магазин телефонов»: names typed by hand → the chips' format.
+        if (canEdit && phoneShop)
+          PopupMenuItem(
+              key: const ValueKey('products-phone-names'),
+              value: 'phoneNames',
+              child: menuRow(DdIcons.smartphone, l.prodPhoneNamesAction, subtitle: l.prodPhoneNamesActionSub)),
         PopupMenuItem(
             value: 'export',
             child: menuRow(DdIcons.download, l.prodExportToCsv,
@@ -210,10 +291,11 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     ];
 
     final listPane = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _filterBar(cats, compact, count),
-      if (_selectionMode) _bulkBar(canEdit, canPrices),
+      _filterBar(cats, compact, count, gapCounts: gapCounts, photosLoaded: photos.loaded, canCost: canCost),
+      if (_selectionMode) _bulkBar(canEdit, canPrices, q),
       ProductTableHeader(
         showCost: canCost,
+        menu: phoneShop,
         leading: _selectionMode
             ? Checkbox(
                 tristate: true,
@@ -234,7 +316,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               )
             : null,
       ),
-      Expanded(child: _list(listAsync, catById, canCost, canEdit)),
+      Expanded(child: _list(listAsync, catById, canCost, canEdit, q, photos, rowMenu: phoneShop)),
     ]);
 
     Widget card(Widget child) => Container(
@@ -323,7 +405,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
 
   // ------------------------------------------------------------- filter bar
 
-  Widget _filterBar(List<Category> cats, bool compact, int? count) {
+  Widget _filterBar(List<Category> cats, bool compact, int? count,
+      {Map<ProductGap, int>? gapCounts, required bool photosLoaded, required bool canCost}) {
     final l = context.l10n;
     final dd = context.dd;
     final c = dd.colors;
@@ -346,6 +429,16 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       onChanged: (v) => _setQuery(_q.copyWith(search: v)),
       onSubmitted: _onSearchSubmitted,
     );
+    // Phones and tablets: a camera button beside the search finds a product
+    // by its code (hidden where there is no camera scanner, e.g. a desktop
+    // till with a USB scanner: Enter in the field does the same).
+    final searchRow = ref.watch(cameraScanSupportProvider)
+        ? Row(children: [
+            Expanded(child: search),
+            const SizedBox(width: DdSpace.s4),
+            CameraScanButton(onCode: _onCameraCode, outlined: false, title: l.prodScanTitle),
+          ])
+        : search;
     final chips = <Widget>[
       PMenuChip<String?>(
         icon: DdIcons.folder,
@@ -380,6 +473,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         active: _q.favoritesOnly,
         onTap: () => _setQuery(_q.copyWith(favoritesOnly: !_q.favoritesOnly)),
       ),
+      _gapChip(gapCounts, photosLoaded: photosLoaded, canCost: canCost),
       PMenuChip<ProductSort>(
         icon: _q.descending ? DdIcons.arrowDown : DdIcons.arrowUpDown,
         label: _q.sort.labelIn(l),
@@ -425,13 +519,25 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         // Wider list panes (desktop and the tablet master-detail list):
         // dd-filterbar — search with the count and «Выбрать» on the right,
         // the filter chips on the line below (they wrap, none hides off-edge).
+        // A narrow list pane (a tablet with the card open beside it): the
+        // search gets its own line, the count and «Выбрать» go under it —
+        // side by side they squeezed the field to a few pixels.
+        if (!compact && box.maxWidth < 440) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            searchRow,
+            const SizedBox(height: DdSpace.s4),
+            Align(alignment: Alignment.centerRight, child: summary),
+            const SizedBox(height: DdSpace.s4),
+            chipWrap,
+          ]);
+        }
         if (!compact) {
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Expanded(
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: search),
+                  child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: searchRow),
                 ),
               ),
               const SizedBox(width: DdSpace.s12),
@@ -442,7 +548,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           ]);
         }
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(padding: const EdgeInsets.only(right: DdSpace.s8), child: search),
+          Padding(padding: const EdgeInsets.only(right: DdSpace.s8), child: searchRow),
           const SizedBox(height: DdSpace.s8),
           // Phones: one swipeable row (vertical space is scarce).
           SingleChildScrollView(
@@ -458,9 +564,38 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     );
   }
 
+  /// «Не заполнено» with a count per gap. The cost gaps are only for those
+  /// who see the cost; the icon turns amber while a money gap (cost, price)
+  /// is there.
+  Widget _gapChip(Map<ProductGap, int>? counts, {required bool photosLoaded, required bool canCost}) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final gaps = [for (final g in ProductGap.values) if (canCost || !g.needsCost) g];
+    String? countOf(ProductGap g) {
+      if (counts == null || (g == ProductGap.noPhoto && !photosLoaded)) return null;
+      return '${counts[g] ?? 0}';
+    }
+
+    final money = counts != null && gaps.any((g) => g.notifies && (counts[g] ?? 0) > 0);
+    return PMenuChip<ProductGap?>(
+      key: const ValueKey('products-gap-filter'),
+      icon: DdIcons.clipboardList,
+      iconColor: _q.gap == null && money ? c.warningText : null,
+      label: _q.gap?.labelIn(l) ?? l.prodGapFilter,
+      active: _q.gap != null,
+      tooltip: l.prodGapTooltip,
+      items: [
+        PMenuItem(null, l.prodGapAll),
+        for (final g in gaps)
+          PMenuItem(g, g.labelIn(l), key: ValueKey('products-gap-${g.name}'), trailing: countOf(g)),
+      ],
+      onSelected: (v) => _setQuery(_q.copyWith(gap: () => v)),
+    );
+  }
+
   // --------------------------------------------------------------- bulk bar
 
-  Widget _bulkBar(bool canEdit, bool canPrices) {
+  Widget _bulkBar(bool canEdit, bool canPrices, ProductQuery q) {
     final l = context.l10n;
     final dd = context.dd;
     final c = dd.colors;
@@ -472,13 +607,14 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       (DdIcons.percent, l.prodPricesPercent, !canPrices || none ? null : () => _afterBulk(showBulkPriceDialog(context, ids)),
           canPrices ? null : l.prodNoPricePerm),
       (DdIcons.tag, l.prodPriceLabels, none ? null : () => showPriceLabelsDialog(context, ids), null),
+      (DdIcons.fileText, l.prodSpecCardPrint, none ? null : () => _printSpecs(ids), null),
       (DdIcons.scan, l.prodGenBarcodes, !canEdit || none ? null : () => _afterBulk(generateBarcodesAction(context, ref, ids: ids)),
           canEdit ? null : l.prodNoEditPerm),
       (DdIcons.archive, l.prodToArchive, !canEdit || none ? null : () => _bulkActive(ids, false),
           canEdit ? null : l.prodNoEditPerm),
       (DdIcons.undo2, l.prodRestore, !canEdit || none ? null : () => _bulkActive(ids, true),
           canEdit ? null : l.prodNoEditPerm),
-      (DdIcons.download, l.commonExport, none ? null : () => exportProductsCsv(context, ref, _q, ids: ids), null),
+      (DdIcons.download, l.commonExport, none ? null : () => exportProductsCsv(context, ref, q, ids: ids), null),
     ];
     return Container(
       constraints: const BoxConstraints(minHeight: DdSizesTokens.rowHeader + DdSpace.s8),
@@ -522,29 +658,78 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 ),
               ]);
             }
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              reverse: true,
-              child: Row(children: [
-                for (final b in buttons) ...[
-                  const SizedBox(width: DdSpace.s8),
-                  Tooltip(
-                    message: b.$4 ?? '',
-                    child: PBtn(
-                      variant: DdButtonVariant.secondary,
-                      small: true,
-                      icon: b.$1,
-                      label: b.$2,
-                      onPressed: b.$3,
+            // Wider panes: every action stays visible; a second line when
+            // they do not fit (a sideways scroll hid the first ones).
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: DdSpace.s4),
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: DdSpace.s8,
+                runSpacing: DdSpace.s8,
+                children: [
+                  for (final b in buttons)
+                    Tooltip(
+                      message: b.$4 ?? '',
+                      child: PBtn(
+                        variant: DdButtonVariant.secondary,
+                        small: true,
+                        icon: b.$1,
+                        label: b.$2,
+                        onPressed: b.$3,
+                      ),
                     ),
-                  ),
                 ],
-              ]),
+              ),
             );
           }),
         ),
       ]),
     );
+  }
+
+  /// «Добавить вариант» from a row: on a wide screen the new product opens
+  /// in the card pane, as after «Новый товар».
+  Future<void> _addVariant(Product p) async {
+    final id = await addVariantAction(context, ref, p);
+    if (id != null && mounted && context.isWide) setState(() => _openId = id);
+  }
+
+  /// The row's «⋯» (phone shops): «Добавить вариант» for those who may edit
+  /// products, «Печать характеристик» for everyone.
+  Widget _rowMenu(Product p, bool canEdit) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    Widget icon(DdIconData i) => DdIcon(i, size: DdSizesTokens.iconMd, color: c.textSecondary);
+    return MenuAnchor(
+      builder: (context, ctl, _) => PIconBtn(
+        key: ValueKey('product-row-menu-${p.id}'),
+        icon: DdIcons.moreHorizontal,
+        tooltip: l.commonMore,
+        onPressed: () => ctl.isOpen ? ctl.close() : ctl.open(),
+      ),
+      menuChildren: [
+        if (canEdit)
+          MenuItemButton(
+            key: ValueKey('product-row-variant-${p.id}'),
+            leadingIcon: icon(DdIcons.copyPlus),
+            onPressed: () => _addVariant(p),
+            child: Text(l.prodAddVariant),
+          ),
+        MenuItemButton(
+          key: ValueKey('product-row-spec-card-${p.id}'),
+          leadingIcon: icon(DdIcons.fileText),
+          onPressed: () => showSpecCardDialog(context, [p]),
+          child: Text(l.prodSpecCardPrint),
+        ),
+      ],
+    );
+  }
+
+  /// «Печать характеристик» of the selected products (one PDF).
+  Future<void> _printSpecs(Set<String> ids) async {
+    final products = await ref.read(productsRepoProvider).byIds(ids);
+    if (!mounted || products.isEmpty) return;
+    await showSpecCardDialog(context, products);
   }
 
   Future<void> _afterBulk(Future<bool> f) async {
@@ -556,12 +741,13 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
 
   // ------------------------------------------------------------------- list
 
-  Widget _list(AsyncValue<List<Product>> async, Map<String, Category> catById, bool canCost, bool canEdit) {
+  Widget _list(AsyncValue<List<Product>> async, Map<String, Category> catById, bool canCost, bool canEdit,
+      ProductQuery q, ({Set<String> ids, bool loaded}) photos, {bool rowMenu = false}) {
     final list = _last;
     final l = context.l10n;
     final c = context.dd.colors;
     if (async.hasError && !async.isLoading) {
-      return ErrorView(error: async.error!, onRetry: () => ref.invalidate(productListProvider(_q)));
+      return ErrorView(error: async.error!, onRetry: () => ref.invalidate(productListProvider(q)));
     }
     if (list == null) return const LoadingView();
     if (list.isEmpty) {
@@ -591,6 +777,18 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       );
     }
     final hasMore = list.length >= _q.limit && _q.limit > 0;
+    // While «Не заполнено» is on, each row tells what it is missing.
+    List<ProductGap> gapsOf(Product p) => _q.gap == null
+        ? const []
+        : [
+            for (final g in productGapsOf(
+                price: p.price,
+                cost: p.costPrice,
+                barcode: p.barcode,
+                categoryId: p.categoryId,
+                hasPhoto: photos.ids.contains(p.id)))
+              if ((canCost || !g.needsCost) && (g != ProductGap.noPhoto || photos.loaded)) g,
+          ];
     return Stack(children: [
       ListView.builder(
         padding: const EdgeInsets.only(bottom: 88),
@@ -623,6 +821,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 _checked.add(p.id);
               }),
               onCheck: (v) => _toggle(p.id, v),
+              gaps: gapsOf(p),
+              menu: rowMenu ? _rowMenu(p, canEdit) : null,
             ),
           );
         },

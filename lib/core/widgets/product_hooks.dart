@@ -30,3 +30,11 @@ final productEditorProvider = Provider<ProductEditorHook?>((_) => null);
 typedef PriceLabelsHook = Future<void> Function(BuildContext context, Set<String> ids);
 
 final priceLabelsProvider = Provider<PriceLabelsHook?>((_) => null);
+
+/// Opens «Печать характеристик» (the spec card: A4 / A5 / A6, preview and
+/// print) for [product]: the phone's product lookup prints it next to the
+/// price tag without importing the catalog (agreed with 1.1.8, 2026-12-05).
+/// Printing changes nothing: wired by lib/app for everyone signed in.
+typedef SpecCardHook = Future<void> Function(BuildContext context, Product product);
+
+final specCardProvider = Provider<SpecCardHook?>((_) => null);

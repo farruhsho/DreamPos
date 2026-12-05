@@ -5393,6 +5393,51 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get notifKindCatalog => 'Katalog';
+
+  @override
+  String notifGapNoCostTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ta tovar tannarxsiz — hisobotlardagi foyda notoʻgʻri',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapNoCostBody =>
+      'Katalogni “Tannarxsiz” filtri bilan oching va tannarxni kiriting';
+
+  @override
+  String notifGapBelowCostTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ta tovar tannarxdan arzon sotilmoqda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapBelowCostBody =>
+      'Har bir bunday sotuv — zarar. Narx yoki tannarxni tekshiring';
+
+  @override
+  String notifGapNoPriceTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ta tovar narxsiz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapNoPriceBody =>
+      'Tovar kartochkasida chakana narxni koʻrsating';
+
+  @override
   String get platformTitle => 'DreamPOS platformasi';
 
   @override
@@ -6535,6 +6580,10 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get platformApproveSaving => 'Doʻkon tasdiqlanmoqda…';
+
+  @override
+  String get platformSubPhoneShopHint =>
+      'Ushbu doʻkon katalogida telefonlarning xotirasi, RAM, rangi va variantlari. Hech qaysi tarifga kirmaydi.';
 
   @override
   String platformMoneyPaymentsCount(int count) {
@@ -9601,6 +9650,205 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get prodPrintSpecs => 'Telefon xususiyatlari (xotira, RAM, rang)';
+
+  @override
+  String get prodGapFilter => 'Toʻldirilmagan';
+
+  @override
+  String get prodGapAll => 'Barcha tovarlar';
+
+  @override
+  String get prodGapNoCost => 'Tannarxsiz';
+
+  @override
+  String get prodGapBelowCost => 'Narx tannarxdan past';
+
+  @override
+  String get prodGapNoPrice => 'Narxsiz';
+
+  @override
+  String get prodGapNoBarcode => 'Shtrix-kodsiz';
+
+  @override
+  String get prodGapNoCategory => 'Kategoriyasiz';
+
+  @override
+  String get prodGapNoPhoto => 'Fotosiz';
+
+  @override
+  String get prodGapTooltip =>
+      'Kartochkasida biror narsa yetishmaydigan tovarlar';
+
+  @override
+  String prodGapMissing(String list) {
+    return 'Toʻldirilmagan: $list';
+  }
+
+  @override
+  String get prodSpecCardPrint => 'Xususiyatlarni chop etish';
+
+  @override
+  String get prodSpecCardIntro =>
+      'Vitrina uchun kartochka: foto, xususiyatlar, narx va shtrix-kod.';
+
+  @override
+  String get prodSpecCardFormat => 'Format';
+
+  @override
+  String get prodSpecCardA4 => 'A4 varaqda bitta';
+
+  @override
+  String get prodSpecCardA5 => 'A5 varaqda bitta';
+
+  @override
+  String get prodSpecCardA6 => 'A4 varaqda toʻrtta, kesish belgilari';
+
+  @override
+  String get prodSpecCardWholesale => 'Ulgurji narxni koʻrsatish';
+
+  @override
+  String prodSpecCardSheets(String count, String sheets) {
+    return 'Tovarlar: $count · varaqlar: $sheets';
+  }
+
+  @override
+  String get prodSpecCardPreview => 'Oldindan koʻrish';
+
+  @override
+  String prodSpecCardStore(String name) {
+    return 'Yuqorida — sozlamalardagi doʻkon nomi: $name';
+  }
+
+  @override
+  String get prodSpecCardNoStore =>
+      'Doʻkon nomi sozlamalarda koʻrsatilmagan — kartochka usiz chop etiladi.';
+
+  @override
+  String get prodCardPrice => 'Narx';
+
+  @override
+  String prodCardWholesale(String price) {
+    return 'Ulgurji: $price';
+  }
+
+  @override
+  String prodCardPrinted(String date) {
+    return 'Chop etilgan: $date';
+  }
+
+  @override
+  String get prodDescriptionHint =>
+      '“Kalit: qiymat” koʻrinishidagi qatorlar xususiyatlar kartochkasida jadval boʻlib chiqadi.';
+
+  @override
+  String get prodPhoneTemplate => 'Telefon shabloni';
+
+  @override
+  String get prodPhoneTemplateTip =>
+      'Tavsifga telefonning odatiy xususiyatlarini qoʻshish';
+
+  @override
+  String get prodTplScreen => 'Ekran';
+
+  @override
+  String get prodTplCpu => 'Protsessor';
+
+  @override
+  String get prodTplMainCamera => 'Asosiy kamera';
+
+  @override
+  String get prodTplFrontCamera => 'Old kamera';
+
+  @override
+  String get prodTplBattery => 'Akkumulyator';
+
+  @override
+  String get prodTplSim => 'SIM';
+
+  @override
+  String get prodTplOs => 'OS';
+
+  @override
+  String get prodAddVariant => 'Variant qoʻshish';
+
+  @override
+  String get prodVariantTitle => 'Yangi variant';
+
+  @override
+  String get prodVariantHint =>
+      'Xuddi shu model, boshqa xotira yoki rang: ularni tanlang, ushbu variantning shtrix-kodini skanerlang va narxni tekshiring.';
+
+  @override
+  String get prodPhoneNamesAction => 'Telefonlarni formatga keltirish';
+
+  @override
+  String get prodPhoneNamesActionSub => '8/256 black → 256 GB, RAM 8 GB, Qora';
+
+  @override
+  String get prodPhoneNamesIntro =>
+      'Nomlar xotira, RAM va rang tugmalari bilan kiritilgan telefonlarnikidek boʻladi. Shtrix-kodlar, narxlar va qoldiqlar oʻzgarmaydi.';
+
+  @override
+  String prodPhoneNamesSure(String count) {
+    return 'Aniqlandi: $count';
+  }
+
+  @override
+  String prodPhoneNamesUnsure(String count) {
+    return 'Ishonch yoʻq: $count';
+  }
+
+  @override
+  String get prodPhoneNamesUnsureHint =>
+      'Yangi nomni tekshiring va toʻgʻri boʻlsa, belgilang.';
+
+  @override
+  String get prodPhoneNamesNone =>
+      'Keltiradigan narsa yoʻq: telefon nomlarida “8/256” yoki “128GB” koʻrinishidagi xotira yoʻq yoki ular allaqachon formatda.';
+
+  @override
+  String prodPhoneNamesDone(String count) {
+    return 'Nomi oʻzgartirilgan mahsulotlar: $count';
+  }
+
+  @override
+  String prodPhoneNamesSkipped(String done, String skipped) {
+    return 'Nomi oʻzgartirildi: $done. $skipped tasi oʻtkazib yuborildi: ular allaqachon oʻzgartirilgan.';
+  }
+
+  @override
+  String get prodPhoneDoubtBare => '“GB”siz son';
+
+  @override
+  String get prodPhoneDoubtOneSize => 'bitta son: xotira yoki RAM?';
+
+  @override
+  String get prodPhoneDoubtTwoSizes => 'ikki xil xotira hajmi';
+
+  @override
+  String get prodPhoneDoubtOrder => 'avval xotira, keyin RAM?';
+
+  @override
+  String prodPhoneDoubtWord(String words) {
+    return 'tushunarsiz soʻz: $words';
+  }
+
+  @override
+  String get prodPhoneDoubtAccessory => 'aksessuarga oʻxshaydi';
+
+  @override
+  String get prodPhoneDoubtSameName => 'bunday nom allaqachon bor';
+
+  @override
+  String get prodScanTitle => 'Mahsulotni kod boʻyicha topish';
+
+  @override
+  String get prodScanNotFoundTitle => 'Bu mahsulot katalogda yoʻq';
+
+  @override
+  String prodScanNotFoundMessage(String code) {
+    return '$code kodi hech bir mahsulotda topilmadi.';
+  }
 
   @override
   String get profilesSwitch => 'Do\'konni almashtirish';
@@ -15209,6 +15457,9 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get subscriptionLicenceSetupAllowed =>
       'Doʻkon tasdiqlanmaguncha tovarlar, narxlar va qabulni kiritish mumkin — savdo tasdiqlangandan keyin ochiladi. Maʼlumotlar, hisobotlar va smenani yopish mavjud.';
+
+  @override
+  String get subscriptionFeaturePhoneShop => 'Telefon doʻkoni';
 
   @override
   String get syncErrNetwork =>

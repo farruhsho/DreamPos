@@ -8,14 +8,27 @@ import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
+import 'phone_specs_ui.dart';
 import 'price_labels.dart';
 import 'product_editor.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
+import '../../modules/m04_catalog/domain/spec_card.dart';
+import '../../modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
+import '../../app/subscription_ui.dart' show ensureNewDocumentsAllowed;
 import 'product_ui.dart';
 import 'product_widgets.dart';
+import 'spec_card_dialog.dart';
 import '../../modules/m04_catalog/data/products_repo.dart';
 
 // ----------------------------------------------------------- shared actions
+
+/// «Добавить вариант» (phone shops): the editor as a copy of [p]'s model
+/// with the phone chips open on the memory, barcode / SKU / stock empty.
+/// The new product's id, or null (cancelled, or no new products allowed).
+Future<String?> addVariantAction(BuildContext context, WidgetRef ref, Product p) async {
+  if (!ensureNewDocumentsAllowed(context, ref)) return null;
+  return openProductEditor(context, copyOf: p, variant: true);
+}
 
 /// Archives / unarchives products (asks before archiving).
 /// Returns true when the change was applied.
@@ -120,6 +133,7 @@ class _Detail extends ConsumerWidget {
     final c = dd.colors;
     final canEdit = session.can(Perm.editProducts);
     final canCost = session.can(Perm.viewCost);
+    final phoneShop = ref.watch(phoneShopProvider);
     final cats = ref.watch(productCategoriesProvider).value ?? const <Category>[];
     final cat = cats.where((c) => c.id == p.categoryId).firstOrNull;
     final suppliers = ref.watch(productSuppliersProvider).value ?? const <Supplier>[];
@@ -142,6 +156,14 @@ class _Detail extends ConsumerWidget {
               onPressed: () => ctl.isOpen ? ctl.close() : ctl.open(),
             ),
             menuChildren: [
+              // Same model, other memory or colour → another barcode.
+              if (phoneShop)
+                MenuItemButton(
+                  key: const ValueKey('product-add-variant'),
+                  leadingIcon: menuIcon(DdIcons.copyPlus),
+                  onPressed: () => addVariantAction(context, ref, p),
+                  child: Text(l.prodAddVariant),
+                ),
               MenuItemButton(
                 leadingIcon: menuIcon(DdIcons.copy),
                 onPressed: () => openProductEditor(context, copyOf: p),
@@ -251,7 +273,11 @@ class _Detail extends ConsumerWidget {
           hint: s == null ? ' ' : daysAgo(s.lastReceiptAt)),
     ]);
 
+    // A phone named by the chips: its memory, RAM and colour first (read
+    // from the name, as the price tag and the spec card do).
+    final phoneParts = phoneSpecParts(p.name, phoneSpecLabelSets(l), l)?.parts ?? const <(String, String)>[];
     final specs = PKvList([
+      for (final (k, v) in phoneParts) PKv(k, v),
       PKv(l.commonBarcode, p.barcode ?? '—', selectable: true, mono: p.barcode != null),
       PKv(l.commonSku, p.sku ?? '—', selectable: true, mono: p.sku != null),
       PKv(l.commonUnit, Qty.unitLabel(p.unit, l)),
@@ -304,34 +330,88 @@ class _Detail extends ConsumerWidget {
       },
     );
 
+    // «Печать характеристик» (the spec card): a button where it fits, an
+    // icon with the same tooltip in a narrow drawer or on a phone.
+    void printSpecs() => showSpecCardDialog(context, [p]);
     final footer = Container(
       padding: EdgeInsets.fromLTRB(DdSpace.s16, DdSpace.s12, DdSpace.s16, phone ? DdSpace.s16 : DdSpace.s12),
       decoration: BoxDecoration(color: c.surface, border: Border(top: BorderSide(color: c.borderDefault))),
       child: SafeArea(
         top: false,
-        child: Row(children: [
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: PBtn(
-                variant: DdButtonVariant.secondary,
-                icon: DdIcons.printer,
-                label: l.prodPriceLabel,
-                onPressed: () => showPriceLabelsDialog(context, {p.id}),
+        child: LayoutBuilder(builder: (context, box) {
+          // Labels where they fit (measured, so uz/ky labels never
+          // overflow), icons with the same tooltips otherwise.
+          final m = DdButtonMetrics.of(dd.sizes.controlDefault);
+          double btn(String label) {
+            final tp = TextPainter(
+              text: TextSpan(text: label, style: m.textStyle(dd.type)),
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+              maxLines: 1,
+            )..layout();
+            final w = tp.width;
+            tp.dispose();
+            return w + 2 * m.padding + m.icon + m.gap + DdSpace.s4;
+          }
+
+          const iconBtn = DdSizesTokens.controlMd;
+          final edit = canEdit ? DdSpace.s8 + btn(l.commonEdit) : 0.0;
+          final roomy = box.maxWidth >= btn(l.prodPriceLabel) + DdSpace.s8 + btn(l.prodSpecCardPrint) + edit;
+          final narrow = box.maxWidth < btn(l.prodPriceLabel) + DdSpace.s8 + iconBtn + edit;
+          void labels() => showPriceLabelsDialog(context, {p.id});
+          return Row(children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (narrow)
+                    PIconBtn(icon: DdIcons.printer, tooltip: l.prodPriceLabel, onPressed: labels)
+                  else
+                    // fits (measured above); only the spec button may give
+                    // way, so the two do not split the room in halves
+                    PBtn(
+                      variant: DdButtonVariant.secondary,
+                      icon: DdIcons.printer,
+                      label: l.prodPriceLabel,
+                      onPressed: labels,
+                    ),
+                  SizedBox(width: narrow ? DdSpace.s4 : DdSpace.s8),
+                  if (roomy)
+                    Flexible(
+                      child: PBtn(
+                        key: const ValueKey('product-spec-card'),
+                        variant: DdButtonVariant.secondary,
+                        icon: DdIcons.fileText,
+                        label: l.prodSpecCardPrint,
+                        onPressed: printSpecs,
+                      ),
+                    )
+                  else
+                    PIconBtn(
+                      key: const ValueKey('product-spec-card'),
+                      icon: DdIcons.fileText,
+                      tooltip: l.prodSpecCardPrint,
+                      onPressed: printSpecs,
+                    ),
+                ]),
               ),
             ),
-          ),
-          if (canEdit) ...[
-            const SizedBox(width: DdSpace.s8),
-            PBtn(
-              icon: DdIcons.pencil,
-              label: l.commonEdit,
-              onPressed: () => openProductEditor(context, product: p),
-            ),
-          ],
-        ]),
+            if (canEdit) ...[
+              const SizedBox(width: DdSpace.s8),
+              PBtn(
+                icon: DdIcons.pencil,
+                label: l.commonEdit,
+                onPressed: () => openProductEditor(context, product: p),
+              ),
+            ],
+          ]);
+        }),
       ),
     );
+
+    // The description: «Ключ: значение» lines as a table (as on the
+    // printed card), the rest as text.
+    final desc = parseSpecText(p.description);
 
     return ColoredBox(
       color: c.surface,
@@ -349,9 +429,13 @@ class _Detail extends ConsumerWidget {
               const SizedBox(height: DdSpace.s24),
               PSecHead(l.prodSpecs),
               specs,
-              if (p.description != null) ...[
+              if (desc.rows.isNotEmpty) ...[
                 const SizedBox(height: DdSpace.s8),
-                Text(p.description!, style: dd.type.body.copyWith(color: c.textSecondary)),
+                PKvList([for (final r in desc.rows) PKv(r.key, r.value)]),
+              ],
+              if (desc.notes.isNotEmpty) ...[
+                const SizedBox(height: DdSpace.s8),
+                Text(desc.notes.join('\n'), style: dd.type.body.copyWith(color: c.textSecondary)),
               ],
               const SizedBox(height: DdSpace.s24),
               PSecHead(l.prodMovements, meta: l.prodLast50),

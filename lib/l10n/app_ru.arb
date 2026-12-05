@@ -4363,6 +4363,34 @@
       }
     }
   },
+  "notifKindCatalog": "Каталог",
+  "notifGapNoCostTitle": "{count, plural, one{{count} товар без себестоимости — прибыль в отчётах неточная} few{{count} товара без себестоимости — прибыль в отчётах неточная} many{{count} товаров без себестоимости — прибыль в отчётах неточная} other{{count} товара без себестоимости — прибыль в отчётах неточная}}",
+  "@notifGapNoCostTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifGapNoCostBody": "Откройте каталог с фильтром «Без себестоимости» и заполните её",
+  "notifGapBelowCostTitle": "{count, plural, one{{count} товар продаётся ниже себестоимости} few{{count} товара продаются ниже себестоимости} many{{count} товаров продаются ниже себестоимости} other{{count} товара продаются ниже себестоимости}}",
+  "@notifGapBelowCostTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifGapBelowCostBody": "Каждая такая продажа — в убыток. Проверьте цену или себестоимость",
+  "notifGapNoPriceTitle": "{count, plural, one{{count} товар без цены} few{{count} товара без цены} many{{count} товаров без цены} other{{count} товара без цены}}",
+  "@notifGapNoPriceTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifGapNoPriceBody": "Укажите розничную цену в карточке товара",
   "platformTitle": "Платформа DreamPOS",
   "platformEntryLink": "Платформа DreamPOS",
   "platformEntryHint": "Консоль владельца платформы и супер-администраторов: все магазины и облачные аккаунты.",
@@ -5216,6 +5244,7 @@
   "platformOpUnsurePayment": "Связь с облаком оборвалась во время записи: оплата могла сохраниться. Проверьте «Оплаты» в карточке магазина, прежде чем вводить её снова.",
   "platformOpUnsureExtend": "Связь с облаком оборвалась во время записи: продление могло сохраниться. Проверьте историю подписки в карточке магазина, прежде чем продлевать снова.",
   "platformApproveSaving": "Подтверждаем магазин…",
+  "platformSubPhoneShopHint": "Память, ОЗУ, цвет и варианты телефонов в каталоге этого магазина. Не входит ни в один тариф.",
   "platformMoneyPaymentsCount": "{count, plural, one{{count} оплата} few{{count} оплаты} many{{count} оплат} other{{count} оплаты}}",
   "@platformMoneyPaymentsCount": {
     "placeholders": {
@@ -7648,6 +7677,145 @@
   "prodColorOrange": "Оранжевый",
   "prodColorTitanium": "Титановый",
   "prodPrintSpecs": "Характеристики телефона (память, ОЗУ, цвет)",
+  "prodGapFilter": "Не заполнено",
+  "prodGapAll": "Все товары",
+  "prodGapNoCost": "Без себестоимости",
+  "prodGapBelowCost": "Цена ниже себестоимости",
+  "prodGapNoPrice": "Без цены",
+  "prodGapNoBarcode": "Без штрихкода",
+  "prodGapNoCategory": "Без категории",
+  "prodGapNoPhoto": "Без фото",
+  "prodGapTooltip": "Товары, в карточке которых чего-то не хватает",
+  "prodGapMissing": "Не заполнено: {list}",
+  "@prodGapMissing": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "prodSpecCardPrint": "Печать характеристик",
+  "prodSpecCardIntro": "Карточка для витрины: фото, характеристики, цена и штрихкод.",
+  "prodSpecCardFormat": "Формат",
+  "prodSpecCardA4": "Одна на листе A4",
+  "prodSpecCardA5": "Одна на листе A5",
+  "prodSpecCardA6": "Четыре на листе A4, метки реза",
+  "prodSpecCardWholesale": "Показать оптовую цену",
+  "prodSpecCardSheets": "Товаров: {count} · листов: {sheets}",
+  "@prodSpecCardSheets": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "sheets": {
+        "type": "String"
+      }
+    }
+  },
+  "prodSpecCardPreview": "Предпросмотр",
+  "prodSpecCardStore": "Вверху — название магазина из настроек: {name}",
+  "@prodSpecCardStore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prodSpecCardNoStore": "Название магазина не задано в настройках — карточка печатается без него.",
+  "prodCardPrice": "Цена",
+  "prodCardWholesale": "Оптом: {price}",
+  "@prodCardWholesale": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "prodCardPrinted": "Напечатано {date}",
+  "@prodCardPrinted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prodDescriptionHint": "Строки «Ключ: значение» печатаются таблицей в карточке характеристик.",
+  "prodPhoneTemplate": "Шаблон телефона",
+  "prodPhoneTemplateTip": "Добавить в описание типичные характеристики телефона",
+  "prodTplScreen": "Экран",
+  "prodTplCpu": "Процессор",
+  "prodTplMainCamera": "Основная камера",
+  "prodTplFrontCamera": "Фронтальная камера",
+  "prodTplBattery": "Аккумулятор",
+  "prodTplSim": "SIM",
+  "prodTplOs": "ОС",
+  "prodAddVariant": "Добавить вариант",
+  "prodVariantTitle": "Новый вариант",
+  "prodVariantHint": "Та же модель с другой памятью или цветом: выберите их, отсканируйте штрихкод этого варианта и проверьте цену.",
+  "prodPhoneNamesAction": "Привести телефоны к формату",
+  "prodPhoneNamesActionSub": "8/256 black → 256 ГБ, ОЗУ 8 ГБ, Чёрный",
+  "prodPhoneNamesIntro": "Названия станут такими же, как у телефонов, заведённых кнопками памяти, ОЗУ и цвета. Штрихкоды, цены и остатки не меняются.",
+  "prodPhoneNamesSure": "Распознано: {count}",
+  "@prodPhoneNamesSure": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prodPhoneNamesUnsure": "Не уверен: {count}",
+  "@prodPhoneNamesUnsure": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prodPhoneNamesUnsureHint": "Проверьте новое название и отметьте, если оно верное.",
+  "prodPhoneNamesNone": "Нечего приводить: в названиях телефонов нет памяти вида «8/256» или «128GB», или они уже в формате.",
+  "prodPhoneNamesDone": "Переименовано товаров: {count}",
+  "@prodPhoneNamesDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prodPhoneNamesSkipped": "Переименовано: {done}. Пропущено {skipped}: их уже изменили.",
+  "@prodPhoneNamesSkipped": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "prodPhoneDoubtBare": "число без «ГБ»",
+  "prodPhoneDoubtOneSize": "одно число: память или ОЗУ?",
+  "prodPhoneDoubtTwoSizes": "два разных размера памяти",
+  "prodPhoneDoubtOrder": "сначала память, потом ОЗУ?",
+  "prodPhoneDoubtWord": "непонятное слово: {words}",
+  "@prodPhoneDoubtWord": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "prodPhoneDoubtAccessory": "похоже на аксессуар",
+  "prodPhoneDoubtSameName": "такое название уже есть",
+  "prodScanTitle": "Найти товар по коду",
+  "prodScanNotFoundTitle": "Товара нет в каталоге",
+  "prodScanNotFoundMessage": "Код {code} не найден ни у одного товара.",
+  "@prodScanNotFoundMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "profilesSwitch": "Сменить магазин",
   "profilesAdd": "Добавить магазин",
   "profilesTitle": "Магазины на этом устройстве",
@@ -11854,6 +12022,7 @@
   "subscriptionLicenceMsgSignIn": "Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Нажмите «Подключить магазин» и войдите снова.",
   "subscriptionLicenceMsgSignInCashier": "Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Обратитесь к владельцу магазина.",
   "subscriptionLicenceSetupAllowed": "Пока магазин не подтверждён, можно заводить товары, цены и приёмку — продажи откроются после подтверждения. Данные, отчёты и закрытие смены доступны.",
+  "subscriptionFeaturePhoneShop": "Магазин телефонов",
   "syncErrNetwork": "Нет связи с сервером синхронизации. Проверьте интернет.",
   "syncErrAuth": "Неверный email или пароль, либо сессия истекла. Войдите снова.",
   "syncErrForbidden": "Нет доступа к этому магазину.",

@@ -5390,6 +5390,54 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notifKindCatalog => 'Catalog';
+
+  @override
+  String notifGapNoCostTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count products have no cost price — profit in reports is inaccurate',
+      one: '$count product has no cost price — profit in reports is inaccurate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapNoCostBody =>
+      'Open the catalog with the “No cost price” filter and fill it in';
+
+  @override
+  String notifGapBelowCostTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products sell below cost',
+      one: '$count product sells below cost',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapBelowCostBody =>
+      'Every such sale loses money. Check the price or the cost price';
+
+  @override
+  String notifGapNoPriceTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products have no price',
+      one: '$count product has no price',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapNoPriceBody => 'Set the retail price in the product card';
+
+  @override
   String get platformTitle => 'DreamPOS platform';
 
   @override
@@ -6530,6 +6578,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformApproveSaving => 'Confirming the store…';
+
+  @override
+  String get platformSubPhoneShopHint =>
+      'Memory, RAM, color and variants of phones in this store\'s catalog. Not part of any tariff.';
 
   @override
   String platformMoneyPaymentsCount(int count) {
@@ -9585,6 +9637,204 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prodPrintSpecs => 'Phone specs (storage, RAM, colour)';
+
+  @override
+  String get prodGapFilter => 'Not filled in';
+
+  @override
+  String get prodGapAll => 'All products';
+
+  @override
+  String get prodGapNoCost => 'No cost price';
+
+  @override
+  String get prodGapBelowCost => 'Price below cost';
+
+  @override
+  String get prodGapNoPrice => 'No price';
+
+  @override
+  String get prodGapNoBarcode => 'No barcode';
+
+  @override
+  String get prodGapNoCategory => 'No category';
+
+  @override
+  String get prodGapNoPhoto => 'No photo';
+
+  @override
+  String get prodGapTooltip => 'Products whose card is missing something';
+
+  @override
+  String prodGapMissing(String list) {
+    return 'Missing: $list';
+  }
+
+  @override
+  String get prodSpecCardPrint => 'Print specifications';
+
+  @override
+  String get prodSpecCardIntro =>
+      'A card for the shop window: photo, specifications, price and barcode.';
+
+  @override
+  String get prodSpecCardFormat => 'Format';
+
+  @override
+  String get prodSpecCardA4 => 'One per A4 sheet';
+
+  @override
+  String get prodSpecCardA5 => 'One per A5 sheet';
+
+  @override
+  String get prodSpecCardA6 => 'Four per A4 sheet, cut marks';
+
+  @override
+  String get prodSpecCardWholesale => 'Show the wholesale price';
+
+  @override
+  String prodSpecCardSheets(String count, String sheets) {
+    return 'Products: $count · sheets: $sheets';
+  }
+
+  @override
+  String get prodSpecCardPreview => 'Preview';
+
+  @override
+  String prodSpecCardStore(String name) {
+    return 'At the top: the store name from the settings, $name';
+  }
+
+  @override
+  String get prodSpecCardNoStore =>
+      'No store name in the settings — the card is printed without it.';
+
+  @override
+  String get prodCardPrice => 'Price';
+
+  @override
+  String prodCardWholesale(String price) {
+    return 'Wholesale: $price';
+  }
+
+  @override
+  String prodCardPrinted(String date) {
+    return 'Printed $date';
+  }
+
+  @override
+  String get prodDescriptionHint =>
+      'Lines like “Key: value” print as a table on the specifications card.';
+
+  @override
+  String get prodPhoneTemplate => 'Phone template';
+
+  @override
+  String get prodPhoneTemplateTip =>
+      'Add typical phone specifications to the description';
+
+  @override
+  String get prodTplScreen => 'Screen';
+
+  @override
+  String get prodTplCpu => 'Processor';
+
+  @override
+  String get prodTplMainCamera => 'Main camera';
+
+  @override
+  String get prodTplFrontCamera => 'Front camera';
+
+  @override
+  String get prodTplBattery => 'Battery';
+
+  @override
+  String get prodTplSim => 'SIM';
+
+  @override
+  String get prodTplOs => 'OS';
+
+  @override
+  String get prodAddVariant => 'Add variant';
+
+  @override
+  String get prodVariantTitle => 'New variant';
+
+  @override
+  String get prodVariantHint =>
+      'The same model with another memory or color: pick them, scan this variant\'s barcode and check the price.';
+
+  @override
+  String get prodPhoneNamesAction => 'Bring phone names to the format';
+
+  @override
+  String get prodPhoneNamesActionSub => '8/256 black → 256 GB, RAM 8 GB, Black';
+
+  @override
+  String get prodPhoneNamesIntro =>
+      'Names become the same as for phones entered with the memory, RAM and color buttons. Barcodes, prices and stock do not change.';
+
+  @override
+  String prodPhoneNamesSure(String count) {
+    return 'Recognized: $count';
+  }
+
+  @override
+  String prodPhoneNamesUnsure(String count) {
+    return 'Not sure: $count';
+  }
+
+  @override
+  String get prodPhoneNamesUnsureHint =>
+      'Check the new name and tick it if it is right.';
+
+  @override
+  String get prodPhoneNamesNone =>
+      'Nothing to convert: no phone name has memory like “8/256” or “128GB”, or they are already in the format.';
+
+  @override
+  String prodPhoneNamesDone(String count) {
+    return 'Products renamed: $count';
+  }
+
+  @override
+  String prodPhoneNamesSkipped(String done, String skipped) {
+    return 'Renamed: $done. Skipped $skipped: they were already changed.';
+  }
+
+  @override
+  String get prodPhoneDoubtBare => 'number without “GB”';
+
+  @override
+  String get prodPhoneDoubtOneSize => 'one number: memory or RAM?';
+
+  @override
+  String get prodPhoneDoubtTwoSizes => 'two different memory sizes';
+
+  @override
+  String get prodPhoneDoubtOrder => 'memory before RAM?';
+
+  @override
+  String prodPhoneDoubtWord(String words) {
+    return 'unclear word: $words';
+  }
+
+  @override
+  String get prodPhoneDoubtAccessory => 'looks like an accessory';
+
+  @override
+  String get prodPhoneDoubtSameName => 'this name already exists';
+
+  @override
+  String get prodScanTitle => 'Find a product by code';
+
+  @override
+  String get prodScanNotFoundTitle => 'The product is not in the catalog';
+
+  @override
+  String prodScanNotFoundMessage(String code) {
+    return 'No product has the code $code.';
+  }
 
   @override
   String get profilesSwitch => 'Switch store';
@@ -15178,6 +15428,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get subscriptionLicenceSetupAllowed =>
       'Until the store is confirmed you can add products, prices and receipts — selling opens once it is confirmed. Data, reports and closing the shift stay available.';
+
+  @override
+  String get subscriptionFeaturePhoneShop => 'Phone shop';
 
   @override
   String get syncErrNetwork =>

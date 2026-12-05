@@ -32,9 +32,21 @@ import '../../app/routes.dart' show AppRoutes;
       NotificationKind.birthday =>
         (label: l.notifKindBirthday, icon: DdIcons.gift, tone: DdTone.info, route: AppRoutes.customers),
       NotificationKind.shift => (label: l.notifKindShift, icon: DdIcons.clock, tone: DdTone.warning, route: AppRoutes.salesShifts),
+      NotificationKind.catalogGap =>
+        (label: l.notifKindCatalog, icon: DdIcons.clipboardList, tone: DdTone.warning, route: AppRoutes.catalogProducts),
       NotificationKind.task => (label: l.notifKindTask, icon: DdIcons.checkCircle, tone: DdTone.primary, route: null),
       _ => (label: l.notifKindSystem, icon: DdIcons.info, tone: DdTone.neutral, route: null),
     };
+
+/// The screen a notification opens: its kind's screen; a catalog gap opens
+/// the catalog filtered by that gap («Без себестоимости»).
+String? notificationRoute(AppNotification n) {
+  final route = kindInfo(n.kind).route;
+  if (n.kind == NotificationKind.catalogGap && n.refId != null && route != null) {
+    return AppRoutes.catalogMissing(n.refId!);
+  }
+  return route;
+}
 
 final _notificationsProvider = StreamProvider.autoDispose<List<AppNotification>>((ref) {
   final db = ref.watch(databaseProvider);
@@ -157,7 +169,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   void _open(AppNotification n) {
     if (!n.isRead) unawaited(_setRead([n.id], true).catchError((Object _) {}));
-    final route = kindInfo(n.kind).route;
+    final route = notificationRoute(n);
     if (route == null) return;
     if (!canOpenRoute(ref.read(sessionProvider), route)) {
       showError(context, context.l10n.notifNoAccess);

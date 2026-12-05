@@ -5397,6 +5397,59 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get notifKindCatalog => 'Каталог';
+
+  @override
+  String notifGapNoCostTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count товара без себестоимости — прибыль в отчётах неточная',
+      many: '$count товаров без себестоимости — прибыль в отчётах неточная',
+      few: '$count товара без себестоимости — прибыль в отчётах неточная',
+      one: '$count товар без себестоимости — прибыль в отчётах неточная',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapNoCostBody =>
+      'Откройте каталог с фильтром «Без себестоимости» и заполните её';
+
+  @override
+  String notifGapBelowCostTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count товара продаются ниже себестоимости',
+      many: '$count товаров продаются ниже себестоимости',
+      few: '$count товара продаются ниже себестоимости',
+      one: '$count товар продаётся ниже себестоимости',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapBelowCostBody =>
+      'Каждая такая продажа — в убыток. Проверьте цену или себестоимость';
+
+  @override
+  String notifGapNoPriceTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count товара без цены',
+      many: '$count товаров без цены',
+      few: '$count товара без цены',
+      one: '$count товар без цены',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapNoPriceBody => 'Укажите розничную цену в карточке товара';
+
+  @override
   String get platformTitle => 'Платформа DreamPOS';
 
   @override
@@ -6542,6 +6595,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get platformApproveSaving => 'Подтверждаем магазин…';
+
+  @override
+  String get platformSubPhoneShopHint =>
+      'Память, ОЗУ, цвет и варианты телефонов в каталоге этого магазина. Не входит ни в один тариф.';
 
   @override
   String platformMoneyPaymentsCount(int count) {
@@ -9616,6 +9673,205 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get prodPrintSpecs => 'Характеристики телефона (память, ОЗУ, цвет)';
+
+  @override
+  String get prodGapFilter => 'Не заполнено';
+
+  @override
+  String get prodGapAll => 'Все товары';
+
+  @override
+  String get prodGapNoCost => 'Без себестоимости';
+
+  @override
+  String get prodGapBelowCost => 'Цена ниже себестоимости';
+
+  @override
+  String get prodGapNoPrice => 'Без цены';
+
+  @override
+  String get prodGapNoBarcode => 'Без штрихкода';
+
+  @override
+  String get prodGapNoCategory => 'Без категории';
+
+  @override
+  String get prodGapNoPhoto => 'Без фото';
+
+  @override
+  String get prodGapTooltip => 'Товары, в карточке которых чего-то не хватает';
+
+  @override
+  String prodGapMissing(String list) {
+    return 'Не заполнено: $list';
+  }
+
+  @override
+  String get prodSpecCardPrint => 'Печать характеристик';
+
+  @override
+  String get prodSpecCardIntro =>
+      'Карточка для витрины: фото, характеристики, цена и штрихкод.';
+
+  @override
+  String get prodSpecCardFormat => 'Формат';
+
+  @override
+  String get prodSpecCardA4 => 'Одна на листе A4';
+
+  @override
+  String get prodSpecCardA5 => 'Одна на листе A5';
+
+  @override
+  String get prodSpecCardA6 => 'Четыре на листе A4, метки реза';
+
+  @override
+  String get prodSpecCardWholesale => 'Показать оптовую цену';
+
+  @override
+  String prodSpecCardSheets(String count, String sheets) {
+    return 'Товаров: $count · листов: $sheets';
+  }
+
+  @override
+  String get prodSpecCardPreview => 'Предпросмотр';
+
+  @override
+  String prodSpecCardStore(String name) {
+    return 'Вверху — название магазина из настроек: $name';
+  }
+
+  @override
+  String get prodSpecCardNoStore =>
+      'Название магазина не задано в настройках — карточка печатается без него.';
+
+  @override
+  String get prodCardPrice => 'Цена';
+
+  @override
+  String prodCardWholesale(String price) {
+    return 'Оптом: $price';
+  }
+
+  @override
+  String prodCardPrinted(String date) {
+    return 'Напечатано $date';
+  }
+
+  @override
+  String get prodDescriptionHint =>
+      'Строки «Ключ: значение» печатаются таблицей в карточке характеристик.';
+
+  @override
+  String get prodPhoneTemplate => 'Шаблон телефона';
+
+  @override
+  String get prodPhoneTemplateTip =>
+      'Добавить в описание типичные характеристики телефона';
+
+  @override
+  String get prodTplScreen => 'Экран';
+
+  @override
+  String get prodTplCpu => 'Процессор';
+
+  @override
+  String get prodTplMainCamera => 'Основная камера';
+
+  @override
+  String get prodTplFrontCamera => 'Фронтальная камера';
+
+  @override
+  String get prodTplBattery => 'Аккумулятор';
+
+  @override
+  String get prodTplSim => 'SIM';
+
+  @override
+  String get prodTplOs => 'ОС';
+
+  @override
+  String get prodAddVariant => 'Добавить вариант';
+
+  @override
+  String get prodVariantTitle => 'Новый вариант';
+
+  @override
+  String get prodVariantHint =>
+      'Та же модель с другой памятью или цветом: выберите их, отсканируйте штрихкод этого варианта и проверьте цену.';
+
+  @override
+  String get prodPhoneNamesAction => 'Привести телефоны к формату';
+
+  @override
+  String get prodPhoneNamesActionSub =>
+      '8/256 black → 256 ГБ, ОЗУ 8 ГБ, Чёрный';
+
+  @override
+  String get prodPhoneNamesIntro =>
+      'Названия станут такими же, как у телефонов, заведённых кнопками памяти, ОЗУ и цвета. Штрихкоды, цены и остатки не меняются.';
+
+  @override
+  String prodPhoneNamesSure(String count) {
+    return 'Распознано: $count';
+  }
+
+  @override
+  String prodPhoneNamesUnsure(String count) {
+    return 'Не уверен: $count';
+  }
+
+  @override
+  String get prodPhoneNamesUnsureHint =>
+      'Проверьте новое название и отметьте, если оно верное.';
+
+  @override
+  String get prodPhoneNamesNone =>
+      'Нечего приводить: в названиях телефонов нет памяти вида «8/256» или «128GB», или они уже в формате.';
+
+  @override
+  String prodPhoneNamesDone(String count) {
+    return 'Переименовано товаров: $count';
+  }
+
+  @override
+  String prodPhoneNamesSkipped(String done, String skipped) {
+    return 'Переименовано: $done. Пропущено $skipped: их уже изменили.';
+  }
+
+  @override
+  String get prodPhoneDoubtBare => 'число без «ГБ»';
+
+  @override
+  String get prodPhoneDoubtOneSize => 'одно число: память или ОЗУ?';
+
+  @override
+  String get prodPhoneDoubtTwoSizes => 'два разных размера памяти';
+
+  @override
+  String get prodPhoneDoubtOrder => 'сначала память, потом ОЗУ?';
+
+  @override
+  String prodPhoneDoubtWord(String words) {
+    return 'непонятное слово: $words';
+  }
+
+  @override
+  String get prodPhoneDoubtAccessory => 'похоже на аксессуар';
+
+  @override
+  String get prodPhoneDoubtSameName => 'такое название уже есть';
+
+  @override
+  String get prodScanTitle => 'Найти товар по коду';
+
+  @override
+  String get prodScanNotFoundTitle => 'Товара нет в каталоге';
+
+  @override
+  String prodScanNotFoundMessage(String code) {
+    return 'Код $code не найден ни у одного товара.';
+  }
 
   @override
   String get profilesSwitch => 'Сменить магазин';
@@ -15205,6 +15461,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get subscriptionLicenceSetupAllowed =>
       'Пока магазин не подтверждён, можно заводить товары, цены и приёмку — продажи откроются после подтверждения. Данные, отчёты и закрытие смены доступны.';
+
+  @override
+  String get subscriptionFeaturePhoneShop => 'Магазин телефонов';
 
   @override
   String get syncErrNetwork =>

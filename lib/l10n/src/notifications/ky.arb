@@ -42,5 +42,12 @@
   "notifMarkUnread": "Окулбаган деп белгилөө",
   "notifMarkRead": "Окулган деп белгилөө",
   "notifUserLockedTitle": "{name}: кирүү бөгөттөлдү",
-  "notifUserLockedBody": "PIN катары менен {count} жолу туура эмес, кирүү {time} чейин жабык. Бөгөттү «Кызматкерлер» бөлүмүндө алса болот"
+  "notifUserLockedBody": "PIN катары менен {count} жолу туура эмес, кирүү {time} чейин жабык. Бөгөттү «Кызматкерлер» бөлүмүндө алса болот",
+  "notifKindCatalog": "Каталог",
+  "notifGapNoCostTitle": "{count, plural, other{{count} товардын өздүк наркы жок — отчёттордогу пайда так эмес}}",
+  "notifGapNoCostBody": "Каталогду «Өздүк наркы жок» чыпкасы менен ачып, өздүк наркты толтуруңуз",
+  "notifGapBelowCostTitle": "{count, plural, other{{count} товар өздүк наркынан арзан сатылууда}}",
+  "notifGapBelowCostBody": "Ар бир мындай сатуу — зыян. Бааны же өздүк наркты текшериңиз",
+  "notifGapNoPriceTitle": "{count, plural, other{{count} товардын баасы жок}}",
+  "notifGapNoPriceBody": "Товардын карточкасында чекене бааны көрсөтүңүз"
 }

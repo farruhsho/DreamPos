@@ -15,6 +15,31 @@ List<PhoneSpecLabels> phoneSpecLabelSets(AppLocalizations current) => [
         if (code != current.localeName) phoneSpecLabels(L.of(code)),
     ];
 
+/// The phone parts of [name] for printing: the model and (heading, value)
+/// pairs for memory, RAM and colour, headings in [pl]; null when the name
+/// was not written by the chips ([readPhoneName] in any language of
+/// [sets]). Values as written in the name, or in [values] when given (the
+/// spec card prints them in its own language; a colour typed by hand stays
+/// as typed). One reader for both prints: the price tag ([labelPhoneSpecs]
+/// in price_labels.dart) and the spec card.
+({String model, List<(String, String)> parts})? phoneSpecParts(
+    String name, List<PhoneSpecLabels> sets, AppLocalizations pl,
+    {PhoneSpecLabels? values}) {
+  final r = readPhoneName(name, sets);
+  if (r == null) return null;
+  final s = r.specs;
+  final v = values ?? r.labels;
+  final color = s.color != null ? v.color(s.color!) : s.otherColor?.trim();
+  return (
+    model: r.model,
+    parts: [
+      if (s.storageGb != null) (pl.prodPhoneStorage, v.size(s.storageGb!)),
+      if (s.ramGb != null) (pl.prodPhoneRam, v.size(s.ramGb!)),
+      if (color != null && color.isNotEmpty) (pl.prodPhoneColor, color),
+    ],
+  );
+}
+
 /// The name parts in the UI language.
 PhoneSpecLabels phoneSpecLabels(AppLocalizations l) => PhoneSpecLabels(
       gb: l.prodPhoneGb,
@@ -48,8 +73,13 @@ class PhoneSpecsFields extends StatelessWidget {
     required this.otherColor,
     required this.preview,
     required this.onChanged,
+    this.storageFocus,
   });
   final PhoneSpecs specs;
+
+  /// «Добавить вариант»: the memory chip that takes the focus (its node and
+  /// size; the editor focuses it and scrolls to it).
+  final ({FocusNode node, int gb})? storageFocus;
 
   /// How the chips are spelled: the language the name is written in.
   final PhoneSpecLabels labels;
@@ -78,7 +108,7 @@ class PhoneSpecsFields extends StatelessWidget {
         group(l.prodPhoneStorage, [
           for (final g in phoneStorageGb)
             pChoiceChip(context, key: ValueKey('phone-storage-$g'), label: labels.size(g), selected: specs.storageGb == g,
-                onSelected: (_) {
+                focusNode: storageFocus?.gb == g ? storageFocus!.node : null, onSelected: (_) {
               specs.storageGb = specs.storageGb == g ? null : g;
               onChanged();
             }),

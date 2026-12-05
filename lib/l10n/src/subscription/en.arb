@@ -70,5 +70,6 @@
   "subscriptionLicenceTitleSignIn": "Sign in to DreamPOS",
   "subscriptionLicenceMsgSignIn": "This till cannot check the store: the DreamPOS sign-in has expired. Tap «Connect the store» and sign in again.",
   "subscriptionLicenceMsgSignInCashier": "This till cannot check the store: the DreamPOS sign-in has expired. Ask the store owner.",
-  "subscriptionLicenceSetupAllowed": "Until the store is confirmed you can add products, prices and receipts — selling opens once it is confirmed. Data, reports and closing the shift stay available."
+  "subscriptionLicenceSetupAllowed": "Until the store is confirmed you can add products, prices and receipts — selling opens once it is confirmed. Data, reports and closing the shift stay available.",
+  "subscriptionFeaturePhoneShop": "Phone shop"
 }
