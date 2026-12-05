@@ -103,15 +103,20 @@ class PlatformHead extends StatelessWidget {
                 if (actions.isNotEmpty) ...[const SizedBox(height: DdSpace.s12), bar],
               ],
             )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: titles),
-                const SizedBox(width: DdSpace.s16),
-                Flexible(
-                  child: Align(alignment: AlignmentDirectional.topEnd, child: bar),
-                ),
-              ],
+          : LayoutBuilder(
+              // The facts line takes the free width; the actions take what
+              // they need, at most 55 % of the row (then they wrap).
+              builder: (context, box) => Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: titles),
+                  const SizedBox(width: DdSpace.s16),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth * 0.55),
+                    child: Align(alignment: AlignmentDirectional.topEnd, widthFactor: 1, child: bar),
+                  ),
+                ],
+              ),
             ),
     );
   }
@@ -172,7 +177,8 @@ class PlatformButtonSpinner extends StatelessWidget {
 
 /// Up to two initials of a name or e-mail (`dd-avatar`).
 String platformInitials(String s) {
-  final base = s.contains('@') ? s.split('@').first : s;
+  // Quotes are not letters: «Магазин «Нур»» → «МН», not «М«».
+  final base = (s.contains('@') ? s.split('@').first : s).replaceAll(RegExp('[«»"“”„'‘’]'), ' ');
   final words = base.split(RegExp(r'[\s._\-]+')).where((w) => w.isNotEmpty).toList();
   if (words.isEmpty) return '?';
   if (words.length == 1) {
@@ -1024,22 +1030,26 @@ class PlatformToolbar extends StatelessWidget {
         ],
       );
     }
-    return Row(
-      children: [
-        SizedBox(width: 320, child: search),
-        if (actions.isNotEmpty) ...[
-          const SizedBox(width: DdSpace.s8),
-          // The filters wrap onto a second line when they do not fit (the
-          // stores tab has three).
-          Flexible(flex: 4, child: Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: actions)),
-        ],
-        const SizedBox(width: DdSpace.s12),
-        Expanded(
-          child: summaryText == null
-              ? const SizedBox.shrink()
-              : Align(alignment: AlignmentDirectional.centerEnd, child: summaryText),
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, box) {
+        // The search keeps 200–320 px (a third of the bar); the filters wrap
+        // onto a second line only when they do not fit next to it.
+        final searchWidth = (box.maxWidth / 3).clamp(200.0, 320.0);
+        return Row(
+          children: [
+            SizedBox(width: searchWidth, child: search),
+            if (actions.isNotEmpty) ...[
+              const SizedBox(width: DdSpace.s8),
+              Expanded(child: Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: actions)),
+            ] else
+              const Spacer(),
+            if (summaryText != null) ...[
+              const SizedBox(width: DdSpace.s12),
+              summaryText,
+            ],
+          ],
+        );
+      },
     );
   }
 }

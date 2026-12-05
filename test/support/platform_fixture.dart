@@ -130,7 +130,8 @@ Future<void> platformOpenMenuFor(WidgetTester tester, String key) async {
 ///  * `trial`   — «Бизнес» trial, 9 days left;
 ///  * `grace`   — «Старт», term ended 4 days ago (grace 7), register 5 days
 ///    ago (no upload);
-///  * `expired` — «Бизнес», term ended 25 days ago, last paid 3 months ago;
+///  * `expired` — «Бизнес», term ended 25 days ago, last paid 3 months ago,
+///    selling stopped (`sellWhenExpired` off);
 ///  * `pilot`   — free pilot, 1 register;
 ///  * `network` — «Сеть», paid 3 months ahead in one payment, 4 registers
 ///    against a limit of 2 (overridden), owner e-mail unverified;
@@ -200,7 +201,9 @@ Future<(PlatformWorld, Map<String, String>)> seedPlatformRich() async {
   device(grace, 'A', const Duration(days: 5));
 
   final expired = await store('expired', 'Бутик «Ипак йули»', platformClientEmail);
-  await confirm(expired, StoreSubscription(tariff: Tariff.business, paidUntil: now.subtract(const Duration(days: 25)).toUtc()));
+  // Selling stops after the grace days (as the console's confirmation sets).
+  await confirm(expired,
+      StoreSubscription(tariff: Tariff.business, paidUntil: now.subtract(const Duration(days: 25)).toUtc(), sellWhenExpired: false));
   await pay(expired, 250000, monthsAgo(3, 10));
   w.emu.patch('stores/$expired', {'nextCode': 1, 'nextSeq': 990, 'hasData': true});
   device(expired, 'A', const Duration(days: 26));

@@ -2,6 +2,7 @@
 // with counts (`dd-tabs` + `dd-tab__count`), the health dot with its reason,
 // labels and tones of the store buckets, relative times («5 мин назад») and
 // «Экспорт» (CSV of what the list shows). Shared by every console page.
+import 'dart:async' show unawaited;
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -192,7 +193,7 @@ class PlatformStatusTabs<T> extends StatelessWidget {
                       onTap: () => onSelected(t.value),
                       child: Container(
                         height: touch ? DdSizesTokens.touchMin : DdSizesTokens.controlLg,
-                        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12),
+                        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8 + DdSpace.s2),
                         decoration: BoxDecoration(
                           border: Border(
                             bottom: BorderSide(color: active ? c.primary : Colors.transparent, width: 2),
@@ -290,7 +291,9 @@ Future<void> exportPlatformCsv(BuildContext context, WidgetRef ref,
   try {
     final path = await ref.read(platformFileSaverProvider)(platformExportName(stem, DateTime.now()), csvBytes(csv));
     if (path == null || !context.mounted) return;
-    if (phone) await Clipboard.setData(ClipboardData(text: csv));
+    // Not awaited: the clipboard never blocks the message (and a test
+    // without the platform channel).
+    if (phone) unawaited(Clipboard.setData(ClipboardData(text: csv)));
     if (!context.mounted) return;
     final n = '${rows.length - 1}';
     showSuccess(context, phone ? l.platformExportCopied(n, path) : l.platformExportSaved(n, path));
