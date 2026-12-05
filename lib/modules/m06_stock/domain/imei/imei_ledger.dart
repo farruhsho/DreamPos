@@ -37,7 +37,7 @@ class ImeiUnitDraft {
 /// One event to write.
 class ImeiEventSpec {
   const ImeiEventSpec({
-    required this.unitId,
+    required this.serialUnitId,
     required this.kind,
     required this.qty,
     required this.docType,
@@ -50,7 +50,9 @@ class ImeiEventSpec {
     this.create,
     this.refresh,
   });
-  final String unitId;
+
+  /// The unit (`imei_events.serial_unit_id`).
+  final String serialUnitId;
   final String kind;
   final int qty;
   final String docType;
@@ -68,7 +70,7 @@ class ImeiEventSpec {
   /// unit whose recorded receipt was reversed).
   final ImeiUnitDraft? refresh;
 
-  String get id => imeiEventId(docType, docLineId, unitId, kind);
+  String get id => imeiEventId(docType, docLineId, serialUnitId, kind);
 }
 
 /// Builds the IMEI effects of a plan (applied by `StockLedgerWriter`).
@@ -109,9 +111,9 @@ class ImeiLedger {
   Future<void> write(ImeiEventSpec spec) async {
     final now = DateTime.now();
     final draft = spec.create;
-    if (draft != null && await unitById(spec.unitId) == null) {
+    if (draft != null && await unitById(spec.serialUnitId) == null) {
       await db.into(db.imeiUnits).insert(ImeiUnitsCompanion.insert(
-            id: spec.unitId,
+            id: spec.serialUnitId,
             productId: draft.productId,
             serialNo: draft.numbers.imei1,
             serialNo2: Value(draft.numbers.imei2),
@@ -123,7 +125,7 @@ class ImeiLedger {
             updatedAt: Value(now),
           ));
     } else if (spec.refresh case final r?) {
-      await (db.update(db.imeiUnits)..where((u) => u.id.equals(spec.unitId))).write(ImeiUnitsCompanion(
+      await (db.update(db.imeiUnits)..where((u) => u.id.equals(spec.serialUnitId))).write(ImeiUnitsCompanion(
           unitCost: Value(r.unitCost), firstReceiptDocId: Value(r.firstReceiptDocId), updatedAt: Value(now)));
     }
     final id = spec.id;
@@ -131,7 +133,7 @@ class ImeiLedger {
     if (exists == null) {
       await db.into(db.imeiEvents).insert(ImeiEventsCompanion.insert(
             id: id,
-            unitId: spec.unitId,
+            serialUnitId: spec.serialUnitId,
             kind: spec.kind,
             qty: spec.qty,
             docType: spec.docType,
@@ -147,7 +149,7 @@ class ImeiLedger {
           ));
     }
     await SyncAggregates.recompute(db, {
-      'imei_units': [spec.unitId],
+      'imei_units': [spec.serialUnitId],
     });
   }
 
@@ -224,7 +226,7 @@ class ImeiLedger {
 
   /// The unit sold on each sale line of [saleId] (sale line id → unit id).
   Future<Map<String, String>> soldUnitsOfSale(String saleId) async => {
-        for (final e in await eventsOfDoc(ImeiDocType.sales, saleId, ImeiEventKind.sale)) e.docLineId: e.unitId,
+        for (final e in await eventsOfDoc(ImeiDocType.sales, saleId, ImeiEventKind.sale)) e.docLineId: e.serialUnitId,
       };
 
   /// The units received on each line of receipt [receiptId] (receipt line

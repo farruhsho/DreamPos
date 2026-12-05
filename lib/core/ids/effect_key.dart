@@ -88,3 +88,17 @@ String naturalId(String entity, List<Object?> parts) {
 
 /// `UUIDv5(ns, name)` of any key string (main: the SQL function `dp_uuid5`).
 String uuid5Of(String name) => _uuid.v5(EffectKeyFormat.namespace, name);
+
+/// Id of the IMEI unit [serialKey] of [productId] (1.x `imei_units`, v8
+/// `serial_units`): main's `naturalId('serial', [product_id, serial_key])`.
+String imeiUnitId(String productId, String serialKey) => naturalId('serial', [productId, serialKey]);
+
+/// Id of the IMEI event [kind] of the unit [serialUnitId] on document line
+/// [docLineId] of a [docType] document (1.x `imei_events`, v8
+/// `serial_unit_events`):
+/// `UUIDv5(ns, 'imei_event:<doc_type>:<doc_line_id>:<serial_unit_id>:<kind>')`.
+/// One document posted on two registers offline gives one event. The
+/// implicit facts of imei_state.dart, and the v8 import that writes them as
+/// events (E5 Р‑41 п. 5), use the same formula.
+String imeiEventId(String docType, String docLineId, String serialUnitId, String kind) =>
+    uuid5Of('imei_event:$docType:$docLineId:$serialUnitId:$kind');

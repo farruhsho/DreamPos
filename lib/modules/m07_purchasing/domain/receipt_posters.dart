@@ -259,7 +259,7 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
             lineRef: i + 1,
             sub: j,
             spec: ImeiEventSpec(
-              unitId: units[j].unitId,
+              serialUnitId: units[j].unitId,
               kind: ImeiEventKind.receipt,
               qty: 1,
               docType: ImeiDocType.goodsReceipts,
@@ -468,7 +468,7 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
               lineRef: i + 1,
               sub: j,
               spec: ImeiEventSpec(
-                unitId: unitId,
+                serialUnitId: unitId,
                 kind: ImeiEventKind.receiptReversal,
                 qty: -1,
                 docType: ImeiDocType.goodsReceipts,

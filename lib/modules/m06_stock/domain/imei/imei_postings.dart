@@ -105,7 +105,7 @@ Future<Map<String, List<String>>> checkImeiReceiptReversal(AppDatabase db, Strin
   final out = <String, List<String>>{};
   for (final e in (await ledger.receivedUnitsOfReceipt(receiptId)).entries) {
     for (final ev in e.value) {
-      final u = await ledger.unitById(ev.unitId);
+      final u = await ledger.unitById(ev.serialUnitId);
       if (u == null) continue;
       if (u.status != ImeiStatus.inStock) {
         throw BusinessException(L.current.errImeiReverseNotInStock(u.serialNo), code: ErrorCodes.serialAlreadySold);
@@ -249,7 +249,7 @@ Future<ImeiSalePlan> checkImeiSale(AppDatabase db, List<ImeiSaleLine> lines,
 /// [ImeiLineUnit.draft] at sale): `inventory` +1 of doc type
 /// `legacy_manual`, doc id = line id = the unit id.
 ImeiEventSpec legacyAddEvent(ImeiLineUnit u, {required DateTime at, String? userId}) => ImeiEventSpec(
-      unitId: u.unitId,
+      serialUnitId: u.unitId,
       kind: ImeiEventKind.inventory,
       qty: 1,
       docType: ImeiDocType.legacyManual,

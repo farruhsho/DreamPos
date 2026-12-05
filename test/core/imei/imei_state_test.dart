@@ -1,13 +1,18 @@
 // The status of an IMEI unit is derived from its events (imei_state.dart):
-// order-independent net count, the latest «out» decides between sold /
-// written off / receipt reversed, anomalies of two registers offline.
+// order-independent net count, the opening of a unit that starts with an
+// «out», the latest «out» decides between sold / written off / receipt
+// reversed, anomalies of two registers offline; the implicit facts of a
+// mixed fleet (one pure rule, with the ids of the events this build writes).
+import 'dart:math';
+
 import 'package:dreampos/core/db/imei_state.dart';
+import 'package:dreampos/core/ids/effect_key.dart' show imeiEventId;
 import 'package:flutter_test/flutter_test.dart';
 
 ImeiFact _f(String kind, int qty, int at, {String docType = 'sales', String doc = 'd', String line = 'l', String? id}) =>
     ImeiFact(
         id: id ?? '$kind-$at-$doc',
-        unitId: 'u',
+        serialUnitId: 'u',
         kind: kind,
         qty: qty,
         docType: docType,
@@ -20,7 +25,7 @@ ImeiFact _sale(int at, [String sale = 's']) => _f(ImeiEventKind.sale, -1, at, do
 ImeiFact _void(int at, [String sale = 's']) => _f(ImeiEventKind.saleVoid, 1, at, doc: sale, line: '$sale-line');
 ImeiFact _return(int at, {String? of}) => ImeiFact(
     id: 'return-$at',
-    unitId: 'u',
+    serialUnitId: 'u',
     kind: ImeiEventKind.return_,
     qty: 1,
     docType: ImeiDocType.returns,
@@ -76,10 +81,14 @@ void main() {
       facts.reversed.toList(),
       [facts[1], facts[0], facts[2]],
     ]) {
-      expect(deriveImeiState(perm).status, ImeiStatus.inStock);
+      final d = deriveImeiState(perm);
+      expect((d.status, d.net, d.doubleIn), (ImeiStatus.inStock, 1, false));
     }
-    // a sale recorded with a clock behind the receipt: still sold
-    expect(deriveImeiState([_sale(5), _receipt(10)]).status, ImeiStatus.sold);
+    // The clocks decide what came first: a sale stamped before the receipt
+    // of its phone (a register clock behind) reads as a phone sold from the
+    // stock before IMEIs, then received again (the opening, DB §3.4.6а).
+    final skew = deriveImeiState([_sale(5), _receipt(10)]);
+    expect((skew.status, skew.net, skew.opened, skew.doubleIn), (ImeiStatus.inStock, 1, true, false));
   });
 
   test('a phone from before IMEIs registered with its sale in the same second ends sold', () {
@@ -143,4 +152,218 @@ void main() {
     final fixed = deriveImeiState([_receipt(10), r2, _sale(20), _reversal(30, 'r2')]);
     expect((fixed.status, fixed.doubleIn, fixed.soldSaleId), (ImeiStatus.sold, false, 's'));
   });
+
+  // 2.0 alignment (DB §3.4.6а): a unit may start with an «out» — the IMEI
+  // first seen at the sale of a phone from the stock before IMEIs. v8
+  // writes no +1 for it; an opening +1 counts before the first fact.
+  group('the opening: a unit that starts with an «out»', () {
+    test('sale only → sold, net 0, no conflict', () {
+      final d = deriveImeiState([_sale(10)]);
+      expect((d.status, d.net, d.opened, d.doubleIn, d.doubleOut), (ImeiStatus.sold, 0, true, false, false));
+      expect((d.soldSaleId, d.soldSaleItemId, d.lastDocType), ('s', 's-line', 'sales'));
+      expect(d.inactive, isEmpty);
+      final w = deriveImeiState([_writeoff(10)]);
+      expect((w.status, w.net, w.doubleOut), (ImeiStatus.writtenOff, 0, false));
+    });
+
+    test('sale + void → in stock; sale + return → in stock; without restock → written off; sold again', () {
+      final voided = deriveImeiState([_sale(10), _void(20)]);
+      expect((voided.status, voided.net, voided.opened, voided.soldSaleId), (ImeiStatus.inStock, 1, true, null));
+      expect(voided.inactive, {'sale-10-s', 'sale_void-20-s'});
+      final returned = deriveImeiState([_sale(10), _return(20, of: 's')]);
+      expect((returned.status, returned.net, returned.doubleIn), (ImeiStatus.inStock, 1, false));
+      final kept = deriveImeiState([_sale(10), _return(20, of: 's'), _writeoff(20, docType: ImeiDocType.returns)]);
+      expect((kept.status, kept.net), (ImeiStatus.writtenOff, 0));
+      final again = deriveImeiState([_sale(10), _return(20, of: 's'), _sale(30, 's2')]);
+      expect((again.status, again.net, again.soldSaleId, again.doubleOut), (ImeiStatus.sold, 0, 's2', false));
+    });
+
+    test('two sales with no receipt: sold twice (net −1); one of them voided: sold once', () {
+      final d = deriveImeiState([_sale(10, 'a'), _sale(20, 'b')]);
+      expect((d.status, d.net, d.doubleOut, d.soldSaleId), (ImeiStatus.sold, -1, true, 'b'));
+      final second = deriveImeiState([_sale(10, 'a'), _sale(20, 'b'), _void(30, 'b')]);
+      expect((second.status, second.net, second.doubleOut, second.soldSaleId), (ImeiStatus.sold, 0, false, 'a'));
+      // the opening is decided before the pairing: the voided first sale opens
+      final first = deriveImeiState([_sale(10, 'a'), _sale(20, 'b'), _void(30, 'a')]);
+      expect((first.status, first.net, first.opened, first.soldSaleId), (ImeiStatus.sold, 0, true, 'b'));
+    });
+
+    test('with the pairing and the registration rule', () {
+      // a voided first sale, then a receipt of the phone: the receipt is the
+      // phone the opening stood for, not a second one
+      final back = deriveImeiState([_sale(10), _void(20), _receipt(30)]);
+      expect((back.status, back.net, back.doubleIn), (ImeiStatus.inStock, 1, false));
+      // a second receipt on top: received twice
+      final r2 = _f(ImeiEventKind.receipt, 1, 40, docType: ImeiDocType.goodsReceipts, doc: 'r2');
+      final twice = deriveImeiState([_sale(10), _void(20), _receipt(30), r2]);
+      expect((twice.status, twice.net, twice.doubleIn), (ImeiStatus.inStock, 2, true));
+      // a registration after the opening is not the first fact: ignored
+      final reg = deriveImeiState([_sale(10), _void(20), _registration(30)]);
+      expect((reg.status, reg.net, reg.doubleIn), (ImeiStatus.inStock, 1, false));
+      expect(reg.inactive, contains('reg'));
+      // sold, «registered» and sold again on another register: sold twice
+      final sold2 = deriveImeiState([_sale(10, 'a'), _registration(30), _sale(30, 'b')]);
+      expect((sold2.status, sold2.net, sold2.doubleOut), (ImeiStatus.sold, -1, true));
+      // a unit that starts with +1 never opens
+      expect(deriveImeiState([_registration(10), _sale(10)]).opened, isFalse);
+      expect(deriveImeiState([_receipt(10), _sale(20)]).opened, isFalse);
+      expect(deriveImeiState(const []).opened, isFalse);
+    });
+
+    test('a unit that starts with an «out» derives as 1.x writes it: a registration in the same second first', () {
+      for (final h in _opening) {
+        final v8 = deriveImeiState(h);
+        final first = sortImeiFacts(h).first.effectAt;
+        final reg = _f(ImeiEventKind.inventory, 1, first, docType: ImeiDocType.legacyManual, doc: 'u', line: 'u', id: 'reg0');
+        final x1 = deriveImeiState([reg, ...h]);
+        expect((v8.opened, x1.opened), (true, false), reason: '$h');
+        expect(_summary(v8), _summary(x1), reason: '$h');
+        expect(v8.inactive, x1.inactive.difference({'reg0'}), reason: '$h');
+      }
+    });
+
+    test('the order of arrival never matters (each history shuffled)', () {
+      final rnd = Random(20261206);
+      for (final h in [..._opening, ..._started]) {
+        final want = deriveImeiState(h);
+        for (var i = 0; i < 25; i++) {
+          final got = deriveImeiState([...h]..shuffle(rnd));
+          expect((_summary(got), got.opened), (_summary(want), want.opened), reason: '$h');
+          expect(got.inactive, want.inactive, reason: '$h');
+        }
+      }
+    });
+  });
+
+  group('implicit facts: a sale voided / returned on a register that wrote no IMEI event', () {
+    const unit = 'unit-1';
+    ImeiFact sale(String saleId, String line, {String u = unit}) => ImeiFact(
+        id: imeiEventId(ImeiDocType.sales, line, u, ImeiEventKind.sale),
+        serialUnitId: u,
+        kind: ImeiEventKind.sale,
+        qty: -1,
+        docType: ImeiDocType.sales,
+        docId: saleId,
+        docLineId: line,
+        effectAt: 10);
+    ImeiFact explicit(String kind, int qty, String docType, String docId, String line, {String? of}) => ImeiFact(
+        id: imeiEventId(docType, line, unit, kind),
+        serialUnitId: unit,
+        kind: kind,
+        qty: qty,
+        docType: docType,
+        docId: docId,
+        docLineId: line,
+        effectAt: 30,
+        returnOfSaleId: of);
+
+    test('a voided sale: `sale_void` +1 with the id of the void event (sales / sale line / sale_void)', () {
+      final s = sale('s1', 'l1');
+      final f = implicitImeiFacts([s], sales: {'s1': (status: 'voided', updatedAt: 50)}, firstReturns: const {}).single;
+      expect(f.id, imeiEventId(ImeiDocType.sales, 'l1', unit, ImeiEventKind.saleVoid));
+      expect((f.serialUnitId, f.kind, f.qty, f.docType, f.docId, f.docLineId, f.effectAt, f.implicit),
+          (unit, ImeiEventKind.saleVoid, 1, ImeiDocType.sales, 's1', 'l1', 50, true));
+      final d = deriveImeiState([s, f]);
+      expect((d.status, d.net, d.opened), (ImeiStatus.inStock, 1, true), reason: 'the opening; the sale and its void cancel');
+    });
+
+    test('a returned line: `return` +1 (and `writeoff` −1 without restock) with the ids of the return events', () {
+      final s = sale('s1', 'l1');
+      final back = implicitImeiFacts([s],
+          sales: {'s1': (status: 'returned', updatedAt: 40)},
+          firstReturns: {'l1': (returnId: 'r1', returnItemId: 'ri1', createdAt: 60, restock: true)});
+      final r = back.single;
+      expect(r.id, imeiEventId(ImeiDocType.returns, 'ri1', unit, ImeiEventKind.return_));
+      expect((r.kind, r.qty, r.docType, r.docId, r.docLineId, r.effectAt, r.returnOfSaleId, r.implicit),
+          (ImeiEventKind.return_, 1, ImeiDocType.returns, 'r1', 'ri1', 60, 's1', true));
+      expect(deriveImeiState([s, ...back]).status, ImeiStatus.inStock);
+      final kept = implicitImeiFacts([s],
+          sales: {'s1': (status: 'returned', updatedAt: 40)},
+          firstReturns: {'l1': (returnId: 'r1', returnItemId: 'ri1', createdAt: 60, restock: false)});
+      expect([for (final f in kept) (f.id, f.kind, f.qty, f.docType, f.docId, f.docLineId)], [
+        (imeiEventId(ImeiDocType.returns, 'ri1', unit, ImeiEventKind.return_), ImeiEventKind.return_, 1, 'returns', 'r1', 'ri1'),
+        (imeiEventId(ImeiDocType.returns, 'ri1', unit, ImeiEventKind.writeoff), ImeiEventKind.writeoff, -1, 'returns', 'r1', 'ri1'),
+      ]);
+      expect(deriveImeiState([s, ...kept]).status, ImeiStatus.writtenOff);
+    });
+
+    test('never counted twice: a real event of the same document wins', () {
+      final s = sale('s1', 'l1');
+      const voided = {'s1': (status: 'voided', updatedAt: 50)};
+      // the void written on this build
+      final v = explicit(ImeiEventKind.saleVoid, 1, ImeiDocType.sales, 's1', 'l1');
+      expect(implicitImeiFacts([s, v], sales: voided, firstReturns: const {}), isEmpty);
+      // the return written on this build (its return row here: it names the sale)
+      const ret = {'l1': (returnId: 'r1', returnItemId: 'ri1', createdAt: 60, restock: false)};
+      const returned = {'s1': (status: 'returned', updatedAt: 40)};
+      final r = explicit(ImeiEventKind.return_, 1, ImeiDocType.returns, 'r1', 'ri1', of: 's1');
+      final w = explicit(ImeiEventKind.writeoff, -1, ImeiDocType.returns, 'r1', 'ri1');
+      expect(implicitImeiFacts([s, r, w], sales: returned, firstReturns: ret), isEmpty);
+      // only the write-off arrived yet: the return is implicit, the write-off is the real one
+      final part = implicitImeiFacts([s, w], sales: returned, firstReturns: ret);
+      expect(part.map((f) => (f.id, f.kind)), [(r.id, ImeiEventKind.return_)]);
+      final d = deriveImeiState([s, w, ...part]);
+      expect((d.status, d.net), (ImeiStatus.writtenOff, 0));
+      // a real return that does not name its sale yet (its return row not
+      // here): the same id, so no second return
+      final bare = explicit(ImeiEventKind.return_, 1, ImeiDocType.returns, 'r1', 'ri1');
+      expect(implicitImeiFacts([s, bare, w], sales: returned, firstReturns: ret), isEmpty);
+    });
+
+    test('nothing when the sale row is not here, the sale stands, or another unit voided its own line', () {
+      final s = sale('s1', 'l1');
+      expect(implicitImeiFacts([s], sales: const {}, firstReturns: const {}), isEmpty);
+      expect(implicitImeiFacts([s], sales: {'s1': (status: 'completed', updatedAt: 40)}, firstReturns: const {}), isEmpty);
+      // two phones of one sale voided on an old register: one implicit void each
+      final s2 = sale('s1', 'l2', u: 'unit-2');
+      final both = implicitImeiFacts([s, s2], sales: {'s1': (status: 'voided', updatedAt: 50)}, firstReturns: const {});
+      expect({for (final f in both) (f.serialUnitId, f.id)}, {
+        (unit, imeiEventId(ImeiDocType.sales, 'l1', unit, ImeiEventKind.saleVoid)),
+        ('unit-2', imeiEventId(ImeiDocType.sales, 'l2', 'unit-2', ImeiEventKind.saleVoid)),
+      });
+    });
+  });
 }
+
+/// What the derivation says (all but the opening flag and the inactive ids).
+(String, int, bool, bool, String?, String?, String?, String?, int?) _summary(ImeiDerived d) => (
+      d.status,
+      d.net,
+      d.doubleIn,
+      d.doubleOut,
+      d.soldSaleId,
+      d.soldSaleItemId,
+      d.lastDocType,
+      d.lastDocId,
+      d.lastMovedAt,
+    );
+
+/// Histories of units that start with an «out».
+final _opening = <List<ImeiFact>>[
+  [_sale(10)],
+  [_writeoff(10)],
+  [_sale(10), _void(20)],
+  [_sale(10), _void(10)],
+  [_sale(10), _return(20, of: 's')],
+  [_sale(10), _return(20, of: 's'), _writeoff(20, docType: ImeiDocType.returns)],
+  [_sale(10), _return(20, of: 's'), _sale(30, 's2')],
+  [_sale(10, 'a'), _sale(20, 'b')],
+  [_sale(10, 'a'), _sale(20, 'b'), _void(30, 'a')],
+  [_sale(10, 'a'), _sale(20, 'b'), _void(30, 'b')],
+  [_sale(10), _void(20), _receipt(30)],
+  [_sale(10), _void(20), _receipt(30), _sale(40, 'b')],
+  [_sale(10), _void(20), _receipt(30), _f(ImeiEventKind.receipt, 1, 40, docType: ImeiDocType.goodsReceipts, doc: 'r2')],
+  [_sale(10), _receipt(20)],
+  [_sale(10), _receipt(20), _reversal(30, 'r20')],
+];
+
+/// Histories of units that start with an «in».
+final _started = <List<ImeiFact>>[
+  [_receipt(10), _sale(20), _void(30)],
+  [_receipt(10), _sale(20, 'a'), _sale(21, 'b')],
+  [_receipt(10), _registration(20), _sale(20)],
+  [_registration(5), _receipt(10)],
+  [_receipt(10), _sale(50, 'a'), _sale(59, 'b'), _void(60, 'b')],
+  [_receipt(10), _sale(30, 'b'), _return(40, of: 'b'), _sale(20, 'a')],
+  [_receipt(10), _reversal(20, 'r10'), _registration(30), _sale(30)],
+];

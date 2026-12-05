@@ -2,13 +2,16 @@
 // stays 7): a fresh file (createAll + the sync triggers), a v7 file of
 // 1.1.8 (created on open with ONLY their own triggers), a pre-v7 file
 // (created before the upgrade steps install the triggers), the web build's
-// first open of restored bytes; outbox triggers only, no UNIQUE index, FKs
-// only to id columns; the downgrade / restore re-enqueue.
+// first open of restored bytes, a development file with the old unit
+// column (`imei_events.unit_id`, renamed in place); v8 column names
+// (`serial_unit_id`); outbox triggers only, no UNIQUE index, FKs only to id
+// columns; the downgrade / restore re-enqueue.
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/db/imei_state.dart';
 import 'package:dreampos/core/db/sql_functions.dart';
 import 'package:dreampos/core/db/sync_tables.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,6 +49,15 @@ Future<void> _strip(AppDatabase db, {int userVersion = 7}) async {
   await db.customStatement('PRAGMA user_version = $userVersion');
 }
 
+/// Every schema entry: name → SQL.
+Future<Map<String, String?>> _all(AppDatabase db) async => {
+      for (final r in await db.customSelect("SELECT name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").get())
+        r.read<String>('name'): r.readNullable<String>('sql'),
+    };
+
+Future<Set<String>> _columns(AppDatabase db, String table) async =>
+    {for (final r in await db.customSelect('PRAGMA table_info($table)').get()) r.read<String>('name')};
+
 Future<void> _expectImeiSchema(AppDatabase db) async {
   final tables = await _master(db, 'table');
   expect(tables.keys, containsAll(['imei_units', 'imei_events']));
@@ -76,7 +88,7 @@ Future<void> _expectImeiSchema(AppDatabase db) async {
       for (final r in await db.customSelect('PRAGMA foreign_key_list($t)').get())
         '$t.${r.read<String>('from')}': '${r.read<String>('table')}.${r.read<String>('to')}',
   };
-  expect(fks, {'imei_units.product_id': 'products.id', 'imei_events.unit_id': 'imei_units.id'});
+  expect(fks, {'imei_units.product_id': 'products.id', 'imei_events.serial_unit_id': 'imei_units.id'});
 }
 
 void main() {
@@ -107,7 +119,7 @@ void main() {
     expect(cols['unit_cost'], 'INTEGER');
     final ev = {for (final r in await db.customSelect('PRAGMA table_info(imei_events)').get()) r.read<String>('name')};
     expect(ev, {
-      'id', 'created_at', 'updated_at', 'deleted_at', 'unit_id', 'kind', 'qty', 'doc_type', 'doc_id', //
+      'id', 'created_at', 'updated_at', 'deleted_at', 'serial_unit_id', 'kind', 'qty', 'doc_type', 'doc_id', //
       'doc_line_id', 'sort_order', 'movement_id', 'effect_at', 'user_id', 'device_code',
     });
     expect(syncedTables.sublist(syncedTables.length - 2), ['imei_units', 'imei_events']);
@@ -200,6 +212,65 @@ void main() {
     await _expectImeiSchema(db);
   });
 
+  // 2.0 alignment: the unit column took its v8 name (v8 copies the rows into
+  // `serial_unit_events` by column name). No build with `unit_id` was
+  // shipped; a development file written before is renamed in place.
+  test('a development file with imei_events.unit_id: the column is renamed on open, rows and other tables kept',
+      () async {
+    final file = File('${dir.path}${Platform.pathSeparator}dev.sqlite');
+    var db = open(file);
+    // connected (its outbox is kept across opens)
+    await db.customStatement("INSERT INTO sync_state (key, value) VALUES ('store_id', 'st')");
+    final pid = newId();
+    await db.into(db.products).insert(ProductsCompanion.insert(id: pid, name: 'Phone', price: 100));
+    await db.into(db.imeiUnits).insert(
+        ImeiUnitsCompanion.insert(id: 'u1', productId: pid, serialNo: '352099001761481', serialKey: '352099001761481'));
+    await db.into(db.imeiEvents).insert(ImeiEventsCompanion.insert(
+        id: 'e1', serialUnitId: 'u1', kind: 'inventory', qty: 1, docType: 'legacy_manual', docId: 'u1', docLineId: 'u1', //
+        effectAt: DateTime(2026, 12, 1)));
+    // what the IMEI branch wrote before the rename: the column, its FK and
+    // the index ix_imei_events_unit on `unit_id`
+    await db.customStatement('ALTER TABLE imei_events RENAME COLUMN serial_unit_id TO unit_id');
+    expect(await _columns(db, 'imei_events'), allOf(contains('unit_id'), isNot(contains('serial_unit_id'))));
+    expect((await _master(db, 'index'))['ix_imei_events_unit'], contains('unit_id'));
+    final others = {
+      for (final e in (await _all(db)).entries)
+        if (!e.key.contains('imei')) e.key: e.value,
+    };
+    final outbox = await db.customSelect('SELECT * FROM sync_outbox').get().then((r) => r.map((x) => x.data).toList());
+    await db.close();
+
+    db = open(file);
+    expect(await _columns(db, 'imei_events'), allOf(contains('serial_unit_id'), isNot(contains('unit_id'))));
+    await _expectImeiSchema(db);
+    expect((await _master(db, 'index'))['ix_imei_events_unit'], contains('serial_unit_id'));
+    // the rows are kept and read by the new name
+    expect((await db.select(db.imeiEvents).getSingle()).serialUnitId, 'u1');
+    expect((await loadImeiFacts(db, {'u1'}))['u1']!.single.id, 'e1');
+    // nothing else touched: other tables, indexes, triggers, the outbox
+    final after = await _all(db);
+    for (final e in others.entries) {
+      expect(after[e.key], e.value, reason: '${e.key} must not be touched');
+    }
+    expect(await db.customSelect('SELECT * FROM sync_outbox').get().then((r) => r.map((x) => x.data).toList()), outbox);
+    // done once: the next open finds nothing to rename, no schema change
+    expect(await db.renameDevImeiUnitColumn(), isFalse);
+    final schema1 = await db.customSelect('PRAGMA schema_version').getSingle().then((r) => r.read<int>('schema_version'));
+    await db.close();
+    db = open(file);
+    final schema2 = await db.customSelect('PRAGMA schema_version').getSingle().then((r) => r.read<int>('schema_version'));
+    expect(schema2, schema1);
+    await db.close();
+  });
+
+  test('a 1.1.8 file and a fresh file have nothing to rename', () async {
+    final db = memoryDb();
+    addTearDown(db.close);
+    expect(await db.renameDevImeiUnitColumn(), isFalse);
+    await _strip(db);
+    expect(await db.renameDevImeiUnitColumn(), isFalse, reason: 'no imei_events at all');
+  });
+
   group('downgrade / restore: IMEI rows 1.1.8 marked as sent without sending them go out again', () {
     Future<AppDatabase> connected(File f) async {
       final db = open(f);
@@ -219,7 +290,7 @@ void main() {
       await db.into(db.imeiUnits).insert(
           ImeiUnitsCompanion.insert(id: 'u1', productId: pid, serialNo: '352099001761481', serialKey: '352099001761481'));
       await db.into(db.imeiEvents).insert(ImeiEventsCompanion.insert(
-          id: 'e1', unitId: 'u1', kind: 'inventory', qty: 1, docType: 'legacy_manual', docId: 'u1', docLineId: 'u1', //
+          id: 'e1', serialUnitId: 'u1', kind: 'inventory', qty: 1, docType: 'legacy_manual', docId: 'u1', docLineId: 'u1', //
           effectAt: DateTime(2026, 12, 1)));
       // 1.1.8's push: every group marked synced, nothing sent, no versions.
       await db.customStatement('UPDATE sync_outbox SET synced_at = 1');

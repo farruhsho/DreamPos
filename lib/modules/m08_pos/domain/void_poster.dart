@@ -145,7 +145,7 @@ final class VoidPoster extends DocumentPoster<VoidCommand, VoidState, void> {
             lineRef: i + 1,
             sub: 0,
             spec: ImeiEventSpec(
-              unitId: u.unitId,
+              serialUnitId: u.unitId,
               kind: ImeiEventKind.saleVoid,
               qty: 1,
               docType: ImeiDocType.sales,

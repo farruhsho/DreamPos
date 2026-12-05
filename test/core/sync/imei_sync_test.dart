@@ -81,6 +81,23 @@ void main() {
     expect(dumpDiff(await dump(a.db), await dump(b.db)), isNull);
   });
 
+  // 2.0 alignment: payload keys are the SQL column names, and v8 copies the
+  // events into `serial_unit_events` by column name.
+  test('an IMEI event goes out with the v8 column name serial_unit_id and is applied by it', () async {
+    final [a, b] = devs;
+    final p = await a.product('iPhone 15', qty: 0);
+    final x = imeiOf(6);
+    await receivePhones(a.db, p.id, [x], userId: a.userId);
+    await a.syncNow();
+    final ev = server.changesOf(server.stores.single.id).where((c) => c.entity == 'imei_events').single;
+    expect(ev.payload!['serial_unit_id'], imeiUnitId(p.id, x));
+    expect(ev.payload!.containsKey('unit_id'), isFalse);
+    await b.syncNow();
+    final row = await b.db.select(b.db.imeiEvents).getSingle();
+    expect((row.id, row.serialUnitId), (ev.entityId, imeiUnitId(p.id, x)));
+    expect((await unit(b, p.id, x))!.status, ImeiStatus.inStock);
+  });
+
   test('two registers sell the same IMEI offline: sold everywhere, the same latest sale, surfaced', () async {
     final [a, b] = devs;
     final p = await a.product('iPhone 15', qty: 0);
@@ -345,11 +362,15 @@ void main() {
     final x = imeiOf(49);
     await receivePhones(a.db, p.id, [x], userId: a.userId);
     await syncAll(devs);
+    // B's sale is the latest by the clocks (and its void is stamped before
+    // it). Both sales are stamped after the receipt: a sale stamped before
+    // the receipt of its phone reads as a phone sold from the stock before
+    // IMEIs (the opening, imei_state.dart; imei_state_test).
     final now = DateTime.now();
     final sa = await sellPhone(a.db, p.id, x,
-        cashierId: a.userId, shiftId: a.shift!.id, now: now.subtract(const Duration(minutes: 2)));
+        cashierId: a.userId, shiftId: a.shift!.id, now: now.add(const Duration(minutes: 1)));
     final sb = await sellPhone(b.db, p.id, x,
-        cashierId: b.userId, shiftId: b.shift!.id, now: now.subtract(const Duration(minutes: 1)));
+        cashierId: b.userId, shiftId: b.shift!.id, now: now.add(const Duration(minutes: 2)));
     await b.sales.voidSale(sb.sale.id, userId: b.userId, reason: 'ошибка', shiftId: b.shift!.id);
     await syncAll(devs);
     for (final d in devs) {

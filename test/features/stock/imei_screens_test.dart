@@ -597,7 +597,11 @@ void main() {
     final s = await pump(tester, const PosScreen(), size: const Size(1400, 900), store: s0);
     await submit(tester, find.byKey(const Key('pos-search')), imeiOf(1));
     expect(find.text(_l.imeiPickTitle), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('imei-pick-1')));
+    // by name: the two units may be listed in either order (created in the
+    // same second, then by id, and the ids follow the random product ids)
+    await tester.tap(find.ancestor(
+        of: find.text('iPhone 15 (витрина)'),
+        matching: find.byWidgetPredicate((w) => w is ListTile && '${w.key}'.contains('imei-pick-'))));
     await _settle(tester);
     final line = container.read(cartProvider).lines.single;
     expect((line.productId, line.imei), (other.id, imeiOf(1)));

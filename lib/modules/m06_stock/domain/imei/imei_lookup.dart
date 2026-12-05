@@ -242,12 +242,12 @@ class ImeiLookup {
   /// under the line.
   Future<Map<String, ImeiUnit>> unitsOfSale(String saleId) async {
     final rows = await db.customSelect(
-        "SELECT e.doc_line_id, e.unit_id FROM imei_events e WHERE e.doc_type = 'sales' AND e.doc_id = ? "
+        "SELECT e.doc_line_id, e.serial_unit_id FROM imei_events e WHERE e.doc_type = 'sales' AND e.doc_id = ? "
         "AND e.kind = 'sale' AND e.deleted_at IS NULL ORDER BY e.sort_order, e.id",
         variables: [Variable.withString(saleId)]).get();
     final out = <String, ImeiUnit>{};
     for (final r in rows) {
-      final u = await ImeiLedger(db).unitById(r.read<String>('unit_id'));
+      final u = await ImeiLedger(db).unitById(r.read<String>('serial_unit_id'));
       if (u != null) out[r.read<String>('doc_line_id')] = u;
     }
     return out;
@@ -257,12 +257,12 @@ class ImeiLookup {
   /// (receipt line id → units in scan order): the document lists them.
   Future<Map<String, List<ImeiUnit>>> unitsOfReceipt(String receiptId) async {
     final rows = await db.customSelect(
-        "SELECT e.doc_line_id, e.unit_id FROM imei_events e WHERE e.doc_type = 'goods_receipts' AND e.doc_id = ? "
+        "SELECT e.doc_line_id, e.serial_unit_id FROM imei_events e WHERE e.doc_type = 'goods_receipts' AND e.doc_id = ? "
         "AND e.kind = 'receipt' AND e.deleted_at IS NULL ORDER BY e.doc_line_id, e.sort_order, e.id",
         variables: [Variable.withString(receiptId)]).get();
     final out = <String, List<ImeiUnit>>{};
     for (final r in rows) {
-      final u = await ImeiLedger(db).unitById(r.read<String>('unit_id'));
+      final u = await ImeiLedger(db).unitById(r.read<String>('serial_unit_id'));
       if (u != null) out.putIfAbsent(r.read<String>('doc_line_id'), () => []).add(u);
     }
     return out;
@@ -426,7 +426,7 @@ class ImeiLookup {
     final rows = await db.customSelect(
         'SELECT id, number, device_code, created_at, status, problem, resolution, serial_number, sale_item_id '
         'FROM warranty_claims WHERE deleted_at IS NULL AND (product_id = ? OR sale_item_id IN '
-        "(SELECT doc_line_id FROM imei_events WHERE unit_id = ? AND kind = 'sale')) ORDER BY created_at, id",
+        "(SELECT doc_line_id FROM imei_events WHERE serial_unit_id = ? AND kind = 'sale')) ORDER BY created_at, id",
         variables: [Variable.withString(unit.productId), Variable.withString(unit.id)]).get();
     final out = <ImeiWarrantyEntry>[];
     for (final r in rows) {

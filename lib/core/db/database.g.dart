@@ -23427,10 +23427,12 @@ class $ImeiEventsTable extends ImeiEvents
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _unitIdMeta = const VerificationMeta('unitId');
+  static const VerificationMeta _serialUnitIdMeta = const VerificationMeta(
+    'serialUnitId',
+  );
   @override
-  late final GeneratedColumn<String> unitId = GeneratedColumn<String>(
-    'unit_id',
+  late final GeneratedColumn<String> serialUnitId = GeneratedColumn<String>(
+    'serial_unit_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -23548,7 +23550,7 @@ class $ImeiEventsTable extends ImeiEvents
     createdAt,
     updatedAt,
     deletedAt,
-    unitId,
+    serialUnitId,
     kind,
     qty,
     docType,
@@ -23595,13 +23597,16 @@ class $ImeiEventsTable extends ImeiEvents
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
       );
     }
-    if (data.containsKey('unit_id')) {
+    if (data.containsKey('serial_unit_id')) {
       context.handle(
-        _unitIdMeta,
-        unitId.isAcceptableOrUnknown(data['unit_id']!, _unitIdMeta),
+        _serialUnitIdMeta,
+        serialUnitId.isAcceptableOrUnknown(
+          data['serial_unit_id']!,
+          _serialUnitIdMeta,
+        ),
       );
     } else if (isInserting) {
-      context.missing(_unitIdMeta);
+      context.missing(_serialUnitIdMeta);
     }
     if (data.containsKey('kind')) {
       context.handle(
@@ -23700,9 +23705,9 @@ class $ImeiEventsTable extends ImeiEvents
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
-      unitId: attachedDatabase.typeMapping.read(
+      serialUnitId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}unit_id'],
+        data['${effectivePrefix}serial_unit_id'],
       )!,
       kind: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -23758,7 +23763,9 @@ class ImeiEvent extends DataClass implements Insertable<ImeiEvent> {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
-  final String unitId;
+
+  /// The unit (`imei_units.id`; v8 `serial_unit_events.serial_unit_id`).
+  final String serialUnitId;
 
   /// receipt | receipt_reversal | sale | sale_void | return | writeoff | inventory
   final String kind;
@@ -23792,7 +23799,7 @@ class ImeiEvent extends DataClass implements Insertable<ImeiEvent> {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
-    required this.unitId,
+    required this.serialUnitId,
     required this.kind,
     required this.qty,
     required this.docType,
@@ -23813,7 +23820,7 @@ class ImeiEvent extends DataClass implements Insertable<ImeiEvent> {
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
-    map['unit_id'] = Variable<String>(unitId);
+    map['serial_unit_id'] = Variable<String>(serialUnitId);
     map['kind'] = Variable<String>(kind);
     map['qty'] = Variable<int>(qty);
     map['doc_type'] = Variable<String>(docType);
@@ -23841,7 +23848,7 @@ class ImeiEvent extends DataClass implements Insertable<ImeiEvent> {
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
-      unitId: Value(unitId),
+      serialUnitId: Value(serialUnitId),
       kind: Value(kind),
       qty: Value(qty),
       docType: Value(docType),
@@ -23871,7 +23878,7 @@ class ImeiEvent extends DataClass implements Insertable<ImeiEvent> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      unitId: serializer.fromJson<String>(json['unitId']),
+      serialUnitId: serializer.fromJson<String>(json['serialUnitId']),
       kind: serializer.fromJson<String>(json['kind']),
       qty: serializer.fromJson<int>(json['qty']),
       docType: serializer.fromJson<String>(json['docType']),
@@ -23892,7 +23899,7 @@ class ImeiEvent extends DataClass implements Insertable<ImeiEvent> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'unitId': serializer.toJson<String>(unitId),
+      'serialUnitId': serializer.toJson<String>(serialUnitId),
       'kind': serializer.toJson<String>(kind),
       'qty': serializer.toJson<int>(qty),
       'docType': serializer.toJson<String>(docType),
@@ -23911,7 +23918,7 @@ class ImeiEvent extends DataClass implements Insertable<ImeiEvent> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
-    String? unitId,
+    String? serialUnitId,
     String? kind,
     int? qty,
     String? docType,
@@ -23927,7 +23934,7 @@ class ImeiEvent extends DataClass implements Insertable<ImeiEvent> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    unitId: unitId ?? this.unitId,
+    serialUnitId: serialUnitId ?? this.serialUnitId,
     kind: kind ?? this.kind,
     qty: qty ?? this.qty,
     docType: docType ?? this.docType,
@@ -23945,7 +23952,9 @@ class ImeiEvent extends DataClass implements Insertable<ImeiEvent> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      unitId: data.unitId.present ? data.unitId.value : this.unitId,
+      serialUnitId: data.serialUnitId.present
+          ? data.serialUnitId.value
+          : this.serialUnitId,
       kind: data.kind.present ? data.kind.value : this.kind,
       qty: data.qty.present ? data.qty.value : this.qty,
       docType: data.docType.present ? data.docType.value : this.docType,
@@ -23970,7 +23979,7 @@ class ImeiEvent extends DataClass implements Insertable<ImeiEvent> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
-          ..write('unitId: $unitId, ')
+          ..write('serialUnitId: $serialUnitId, ')
           ..write('kind: $kind, ')
           ..write('qty: $qty, ')
           ..write('docType: $docType, ')
@@ -23991,7 +24000,7 @@ class ImeiEvent extends DataClass implements Insertable<ImeiEvent> {
     createdAt,
     updatedAt,
     deletedAt,
-    unitId,
+    serialUnitId,
     kind,
     qty,
     docType,
@@ -24011,7 +24020,7 @@ class ImeiEvent extends DataClass implements Insertable<ImeiEvent> {
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
-          other.unitId == this.unitId &&
+          other.serialUnitId == this.serialUnitId &&
           other.kind == this.kind &&
           other.qty == this.qty &&
           other.docType == this.docType &&
@@ -24029,7 +24038,7 @@ class ImeiEventsCompanion extends UpdateCompanion<ImeiEvent> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
-  final Value<String> unitId;
+  final Value<String> serialUnitId;
   final Value<String> kind;
   final Value<int> qty;
   final Value<String> docType;
@@ -24046,7 +24055,7 @@ class ImeiEventsCompanion extends UpdateCompanion<ImeiEvent> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
-    this.unitId = const Value.absent(),
+    this.serialUnitId = const Value.absent(),
     this.kind = const Value.absent(),
     this.qty = const Value.absent(),
     this.docType = const Value.absent(),
@@ -24064,7 +24073,7 @@ class ImeiEventsCompanion extends UpdateCompanion<ImeiEvent> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
-    required String unitId,
+    required String serialUnitId,
     required String kind,
     required int qty,
     required String docType,
@@ -24077,7 +24086,7 @@ class ImeiEventsCompanion extends UpdateCompanion<ImeiEvent> {
     this.deviceCode = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       unitId = Value(unitId),
+       serialUnitId = Value(serialUnitId),
        kind = Value(kind),
        qty = Value(qty),
        docType = Value(docType),
@@ -24089,7 +24098,7 @@ class ImeiEventsCompanion extends UpdateCompanion<ImeiEvent> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
-    Expression<String>? unitId,
+    Expression<String>? serialUnitId,
     Expression<String>? kind,
     Expression<int>? qty,
     Expression<String>? docType,
@@ -24107,7 +24116,7 @@ class ImeiEventsCompanion extends UpdateCompanion<ImeiEvent> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
-      if (unitId != null) 'unit_id': unitId,
+      if (serialUnitId != null) 'serial_unit_id': serialUnitId,
       if (kind != null) 'kind': kind,
       if (qty != null) 'qty': qty,
       if (docType != null) 'doc_type': docType,
@@ -24127,7 +24136,7 @@ class ImeiEventsCompanion extends UpdateCompanion<ImeiEvent> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
-    Value<String>? unitId,
+    Value<String>? serialUnitId,
     Value<String>? kind,
     Value<int>? qty,
     Value<String>? docType,
@@ -24145,7 +24154,7 @@ class ImeiEventsCompanion extends UpdateCompanion<ImeiEvent> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
-      unitId: unitId ?? this.unitId,
+      serialUnitId: serialUnitId ?? this.serialUnitId,
       kind: kind ?? this.kind,
       qty: qty ?? this.qty,
       docType: docType ?? this.docType,
@@ -24175,8 +24184,8 @@ class ImeiEventsCompanion extends UpdateCompanion<ImeiEvent> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
-    if (unitId.present) {
-      map['unit_id'] = Variable<String>(unitId.value);
+    if (serialUnitId.present) {
+      map['serial_unit_id'] = Variable<String>(serialUnitId.value);
     }
     if (kind.present) {
       map['kind'] = Variable<String>(kind.value);
@@ -24221,7 +24230,7 @@ class ImeiEventsCompanion extends UpdateCompanion<ImeiEvent> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
-          ..write('unitId: $unitId, ')
+          ..write('serialUnitId: $serialUnitId, ')
           ..write('kind: $kind, ')
           ..write('qty: $qty, ')
           ..write('docType: $docType, ')
@@ -42982,14 +42991,17 @@ final class $$ImeiUnitsTableReferences
   static MultiTypedResultKey<$ImeiEventsTable, List<ImeiEvent>>
   _imeiEventsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.imeiEvents,
-    aliasName: $_aliasNameGenerator(db.imeiUnits.id, db.imeiEvents.unitId),
+    aliasName: $_aliasNameGenerator(
+      db.imeiUnits.id,
+      db.imeiEvents.serialUnitId,
+    ),
   );
 
   $$ImeiEventsTableProcessedTableManager get imeiEventsRefs {
     final manager = $$ImeiEventsTableTableManager(
       $_db,
       $_db.imeiEvents,
-    ).filter((f) => f.unitId.id.sqlEquals($_itemColumn<String>('id')!));
+    ).filter((f) => f.serialUnitId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_imeiEventsRefsTable($_db));
     return ProcessedTableManager(
@@ -43142,7 +43154,7 @@ class $$ImeiUnitsTableFilterComposer
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.imeiEvents,
-      getReferencedColumn: (t) => t.unitId,
+      getReferencedColumn: (t) => t.serialUnitId,
       builder:
           (
             joinBuilder, {
@@ -43419,7 +43431,7 @@ class $$ImeiUnitsTableAnnotationComposer
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.imeiEvents,
-      getReferencedColumn: (t) => t.unitId,
+      getReferencedColumn: (t) => t.serialUnitId,
       builder:
           (
             joinBuilder, {
@@ -43626,7 +43638,9 @@ class $$ImeiUnitsTableTableManager
                             p0,
                           ).imeiEventsRefs,
                       referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.unitId == item.id),
+                          referencedItems.where(
+                            (e) => e.serialUnitId == item.id,
+                          ),
                       typedResults: items,
                     ),
                 ];
@@ -43657,7 +43671,7 @@ typedef $$ImeiEventsTableCreateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
-      required String unitId,
+      required String serialUnitId,
       required String kind,
       required int qty,
       required String docType,
@@ -43676,7 +43690,7 @@ typedef $$ImeiEventsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
-      Value<String> unitId,
+      Value<String> serialUnitId,
       Value<String> kind,
       Value<int> qty,
       Value<String> docType,
@@ -43694,17 +43708,19 @@ final class $$ImeiEventsTableReferences
     extends BaseReferences<_$AppDatabase, $ImeiEventsTable, ImeiEvent> {
   $$ImeiEventsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $ImeiUnitsTable _unitIdTable(_$AppDatabase db) => db.imeiUnits
-      .createAlias($_aliasNameGenerator(db.imeiEvents.unitId, db.imeiUnits.id));
+  static $ImeiUnitsTable _serialUnitIdTable(_$AppDatabase db) =>
+      db.imeiUnits.createAlias(
+        $_aliasNameGenerator(db.imeiEvents.serialUnitId, db.imeiUnits.id),
+      );
 
-  $$ImeiUnitsTableProcessedTableManager get unitId {
-    final $_column = $_itemColumn<String>('unit_id')!;
+  $$ImeiUnitsTableProcessedTableManager get serialUnitId {
+    final $_column = $_itemColumn<String>('serial_unit_id')!;
 
     final manager = $$ImeiUnitsTableTableManager(
       $_db,
       $_db.imeiUnits,
     ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_unitIdTable($_db));
+    final item = $_typedResult.readTableOrNull(_serialUnitIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -43791,10 +43807,10 @@ class $$ImeiEventsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  $$ImeiUnitsTableFilterComposer get unitId {
+  $$ImeiUnitsTableFilterComposer get serialUnitId {
     final $$ImeiUnitsTableFilterComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.unitId,
+      getCurrentColumn: (t) => t.serialUnitId,
       referencedTable: $db.imeiUnits,
       getReferencedColumn: (t) => t.id,
       builder:
@@ -43894,10 +43910,10 @@ class $$ImeiEventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  $$ImeiUnitsTableOrderingComposer get unitId {
+  $$ImeiUnitsTableOrderingComposer get serialUnitId {
     final $$ImeiUnitsTableOrderingComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.unitId,
+      getCurrentColumn: (t) => t.serialUnitId,
       referencedTable: $db.imeiUnits,
       getReferencedColumn: (t) => t.id,
       builder:
@@ -43973,10 +43989,10 @@ class $$ImeiEventsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  $$ImeiUnitsTableAnnotationComposer get unitId {
+  $$ImeiUnitsTableAnnotationComposer get serialUnitId {
     final $$ImeiUnitsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.unitId,
+      getCurrentColumn: (t) => t.serialUnitId,
       referencedTable: $db.imeiUnits,
       getReferencedColumn: (t) => t.id,
       builder:
@@ -44010,7 +44026,7 @@ class $$ImeiEventsTableTableManager
           $$ImeiEventsTableUpdateCompanionBuilder,
           (ImeiEvent, $$ImeiEventsTableReferences),
           ImeiEvent,
-          PrefetchHooks Function({bool unitId})
+          PrefetchHooks Function({bool serialUnitId})
         > {
   $$ImeiEventsTableTableManager(_$AppDatabase db, $ImeiEventsTable table)
     : super(
@@ -44029,7 +44045,7 @@ class $$ImeiEventsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
-                Value<String> unitId = const Value.absent(),
+                Value<String> serialUnitId = const Value.absent(),
                 Value<String> kind = const Value.absent(),
                 Value<int> qty = const Value.absent(),
                 Value<String> docType = const Value.absent(),
@@ -44046,7 +44062,7 @@ class $$ImeiEventsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
-                unitId: unitId,
+                serialUnitId: serialUnitId,
                 kind: kind,
                 qty: qty,
                 docType: docType,
@@ -44065,7 +44081,7 @@ class $$ImeiEventsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
-                required String unitId,
+                required String serialUnitId,
                 required String kind,
                 required int qty,
                 required String docType,
@@ -44082,7 +44098,7 @@ class $$ImeiEventsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
-                unitId: unitId,
+                serialUnitId: serialUnitId,
                 kind: kind,
                 qty: qty,
                 docType: docType,
@@ -44103,7 +44119,7 @@ class $$ImeiEventsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({unitId = false}) {
+          prefetchHooksCallback: ({serialUnitId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -44123,15 +44139,15 @@ class $$ImeiEventsTableTableManager
                       dynamic
                     >
                   >(state) {
-                    if (unitId) {
+                    if (serialUnitId) {
                       state =
                           state.withJoin(
                                 currentTable: table,
-                                currentColumn: table.unitId,
+                                currentColumn: table.serialUnitId,
                                 referencedTable: $$ImeiEventsTableReferences
-                                    ._unitIdTable(db),
+                                    ._serialUnitIdTable(db),
                                 referencedColumn: $$ImeiEventsTableReferences
-                                    ._unitIdTable(db)
+                                    ._serialUnitIdTable(db)
                                     .id,
                               )
                               as T;
@@ -44160,7 +44176,7 @@ typedef $$ImeiEventsTableProcessedTableManager =
       $$ImeiEventsTableUpdateCompanionBuilder,
       (ImeiEvent, $$ImeiEventsTableReferences),
       ImeiEvent,
-      PrefetchHooks Function({bool unitId})
+      PrefetchHooks Function({bool serialUnitId})
     >;
 typedef $$NotificationsTableCreateCompanionBuilder =
     NotificationsCompanion Function({

@@ -371,7 +371,7 @@ final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, Ch
             lineRef: i + 1,
             sub: 0,
             spec: ImeiEventSpec(
-              unitId: u.unitId,
+              serialUnitId: u.unitId,
               kind: ImeiEventKind.sale,
               qty: -1,
               docType: ImeiDocType.sales,

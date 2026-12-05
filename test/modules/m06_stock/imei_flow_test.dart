@@ -41,7 +41,7 @@ void main() {
   Future<ImeiUnit> unit(String productId, String key) async =>
       (db.select(db.imeiUnits)..where((u) => u.id.equals(imeiUnitId(productId, key)))).getSingle();
   Future<List<ImeiEvent>> events(String unitId) => (db.select(db.imeiEvents)
-        ..where((e) => e.unitId.equals(unitId))
+        ..where((e) => e.serialUnitId.equals(unitId))
         ..orderBy([(e) => OrderingTerm.asc(e.effectAt), (e) => OrderingTerm.asc(e.kind)]))
       .get();
   Future<String> itemOf(String saleId) async =>
@@ -304,6 +304,9 @@ void main() {
     expect((await unit(p.id, b)).status, ImeiStatus.inStock);
     final card = (await ImeiLookup(db).card(imeiUnitId(p.id, a)))!;
     expect([for (final e in card.timeline) (e.kind, e.implicit)], [('receipt', false), ('sale', false), ('sale_void', true)]);
+    // the id the void event of this build would have (v8 imports it as that event)
+    expect(card.timeline.last.fact.id,
+        imeiEventId(ImeiDocType.sales, await itemOf(s1.sale.id), imeiUnitId(p.id, a), ImeiEventKind.saleVoid));
 
     // a phone sold on an old register: the product's stock drops, the unit
     // still says in stock — the lookup does not claim certainty
@@ -429,5 +432,98 @@ void main() {
     expect((await look.find('${a.substring(0, 14)}01')).single.matched, 'imei1');
     final tail = (await look.find(a.substring(1))).single;
     expect((tail.unit.serialKey, tail.matched), (a, 'suffix'), reason: '14 digits that are the end of the IMEI');
+  });
+
+  // 2.0 alignment: v8 writes no registration for a phone whose IMEI is first
+  // seen at its sale; the opening of imei_state.dart stands for it.
+  test('a unit that starts with its sale: sold; returned or voided → in stock and sold again at the till', () async {
+    final p = await phoneProduct(db, 'Phone', stock: 2);
+    final s1 = await sellPhone(db, p.id, a, cashierId: f.owner.id, shiftId: f.shift.id);
+    final s2 = await sellPhone(db, p.id, b, cashierId: f.owner.id, shiftId: f.shift.id);
+    final ua = imeiUnitId(p.id, a), ub = imeiUnitId(p.id, b);
+    // these sales as v8 writes them: without the registration
+    await db.withSyncSuppressed(() async {
+      await db.customStatement("DELETE FROM imei_events WHERE doc_type = 'legacy_manual'");
+      await SyncAggregates.recompute(db, {
+        'imei_units': [ua, ub],
+      });
+    });
+    for (final id in [ua, ub]) {
+      expect([for (final e in await events(id)) e.kind], ['sale']);
+      final u = (await (db.select(db.imeiUnits)..where((t) => t.id.equals(id))).getSingle());
+      expect(u.status, ImeiStatus.sold);
+      final d = deriveImeiState((await loadImeiFacts(db, {id}))[id]!);
+      expect((d.net, d.opened, d.doubleOut), (0, true, false));
+    }
+    // a: returned into stock → in stock, sold again at the till
+    await SaleService(db).returnItems(
+        saleId: s1.sale.id, lines: [ReturnLineInput(await itemOf(s1.sale.id), 1)], refundMethod: 'cash', userId: f.owner.id,
+        shiftId: f.shift.id);
+    expect((await unit(p.id, a)).status, ImeiStatus.inStock);
+    final again = await sellPhone(db, p.id, a, cashierId: f.owner.id, shiftId: f.shift.id);
+    final ra = await unit(p.id, a);
+    expect((ra.status, ra.soldSaleId), (ImeiStatus.sold, again.sale.id));
+    expect([for (final e in await events(ua)) e.kind], unorderedEquals(['sale', 'return', 'sale']), reason: 'no registration');
+    // b: voided → in stock, sold again at the till
+    await SaleService(db).voidSale(s2.sale.id, userId: f.owner.id, reason: 'ошибка', shiftId: f.shift.id);
+    expect((await unit(p.id, b)).status, ImeiStatus.inStock);
+    final again2 = await sellPhone(db, p.id, b, cashierId: f.owner.id, shiftId: f.shift.id);
+    expect(((await unit(p.id, b)).status, (await unit(p.id, b)).soldSaleId), (ImeiStatus.sold, again2.sale.id));
+    expect((await f.reload(p)).stockQty, 0);
+    // ... and a second time: refused (sold)
+    await expectLater(sellPhone(db, p.id, a, cashierId: f.owner.id, shiftId: f.shift.id), _refused(ErrorCodes.serialAlreadySold));
+  });
+
+  test('implicit facts are the events this build writes for the same document: same id, kind, qty, document', () async {
+    final p = await phoneProduct(db, 'Phone');
+    await receivePhones(db, p.id, [a, b, c], userId: f.owner.id);
+    final s1 = await sellPhone(db, p.id, a, cashierId: f.owner.id, shiftId: f.shift.id);
+    final s2 = await sellPhone(db, p.id, b, cashierId: f.owner.id, shiftId: f.shift.id);
+    final s3 = await sellPhone(db, p.id, c, cashierId: f.owner.id, shiftId: f.shift.id);
+    await SaleService(db).voidSale(s1.sale.id, userId: f.owner.id, reason: 'ошибка', shiftId: f.shift.id);
+    await SaleService(db).returnItems(
+        saleId: s2.sale.id, lines: [ReturnLineInput(await itemOf(s2.sale.id), 1)], refundMethod: 'cash', userId: f.owner.id,
+        shiftId: f.shift.id);
+    await SaleService(db).returnItems(
+        saleId: s3.sale.id, lines: [ReturnLineInput(await itemOf(s3.sale.id), 1)], refundMethod: 'cash', userId: f.owner.id,
+        shiftId: f.shift.id, restock: false);
+    final all = await loadImeiFacts(db, null);
+    expect(all.values.expand((x) => x).where((x) => x.implicit), isEmpty, reason: 'the real events stand; nothing twice');
+    // The same documents as a register on 1.1.8 leaves them: the sale
+    // events only. The rule reads the plain document rows.
+    final sales = {
+      for (final r in await db.customSelect('SELECT id, status, updated_at FROM sales').get())
+        r.read<String>('id'): (status: r.read<String>('status'), updatedAt: r.read<int>('updated_at')),
+    };
+    final firstReturns = {
+      for (final r in await db
+          .customSelect('SELECT ri.sale_item_id, ri.id AS item_id, r.id AS return_id, r.created_at, r.restock '
+              'FROM return_items ri JOIN returns r ON r.id = ri.return_id')
+          .get())
+        r.read<String>('sale_item_id'): (
+          returnId: r.read<String>('return_id'),
+          returnItemId: r.read<String>('item_id'),
+          createdAt: r.read<int>('created_at'),
+          restock: r.read<int>('restock') != 0,
+        ),
+    };
+    final expected = {
+      a: [ImeiEventKind.saleVoid],
+      b: [ImeiEventKind.return_],
+      c: [ImeiEventKind.return_, ImeiEventKind.writeoff],
+    };
+    for (final k in [a, b, c]) {
+      final id = imeiUnitId(p.id, k);
+      final real = all[id]!;
+      final kept = [for (final e in real) if (e.kind == ImeiEventKind.receipt || e.kind == ImeiEventKind.sale) e];
+      final implicit = implicitImeiFacts(kept, sales: sales, firstReturns: firstReturns);
+      expect(implicit.map((i) => i.kind), expected[k], reason: k);
+      for (final i in implicit) {
+        final e = real.singleWhere((e) => e.id == i.id, orElse: () => throw StateError('no real event ${i.id}'));
+        expect((i.kind, i.qty, i.docType, i.docId, i.docLineId, i.implicit), (e.kind, e.qty, e.docType, e.docId, e.docLineId, true));
+      }
+      expect({for (final i in implicit) i.id}, {for (final e in real) if (!kept.contains(e)) e.id});
+      expect(deriveImeiState([...kept, ...implicit]).status, deriveImeiState(real).status);
+    }
   });
 }

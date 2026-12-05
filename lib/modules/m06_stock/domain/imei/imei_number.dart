@@ -12,9 +12,11 @@
 //  * Unit id = main's naturalId('serial', [product_id, serial_key]), so two
 //    registers recording one phone offline write one row and the id carries
 //    over to v8 `serial_units` unchanged.
-//  * Event id = UUIDv5('imei_event:<doc_type>:<doc_line_id>:<unit_id>:<kind>'):
+//  * Event id = UUIDv5('imei_event:<doc_type>:<doc_line_id>:<serial_unit_id>:<kind>'):
 //    one document posted on two registers offline gives one event.
-import '../../../../core/ids/effect_key.dart' show naturalId, uuid5Of;
+//  * Both id functions live in lib/core/ids/effect_key.dart (the status rule
+//    in lib/core/db/imei_state.dart needs the event id too); exported here.
+export '../../../../core/ids/effect_key.dart' show imeiEventId, imeiUnitId;
 import '../../../../core/registries/error_codes.g.dart';
 import '../../../../domain/errors.dart';
 import '../../../../l10n/l10n.dart';
@@ -146,12 +148,3 @@ class ImeiPair {
   @override
   String toString() => imei2 == null ? imei1 : '$imei1/$imei2';
 }
-
-/// Id of the IMEI unit [serialKey] of [productId]: main's
-/// `naturalId('serial', [product_id, serial_key])`.
-String imeiUnitId(String productId, String serialKey) => naturalId('serial', [productId, serialKey]);
-
-/// Id of the event [kind] of unit [unitId] on document line [docLineId] of
-/// a [docType] document.
-String imeiEventId(String docType, String docLineId, String unitId, String kind) =>
-    uuid5Of('imei_event:$docType:$docLineId:$unitId:$kind');

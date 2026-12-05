@@ -488,11 +488,14 @@ class ImeiUnits extends Table with SyncColumns {
 
 /// Document events of an IMEI unit: one row per (document line, unit, kind),
 /// append-only — a reversal is a new row, never an update. Id =
-/// [imeiEventId] (`UUIDv5('imei_event:<doc_type>:<doc_line_id>:<unit_id>:<kind>')`),
+/// [imeiEventId] (`UUIDv5('imei_event:<doc_type>:<doc_line_id>:<serial_unit_id>:<kind>')`),
 /// so a document posted on two registers offline gives one row. Block, note
 /// and number correction are not events: audit `serial.status_change`.
+/// Columns carry the v8 `serial_unit_events` SQL names (DB §3.4.6а): the v8
+/// import copies the rows by column name with the same ids.
 class ImeiEvents extends Table with SyncColumns {
-  TextColumn get unitId => text().references(ImeiUnits, #id)();
+  /// The unit (`imei_units.id`; v8 `serial_unit_events.serial_unit_id`).
+  TextColumn get serialUnitId => text().references(ImeiUnits, #id)();
 
   /// receipt | receipt_reversal | sale | sale_void | return | writeoff | inventory
   TextColumn get kind => text()();

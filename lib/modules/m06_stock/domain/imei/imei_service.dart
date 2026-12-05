@@ -70,7 +70,7 @@ class ImeiService {
       final over = room.room != null && room.strict < 1 - 1e-9;
       final id = unit?.id ?? imeiUnitId(p.id, pair.imei1);
       await ledger.write(ImeiEventSpec(
-        unitId: id,
+        serialUnitId: id,
         kind: ImeiEventKind.inventory,
         qty: 1,
         docType: ImeiDocType.legacyManual,

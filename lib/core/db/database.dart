@@ -270,8 +270,11 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
-  /// IMEI tables and their indexes (CREATE … IF NOT EXISTS: idempotent).
+  /// IMEI tables and their indexes (CREATE … IF NOT EXISTS: idempotent),
+  /// after the column of a development file is renamed
+  /// ([renameDevImeiUnitColumn]).
   Future<void> _createImeiTables(Migrator m) async {
+    await renameDevImeiUnitColumn();
     await m.createTable(imeiUnits);
     await m.createTable(imeiEvents);
     for (final sql in imeiIndexes) {
@@ -279,11 +282,32 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  /// A development file of the IMEI branch written before the unit column
+  /// of `imei_events` took its v8 name (`unit_id` → `serial_unit_id`, the
+  /// 2.0 alignment of 2026-12-06: v8 copies the rows into
+  /// `serial_unit_events` by column name). No build with `unit_id` was
+  /// shipped or deployed, so a store's file never has it. CREATE TABLE IF
+  /// NOT EXISTS would keep such a table, and every IMEI read and write would
+  /// then fail; so the column is renamed in place: SQLite's RENAME COLUMN
+  /// keeps the rows and rewrites the index on the column (the outbox
+  /// triggers name no column of the table, and the push reads the payload
+  /// keys from the row, so they carry the new name). Only when
+  /// `imei_events` has `unit_id` and no `serial_unit_id`; no other table is
+  /// touched. Returns true when it renamed.
+  Future<bool> renameDevImeiUnitColumn() async {
+    final cols = await _columnNames('imei_events');
+    if (!cols.contains('unit_id') || cols.contains('serial_unit_id')) return false;
+    await customStatement('ALTER TABLE imei_events RENAME COLUMN unit_id TO serial_unit_id');
+    return true;
+  }
+
   /// Makes sure the IMEI tables, their indexes and their change-capture
   /// triggers exist (a v7 file of 1.1.8 has none of them; schema version
   /// stays 7, so no onUpgrade runs for it). Only the `trg_sync_imei_*`
   /// triggers are touched — never the full trigger set on every open — and
-  /// one already as expected is left alone. One transaction; idempotent.
+  /// one already as expected is left alone. A development file with the
+  /// old column name gets it renamed first ([renameDevImeiUnitColumn]).
+  /// One transaction; idempotent.
   Future<void> ensureImeiTables() => transaction(() async {
         await _createImeiTables(createMigrator());
         await customStatement('INSERT OR IGNORE INTO sync_flags (id, applying) VALUES (1, 0)');
@@ -341,7 +365,7 @@ class AppDatabase extends _$AppDatabase {
     'CREATE INDEX IF NOT EXISTS ix_imei_units_product_key ON imei_units(product_id, serial_key)',
     'CREATE INDEX IF NOT EXISTS ix_imei_units_key ON imei_units(serial_key)',
     'CREATE INDEX IF NOT EXISTS ix_imei_units_key2 ON imei_units(serial_key_2)',
-    'CREATE INDEX IF NOT EXISTS ix_imei_events_unit ON imei_events(unit_id, effect_at)',
+    'CREATE INDEX IF NOT EXISTS ix_imei_events_unit ON imei_events(serial_unit_id, effect_at)',
     'CREATE INDEX IF NOT EXISTS ix_imei_events_doc ON imei_events(doc_type, doc_id)',
     'CREATE INDEX IF NOT EXISTS ix_imei_events_line ON imei_events(doc_line_id)',
   ];

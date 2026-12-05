@@ -128,7 +128,7 @@ final class WriteOffPoster extends DocumentPoster<WriteOffCommand, bool, bool> {
           lineRef: 1,
           sub: 0,
           spec: ImeiEventSpec(
-            unitId: unitId,
+            serialUnitId: unitId,
             kind: ImeiEventKind.writeoff,
             qty: -1,
             docType: ImeiDocType.legacyManual,

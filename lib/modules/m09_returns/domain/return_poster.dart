@@ -336,7 +336,7 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
             lineRef: i + 1,
             sub: 0,
             spec: ImeiEventSpec(
-              unitId: u.unitId,
+              serialUnitId: u.unitId,
               kind: ImeiEventKind.return_,
               qty: 1,
               docType: ImeiDocType.returns,
@@ -355,7 +355,7 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
               lineRef: i + 1,
               sub: 0,
               spec: ImeiEventSpec(
-                unitId: u.unitId,
+                serialUnitId: u.unitId,
                 kind: ImeiEventKind.writeoff,
                 qty: -1,
                 docType: ImeiDocType.returns,
