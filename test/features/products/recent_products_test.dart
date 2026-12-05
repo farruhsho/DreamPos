@@ -129,4 +129,31 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     });
   }
+  testWidgets('new product: stock, minimum and warranty start empty, so typing does not write after a 0',
+      (tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final db = memoryDb();
+    addTearDown(db.close);
+    final owner = await AuthService(db).createUser(name: 'Owner', role: Role.owner, pin: '2580');
+    await tester.pumpWidget(_app(db, owner));
+    await _settle(tester);
+    await tester.tap(find.text('Новый товар').first);
+    await _settle(tester);
+    String text(String key) => tester
+        .widget<EditableText>(find.descendant(of: find.byKey(ValueKey(key)), matching: find.byType(EditableText)))
+        .controller
+        .text;
+    for (final k in ['product-initial-stock', 'product-min-stock', 'product-warranty']) {
+      expect(text(k), '', reason: k);
+    }
+    await tester.enterText(
+        find.descendant(of: find.byKey(const ValueKey('product-initial-stock')), matching: find.byType(EditableText)),
+        '5');
+    await _settle(tester);
+    expect(text('product-initial-stock'), '5');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 100));
+  });
 }

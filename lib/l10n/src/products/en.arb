@@ -379,5 +379,20 @@
   "prodAdded3": "Last 3 days",
   "prodAdded7": "Last 7 days",
   "prodAdded30": "Last 30 days",
-  "prodSelectAll": "Select all"
+  "prodSelectAll": "Select all",
+  "prodLabelSheetA4": "A4 sheet",
+  "prodLabelRoll": "Label printer",
+  "prodLabelRollSize": "Sticker size",
+  "prodLabelMm": "{size} mm",
+  "prodLabelCustom": "Custom size",
+  "prodLabelWidthMm": "Width, mm",
+  "prodLabelHeightMm": "Height, mm",
+  "prodLabelSizeRange": "Sticker size must be {min}–{max} mm",
+  "prodLabelPrinterNone": "No label printer chosen — the print dialog will open",
+  "prodLabelPrinterIs": "Prints straight to: {printer}",
+  "prodLabelPrinterPick": "Choose printer",
+  "prodLabelPrinterChange": "Change",
+  "prodLabelRollHint": "Each sticker prints as its own page of this size. If stickers drift, set the same paper size in the printer's properties (Xprinter etc.).",
+  "prodLabelRollHintPhone": "Each sticker prints as its own page of this size. On a phone a label printer only shows up if an Android print service for it is installed; printing from a computer with the printer's driver is easier.",
+  "prodLabelsTotalRoll": "Stickers: {count}"
 }

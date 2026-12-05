@@ -6997,6 +6997,52 @@
   "prodAdded7": "За неделю",
   "prodAdded30": "За месяц",
   "prodSelectAll": "Выбрать все",
+  "prodLabelSheetA4": "Лист A4",
+  "prodLabelRoll": "Принтер наклеек",
+  "prodLabelRollSize": "Размер наклейки",
+  "prodLabelMm": "{size} мм",
+  "@prodLabelMm": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "prodLabelCustom": "Свой размер",
+  "prodLabelWidthMm": "Ширина, мм",
+  "prodLabelHeightMm": "Высота, мм",
+  "prodLabelSizeRange": "Размер наклейки — от {min} до {max} мм",
+  "@prodLabelSizeRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "prodLabelPrinterNone": "Принтер наклеек не выбран — откроется окно печати",
+  "prodLabelPrinterIs": "Печать сразу на: {printer}",
+  "@prodLabelPrinterIs": {
+    "placeholders": {
+      "printer": {
+        "type": "String"
+      }
+    }
+  },
+  "prodLabelPrinterPick": "Выбрать принтер",
+  "prodLabelPrinterChange": "Сменить",
+  "prodLabelRollHint": "Каждая наклейка печатается отдельной страницей этого размера. Если наклейки сдвигаются, в свойствах принтера (Xprinter и др.) поставьте такой же размер бумаги.",
+  "prodLabelRollHintPhone": "Каждая наклейка печатается отдельной страницей этого размера. На телефоне принтер наклеек виден, только если для него установлена служба печати Android; проще печатать с компьютера, где установлен драйвер принтера.",
+  "prodLabelsTotalRoll": "Наклеек: {count}",
+  "@prodLabelsTotalRoll": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "profilesSwitch": "Сменить магазин",
   "profilesAdd": "Добавить магазин",
   "profilesTitle": "Магазины на этом устройстве",

@@ -8730,6 +8730,62 @@ class AppLocalizationsUz extends AppLocalizations {
   String get prodSelectAll => 'Barchasini tanlash';
 
   @override
+  String get prodLabelSheetA4 => 'A4 varaq';
+
+  @override
+  String get prodLabelRoll => 'Yorliq printeri';
+
+  @override
+  String get prodLabelRollSize => 'Yorliq oʻlchami';
+
+  @override
+  String prodLabelMm(String size) {
+    return '$size mm';
+  }
+
+  @override
+  String get prodLabelCustom => 'Boshqa oʻlcham';
+
+  @override
+  String get prodLabelWidthMm => 'Kengligi, mm';
+
+  @override
+  String get prodLabelHeightMm => 'Balandligi, mm';
+
+  @override
+  String prodLabelSizeRange(String min, String max) {
+    return 'Yorliq oʻlchami $min dan $max mm gacha';
+  }
+
+  @override
+  String get prodLabelPrinterNone =>
+      'Yorliq printeri tanlanmagan — chop etish oynasi ochiladi';
+
+  @override
+  String prodLabelPrinterIs(String printer) {
+    return 'Darhol chop etiladi: $printer';
+  }
+
+  @override
+  String get prodLabelPrinterPick => 'Printerni tanlash';
+
+  @override
+  String get prodLabelPrinterChange => 'Oʻzgartirish';
+
+  @override
+  String get prodLabelRollHint =>
+      'Har bir yorliq shu oʻlchamdagi alohida sahifa boʻlib chop etiladi. Yorliqlar siljisa, printer xususiyatlarida (Xprinter va b.) xuddi shunday qogʻoz oʻlchamini tanlang.';
+
+  @override
+  String get prodLabelRollHintPhone =>
+      'Har bir yorliq shu oʻlchamdagi alohida sahifa boʻlib chop etiladi. Telefonda yorliq printeri faqat unga Android chop etish xizmati oʻrnatilgan boʻlsa koʻrinadi; printer drayveri oʻrnatilgan kompyuterdan chop etish osonroq.';
+
+  @override
+  String prodLabelsTotalRoll(String count) {
+    return 'Yorliqlar: $count';
+  }
+
+  @override
   String get profilesSwitch => 'Do\'konni almashtirish';
 
   @override

@@ -8710,6 +8710,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prodSelectAll => 'Select all';
 
   @override
+  String get prodLabelSheetA4 => 'A4 sheet';
+
+  @override
+  String get prodLabelRoll => 'Label printer';
+
+  @override
+  String get prodLabelRollSize => 'Sticker size';
+
+  @override
+  String prodLabelMm(String size) {
+    return '$size mm';
+  }
+
+  @override
+  String get prodLabelCustom => 'Custom size';
+
+  @override
+  String get prodLabelWidthMm => 'Width, mm';
+
+  @override
+  String get prodLabelHeightMm => 'Height, mm';
+
+  @override
+  String prodLabelSizeRange(String min, String max) {
+    return 'Sticker size must be $min–$max mm';
+  }
+
+  @override
+  String get prodLabelPrinterNone =>
+      'No label printer chosen — the print dialog will open';
+
+  @override
+  String prodLabelPrinterIs(String printer) {
+    return 'Prints straight to: $printer';
+  }
+
+  @override
+  String get prodLabelPrinterPick => 'Choose printer';
+
+  @override
+  String get prodLabelPrinterChange => 'Change';
+
+  @override
+  String get prodLabelRollHint =>
+      'Each sticker prints as its own page of this size. If stickers drift, set the same paper size in the printer\'s properties (Xprinter etc.).';
+
+  @override
+  String get prodLabelRollHintPhone =>
+      'Each sticker prints as its own page of this size. On a phone a label printer only shows up if an Android print service for it is installed; printing from a computer with the printer\'s driver is easier.';
+
+  @override
+  String prodLabelsTotalRoll(String count) {
+    return 'Stickers: $count';
+  }
+
+  @override
   String get profilesSwitch => 'Switch store';
 
   @override

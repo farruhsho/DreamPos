@@ -14609,6 +14609,96 @@ abstract class AppLocalizations {
   /// **'Выбрать все'**
   String get prodSelectAll;
 
+  /// No description provided for @prodLabelSheetA4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лист A4'**
+  String get prodLabelSheetA4;
+
+  /// No description provided for @prodLabelRoll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принтер наклеек'**
+  String get prodLabelRoll;
+
+  /// No description provided for @prodLabelRollSize.
+  ///
+  /// In ru, this message translates to:
+  /// **'Размер наклейки'**
+  String get prodLabelRollSize;
+
+  /// No description provided for @prodLabelMm.
+  ///
+  /// In ru, this message translates to:
+  /// **'{size} мм'**
+  String prodLabelMm(String size);
+
+  /// No description provided for @prodLabelCustom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свой размер'**
+  String get prodLabelCustom;
+
+  /// No description provided for @prodLabelWidthMm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ширина, мм'**
+  String get prodLabelWidthMm;
+
+  /// No description provided for @prodLabelHeightMm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Высота, мм'**
+  String get prodLabelHeightMm;
+
+  /// No description provided for @prodLabelSizeRange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Размер наклейки — от {min} до {max} мм'**
+  String prodLabelSizeRange(String min, String max);
+
+  /// No description provided for @prodLabelPrinterNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принтер наклеек не выбран — откроется окно печати'**
+  String get prodLabelPrinterNone;
+
+  /// No description provided for @prodLabelPrinterIs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Печать сразу на: {printer}'**
+  String prodLabelPrinterIs(String printer);
+
+  /// No description provided for @prodLabelPrinterPick.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать принтер'**
+  String get prodLabelPrinterPick;
+
+  /// No description provided for @prodLabelPrinterChange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить'**
+  String get prodLabelPrinterChange;
+
+  /// No description provided for @prodLabelRollHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каждая наклейка печатается отдельной страницей этого размера. Если наклейки сдвигаются, в свойствах принтера (Xprinter и др.) поставьте такой же размер бумаги.'**
+  String get prodLabelRollHint;
+
+  /// No description provided for @prodLabelRollHintPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каждая наклейка печатается отдельной страницей этого размера. На телефоне принтер наклеек виден, только если для него установлена служба печати Android; проще печатать с компьютера, где установлен драйвер принтера.'**
+  String get prodLabelRollHintPhone;
+
+  /// No description provided for @prodLabelsTotalRoll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наклеек: {count}'**
+  String prodLabelsTotalRoll(String count);
+
   /// No description provided for @profilesSwitch.
   ///
   /// In ru, this message translates to:

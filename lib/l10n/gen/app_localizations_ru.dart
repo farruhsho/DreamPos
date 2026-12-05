@@ -8727,6 +8727,62 @@ class AppLocalizationsRu extends AppLocalizations {
   String get prodSelectAll => 'Выбрать все';
 
   @override
+  String get prodLabelSheetA4 => 'Лист A4';
+
+  @override
+  String get prodLabelRoll => 'Принтер наклеек';
+
+  @override
+  String get prodLabelRollSize => 'Размер наклейки';
+
+  @override
+  String prodLabelMm(String size) {
+    return '$size мм';
+  }
+
+  @override
+  String get prodLabelCustom => 'Свой размер';
+
+  @override
+  String get prodLabelWidthMm => 'Ширина, мм';
+
+  @override
+  String get prodLabelHeightMm => 'Высота, мм';
+
+  @override
+  String prodLabelSizeRange(String min, String max) {
+    return 'Размер наклейки — от $min до $max мм';
+  }
+
+  @override
+  String get prodLabelPrinterNone =>
+      'Принтер наклеек не выбран — откроется окно печати';
+
+  @override
+  String prodLabelPrinterIs(String printer) {
+    return 'Печать сразу на: $printer';
+  }
+
+  @override
+  String get prodLabelPrinterPick => 'Выбрать принтер';
+
+  @override
+  String get prodLabelPrinterChange => 'Сменить';
+
+  @override
+  String get prodLabelRollHint =>
+      'Каждая наклейка печатается отдельной страницей этого размера. Если наклейки сдвигаются, в свойствах принтера (Xprinter и др.) поставьте такой же размер бумаги.';
+
+  @override
+  String get prodLabelRollHintPhone =>
+      'Каждая наклейка печатается отдельной страницей этого размера. На телефоне принтер наклеек виден, только если для него установлена служба печати Android; проще печатать с компьютера, где установлен драйвер принтера.';
+
+  @override
+  String prodLabelsTotalRoll(String count) {
+    return 'Наклеек: $count';
+  }
+
+  @override
   String get profilesSwitch => 'Сменить магазин';
 
   @override

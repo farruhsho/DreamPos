@@ -8715,6 +8715,62 @@ class AppLocalizationsKy extends AppLocalizations {
   String get prodSelectAll => 'Баарын тандоо';
 
   @override
+  String get prodLabelSheetA4 => 'A4 барак';
+
+  @override
+  String get prodLabelRoll => 'Чаптама принтери';
+
+  @override
+  String get prodLabelRollSize => 'Чаптаманын өлчөмү';
+
+  @override
+  String prodLabelMm(String size) {
+    return '$size мм';
+  }
+
+  @override
+  String get prodLabelCustom => 'Башка өлчөм';
+
+  @override
+  String get prodLabelWidthMm => 'Туурасы, мм';
+
+  @override
+  String get prodLabelHeightMm => 'Бийиктиги, мм';
+
+  @override
+  String prodLabelSizeRange(String min, String max) {
+    return 'Чаптаманын өлчөмү $min мм ден $max мм ге чейин';
+  }
+
+  @override
+  String get prodLabelPrinterNone =>
+      'Чаптама принтери тандалган жок — басып чыгаруу терезеси ачылат';
+
+  @override
+  String prodLabelPrinterIs(String printer) {
+    return 'Дароо басылат: $printer';
+  }
+
+  @override
+  String get prodLabelPrinterPick => 'Принтерди тандоо';
+
+  @override
+  String get prodLabelPrinterChange => 'Алмаштыруу';
+
+  @override
+  String get prodLabelRollHint =>
+      'Ар бир чаптама ушул өлчөмдөгү өзүнчө барак болуп басылат. Чаптамалар жылса, принтердин касиеттеринде (Xprinter ж.б.) ошол эле кагаз өлчөмүн коюңуз.';
+
+  @override
+  String get prodLabelRollHintPhone =>
+      'Ар бир чаптама ушул өлчөмдөгү өзүнчө барак болуп басылат. Телефондо чаптама принтери ал үчүн Android басып чыгаруу кызматы орнотулган болсо гана көрүнөт; принтердин драйвери орнотулган компьютерден басуу оңоюраак.';
+
+  @override
+  String prodLabelsTotalRoll(String count) {
+    return 'Чаптамалар: $count';
+  }
+
+  @override
   String get profilesSwitch => 'Дүкөндү алмаштыруу';
 
   @override

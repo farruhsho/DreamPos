@@ -153,9 +153,11 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     _desc = TextEditingController(text: d.description ?? '');
     _barcode = TextEditingController(text: d.barcode ?? '');
     _sku = TextEditingController(text: d.sku ?? '');
-    _minStock = TextEditingController(text: Qty.format(d.minStock));
-    _initStock = TextEditingController(text: '0');
-    _warranty = TextEditingController(text: d.warrantyMonths.toString());
+    // Zero is an empty field with a «0» hint: typing replaces it instead of
+    // writing after it («05») — owner, 2026-12-05. Empty saves as 0.
+    _minStock = TextEditingController(text: d.minStock == 0 ? '' : Qty.format(d.minStock));
+    _initStock = TextEditingController();
+    _warranty = TextEditingController(text: d.warrantyMonths == 0 ? '' : d.warrantyMonths.toString());
     _vatOther = TextEditingController(
         text: vatPresets.contains(d.vatPercent) ? '' : formatPercent(d.vatPercent).replaceAll('%', ''));
     if (_isNew && widget.copyOf == null) {
@@ -1024,6 +1026,8 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
           DdTextField(
             label: l.prodMinStock,
             controller: _minStock,
+            fieldKey: const ValueKey('product-min-stock'),
+            hint: '0',
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
             suffixText: Qty.unitLabel(d.unit, l),
@@ -1039,6 +1043,8 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
             DdTextField(
               label: l.prodInitialStock,
               controller: _initStock,
+              fieldKey: const ValueKey('product-initial-stock'),
+              hint: '0',
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
               suffixText: Qty.unitLabel(d.unit, l),
@@ -1070,6 +1076,8 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
         DdTextField(
           label: l.prodWarranty,
           controller: _warranty,
+          fieldKey: const ValueKey('product-warranty'),
+          hint: '0',
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           suffixText: l.prodMonthsSuffix,

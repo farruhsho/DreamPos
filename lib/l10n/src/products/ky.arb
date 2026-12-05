@@ -379,5 +379,20 @@
   "prodAdded3": "3 күндө",
   "prodAdded7": "Бир жумада",
   "prodAdded30": "Бир айда",
-  "prodSelectAll": "Баарын тандоо"
+  "prodSelectAll": "Баарын тандоо",
+  "prodLabelSheetA4": "A4 барак",
+  "prodLabelRoll": "Чаптама принтери",
+  "prodLabelRollSize": "Чаптаманын өлчөмү",
+  "prodLabelMm": "{size} мм",
+  "prodLabelCustom": "Башка өлчөм",
+  "prodLabelWidthMm": "Туурасы, мм",
+  "prodLabelHeightMm": "Бийиктиги, мм",
+  "prodLabelSizeRange": "Чаптаманын өлчөмү {min} мм ден {max} мм ге чейин",
+  "prodLabelPrinterNone": "Чаптама принтери тандалган жок — басып чыгаруу терезеси ачылат",
+  "prodLabelPrinterIs": "Дароо басылат: {printer}",
+  "prodLabelPrinterPick": "Принтерди тандоо",
+  "prodLabelPrinterChange": "Алмаштыруу",
+  "prodLabelRollHint": "Ар бир чаптама ушул өлчөмдөгү өзүнчө барак болуп басылат. Чаптамалар жылса, принтердин касиеттеринде (Xprinter ж.б.) ошол эле кагаз өлчөмүн коюңуз.",
+  "prodLabelRollHintPhone": "Ар бир чаптама ушул өлчөмдөгү өзүнчө барак болуп басылат. Телефондо чаптама принтери ал үчүн Android басып чыгаруу кызматы орнотулган болсо гана көрүнөт; принтердин драйвери орнотулган компьютерден басуу оңоюраак.",
+  "prodLabelsTotalRoll": "Чаптамалар: {count}"
 }
