@@ -6510,6 +6510,150 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String platformOverviewStores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дүкөн',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get platformOverviewPendingHint => 'кассалары сатпайт';
+
+  @override
+  String get platformOverviewNeedPayment => 'Төлөм күтүлүүдө';
+
+  @override
+  String platformOverviewNeedPaymentHint(String grace, String expired) {
+    return 'жеңилдик: $grace · бүткөн: $expired';
+  }
+
+  @override
+  String get platformOverviewEnding => '7 күндө бүтөт';
+
+  @override
+  String get platformOverviewEndingHint => 'сынак жана төлөнгөн мөөнөттөр';
+
+  @override
+  String get platformOverviewThisMonth => 'Ушул айда түштү';
+
+  @override
+  String platformOverviewLastMonth(String amount) {
+    return 'өткөн айда $amount';
+  }
+
+  @override
+  String platformOverviewDelta(String value) {
+    return '$value %';
+  }
+
+  @override
+  String get platformOverviewMonthly => 'Акыркы төлөмдөр боюнча ≈ айына';
+
+  @override
+  String get platformOverviewTrials => 'Сынактагылар';
+
+  @override
+  String get platformOverviewActivePilot => 'Активдүү жана пилот';
+
+  @override
+  String platformOverviewPilotCount(String count) {
+    return 'анын ичинен пилот: $count';
+  }
+
+  @override
+  String get platformOverviewEndingTitle => 'Жакынкы 7 күндө бүтөт';
+
+  @override
+  String get platformOverviewEndingEmpty =>
+      'Жакынкы 7 күндө эч бир мөөнөт бүтпөйт';
+
+  @override
+  String get platformOverviewNeedPaymentEmpty => 'Мөөнөтү өткөн төлөмдөр жок';
+
+  @override
+  String get platformOverviewColEnds => 'Бүтүү күнү';
+
+  @override
+  String get platformOverviewColLeft => 'Калды';
+
+  @override
+  String get platformOverviewColLastPayment => 'Акыркы төлөм';
+
+  @override
+  String platformOverviewOverdueDay(String days) {
+    return 'кечигүүнүн $days-күнү';
+  }
+
+  @override
+  String get platformOverviewNoPayments => 'төлөмдөр болгон эмес';
+
+  @override
+  String platformOverviewLastPaymentLine(String date, String amount) {
+    return 'акыркы төлөм: $date · $amount';
+  }
+
+  @override
+  String platformOverviewCreatedAgo(String ago) {
+    return 'түзүлгөн: $ago';
+  }
+
+  @override
+  String platformOverviewTills(String count) {
+    return 'кассалар: $count';
+  }
+
+  @override
+  String get platformOverviewIncomeTitle => '6 айдагы түшүүлөр';
+
+  @override
+  String platformOverviewIncomeHint(String amount) {
+    return 'Жазылган төлөмдөр боюнча · бардыгы $amount';
+  }
+
+  @override
+  String platformOverviewMonth(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'янв',
+      'm2': 'фев',
+      'm3': 'мар',
+      'm4': 'апр',
+      'm5': 'май',
+      'm6': 'июн',
+      'm7': 'июл',
+      'm8': 'авг',
+      'm9': 'сен',
+      'm10': 'окт',
+      'm11': 'ноя',
+      'm12': 'дек',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String platformOverviewShowAll(String count) {
+    return 'Баарын көрсөтүү ($count)';
+  }
+
+  @override
+  String platformOverviewDays(String days) {
+    return '$days күн';
+  }
+
+  @override
+  String platformOverviewLeft(String days) {
+    return '$days күн калды';
+  }
+
+  @override
+  String platformOverviewWaits(String days) {
+    return '$days күн күтүүдө';
+  }
+
+  @override
   String posNotFound(String code) {
     return 'Табылган жок: $code';
   }

@@ -260,7 +260,9 @@ void main() {
     String stat(String key) => tester
         .widget<Text>(find.descendant(of: find.byKey(ValueKey('platform-stat-$key')), matching: find.byType(Text)).at(1))
         .data!;
-    expect(stat('stores'), '3');
+    // The store count is in the head («3 магазина · 2 ждут подтверждения ·
+    // данные на …»); the tiles count blocked stores, accounts and admins.
+    expect(find.textContaining('3 магазина · 2 ждут подтверждения'), findsOneWidget);
     expect(stat('blocked-stores'), '1');
     expect(stat('profiles'), '5');
     expect(stat('blocked-profiles'), '1');
