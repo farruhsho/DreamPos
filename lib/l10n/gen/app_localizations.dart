@@ -10919,6 +10919,408 @@ abstract class AppLocalizations {
   /// **'{n} дн. назад'**
   String platformAgoDays(String n);
 
+  /// No description provided for @platformMoneyPaymentsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} оплата} few{{count} оплаты} many{{count} оплат} other{{count} оплаты}}'**
+  String platformMoneyPaymentsCount(int count);
+
+  /// No description provided for @platformMoneyStoresCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} магазин} few{{count} магазина} many{{count} магазинов} other{{count} магазина}}'**
+  String platformMoneyStoresCount(int count);
+
+  /// amount = money already formatted («1 850 000 UZS»).
+  ///
+  /// In ru, this message translates to:
+  /// **'{amount} за период'**
+  String platformMoneyForPeriod(String amount);
+
+  /// No description provided for @platformMoneyPeriodThisMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот месяц'**
+  String get platformMoneyPeriodThisMonth;
+
+  /// No description provided for @platformMoneyPeriodLastMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прошлый месяц'**
+  String get platformMoneyPeriodLastMonth;
+
+  /// No description provided for @platformMoneyPeriodDays90.
+  ///
+  /// In ru, this message translates to:
+  /// **'90 дней'**
+  String get platformMoneyPeriodDays90;
+
+  /// No description provided for @platformMoneyPeriodYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'С начала года'**
+  String get platformMoneyPeriodYear;
+
+  /// No description provided for @platformMoneyPeriodAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё время'**
+  String get platformMoneyPeriodAll;
+
+  /// No description provided for @platformMoneyPeriodLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период оплат'**
+  String get platformMoneyPeriodLabel;
+
+  /// No description provided for @platformMoneyKpiReceived.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получено за период'**
+  String get platformMoneyKpiReceived;
+
+  /// No description provided for @platformMoneyKpiCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплат'**
+  String get platformMoneyKpiCount;
+
+  /// No description provided for @platformMoneyKpiStores.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазинов заплатили'**
+  String get platformMoneyKpiStores;
+
+  /// No description provided for @platformMoneyKpiAverage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Средняя оплата'**
+  String get platformMoneyKpiAverage;
+
+  /// No description provided for @platformMoneySearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин или ID'**
+  String get platformMoneySearch;
+
+  /// No description provided for @platformMoneyMethodAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все способы'**
+  String get platformMoneyMethodAll;
+
+  /// shown / total = numbers of payments (strings).
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено {shown} из {total}'**
+  String platformMoneyFound(String shown, String total);
+
+  /// No description provided for @platformMoneyColMethod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Способ'**
+  String get platformMoneyColMethod;
+
+  /// No description provided for @platformMoneyColMonths.
+  ///
+  /// In ru, this message translates to:
+  /// **'+мес.'**
+  String get platformMoneyColMonths;
+
+  /// No description provided for @platformMoneyColRecorded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записано'**
+  String get platformMoneyColRecorded;
+
+  /// No description provided for @platformMoneyCurrency.
+  ///
+  /// In ru, this message translates to:
+  /// **'Валюта'**
+  String get platformMoneyCurrency;
+
+  /// No description provided for @platformMoneyMonthsExtended.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продлено, мес.'**
+  String get platformMoneyMonthsExtended;
+
+  /// No description provided for @platformMoneyEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'За этот период оплат нет'**
+  String get platformMoneyEmptyTitle;
+
+  /// No description provided for @platformMoneyEmptyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплаты записываются вручную: «Записать оплату» здесь или в карточке магазина.'**
+  String get platformMoneyEmptyHint;
+
+  /// No description provided for @platformMoneyShowAllTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать всё время'**
+  String get platformMoneyShowAllTime;
+
+  /// No description provided for @platformMoneyPickLead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите магазин. Оплату можно записать только подтверждённому и не заблокированному магазину.'**
+  String get platformMoneyPickLead;
+
+  /// No description provided for @platformMoneyPickEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет подтверждённых магазинов без блокировки'**
+  String get platformMoneyPickEmpty;
+
+  /// No description provided for @platformMoneyLastPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя оплата: {date}'**
+  String platformMoneyLastPayment(String date);
+
+  /// No description provided for @platformMoneyIncomeFacts.
+  ///
+  /// In ru, this message translates to:
+  /// **'по записанным оплатам · не MRR: цены тарифов в программе не хранятся'**
+  String get platformMoneyIncomeFacts;
+
+  /// No description provided for @platformMoneyKpiThisMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поступило в этом месяце'**
+  String get platformMoneyKpiThisMonth;
+
+  /// No description provided for @platformMoneyVsLastMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'к прошлому месяцу'**
+  String get platformMoneyVsLastMonth;
+
+  /// No description provided for @platformMoneyNoLastMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'в прошлом месяце оплат не было'**
+  String get platformMoneyNoLastMonth;
+
+  /// No description provided for @platformMoneyKpiYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'За 12 месяцев'**
+  String get platformMoneyKpiYear;
+
+  /// No description provided for @platformMoneyKpiEstimate.
+  ///
+  /// In ru, this message translates to:
+  /// **'≈ в месяц по последним оплатам'**
+  String get platformMoneyKpiEstimate;
+
+  /// No description provided for @platformMoneyEstimateStores.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{по {count} магазину с оплаченным сроком} few{по {count} магазинам с оплаченным сроком} many{по {count} магазинам с оплаченным сроком} other{по {count} магазинам с оплаченным сроком}}'**
+  String platformMoneyEstimateStores(int count);
+
+  /// No description provided for @platformMoneyKpiPaying.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платящих магазинов за 90 дней'**
+  String get platformMoneyKpiPaying;
+
+  /// No description provided for @platformMoneyKpiPayingHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'хотя бы одна записанная оплата'**
+  String get platformMoneyKpiPayingHint;
+
+  /// No description provided for @platformMoneyChartTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поступления по месяцам'**
+  String get platformMoneyChartTitle;
+
+  /// No description provided for @platformMoneyChartHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'12 месяцев по дате оплаты, текущий выделен'**
+  String get platformMoneyChartHint;
+
+  /// No description provided for @platformMoneyViewChart.
+  ///
+  /// In ru, this message translates to:
+  /// **'График'**
+  String get platformMoneyViewChart;
+
+  /// No description provided for @platformMoneyViewTable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Таблица'**
+  String get platformMoneyViewTable;
+
+  /// No description provided for @platformMoneyChartEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'За 12 месяцев оплат не было'**
+  String get platformMoneyChartEmpty;
+
+  /// No description provided for @platformMoneyColMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц'**
+  String get platformMoneyColMonth;
+
+  /// No description provided for @platformMoneyColPayments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплат'**
+  String get platformMoneyColPayments;
+
+  /// No description provided for @platformMoneyByTariff.
+  ///
+  /// In ru, this message translates to:
+  /// **'По тарифам'**
+  String get platformMoneyByTariff;
+
+  /// No description provided for @platformMoneyByTariffHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазины с оплаченным сроком: активные и в льготном периоде'**
+  String get platformMoneyByTariffHint;
+
+  /// No description provided for @platformMoneyColStores.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазинов'**
+  String get platformMoneyColStores;
+
+  /// No description provided for @platformMoneyColMonthly.
+  ///
+  /// In ru, this message translates to:
+  /// **'≈ в месяц'**
+  String get platformMoneyColMonthly;
+
+  /// No description provided for @platformMoneyColShare.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доля'**
+  String get platformMoneyColShare;
+
+  /// No description provided for @platformMoneyByTariffEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет магазинов с оплаченным сроком'**
+  String get platformMoneyByTariffEmpty;
+
+  /// No description provided for @platformMoneyByStore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месячный эквивалент по магазинам'**
+  String get platformMoneyByStore;
+
+  /// No description provided for @platformMoneyByStoreHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя оплата с продлением ÷ число месяцев. Оценка, не MRR.'**
+  String get platformMoneyByStoreHint;
+
+  /// No description provided for @platformMoneyColPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата'**
+  String get platformMoneyColPayment;
+
+  /// No description provided for @platformMoneyColMonthsShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мес.'**
+  String get platformMoneyColMonthsShort;
+
+  /// Phone line of the per-store list: amount (formatted) paid for months (string).
+  ///
+  /// In ru, this message translates to:
+  /// **'{amount} за {months} мес.'**
+  String platformMoneyPerMonths(String amount, String months);
+
+  /// No description provided for @platformMoneyByStoreEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет оплат с продлением срока'**
+  String get platformMoneyByStoreEmpty;
+
+  /// No description provided for @platformMoneyMonthJan.
+  ///
+  /// In ru, this message translates to:
+  /// **'янв'**
+  String get platformMoneyMonthJan;
+
+  /// No description provided for @platformMoneyMonthFeb.
+  ///
+  /// In ru, this message translates to:
+  /// **'фев'**
+  String get platformMoneyMonthFeb;
+
+  /// No description provided for @platformMoneyMonthMar.
+  ///
+  /// In ru, this message translates to:
+  /// **'мар'**
+  String get platformMoneyMonthMar;
+
+  /// No description provided for @platformMoneyMonthApr.
+  ///
+  /// In ru, this message translates to:
+  /// **'апр'**
+  String get platformMoneyMonthApr;
+
+  /// No description provided for @platformMoneyMonthMay.
+  ///
+  /// In ru, this message translates to:
+  /// **'май'**
+  String get platformMoneyMonthMay;
+
+  /// No description provided for @platformMoneyMonthJun.
+  ///
+  /// In ru, this message translates to:
+  /// **'июн'**
+  String get platformMoneyMonthJun;
+
+  /// No description provided for @platformMoneyMonthJul.
+  ///
+  /// In ru, this message translates to:
+  /// **'июл'**
+  String get platformMoneyMonthJul;
+
+  /// No description provided for @platformMoneyMonthAug.
+  ///
+  /// In ru, this message translates to:
+  /// **'авг'**
+  String get platformMoneyMonthAug;
+
+  /// No description provided for @platformMoneyMonthSep.
+  ///
+  /// In ru, this message translates to:
+  /// **'сен'**
+  String get platformMoneyMonthSep;
+
+  /// No description provided for @platformMoneyMonthOct.
+  ///
+  /// In ru, this message translates to:
+  /// **'окт'**
+  String get platformMoneyMonthOct;
+
+  /// No description provided for @platformMoneyMonthNov.
+  ///
+  /// In ru, this message translates to:
+  /// **'ноя'**
+  String get platformMoneyMonthNov;
+
+  /// No description provided for @platformMoneyMonthDec.
+  ///
+  /// In ru, this message translates to:
+  /// **'дек'**
+  String get platformMoneyMonthDec;
+
   /// No description provided for @posNotFound.
   ///
   /// In ru, this message translates to:

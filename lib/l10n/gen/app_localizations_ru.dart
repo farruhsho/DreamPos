@@ -6517,6 +6517,252 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String platformMoneyPaymentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count оплаты',
+      many: '$count оплат',
+      few: '$count оплаты',
+      one: '$count оплата',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String platformMoneyStoresCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count магазина',
+      many: '$count магазинов',
+      few: '$count магазина',
+      one: '$count магазин',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String platformMoneyForPeriod(String amount) {
+    return '$amount за период';
+  }
+
+  @override
+  String get platformMoneyPeriodThisMonth => 'Этот месяц';
+
+  @override
+  String get platformMoneyPeriodLastMonth => 'Прошлый месяц';
+
+  @override
+  String get platformMoneyPeriodDays90 => '90 дней';
+
+  @override
+  String get platformMoneyPeriodYear => 'С начала года';
+
+  @override
+  String get platformMoneyPeriodAll => 'Всё время';
+
+  @override
+  String get platformMoneyPeriodLabel => 'Период оплат';
+
+  @override
+  String get platformMoneyKpiReceived => 'Получено за период';
+
+  @override
+  String get platformMoneyKpiCount => 'Оплат';
+
+  @override
+  String get platformMoneyKpiStores => 'Магазинов заплатили';
+
+  @override
+  String get platformMoneyKpiAverage => 'Средняя оплата';
+
+  @override
+  String get platformMoneySearch => 'Магазин или ID';
+
+  @override
+  String get platformMoneyMethodAll => 'Все способы';
+
+  @override
+  String platformMoneyFound(String shown, String total) {
+    return 'Найдено $shown из $total';
+  }
+
+  @override
+  String get platformMoneyColMethod => 'Способ';
+
+  @override
+  String get platformMoneyColMonths => '+мес.';
+
+  @override
+  String get platformMoneyColRecorded => 'Записано';
+
+  @override
+  String get platformMoneyCurrency => 'Валюта';
+
+  @override
+  String get platformMoneyMonthsExtended => 'Продлено, мес.';
+
+  @override
+  String get platformMoneyEmptyTitle => 'За этот период оплат нет';
+
+  @override
+  String get platformMoneyEmptyHint =>
+      'Оплаты записываются вручную: «Записать оплату» здесь или в карточке магазина.';
+
+  @override
+  String get platformMoneyShowAllTime => 'Показать всё время';
+
+  @override
+  String get platformMoneyPickLead =>
+      'Выберите магазин. Оплату можно записать только подтверждённому и не заблокированному магазину.';
+
+  @override
+  String get platformMoneyPickEmpty =>
+      'Нет подтверждённых магазинов без блокировки';
+
+  @override
+  String platformMoneyLastPayment(String date) {
+    return 'Последняя оплата: $date';
+  }
+
+  @override
+  String get platformMoneyIncomeFacts =>
+      'по записанным оплатам · не MRR: цены тарифов в программе не хранятся';
+
+  @override
+  String get platformMoneyKpiThisMonth => 'Поступило в этом месяце';
+
+  @override
+  String get platformMoneyVsLastMonth => 'к прошлому месяцу';
+
+  @override
+  String get platformMoneyNoLastMonth => 'в прошлом месяце оплат не было';
+
+  @override
+  String get platformMoneyKpiYear => 'За 12 месяцев';
+
+  @override
+  String get platformMoneyKpiEstimate => '≈ в месяц по последним оплатам';
+
+  @override
+  String platformMoneyEstimateStores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'по $count магазинам с оплаченным сроком',
+      many: 'по $count магазинам с оплаченным сроком',
+      few: 'по $count магазинам с оплаченным сроком',
+      one: 'по $count магазину с оплаченным сроком',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get platformMoneyKpiPaying => 'Платящих магазинов за 90 дней';
+
+  @override
+  String get platformMoneyKpiPayingHint => 'хотя бы одна записанная оплата';
+
+  @override
+  String get platformMoneyChartTitle => 'Поступления по месяцам';
+
+  @override
+  String get platformMoneyChartHint =>
+      '12 месяцев по дате оплаты, текущий выделен';
+
+  @override
+  String get platformMoneyViewChart => 'График';
+
+  @override
+  String get platformMoneyViewTable => 'Таблица';
+
+  @override
+  String get platformMoneyChartEmpty => 'За 12 месяцев оплат не было';
+
+  @override
+  String get platformMoneyColMonth => 'Месяц';
+
+  @override
+  String get platformMoneyColPayments => 'Оплат';
+
+  @override
+  String get platformMoneyByTariff => 'По тарифам';
+
+  @override
+  String get platformMoneyByTariffHint =>
+      'Магазины с оплаченным сроком: активные и в льготном периоде';
+
+  @override
+  String get platformMoneyColStores => 'Магазинов';
+
+  @override
+  String get platformMoneyColMonthly => '≈ в месяц';
+
+  @override
+  String get platformMoneyColShare => 'Доля';
+
+  @override
+  String get platformMoneyByTariffEmpty => 'Нет магазинов с оплаченным сроком';
+
+  @override
+  String get platformMoneyByStore => 'Месячный эквивалент по магазинам';
+
+  @override
+  String get platformMoneyByStoreHint =>
+      'Последняя оплата с продлением ÷ число месяцев. Оценка, не MRR.';
+
+  @override
+  String get platformMoneyColPayment => 'Оплата';
+
+  @override
+  String get platformMoneyColMonthsShort => 'Мес.';
+
+  @override
+  String platformMoneyPerMonths(String amount, String months) {
+    return '$amount за $months мес.';
+  }
+
+  @override
+  String get platformMoneyByStoreEmpty => 'Нет оплат с продлением срока';
+
+  @override
+  String get platformMoneyMonthJan => 'янв';
+
+  @override
+  String get platformMoneyMonthFeb => 'фев';
+
+  @override
+  String get platformMoneyMonthMar => 'мар';
+
+  @override
+  String get platformMoneyMonthApr => 'апр';
+
+  @override
+  String get platformMoneyMonthMay => 'май';
+
+  @override
+  String get platformMoneyMonthJun => 'июн';
+
+  @override
+  String get platformMoneyMonthJul => 'июл';
+
+  @override
+  String get platformMoneyMonthAug => 'авг';
+
+  @override
+  String get platformMoneyMonthSep => 'сен';
+
+  @override
+  String get platformMoneyMonthOct => 'окт';
+
+  @override
+  String get platformMoneyMonthNov => 'ноя';
+
+  @override
+  String get platformMoneyMonthDec => 'дек';
+
+  @override
   String posNotFound(String code) {
     return 'Не найдено: $code';
   }

@@ -6510,6 +6510,242 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String platformMoneyPaymentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count төлөм',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String platformMoneyStoresCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дүкөн',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String platformMoneyForPeriod(String amount) {
+    return 'мезгил ичинде $amount';
+  }
+
+  @override
+  String get platformMoneyPeriodThisMonth => 'Ушул ай';
+
+  @override
+  String get platformMoneyPeriodLastMonth => 'Өткөн ай';
+
+  @override
+  String get platformMoneyPeriodDays90 => '90 күн';
+
+  @override
+  String get platformMoneyPeriodYear => 'Жыл башынан';
+
+  @override
+  String get platformMoneyPeriodAll => 'Бардык убакыт';
+
+  @override
+  String get platformMoneyPeriodLabel => 'Төлөмдөрдүн мезгили';
+
+  @override
+  String get platformMoneyKpiReceived => 'Мезгил ичинде алынды';
+
+  @override
+  String get platformMoneyKpiCount => 'Төлөмдөр';
+
+  @override
+  String get platformMoneyKpiStores => 'Төлөгөн дүкөндөр';
+
+  @override
+  String get platformMoneyKpiAverage => 'Орточо төлөм';
+
+  @override
+  String get platformMoneySearch => 'Дүкөн же ID';
+
+  @override
+  String get platformMoneyMethodAll => 'Бардык ыкмалар';
+
+  @override
+  String platformMoneyFound(String shown, String total) {
+    return '$total ичинен $shown табылды';
+  }
+
+  @override
+  String get platformMoneyColMethod => 'Ыкма';
+
+  @override
+  String get platformMoneyColMonths => '+ай';
+
+  @override
+  String get platformMoneyColRecorded => 'Жазылган';
+
+  @override
+  String get platformMoneyCurrency => 'Валюта';
+
+  @override
+  String get platformMoneyMonthsExtended => 'Узартылды, ай';
+
+  @override
+  String get platformMoneyEmptyTitle => 'Бул мезгилде төлөмдөр жок';
+
+  @override
+  String get platformMoneyEmptyHint =>
+      'Төлөмдөр кол менен жазылат: ушул жерде же дүкөндүн карточкасында «Төлөмдү жазуу».';
+
+  @override
+  String get platformMoneyShowAllTime => 'Бардык убакытты көрсөтүү';
+
+  @override
+  String get platformMoneyPickLead =>
+      'Дүкөндү тандаңыз. Төлөмдү ырасталган жана бөгөттөлбөгөн дүкөнгө гана жазууга болот.';
+
+  @override
+  String get platformMoneyPickEmpty => 'Бөгөттөлбөгөн ырасталган дүкөндөр жок';
+
+  @override
+  String platformMoneyLastPayment(String date) {
+    return 'Акыркы төлөм: $date';
+  }
+
+  @override
+  String get platformMoneyIncomeFacts =>
+      'жазылган төлөмдөр боюнча · MRR эмес: тарифтердин баалары программада сакталбайт';
+
+  @override
+  String get platformMoneyKpiThisMonth => 'Ушул айда түштү';
+
+  @override
+  String get platformMoneyVsLastMonth => 'өткөн айга салыштырмалуу';
+
+  @override
+  String get platformMoneyNoLastMonth => 'өткөн айда төлөмдөр болгон эмес';
+
+  @override
+  String get platformMoneyKpiYear => '12 айда';
+
+  @override
+  String get platformMoneyKpiEstimate => '≈ айына, акыркы төлөмдөр боюнча';
+
+  @override
+  String platformMoneyEstimateStores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'мөөнөтү төлөнгөн $count дүкөн боюнча',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get platformMoneyKpiPaying => '90 күндө төлөгөн дүкөндөр';
+
+  @override
+  String get platformMoneyKpiPayingHint => 'жок дегенде бир жазылган төлөм';
+
+  @override
+  String get platformMoneyChartTitle => 'Айлар боюнча түшүүлөр';
+
+  @override
+  String get platformMoneyChartHint =>
+      'Төлөм күнү боюнча 12 ай, учурдагы ай белгиленген';
+
+  @override
+  String get platformMoneyViewChart => 'График';
+
+  @override
+  String get platformMoneyViewTable => 'Таблица';
+
+  @override
+  String get platformMoneyChartEmpty => '12 айда төлөмдөр болгон эмес';
+
+  @override
+  String get platformMoneyColMonth => 'Ай';
+
+  @override
+  String get platformMoneyColPayments => 'Төлөмдөр';
+
+  @override
+  String get platformMoneyByTariff => 'Тарифтер боюнча';
+
+  @override
+  String get platformMoneyByTariffHint =>
+      'Мөөнөтү төлөнгөн дүкөндөр: активдүү жана жеңилдик мөөнөтүндөгүлөр';
+
+  @override
+  String get platformMoneyColStores => 'Дүкөндөр';
+
+  @override
+  String get platformMoneyColMonthly => '≈ айына';
+
+  @override
+  String get platformMoneyColShare => 'Үлүш';
+
+  @override
+  String get platformMoneyByTariffEmpty => 'Мөөнөтү төлөнгөн дүкөндөр жок';
+
+  @override
+  String get platformMoneyByStore => 'Дүкөндөр боюнча айлык эквивалент';
+
+  @override
+  String get platformMoneyByStoreHint =>
+      'Узартуусу бар акыркы төлөм ÷ айлардын саны. Болжол, MRR эмес.';
+
+  @override
+  String get platformMoneyColPayment => 'Төлөм';
+
+  @override
+  String get platformMoneyColMonthsShort => 'Ай';
+
+  @override
+  String platformMoneyPerMonths(String amount, String months) {
+    return '$months ай үчүн $amount';
+  }
+
+  @override
+  String get platformMoneyByStoreEmpty => 'Мөөнөттү узарткан төлөмдөр жок';
+
+  @override
+  String get platformMoneyMonthJan => 'янв';
+
+  @override
+  String get platformMoneyMonthFeb => 'фев';
+
+  @override
+  String get platformMoneyMonthMar => 'мар';
+
+  @override
+  String get platformMoneyMonthApr => 'апр';
+
+  @override
+  String get platformMoneyMonthMay => 'май';
+
+  @override
+  String get platformMoneyMonthJun => 'июн';
+
+  @override
+  String get platformMoneyMonthJul => 'июл';
+
+  @override
+  String get platformMoneyMonthAug => 'авг';
+
+  @override
+  String get platformMoneyMonthSep => 'сен';
+
+  @override
+  String get platformMoneyMonthOct => 'окт';
+
+  @override
+  String get platformMoneyMonthNov => 'ноя';
+
+  @override
+  String get platformMoneyMonthDec => 'дек';
+
+  @override
   String posNotFound(String code) {
     return 'Табылган жок: $code';
   }
