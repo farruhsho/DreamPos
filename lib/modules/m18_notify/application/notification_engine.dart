@@ -14,6 +14,7 @@ import '../../../core/providers.dart';
 import '../../../core/format.dart' show formatDate, formatTime;
 import '../../m17_analytics/data/insights.dart' show loadOverdueDebtors;
 import '../../m03_access/domain/auth_service.dart' show AuthService;
+import '../../m04_catalog/domain/product_logic.dart' show ProductGap;
 import '../../../l10n/l10n.dart';
 
 /// Notification kinds produced by the engine (plus 'system' / 'task' from elsewhere).
@@ -23,6 +24,11 @@ abstract final class NotificationKind {
   static const debtDue = 'debt_due';
   static const birthday = 'birthday';
   static const shift = 'shift';
+
+  /// Catalog gaps for the owner (M04 [ProductGap]): one notice per gap with
+  /// the product count, ref_type `catalog`, ref_id = the gap name
+  /// («12 товаров без себестоимости»).
+  static const catalogGap = 'catalog_gap';
   static const system = 'system';
   static const task = 'task';
 }
@@ -45,6 +51,27 @@ class NotificationCheckResult {
   final int resolved;
   final int unread;
 }
+
+/// The ref_type of [NotificationKind.catalogGap] notices.
+const catalogGapRefType = 'catalog';
+
+/// Active products per gap that raises a notice ([ProductGap.notifies]).
+Future<Map<ProductGap, int>> countCatalogGaps(AppDatabase db) async {
+  final gaps = [for (final g in ProductGap.values) if (g.notifies) g];
+  final row = await db.customSelect(
+    'SELECT ${[for (final g in gaps) 'COALESCE(SUM(CASE WHEN ${g.sql} THEN 1 ELSE 0 END), 0) AS ${g.name}'].join(', ')} '
+    'FROM products WHERE deleted_at IS NULL AND is_active = 1',
+    readsFrom: {db.products},
+  ).getSingle();
+  return {for (final g in gaps) g: (row.data[g.name] as num? ?? 0).toInt()};
+}
+
+/// Title and body of the catalog notice for [count] products with [gap].
+({String title, String body}) catalogGapText(ProductGap gap, int count, AppLocalizations l) => switch (gap) {
+      ProductGap.noCost => (title: l.notifGapNoCostTitle(count), body: l.notifGapNoCostBody),
+      ProductGap.belowCost => (title: l.notifGapBelowCostTitle(count), body: l.notifGapBelowCostBody),
+      _ => (title: l.notifGapNoPriceTitle(count), body: l.notifGapNoPriceBody),
+    };
 
 class _Candidate {
   const _Candidate(this.kind, this.refType, this.refId, this.title, this.body);
@@ -166,6 +193,18 @@ Future<NotificationCheckResult> runNotificationChecksDetailed(AppDatabase db, {D
         l.notifUserLockedBody('${u.failedPinAttempts}', formatTime(u.lockedUntil!))));
   }
 
+  // ---- catalog gaps (owner, 2026-12-05: «чтобы я знал, и чтобы уведомил»):
+  // one notice per gap with the count; its text follows the count while it
+  // stays, and it is removed once the gap is fixed.
+  final gapCounts = await countCatalogGaps(db);
+  final gapTexts = <String, ({String title, String body})>{};
+  for (final e in gapCounts.entries) {
+    if (e.value <= 0) continue;
+    final t = catalogGapText(e.key, e.value, l);
+    gapTexts[e.key.name] = t;
+    candidates.add(_Candidate(NotificationKind.catalogGap, catalogGapRefType, e.key.name, t.title, t.body));
+  }
+
   return db.transaction(() async {
     // Existing subjects that block a new notification: unread ones, or any
     // created within the re-notify window (read/deleted too).
@@ -201,6 +240,31 @@ Future<NotificationCheckResult> runNotificationChecksDetailed(AppDatabase db, {D
       created++;
     }
 
+    // Catalog gaps: a notice that is still there shows today's count; one
+    // whose gap is fixed goes away (it describes a state, not an event), and
+    // so does an older notice of the same gap (a reminder after 24 h, or one
+    // synced from another register): one notice per gap.
+    var resolved = 0;
+    final gapNotes = await (db.select(db.notifications)
+          ..where((n) => n.kind.equals(NotificationKind.catalogGap) & n.deletedAt.isNull())
+          ..orderBy([(n) => OrderingTerm.desc(n.createdAt), (n) => OrderingTerm.desc(n.id)]))
+        .get();
+    final seenGaps = <String?>{};
+    for (final n in gapNotes) {
+      final t = gapTexts[n.refId];
+      final older = !seenGaps.add(n.refId);
+      if (t == null || older) {
+        await (db.update(db.notifications)..where((x) => x.id.equals(n.id)))
+            .write(NotificationsCompanion(deletedAt: Value(at), updatedAt: Value(at)));
+        await db.markDirty('notifications', n.id, op: 'delete');
+        if (t == null && !n.isRead) resolved++;
+      } else if (t.title != n.title || t.body != n.body) {
+        await (db.update(db.notifications)..where((x) => x.id.equals(n.id)))
+            .write(NotificationsCompanion(title: Value(t.title), body: Value(t.body), updatedAt: Value(at)));
+        await db.markDirty('notifications', n.id);
+      }
+    }
+
     // Auto-resolve: unread alerts whose problem is gone are marked read.
     final unresolved = await (db.select(db.notifications)
           ..where((n) =>
@@ -214,7 +278,6 @@ Future<NotificationCheckResult> runNotificationChecksDetailed(AppDatabase db, {D
                 NotificationKind.birthday,
               ])))
         .get();
-    var resolved = 0;
     for (final n in unresolved) {
       final still = switch (n.kind) {
         NotificationKind.lowStock => lowIds.contains(n.refId),

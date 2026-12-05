@@ -255,6 +255,72 @@ enum ProductSort {
 /// Sentinel for "products without category" in the category filter.
 const noCategoryId = '__none__';
 
+/// «Не заполнено»: a field of the card that is missing or wrong (owner,
+/// 2026-12-05: «фильтр, у которых нету себестоимость и так далее, чтобы я
+/// знал»). The catalog filters by it, the rows show it, and the
+/// notification engine (M18) counts [noCost], [belowCost] and [noPrice].
+///
+/// [sql] is the condition over the `products` columns: the one definition
+/// for the catalog query (ProductsRepo) and the engine's counts. [noPhoto]
+/// has none: photos are files on the device (D-031), the query gets their
+/// product ids ([ProductQuery.withPhoto]).
+enum ProductGap {
+  noCost,
+  belowCost,
+  noPrice,
+  noBarcode,
+  noCategory,
+  noPhoto;
+
+  /// SQL condition on a `products` row (no table alias); null for [noPhoto].
+  String? get sql => switch (this) {
+        ProductGap.noCost => '(cost_price <= 0)',
+        ProductGap.belowCost => '(cost_price > 0 AND price > 0 AND price < cost_price)',
+        ProductGap.noPrice => '(price <= 0)',
+        ProductGap.noBarcode => "(barcode IS NULL OR TRIM(barcode) = '')",
+        ProductGap.noCategory => '(category_id IS NULL)',
+        ProductGap.noPhoto => null,
+      };
+
+  /// Needs the cost price to be seen (Perm.viewCost): hidden from cashiers.
+  bool get needsCost => this == ProductGap.noCost || this == ProductGap.belowCost;
+
+  /// Raised as a notification for the owner (money in the reports and at
+  /// the till depends on it).
+  bool get notifies => this == ProductGap.noCost || this == ProductGap.belowCost || this == ProductGap.noPrice;
+
+  String labelIn(AppLocalizations l) => switch (this) {
+        ProductGap.noCost => l.prodGapNoCost,
+        ProductGap.belowCost => l.prodGapBelowCost,
+        ProductGap.noPrice => l.prodGapNoPrice,
+        ProductGap.noBarcode => l.prodGapNoBarcode,
+        ProductGap.noCategory => l.prodGapNoCategory,
+        ProductGap.noPhoto => l.prodGapNoPhoto,
+      };
+  String get label => labelIn(L.current);
+
+  /// The gap named [name] (a route parameter, a notification ref), or null.
+  static ProductGap? byName(String? name) => name == null ? null : ProductGap.values.asNameMap()[name];
+}
+
+/// The gaps of one product, in [ProductGap] order (the same rules as
+/// [ProductGap.sql]).
+List<ProductGap> productGapsOf({
+  required int price,
+  required int cost,
+  String? barcode,
+  String? categoryId,
+  required bool hasPhoto,
+}) =>
+    [
+      if (cost <= 0) ProductGap.noCost,
+      if (cost > 0 && price > 0 && price < cost) ProductGap.belowCost,
+      if (price <= 0) ProductGap.noPrice,
+      if ((barcode ?? '').trim().isEmpty) ProductGap.noBarcode,
+      if (categoryId == null) ProductGap.noCategory,
+      if (!hasPhoto) ProductGap.noPhoto,
+    ];
+
 /// Immutable list query (value equality — used as a provider family key).
 class ProductQuery {
   const ProductQuery({
@@ -265,6 +331,8 @@ class ProductQuery {
     this.sort = ProductSort.name,
     this.descending = false,
     this.favoritesOnly = false,
+    this.gap,
+    this.withPhoto = const {},
     this.limit = 100,
   });
 
@@ -275,6 +343,13 @@ class ProductQuery {
   final ProductSort sort;
   final bool descending;
   final bool favoritesOnly;
+
+  /// «Не заполнено»: only products with this gap.
+  final ProductGap? gap;
+
+  /// Ids of the products that have a photo on this device (the photo
+  /// index): what [ProductGap.noPhoto] excludes. Ignored by other gaps.
+  final Set<String> withPhoto;
   final int limit;
 
   ProductQuery copyWith({
@@ -285,6 +360,8 @@ class ProductQuery {
     ProductSort? sort,
     bool? descending,
     bool? favoritesOnly,
+    ProductGap? Function()? gap,
+    Set<String>? withPhoto,
     int? limit,
   }) =>
       ProductQuery(
@@ -295,6 +372,8 @@ class ProductQuery {
         sort: sort ?? this.sort,
         descending: descending ?? this.descending,
         favoritesOnly: favoritesOnly ?? this.favoritesOnly,
+        gap: gap == null ? this.gap : gap(),
+        withPhoto: withPhoto ?? this.withPhoto,
         limit: limit ?? this.limit,
       );
 
@@ -306,7 +385,12 @@ class ProductQuery {
       categoryId != null ||
       stock != StockFilter.all ||
       active != ActiveFilter.active ||
-      favoritesOnly;
+      favoritesOnly ||
+      gap != null;
+
+  /// The photo ids matter only to [ProductGap.noPhoto] (they stay out of
+  /// the key otherwise, so a new photo does not re-run other queries).
+  Set<String> get _photoKey => gap == ProductGap.noPhoto ? withPhoto : const {};
 
   @override
   bool operator ==(Object other) =>
@@ -318,12 +402,16 @@ class ProductQuery {
       other.sort == sort &&
       other.descending == descending &&
       other.favoritesOnly == favoritesOnly &&
+      other.gap == gap &&
+      _setEquals(other._photoKey, _photoKey) &&
       other.limit == limit;
 
   @override
-  int get hashCode =>
-      Object.hash(search, categoryId, stock, active, sort, descending, favoritesOnly, limit);
+  int get hashCode => Object.hash(search, categoryId, stock, active, sort, descending, favoritesOnly, gap,
+      Object.hashAllUnordered(_photoKey), limit);
 }
+
+bool _setEquals(Set<String> a, Set<String> b) => identical(a, b) || (a.length == b.length && a.containsAll(b));
 
 /// SQLite LIKE is case-insensitive only for ASCII, so Cyrillic search is
 /// done with several case variants of the query.

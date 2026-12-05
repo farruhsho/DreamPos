@@ -169,7 +169,26 @@ class ProductsRepo {
       }
       w = w & m;
     }
+    if (q.gap != null) w = w & _gapWhere(p, q.gap!, q.withPhoto);
     return w;
+  }
+
+  /// Rows of [p] with [gap] ([ProductGap.sql]; [withPhoto] for photos).
+  Expression<bool> _gapWhere($ProductsTable p, ProductGap gap, Set<String> withPhoto) {
+    final sql = gap.sql;
+    if (sql != null) return CustomExpression<bool>(sql);
+    return withPhoto.isEmpty ? const Constant(true) : p.id.isNotIn(withPhoto);
+  }
+
+  /// «Не заполнено» counts: products matching [q] (its own gap and paging
+  /// ignored) per gap. [withPhoto] = ids of the products with a photo.
+  Stream<Map<ProductGap, int>> watchGapCounts(ProductQuery q, {Set<String> withPhoto = const {}}) {
+    final p = db.products;
+    final counts = {for (final g in ProductGap.values) g: countAll(filter: _gapWhere(p, g, withPhoto))};
+    final sel = db.selectOnly(p)
+      ..addColumns(counts.values.toList())
+      ..where(_where(p, q.copyWith(gap: () => null)));
+    return sel.map((r) => {for (final e in counts.entries) e.key: r.read(e.value) ?? 0}).watchSingle();
   }
 
   SimpleSelectStatement<$ProductsTable, Product> _select(ProductQuery q) {
@@ -958,6 +977,35 @@ final productListProvider = StreamProvider.autoDispose.family<List<Product>, Pro
 
 final productCountProvider = StreamProvider.autoDispose.family<int, ProductQuery>(
     (ref, q) => ref.watch(productsRepoProvider).watchCount(q.unlimited));
+
+/// Key of [productGapCountsProvider]: the catalog filters that narrow the
+/// counts (not the gap itself, the order or the page) and the photo index.
+class GapCountsQuery {
+  GapCountsQuery(ProductQuery q, this.withPhoto)
+      : query = ProductQuery(
+            search: q.search,
+            categoryId: q.categoryId,
+            stock: q.stock,
+            active: q.active,
+            favoritesOnly: q.favoritesOnly,
+            limit: 0);
+  final ProductQuery query;
+  final Set<String> withPhoto;
+
+  @override
+  bool operator ==(Object other) =>
+      other is GapCountsQuery &&
+      other.query == query &&
+      other.withPhoto.length == withPhoto.length &&
+      other.withPhoto.containsAll(withPhoto);
+
+  @override
+  int get hashCode => Object.hash(query, Object.hashAllUnordered(withPhoto));
+}
+
+/// «Не заполнено» counts of the catalog filter menu.
+final productGapCountsProvider = StreamProvider.autoDispose.family<Map<ProductGap, int>, GapCountsQuery>(
+    (ref, k) => ref.watch(productsRepoProvider).watchGapCounts(k.query, withPhoto: k.withPhoto));
 
 final productCategoriesProvider =
     StreamProvider<List<Category>>((ref) => ref.watch(productsRepoProvider).watchCategories());

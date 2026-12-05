@@ -100,6 +100,7 @@ class ProductRow extends StatelessWidget {
     required this.onTap,
     required this.onLongPress,
     required this.onCheck,
+    this.gaps = const [],
   });
 
   final Product product;
@@ -111,6 +112,10 @@ class ProductRow extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final ValueChanged<bool> onCheck;
+
+  /// «Не заполнено»: what the card is missing, shown as a warning line
+  /// under the name (the catalog passes it while that filter is on).
+  final List<ProductGap> gaps;
 
   @override
   Widget build(BuildContext context) {
@@ -148,6 +153,24 @@ class ProductRow extends StatelessWidget {
         ),
       ),
     ]);
+
+    // ⚠ Без себестоимости · Без фото
+    final gapText = gaps.map((g) => g.labelIn(l)).join(' · ');
+    final gapLine = gaps.isEmpty
+        ? null
+        : Tooltip(
+            message: l.prodGapMissing(gapText),
+            child: Row(key: ValueKey('product-gaps-${p.id}'), children: [
+              DdIcon(DdIcons.alertTriangle, size: DdSizesTokens.iconXs, color: c.warningText),
+              const SizedBox(width: DdSpace.s4),
+              Flexible(
+                child: Text(gapText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: dd.type.caption.copyWith(color: c.warningText)),
+              ),
+            ]),
+          );
 
     Widget title({int maxLines = 1}) => Row(children: [
           Flexible(
@@ -208,6 +231,7 @@ class ProductRow extends StatelessWidget {
                       title(maxLines: 2),
                       const SizedBox(height: DdSpace.s2),
                       subLine,
+                      if (gapLine != null) ...[const SizedBox(height: DdSpace.s2), gapLine],
                     ]),
                   ),
                   const SizedBox(width: DdSpace.s12),
@@ -239,6 +263,7 @@ class ProductRow extends StatelessWidget {
                     title(),
                     const SizedBox(height: DdSpace.s2),
                     subLine,
+                    if (gapLine != null) ...[const SizedBox(height: DdSpace.s2), gapLine],
                   ]),
                 ),
                 SizedBox(

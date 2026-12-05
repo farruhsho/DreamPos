@@ -221,10 +221,14 @@ class PChip extends StatelessWidget {
 }
 
 class PMenuItem<T> {
-  const PMenuItem(this.value, this.label, {this.leading});
+  const PMenuItem(this.value, this.label, {this.leading, this.trailing, this.key});
   final T value;
   final String label;
   final Widget? leading;
+
+  /// Text on the right of the item (a count).
+  final String? trailing;
+  final Key? key;
 }
 
 /// dd-chip that opens a menu of [items].
@@ -238,6 +242,7 @@ class PMenuChip<T> extends StatelessWidget {
     required this.onSelected,
     this.tooltip,
     this.leading,
+    this.iconColor,
   });
 
   final DdIconData icon;
@@ -247,27 +252,41 @@ class PMenuChip<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
   final String? tooltip;
   final Widget? leading;
+  final Color? iconColor;
 
   @override
-  Widget build(BuildContext context) => MenuAnchor(
-        builder: (context, ctl, _) => PChip(
-          icon: icon,
-          leading: leading,
-          label: label,
-          active: active,
-          dropdown: true,
-          tooltip: tooltip,
-          onTap: () => ctl.isOpen ? ctl.close() : ctl.open(),
-        ),
-        menuChildren: [
-          for (final it in items)
-            MenuItemButton(
-              leadingIcon: it.leading == null ? null : SizedBox(width: 18, child: Center(child: it.leading)),
-              onPressed: () => onSelected(it.value),
-              child: Text(it.label),
-            ),
-        ],
-      );
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    return MenuAnchor(
+      builder: (context, ctl, _) => PChip(
+        icon: icon,
+        leading: leading,
+        label: label,
+        active: active,
+        dropdown: true,
+        tooltip: tooltip,
+        iconColor: iconColor,
+        onTap: () => ctl.isOpen ? ctl.close() : ctl.open(),
+      ),
+      menuChildren: [
+        for (final it in items)
+          MenuItemButton(
+            key: it.key,
+            leadingIcon: it.leading == null ? null : SizedBox(width: 18, child: Center(child: it.leading)),
+            trailingIcon: it.trailing == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(left: DdSpace.s16),
+                    child: Text(it.trailing!,
+                        style: dd.type.bodySm.copyWith(
+                            color: dd.colors.textTertiary, fontFeatures: const [FontFeature.tabularFigures()])),
+                  ),
+            onPressed: () => onSelected(it.value),
+            child: Text(it.label),
+          ),
+      ],
+    );
+  }
 }
 
 /// [ChoiceChip] drawn as a dd-chip (the type stays for the finders).

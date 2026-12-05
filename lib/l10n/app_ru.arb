@@ -4363,6 +4363,34 @@
       }
     }
   },
+  "notifKindCatalog": "Каталог",
+  "notifGapNoCostTitle": "{count, plural, one{{count} товар без себестоимости — прибыль в отчётах неточная} few{{count} товара без себестоимости — прибыль в отчётах неточная} many{{count} товаров без себестоимости — прибыль в отчётах неточная} other{{count} товара без себестоимости — прибыль в отчётах неточная}}",
+  "@notifGapNoCostTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifGapNoCostBody": "Откройте каталог с фильтром «Без себестоимости» и заполните её",
+  "notifGapBelowCostTitle": "{count, plural, one{{count} товар продаётся ниже себестоимости} few{{count} товара продаются ниже себестоимости} many{{count} товаров продаются ниже себестоимости} other{{count} товара продаются ниже себестоимости}}",
+  "@notifGapBelowCostTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifGapBelowCostBody": "Каждая такая продажа — в убыток. Проверьте цену или себестоимость",
+  "notifGapNoPriceTitle": "{count, plural, one{{count} товар без цены} few{{count} товара без цены} many{{count} товаров без цены} other{{count} товара без цены}}",
+  "@notifGapNoPriceTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifGapNoPriceBody": "Укажите розничную цену в карточке товара",
   "platformTitle": "Платформа DreamPOS",
   "platformEntryLink": "Платформа DreamPOS",
   "platformEntryHint": "Консоль владельца платформы и супер-администраторов: все магазины и облачные аккаунты.",
@@ -6989,6 +7017,78 @@
   "prodColorOrange": "Оранжевый",
   "prodColorTitanium": "Титановый",
   "prodPrintSpecs": "Характеристики телефона (память, ОЗУ, цвет)",
+  "prodGapFilter": "Не заполнено",
+  "prodGapAll": "Все товары",
+  "prodGapNoCost": "Без себестоимости",
+  "prodGapBelowCost": "Цена ниже себестоимости",
+  "prodGapNoPrice": "Без цены",
+  "prodGapNoBarcode": "Без штрихкода",
+  "prodGapNoCategory": "Без категории",
+  "prodGapNoPhoto": "Без фото",
+  "prodGapTooltip": "Товары, в карточке которых чего-то не хватает",
+  "prodGapMissing": "Не заполнено: {list}",
+  "@prodGapMissing": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "prodSpecCardPrint": "Печать характеристик",
+  "prodSpecCardIntro": "Карточка для витрины: фото, характеристики, цена и штрихкод.",
+  "prodSpecCardFormat": "Формат",
+  "prodSpecCardA4": "Одна на листе A4",
+  "prodSpecCardA5": "Одна на листе A5",
+  "prodSpecCardA6": "Четыре на листе A4, метки реза",
+  "prodSpecCardWholesale": "Показать оптовую цену",
+  "prodSpecCardSheets": "Товаров: {count} · листов: {sheets}",
+  "@prodSpecCardSheets": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "sheets": {
+        "type": "String"
+      }
+    }
+  },
+  "prodSpecCardPreview": "Предпросмотр",
+  "prodSpecCardStore": "Вверху — название магазина из настроек: {name}",
+  "@prodSpecCardStore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prodSpecCardNoStore": "Название магазина не задано в настройках — карточка печатается без него.",
+  "prodCardPrice": "Цена",
+  "prodCardWholesale": "Оптом: {price}",
+  "@prodCardWholesale": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "prodCardPrinted": "Напечатано {date}",
+  "@prodCardPrinted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prodDescriptionHint": "Строки «Ключ: значение» печатаются таблицей в карточке характеристик.",
+  "prodPhoneTemplate": "Шаблон телефона",
+  "prodPhoneTemplateTip": "Добавить в описание типичные характеристики телефона",
+  "prodTplScreen": "Экран",
+  "prodTplCpu": "Процессор",
+  "prodTplMainCamera": "Основная камера",
+  "prodTplFrontCamera": "Фронтальная камера",
+  "prodTplBattery": "Аккумулятор",
+  "prodTplSim": "SIM",
+  "prodTplOs": "ОС",
   "profilesSwitch": "Сменить магазин",
   "profilesAdd": "Добавить магазин",
   "profilesTitle": "Магазины на этом устройстве",

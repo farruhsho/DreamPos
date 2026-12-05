@@ -5390,6 +5390,54 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notifKindCatalog => 'Catalog';
+
+  @override
+  String notifGapNoCostTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count products have no cost price — profit in reports is inaccurate',
+      one: '$count product has no cost price — profit in reports is inaccurate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapNoCostBody =>
+      'Open the catalog with the “No cost price” filter and fill it in';
+
+  @override
+  String notifGapBelowCostTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products sell below cost',
+      one: '$count product sells below cost',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapBelowCostBody =>
+      'Every such sale loses money. Check the price or the cost price';
+
+  @override
+  String notifGapNoPriceTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products have no price',
+      one: '$count product has no price',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapNoPriceBody => 'Set the retail price in the product card';
+
+  @override
   String get platformTitle => 'DreamPOS platform';
 
   @override
@@ -8684,6 +8732,122 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prodPrintSpecs => 'Phone specs (storage, RAM, colour)';
+
+  @override
+  String get prodGapFilter => 'Not filled in';
+
+  @override
+  String get prodGapAll => 'All products';
+
+  @override
+  String get prodGapNoCost => 'No cost price';
+
+  @override
+  String get prodGapBelowCost => 'Price below cost';
+
+  @override
+  String get prodGapNoPrice => 'No price';
+
+  @override
+  String get prodGapNoBarcode => 'No barcode';
+
+  @override
+  String get prodGapNoCategory => 'No category';
+
+  @override
+  String get prodGapNoPhoto => 'No photo';
+
+  @override
+  String get prodGapTooltip => 'Products whose card is missing something';
+
+  @override
+  String prodGapMissing(String list) {
+    return 'Missing: $list';
+  }
+
+  @override
+  String get prodSpecCardPrint => 'Print specifications';
+
+  @override
+  String get prodSpecCardIntro =>
+      'A card for the shop window: photo, specifications, price and barcode.';
+
+  @override
+  String get prodSpecCardFormat => 'Format';
+
+  @override
+  String get prodSpecCardA4 => 'One per A4 sheet';
+
+  @override
+  String get prodSpecCardA5 => 'One per A5 sheet';
+
+  @override
+  String get prodSpecCardA6 => 'Four per A4 sheet, cut marks';
+
+  @override
+  String get prodSpecCardWholesale => 'Show the wholesale price';
+
+  @override
+  String prodSpecCardSheets(String count, String sheets) {
+    return 'Products: $count · sheets: $sheets';
+  }
+
+  @override
+  String get prodSpecCardPreview => 'Preview';
+
+  @override
+  String prodSpecCardStore(String name) {
+    return 'At the top: the store name from the settings, $name';
+  }
+
+  @override
+  String get prodSpecCardNoStore =>
+      'No store name in the settings — the card is printed without it.';
+
+  @override
+  String get prodCardPrice => 'Price';
+
+  @override
+  String prodCardWholesale(String price) {
+    return 'Wholesale: $price';
+  }
+
+  @override
+  String prodCardPrinted(String date) {
+    return 'Printed $date';
+  }
+
+  @override
+  String get prodDescriptionHint =>
+      'Lines like “Key: value” print as a table on the specifications card.';
+
+  @override
+  String get prodPhoneTemplate => 'Phone template';
+
+  @override
+  String get prodPhoneTemplateTip =>
+      'Add typical phone specifications to the description';
+
+  @override
+  String get prodTplScreen => 'Screen';
+
+  @override
+  String get prodTplCpu => 'Processor';
+
+  @override
+  String get prodTplMainCamera => 'Main camera';
+
+  @override
+  String get prodTplFrontCamera => 'Front camera';
+
+  @override
+  String get prodTplBattery => 'Battery';
+
+  @override
+  String get prodTplSim => 'SIM';
+
+  @override
+  String get prodTplOs => 'OS';
 
   @override
   String get profilesSwitch => 'Switch store';

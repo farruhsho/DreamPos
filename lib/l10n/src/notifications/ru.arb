@@ -42,5 +42,12 @@
   "notifMarkUnread": "Отметить непрочитанным",
   "notifMarkRead": "Отметить прочитанным",
   "notifUserLockedTitle": "{name}: вход заблокирован",
-  "notifUserLockedBody": "Неверный PIN {count} раз подряд, вход закрыт до {time}. Снять блокировку можно в разделе «Персонал»"
+  "notifUserLockedBody": "Неверный PIN {count} раз подряд, вход закрыт до {time}. Снять блокировку можно в разделе «Персонал»",
+  "notifKindCatalog": "Каталог",
+  "notifGapNoCostTitle": "{count, plural, one{{count} товар без себестоимости — прибыль в отчётах неточная} few{{count} товара без себестоимости — прибыль в отчётах неточная} many{{count} товаров без себестоимости — прибыль в отчётах неточная} other{{count} товара без себестоимости — прибыль в отчётах неточная}}",
+  "notifGapNoCostBody": "Откройте каталог с фильтром «Без себестоимости» и заполните её",
+  "notifGapBelowCostTitle": "{count, plural, one{{count} товар продаётся ниже себестоимости} few{{count} товара продаются ниже себестоимости} many{{count} товаров продаются ниже себестоимости} other{{count} товара продаются ниже себестоимости}}",
+  "notifGapBelowCostBody": "Каждая такая продажа — в убыток. Проверьте цену или себестоимость",
+  "notifGapNoPriceTitle": "{count, plural, one{{count} товар без цены} few{{count} товара без цены} many{{count} товаров без цены} other{{count} товара без цены}}",
+  "notifGapNoPriceBody": "Укажите розничную цену в карточке товара"
 }

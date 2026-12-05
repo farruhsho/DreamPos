@@ -48,6 +48,10 @@ abstract final class AppRoutes {
   /// `SalesScreen`).
   static String salesReceipt(String saleNo) => '$salesReceipts?receipt=${Uri.encodeQueryComponent(saleNo)}';
 
+  /// The catalog filtered by «Не заполнено» [gap] (`?missing=`, the name of
+  /// an M04 `ProductGap`, read by `ProductsScreen`).
+  static String catalogMissing(String gap) => '$catalogProducts?missing=${Uri.encodeQueryComponent(gap)}';
+
   /// Warranty with a new claim for the receipt [saleNo] (`?receipt=`, read by
   /// `WarrantyScreen`).
   static String warrantyReceipt(String saleNo) => '$warranty?receipt=${Uri.encodeQueryComponent(saleNo)}';

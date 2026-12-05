@@ -9029,6 +9029,48 @@ abstract class AppLocalizations {
   /// **'Неверный PIN {count} раз подряд, вход закрыт до {time}. Снять блокировку можно в разделе «Персонал»'**
   String notifUserLockedBody(String count, String time);
 
+  /// No description provided for @notifKindCatalog.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каталог'**
+  String get notifKindCatalog;
+
+  /// No description provided for @notifGapNoCostTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} товар без себестоимости — прибыль в отчётах неточная} few{{count} товара без себестоимости — прибыль в отчётах неточная} many{{count} товаров без себестоимости — прибыль в отчётах неточная} other{{count} товара без себестоимости — прибыль в отчётах неточная}}'**
+  String notifGapNoCostTitle(int count);
+
+  /// No description provided for @notifGapNoCostBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откройте каталог с фильтром «Без себестоимости» и заполните её'**
+  String get notifGapNoCostBody;
+
+  /// No description provided for @notifGapBelowCostTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} товар продаётся ниже себестоимости} few{{count} товара продаются ниже себестоимости} many{{count} товаров продаются ниже себестоимости} other{{count} товара продаются ниже себестоимости}}'**
+  String notifGapBelowCostTitle(int count);
+
+  /// No description provided for @notifGapBelowCostBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каждая такая продажа — в убыток. Проверьте цену или себестоимость'**
+  String get notifGapBelowCostBody;
+
+  /// No description provided for @notifGapNoPriceTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} товар без цены} few{{count} товара без цены} many{{count} товаров без цены} other{{count} товара без цены}}'**
+  String notifGapNoPriceTitle(int count);
+
+  /// No description provided for @notifGapNoPriceBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите розничную цену в карточке товара'**
+  String get notifGapNoPriceBody;
+
   /// No description provided for @platformTitle.
   ///
   /// In ru, this message translates to:
@@ -14560,6 +14602,210 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Характеристики телефона (память, ОЗУ, цвет)'**
   String get prodPrintSpecs;
+
+  /// No description provided for @prodGapFilter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не заполнено'**
+  String get prodGapFilter;
+
+  /// No description provided for @prodGapAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все товары'**
+  String get prodGapAll;
+
+  /// No description provided for @prodGapNoCost.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без себестоимости'**
+  String get prodGapNoCost;
+
+  /// No description provided for @prodGapBelowCost.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена ниже себестоимости'**
+  String get prodGapBelowCost;
+
+  /// No description provided for @prodGapNoPrice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без цены'**
+  String get prodGapNoPrice;
+
+  /// No description provided for @prodGapNoBarcode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без штрихкода'**
+  String get prodGapNoBarcode;
+
+  /// No description provided for @prodGapNoCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без категории'**
+  String get prodGapNoCategory;
+
+  /// No description provided for @prodGapNoPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без фото'**
+  String get prodGapNoPhoto;
+
+  /// No description provided for @prodGapTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товары, в карточке которых чего-то не хватает'**
+  String get prodGapTooltip;
+
+  /// No description provided for @prodGapMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не заполнено: {list}'**
+  String prodGapMissing(String list);
+
+  /// No description provided for @prodSpecCardPrint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Печать характеристик'**
+  String get prodSpecCardPrint;
+
+  /// No description provided for @prodSpecCardIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточка для витрины: фото, характеристики, цена и штрихкод.'**
+  String get prodSpecCardIntro;
+
+  /// No description provided for @prodSpecCardFormat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Формат'**
+  String get prodSpecCardFormat;
+
+  /// No description provided for @prodSpecCardA4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Одна на листе A4'**
+  String get prodSpecCardA4;
+
+  /// No description provided for @prodSpecCardA5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Одна на листе A5'**
+  String get prodSpecCardA5;
+
+  /// No description provided for @prodSpecCardA6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Четыре на листе A4, метки реза'**
+  String get prodSpecCardA6;
+
+  /// No description provided for @prodSpecCardWholesale.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать оптовую цену'**
+  String get prodSpecCardWholesale;
+
+  /// No description provided for @prodSpecCardSheets.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товаров: {count} · листов: {sheets}'**
+  String prodSpecCardSheets(String count, String sheets);
+
+  /// No description provided for @prodSpecCardPreview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предпросмотр'**
+  String get prodSpecCardPreview;
+
+  /// No description provided for @prodSpecCardStore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вверху — название магазина из настроек: {name}'**
+  String prodSpecCardStore(String name);
+
+  /// No description provided for @prodSpecCardNoStore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название магазина не задано в настройках — карточка печатается без него.'**
+  String get prodSpecCardNoStore;
+
+  /// No description provided for @prodCardPrice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена'**
+  String get prodCardPrice;
+
+  /// No description provided for @prodCardWholesale.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оптом: {price}'**
+  String prodCardWholesale(String price);
+
+  /// No description provided for @prodCardPrinted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напечатано {date}'**
+  String prodCardPrinted(String date);
+
+  /// No description provided for @prodDescriptionHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Строки «Ключ: значение» печатаются таблицей в карточке характеристик.'**
+  String get prodDescriptionHint;
+
+  /// No description provided for @prodPhoneTemplate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблон телефона'**
+  String get prodPhoneTemplate;
+
+  /// No description provided for @prodPhoneTemplateTip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить в описание типичные характеристики телефона'**
+  String get prodPhoneTemplateTip;
+
+  /// No description provided for @prodTplScreen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экран'**
+  String get prodTplScreen;
+
+  /// No description provided for @prodTplCpu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Процессор'**
+  String get prodTplCpu;
+
+  /// No description provided for @prodTplMainCamera.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основная камера'**
+  String get prodTplMainCamera;
+
+  /// No description provided for @prodTplFrontCamera.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фронтальная камера'**
+  String get prodTplFrontCamera;
+
+  /// No description provided for @prodTplBattery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккумулятор'**
+  String get prodTplBattery;
+
+  /// No description provided for @prodTplSim.
+  ///
+  /// In ru, this message translates to:
+  /// **'SIM'**
+  String get prodTplSim;
+
+  /// No description provided for @prodTplOs.
+  ///
+  /// In ru, this message translates to:
+  /// **'ОС'**
+  String get prodTplOs;
 
   /// No description provided for @profilesSwitch.
   ///

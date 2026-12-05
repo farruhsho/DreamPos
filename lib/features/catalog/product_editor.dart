@@ -20,6 +20,7 @@ import 'phone_specs_ui.dart';
 import 'product_photo_field.dart';
 import '../../modules/m04_catalog/domain/phone_specs.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
+import '../../modules/m04_catalog/domain/spec_card.dart';
 import 'product_ui.dart';
 import 'product_widgets.dart';
 import 'similar_products.dart';
@@ -327,6 +328,24 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
 
   void _touch() {
     if (!_dirty) setState(() => _dirty = true);
+  }
+
+  /// «Шаблон телефона»: appends the usual phone keys the description does
+  /// not have yet and puts the cursor after the first one.
+  void _addPhoneTemplate() {
+    final l = context.l10n;
+    final r = appendSpecTemplate(_desc.text, [
+      l.prodTplScreen,
+      l.prodTplCpu,
+      l.prodTplMainCamera,
+      l.prodTplFrontCamera,
+      l.prodTplBattery,
+      l.prodTplSim,
+      l.prodTplOs,
+    ]);
+    if (r.cursor == null) return;
+    _desc.value = TextEditingValue(text: r.text, selection: TextSelection.collapsed(offset: r.cursor!));
+    setState(() => _dirty = true);
   }
 
   Future<void> _generateBarcode() async {
@@ -771,11 +790,25 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
           ),
         ),
       ]),
+      // «Ключ: значение» lines become the table of the printed spec card.
       DdTextField(
         label: l.prodDescription,
         controller: _desc,
+        helper: l.prodDescriptionHint,
+        helperMaxLines: 2,
         minLines: 1,
-        maxLines: 4,
+        maxLines: 10,
+      ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: PChip(
+          key: const ValueKey('desc-phone-template'),
+          icon: DdIcons.smartphone,
+          label: l.prodPhoneTemplate,
+          tooltip: l.prodPhoneTemplateTip,
+          active: false,
+          onTap: _addPhoneTemplate,
+        ),
       ),
       ProductPhotoField(
         productId: widget.product?.id,

@@ -5397,6 +5397,59 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get notifKindCatalog => 'Каталог';
+
+  @override
+  String notifGapNoCostTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count товара без себестоимости — прибыль в отчётах неточная',
+      many: '$count товаров без себестоимости — прибыль в отчётах неточная',
+      few: '$count товара без себестоимости — прибыль в отчётах неточная',
+      one: '$count товар без себестоимости — прибыль в отчётах неточная',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapNoCostBody =>
+      'Откройте каталог с фильтром «Без себестоимости» и заполните её';
+
+  @override
+  String notifGapBelowCostTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count товара продаются ниже себестоимости',
+      many: '$count товаров продаются ниже себестоимости',
+      few: '$count товара продаются ниже себестоимости',
+      one: '$count товар продаётся ниже себестоимости',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapBelowCostBody =>
+      'Каждая такая продажа — в убыток. Проверьте цену или себестоимость';
+
+  @override
+  String notifGapNoPriceTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count товара без цены',
+      many: '$count товаров без цены',
+      few: '$count товара без цены',
+      one: '$count товар без цены',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifGapNoPriceBody => 'Укажите розничную цену в карточке товара';
+
+  @override
   String get platformTitle => 'Платформа DreamPOS';
 
   @override
@@ -8701,6 +8754,122 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get prodPrintSpecs => 'Характеристики телефона (память, ОЗУ, цвет)';
+
+  @override
+  String get prodGapFilter => 'Не заполнено';
+
+  @override
+  String get prodGapAll => 'Все товары';
+
+  @override
+  String get prodGapNoCost => 'Без себестоимости';
+
+  @override
+  String get prodGapBelowCost => 'Цена ниже себестоимости';
+
+  @override
+  String get prodGapNoPrice => 'Без цены';
+
+  @override
+  String get prodGapNoBarcode => 'Без штрихкода';
+
+  @override
+  String get prodGapNoCategory => 'Без категории';
+
+  @override
+  String get prodGapNoPhoto => 'Без фото';
+
+  @override
+  String get prodGapTooltip => 'Товары, в карточке которых чего-то не хватает';
+
+  @override
+  String prodGapMissing(String list) {
+    return 'Не заполнено: $list';
+  }
+
+  @override
+  String get prodSpecCardPrint => 'Печать характеристик';
+
+  @override
+  String get prodSpecCardIntro =>
+      'Карточка для витрины: фото, характеристики, цена и штрихкод.';
+
+  @override
+  String get prodSpecCardFormat => 'Формат';
+
+  @override
+  String get prodSpecCardA4 => 'Одна на листе A4';
+
+  @override
+  String get prodSpecCardA5 => 'Одна на листе A5';
+
+  @override
+  String get prodSpecCardA6 => 'Четыре на листе A4, метки реза';
+
+  @override
+  String get prodSpecCardWholesale => 'Показать оптовую цену';
+
+  @override
+  String prodSpecCardSheets(String count, String sheets) {
+    return 'Товаров: $count · листов: $sheets';
+  }
+
+  @override
+  String get prodSpecCardPreview => 'Предпросмотр';
+
+  @override
+  String prodSpecCardStore(String name) {
+    return 'Вверху — название магазина из настроек: $name';
+  }
+
+  @override
+  String get prodSpecCardNoStore =>
+      'Название магазина не задано в настройках — карточка печатается без него.';
+
+  @override
+  String get prodCardPrice => 'Цена';
+
+  @override
+  String prodCardWholesale(String price) {
+    return 'Оптом: $price';
+  }
+
+  @override
+  String prodCardPrinted(String date) {
+    return 'Напечатано $date';
+  }
+
+  @override
+  String get prodDescriptionHint =>
+      'Строки «Ключ: значение» печатаются таблицей в карточке характеристик.';
+
+  @override
+  String get prodPhoneTemplate => 'Шаблон телефона';
+
+  @override
+  String get prodPhoneTemplateTip =>
+      'Добавить в описание типичные характеристики телефона';
+
+  @override
+  String get prodTplScreen => 'Экран';
+
+  @override
+  String get prodTplCpu => 'Процессор';
+
+  @override
+  String get prodTplMainCamera => 'Основная камера';
+
+  @override
+  String get prodTplFrontCamera => 'Фронтальная камера';
+
+  @override
+  String get prodTplBattery => 'Аккумулятор';
+
+  @override
+  String get prodTplSim => 'SIM';
+
+  @override
+  String get prodTplOs => 'ОС';
 
   @override
   String get profilesSwitch => 'Сменить магазин';

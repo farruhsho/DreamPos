@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/commands.dart';
 import '../../core/db/database.dart';
@@ -19,6 +20,8 @@ import 'product_editor.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
 import 'product_ui.dart';
 import 'product_widgets.dart';
+import 'spec_card_dialog.dart';
+import '../../modules/m04_catalog/application/product_photo_store.dart';
 import '../../modules/m04_catalog/data/products_repo.dart';
 import '../../app/subscription_ui.dart' show ensureNewDocumentsAllowed;
 
@@ -26,7 +29,8 @@ const _pageSize = 100;
 
 /// Products catalog (CAT-01): search/filter/sort a live list (paged in SQL),
 /// product detail (master-detail on wide screens), editor, categories, bulk
-/// actions, CSV import/export and price labels.
+/// actions, CSV import/export, price labels and spec cards. `?missing=<gap>`
+/// (a notification's link) opens it filtered by «Не заполнено».
 class ProductsScreen extends ConsumerStatefulWidget {
   const ProductsScreen({super.key});
 
@@ -44,6 +48,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   List<Product>? _last;
   int _requestedLimit = _pageSize;
 
+  /// The `?missing=` link already applied (the same link is not re-applied
+  /// over the user's own filters).
+  String? _handledMissing;
+
   @override
   void initState() {
     super.initState();
@@ -51,6 +59,30 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     listenShellCommand(ref, ShellCommand.newProduct, mounted: () => mounted, run: () {
       if (ref.read(sessionProvider)?.can(Perm.editProducts) ?? false) _create();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    String? missing;
+    try {
+      missing = GoRouterState.of(context).uri.queryParameters['missing'];
+    } catch (_) {
+      missing = null; // not under go_router (tests)
+    }
+    if (missing == null) {
+      _handledMissing = null; // allow the same link to be opened again later
+    } else if (missing != _handledMissing) {
+      _handledMissing = missing;
+      final gap = ProductGap.byName(missing);
+      if (gap != null) {
+        // A notification's «N товаров без себестоимости»: exactly those.
+        _searchCtl.clear();
+        _q = ProductQuery(limit: _pageSize, gap: gap);
+        _requestedLimit = _pageSize;
+        _openId = null;
+      }
+    }
   }
 
   @override
@@ -146,9 +178,13 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final dd = context.dd;
     final c = dd.colors;
 
-    final listAsync = ref.watch(productListProvider(_q));
+    // Photos are files on this device: «Без фото» filters by their ids.
+    final photos = ref.watch(productPhotosProvider.select((s) => (ids: s.ids.toSet(), loaded: s.loaded)));
+    final q = _q.copyWith(withPhoto: photos.ids);
+    final listAsync = ref.watch(productListProvider(q));
     if (listAsync.hasValue) _last = listAsync.value;
-    final count = ref.watch(productCountProvider(_q.unlimited)).value;
+    final count = ref.watch(productCountProvider(q.unlimited)).value;
+    final gapCounts = ref.watch(productGapCountsProvider(GapCountsQuery(_q, photos.ids))).value;
     final cats = ref.watch(productCategoriesProvider).value ?? const <Category>[];
     final catById = {for (final c in cats) c.id: c};
     final l = context.l10n;
@@ -169,7 +205,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           case 'import':
             showImportDialog(context);
           case 'export':
-            exportProductsCsv(context, ref, _q);
+            exportProductsCsv(context, ref, q);
           case 'barcodes':
             generateBarcodesAction(context, ref);
         }
@@ -210,8 +246,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     ];
 
     final listPane = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _filterBar(cats, compact, count),
-      if (_selectionMode) _bulkBar(canEdit, canPrices),
+      _filterBar(cats, compact, count, gapCounts: gapCounts, photosLoaded: photos.loaded, canCost: canCost),
+      if (_selectionMode) _bulkBar(canEdit, canPrices, q),
       ProductTableHeader(
         showCost: canCost,
         leading: _selectionMode
@@ -234,7 +270,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               )
             : null,
       ),
-      Expanded(child: _list(listAsync, catById, canCost, canEdit)),
+      Expanded(child: _list(listAsync, catById, canCost, canEdit, q, photos)),
     ]);
 
     Widget card(Widget child) => Container(
@@ -323,7 +359,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
 
   // ------------------------------------------------------------- filter bar
 
-  Widget _filterBar(List<Category> cats, bool compact, int? count) {
+  Widget _filterBar(List<Category> cats, bool compact, int? count,
+      {Map<ProductGap, int>? gapCounts, required bool photosLoaded, required bool canCost}) {
     final l = context.l10n;
     final dd = context.dd;
     final c = dd.colors;
@@ -380,6 +417,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         active: _q.favoritesOnly,
         onTap: () => _setQuery(_q.copyWith(favoritesOnly: !_q.favoritesOnly)),
       ),
+      _gapChip(gapCounts, photosLoaded: photosLoaded, canCost: canCost),
       PMenuChip<ProductSort>(
         icon: _q.descending ? DdIcons.arrowDown : DdIcons.arrowUpDown,
         label: _q.sort.labelIn(l),
@@ -458,9 +496,38 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     );
   }
 
+  /// «Не заполнено» with a count per gap. The cost gaps are only for those
+  /// who see the cost; the icon turns amber while a money gap (cost, price)
+  /// is there.
+  Widget _gapChip(Map<ProductGap, int>? counts, {required bool photosLoaded, required bool canCost}) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final gaps = [for (final g in ProductGap.values) if (canCost || !g.needsCost) g];
+    String? countOf(ProductGap g) {
+      if (counts == null || (g == ProductGap.noPhoto && !photosLoaded)) return null;
+      return '${counts[g] ?? 0}';
+    }
+
+    final money = counts != null && gaps.any((g) => g.notifies && (counts[g] ?? 0) > 0);
+    return PMenuChip<ProductGap?>(
+      key: const ValueKey('products-gap-filter'),
+      icon: DdIcons.clipboardList,
+      iconColor: _q.gap == null && money ? c.warningText : null,
+      label: _q.gap?.labelIn(l) ?? l.prodGapFilter,
+      active: _q.gap != null,
+      tooltip: l.prodGapTooltip,
+      items: [
+        PMenuItem(null, l.prodGapAll),
+        for (final g in gaps)
+          PMenuItem(g, g.labelIn(l), key: ValueKey('products-gap-${g.name}'), trailing: countOf(g)),
+      ],
+      onSelected: (v) => _setQuery(_q.copyWith(gap: () => v)),
+    );
+  }
+
   // --------------------------------------------------------------- bulk bar
 
-  Widget _bulkBar(bool canEdit, bool canPrices) {
+  Widget _bulkBar(bool canEdit, bool canPrices, ProductQuery q) {
     final l = context.l10n;
     final dd = context.dd;
     final c = dd.colors;
@@ -472,13 +539,14 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       (DdIcons.percent, l.prodPricesPercent, !canPrices || none ? null : () => _afterBulk(showBulkPriceDialog(context, ids)),
           canPrices ? null : l.prodNoPricePerm),
       (DdIcons.tag, l.prodPriceLabels, none ? null : () => showPriceLabelsDialog(context, ids), null),
+      (DdIcons.fileText, l.prodSpecCardPrint, none ? null : () => _printSpecs(ids), null),
       (DdIcons.scan, l.prodGenBarcodes, !canEdit || none ? null : () => _afterBulk(generateBarcodesAction(context, ref, ids: ids)),
           canEdit ? null : l.prodNoEditPerm),
       (DdIcons.archive, l.prodToArchive, !canEdit || none ? null : () => _bulkActive(ids, false),
           canEdit ? null : l.prodNoEditPerm),
       (DdIcons.undo2, l.prodRestore, !canEdit || none ? null : () => _bulkActive(ids, true),
           canEdit ? null : l.prodNoEditPerm),
-      (DdIcons.download, l.commonExport, none ? null : () => exportProductsCsv(context, ref, _q, ids: ids), null),
+      (DdIcons.download, l.commonExport, none ? null : () => exportProductsCsv(context, ref, q, ids: ids), null),
     ];
     return Container(
       constraints: const BoxConstraints(minHeight: DdSizesTokens.rowHeader + DdSpace.s8),
@@ -522,29 +590,40 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 ),
               ]);
             }
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              reverse: true,
-              child: Row(children: [
-                for (final b in buttons) ...[
-                  const SizedBox(width: DdSpace.s8),
-                  Tooltip(
-                    message: b.$4 ?? '',
-                    child: PBtn(
-                      variant: DdButtonVariant.secondary,
-                      small: true,
-                      icon: b.$1,
-                      label: b.$2,
-                      onPressed: b.$3,
+            // Wider panes: every action stays visible; a second line when
+            // they do not fit (a sideways scroll hid the first ones).
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: DdSpace.s4),
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: DdSpace.s8,
+                runSpacing: DdSpace.s8,
+                children: [
+                  for (final b in buttons)
+                    Tooltip(
+                      message: b.$4 ?? '',
+                      child: PBtn(
+                        variant: DdButtonVariant.secondary,
+                        small: true,
+                        icon: b.$1,
+                        label: b.$2,
+                        onPressed: b.$3,
+                      ),
                     ),
-                  ),
                 ],
-              ]),
+              ),
             );
           }),
         ),
       ]),
     );
+  }
+
+  /// «Печать характеристик» of the selected products (one PDF).
+  Future<void> _printSpecs(Set<String> ids) async {
+    final products = await ref.read(productsRepoProvider).byIds(ids);
+    if (!mounted || products.isEmpty) return;
+    await showSpecCardDialog(context, products);
   }
 
   Future<void> _afterBulk(Future<bool> f) async {
@@ -556,12 +635,13 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
 
   // ------------------------------------------------------------------- list
 
-  Widget _list(AsyncValue<List<Product>> async, Map<String, Category> catById, bool canCost, bool canEdit) {
+  Widget _list(AsyncValue<List<Product>> async, Map<String, Category> catById, bool canCost, bool canEdit,
+      ProductQuery q, ({Set<String> ids, bool loaded}) photos) {
     final list = _last;
     final l = context.l10n;
     final c = context.dd.colors;
     if (async.hasError && !async.isLoading) {
-      return ErrorView(error: async.error!, onRetry: () => ref.invalidate(productListProvider(_q)));
+      return ErrorView(error: async.error!, onRetry: () => ref.invalidate(productListProvider(q)));
     }
     if (list == null) return const LoadingView();
     if (list.isEmpty) {
@@ -591,6 +671,18 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       );
     }
     final hasMore = list.length >= _q.limit && _q.limit > 0;
+    // While «Не заполнено» is on, each row tells what it is missing.
+    List<ProductGap> gapsOf(Product p) => _q.gap == null
+        ? const []
+        : [
+            for (final g in productGapsOf(
+                price: p.price,
+                cost: p.costPrice,
+                barcode: p.barcode,
+                categoryId: p.categoryId,
+                hasPhoto: photos.ids.contains(p.id)))
+              if ((canCost || !g.needsCost) && (g != ProductGap.noPhoto || photos.loaded)) g,
+          ];
     return Stack(children: [
       ListView.builder(
         padding: const EdgeInsets.only(bottom: 88),
@@ -623,6 +715,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 _checked.add(p.id);
               }),
               onCheck: (v) => _toggle(p.id, v),
+              gaps: gapsOf(p),
             ),
           );
         },

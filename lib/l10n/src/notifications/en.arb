@@ -42,5 +42,12 @@
   "notifMarkUnread": "Mark as unread",
   "notifMarkRead": "Mark as read",
   "notifUserLockedTitle": "{name}: sign-in locked",
-  "notifUserLockedBody": "Wrong PIN {count} times in a row, sign-in closed until {time}. Unlock it in Staff"
+  "notifUserLockedBody": "Wrong PIN {count} times in a row, sign-in closed until {time}. Unlock it in Staff",
+  "notifKindCatalog": "Catalog",
+  "notifGapNoCostTitle": "{count, plural, one{{count} product has no cost price — profit in reports is inaccurate} other{{count} products have no cost price — profit in reports is inaccurate}}",
+  "notifGapNoCostBody": "Open the catalog with the “No cost price” filter and fill it in",
+  "notifGapBelowCostTitle": "{count, plural, one{{count} product sells below cost} other{{count} products sell below cost}}",
+  "notifGapBelowCostBody": "Every such sale loses money. Check the price or the cost price",
+  "notifGapNoPriceTitle": "{count, plural, one{{count} product has no price} other{{count} products have no price}}",
+  "notifGapNoPriceBody": "Set the retail price in the product card"
 }
