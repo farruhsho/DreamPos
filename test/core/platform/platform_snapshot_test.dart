@@ -171,6 +171,46 @@ void main() {
       expect(snap.paymentsBetween(DateTime(2026, 11, 1), DateTime(2026, 12, 1)).map((p) => p.payment.id), ['a1']);
     });
 
+    test('payments of one day: the one recorded later first, then by id (snapshot and store)', () {
+      // The dialog dates every payment at noon: two of one day tie on paidAt.
+      final day = DateTime(2026, 12, 3, 12);
+      PlatformPayment p(String id, int amount, int months, DateTime recorded) => PlatformPayment(
+          id: id, amount: amount, currency: 'UZS', method: 'Перевод', paidAt: day, months: months, createdAt: recorded);
+      final early = p('z-early', 300000, 1, DateTime(2026, 12, 3, 9));
+      final late = p('a-late', 1800000, 12, DateTime(2026, 12, 3, 17));
+      final twinA = p('m-twin-a', 1000, 0, DateTime(2026, 12, 3, 10));
+      final twinB = p('m-twin-b', 1000, 0, DateTime(2026, 12, 3, 10));
+      final listed = [early, twinB, late, twinA]..sort(platformPaymentsNewestFirst);
+      expect(listed.map((x) => x.id), ['a-late', 'm-twin-a', 'm-twin-b', 'z-early']);
+
+      final row = PlatformStoreRow(store: _store('s'), subscription: _paid(300), payments: listed);
+      expect(row.lastPayment?.id, 'a-late');
+      expect(row.monthlyEquivalent, (amount: 150000, currency: 'UZS'), reason: '1 800 000 ÷ 12, not the earlier 300 000');
+      final other = PlatformStoreRow(store: _store('t'), subscription: _paid(30), payments: [
+        p('t1', 5000, 0, DateTime(2026, 12, 3, 17)),
+      ]);
+      final snap = PlatformSnapshot(rows: [other, row], fetchedAt: _now);
+      expect(snap.payments.map((x) => x.payment.id), ['a-late', 't1', 'm-twin-a', 'm-twin-b', 'z-early'],
+          reason: 'same date and time: by id, then by store');
+    });
+
+    test('paying stores: the window of «Оплаты → 90 дней» (local midnight 89 days back)', () {
+      final now = DateTime(2026, 12, 5, 10);
+      PlatformStoreRow paid(String id, DateTime at) =>
+          PlatformStoreRow(store: _store(id), subscription: _paid(30), payments: [_pay('$id-1', 100000, at)]);
+      final snap = PlatformSnapshot(fetchedAt: now, rows: [
+        // Exactly 90 days ago at noon: before the first day of the window.
+        paid('out', DateTime(2026, 9, 6, 12)),
+        paid('first-day', DateTime(2026, 9, 7, 12)),
+        paid('today', DateTime(2026, 12, 5, 12)),
+      ]);
+      expect(snap.payingStores(now), 2);
+      final from = DateTime(2026, 12, 5 - 89);
+      expect(from, DateTime(2026, 9, 7));
+      final inTab = {for (final p in snap.paymentsBetween(from, DateTime(9999))) p.row.id};
+      expect(inTab, {'first-day', 'today'}, reason: 'every store counted has its payment in the tab');
+    });
+
     test('last upload, active registers, overridden limit', () {
       final r = PlatformStoreRow(
           store: _store('x'),
@@ -261,6 +301,36 @@ void main() {
       await extend();
       expect(DateTime.parse(w.emu.fields('stores/$id/subscription/current')['paidUntil']! as String), DateTime.utc(2027, 4, 1));
       expect(w.emu.fields('stores/$id/subscription/current')['rev'], 3);
+    });
+
+    test('summaryOf words the history entry from the document read inside the transaction', () async {
+      final w = await seedPlatform();
+      final api = platformTestApi(w.emu);
+      await api.signIn(email: platformOwnerEmail, password: platformPassword);
+      final id = w.marketId!;
+      await api.changeSubscription(id,
+          action: 'create',
+          summary: 'Подтверждён',
+          change: (_) => StoreSubscription(tariff: Tariff.start, paidUntil: DateTime.utc(2027, 1, 1)),
+          createOnly: true);
+      // What the console showed: 01.01.2027. Another admin extends meanwhile.
+      final seen = (await api.subscription(id))!;
+      await api.changeSubscription(id,
+          action: 'extend', summary: 'Продлено', change: (c) => c.copyWith(paidUntil: addMonths(c.paidUntil!, 1)));
+      StoreSubscription? before;
+      final written = await api.changeSubscription(id,
+          action: 'extend',
+          summaryOf: (cur, next) {
+            before = cur;
+            return 'Продлено до ${next.paidUntil!.toIso8601String()}';
+          },
+          change: (c) => c.copyWith(paidUntil: addMonths(c.paidUntil!, 1)));
+      expect(seen.paidUntil, DateTime.utc(2027, 1, 1));
+      expect(before?.paidUntil, DateTime.utc(2027, 2, 1), reason: 'the fresh document, not what the console saw');
+      expect(written.paidUntil, DateTime.utc(2027, 3, 1));
+      final log = await api.subscriptionLog(id);
+      expect(log.map((e) => e.summary), contains('Продлено до ${DateTime.utc(2027, 3, 1).toIso8601String()}'));
+      await expectLater(api.changeSubscription(id, action: 'note', change: (c) => c), throwsA(anything));
     });
   });
 }

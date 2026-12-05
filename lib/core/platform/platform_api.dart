@@ -656,10 +656,16 @@ class PlatformApi extends FirebaseRestClient {
   /// written (its answer was lost): nothing is written again and the current
   /// subscription is returned, so a retry never records a payment or an
   /// extension twice.
+  ///
+  /// [summaryOf], when given, words the history entry from the document read
+  /// inside the transaction and the one written («Продлено на 1 мес., до
+  /// 05.02.2027» names the date really written, even when the console's
+  /// list was older); else [summary] is used.
   Future<StoreSubscription> changeSubscription(
     String storeId, {
     required String action,
-    required String summary,
+    String? summary,
+    String Function(StoreSubscription current, StoreSubscription next)? summaryOf,
     required StoreSubscription Function(StoreSubscription current) change,
     PlatformPaymentDraft? payment,
     bool createOnly = false,
@@ -668,7 +674,8 @@ class PlatformApi extends FirebaseRestClient {
       _op('change_subscription', () async {
         final me = requireSession();
         final sid = _id(storeId);
-        final text = _summary(summary);
+        if (summaryOf == null && summary == null) throw ArgumentError.notNull('summary');
+        final fixed = summaryOf == null ? _summary(summary!) : null;
         final op = opId == null ? null : _id(opId);
         final subDoc = doc('stores/$sid/subscription/current');
         final storeDoc = doc('stores/$sid');
@@ -684,6 +691,7 @@ class PlatformApi extends FirebaseRestClient {
           }
           if (createOnly && docs[subDoc] != null) throw const PlatformSubscriptionExists();
           final next = change(cur ?? StoreSubscription.pilot);
+          final text = fixed ?? _summary(summaryOf!(cur ?? StoreSubscription.pilot, next));
           final logId = op ?? _uuid.v4();
           final rev = (cur?.rev ?? 0) + 1;
           final fields = _subFields(next, rev: rev, logId: logId, by: me);
@@ -713,9 +721,8 @@ class PlatformApi extends FirebaseRestClient {
   Future<List<PlatformPayment>> payments(String storeId) => _op('payments', () async {
         requireSession();
         final docs = await listAll('stores/${_id(storeId)}/payments');
-        DateTime key(PlatformPayment p) => p.paidAt ?? p.createdAt ?? DateTime(0);
         return [for (final d in docs) PlatformPayment.fromFields(_idOf(d['name'] as String), _fields(d))]
-          ..sort((a, b) => key(b).compareTo(key(a)));
+          ..sort(platformPaymentsNewestFirst);
       });
 
   /// History of the subscription of [storeId], newest first.
@@ -765,14 +772,13 @@ class PlatformApi extends FirebaseRestClient {
 
         final devices = <String, List<PlatformDevice>>{};
         final payments = <String, List<PlatformPayment>>{};
-        DateTime key(PlatformPayment p) => p.paidAt ?? p.createdAt ?? DateTime(0);
         await _forEach(ids, parallel, (id) async {
           final sid = _id(id);
           final lists = await Future.wait([listAll('stores/$sid/devices'), listAll('stores/$sid/payments')]);
           devices[id] = [for (final d in lists[0]) PlatformDevice.fromFields(_idOf(d['name'] as String), _fields(d))]
             ..sort((a, b) => a.code.length != b.code.length ? a.code.length - b.code.length : a.code.compareTo(b.code));
           payments[id] = [for (final d in lists[1]) PlatformPayment.fromFields(_idOf(d['name'] as String), _fields(d))]
-            ..sort((a, b) => key(b).compareTo(key(a)));
+            ..sort(platformPaymentsNewestFirst);
         });
 
         String sortKey(PlatformStore s) => s.name.trim().toLowerCase();

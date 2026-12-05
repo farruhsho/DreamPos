@@ -218,6 +218,18 @@ class PlatformStoreRow {
   }
 }
 
+/// Newest first: by the date a payment counts on (paid, else recorded),
+/// then by when it was recorded (two payments of one day: the later one
+/// first: the dialog dates every payment at noon), then by id (a stable
+/// order whatever order the cloud listed them in).
+int platformPaymentsNewestFirst(PlatformPayment a, PlatformPayment b) {
+  final zero = DateTime.utc(1970);
+  final c = (b.paidAt ?? b.createdAt ?? zero).compareTo(a.paidAt ?? a.createdAt ?? zero);
+  if (c != 0) return c;
+  final r = (b.createdAt ?? zero).compareTo(a.createdAt ?? zero);
+  return r != 0 ? r : a.id.compareTo(b.id);
+}
+
 /// A payment with the store it was recorded for.
 class StorePayment {
   const StorePayment(this.row, this.payment);
@@ -277,11 +289,14 @@ class PlatformSnapshot {
   List<PlatformStoreRow> endingSoon(DateTime now) => [for (final r in rows) if (r.endingSoonAt(now)) r]
     ..sort((a, b) => (a.daysLeftAt(now) ?? 0).compareTo(b.daysLeftAt(now) ?? 0));
 
-  /// Every payment of every store, newest first.
+  /// Every payment of every store, newest first ([platformPaymentsNewestFirst],
+  /// then by store).
   List<StorePayment> get payments {
     final out = [for (final r in rows) for (final p in r.payments) StorePayment(r, p)];
-    final zero = DateTime.fromMillisecondsSinceEpoch(0);
-    out.sort((a, b) => (b.at ?? zero).compareTo(a.at ?? zero));
+    out.sort((a, b) {
+      final c = platformPaymentsNewestFirst(a.payment, b.payment);
+      return c != 0 ? c : a.row.id.compareTo(b.row.id);
+    });
     return out;
   }
 
@@ -319,12 +334,15 @@ class PlatformSnapshot {
           if (p.at != null && !p.at!.isBefore(from) && p.at!.isBefore(to)) p,
       ];
 
-  /// Stores with a payment within [within] before [now].
-  int payingStores(DateTime now, {Duration within = const Duration(days: 90)}) {
-    final from = now.subtract(within);
+  /// Stores with a payment in the last [days] days: today and the [days] − 1
+  /// before it (local calendar, from midnight), the window of «Оплаты → 90
+  /// дней», so every store counted has its payment in that tab.
+  int payingStores(DateTime now, {int days = 90}) {
+    final n = now.toLocal();
+    final from = DateTime(n.year, n.month, n.day - (days - 1));
     return rows.where((r) => r.payments.any((p) {
           final t = p.paidAt ?? p.createdAt;
-          return t != null && t.isAfter(from);
+          return t != null && !t.isBefore(from);
         })).length;
   }
 
