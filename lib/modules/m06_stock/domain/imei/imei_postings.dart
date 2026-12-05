@@ -122,6 +122,9 @@ class ImeiSalePlan {
   final Map<String, String?> movementIds;
   final List<int> skipped;
   bool get isEmpty => units.every((u) => u == null) && skipped.isEmpty;
+
+  /// The unit of sale line [i] (null: none, also for a plan without lines).
+  ImeiLineUnit? unitAt(int i) => i < units.length ? units[i] : null;
 }
 
 /// Checks the IMEIs of a sale: a line with an IMEI is one phone (qty 1,

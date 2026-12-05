@@ -16348,6 +16348,28 @@ class AppLocalizationsUz extends AppLocalizations {
       'Doʻkon DreamPOSga qayta ulanmaguncha kassa savdo qilmaydi.';
 
   @override
+  String get syncConflictKindImeiDoubleSale => 'IMEI ikki marta sotildi';
+
+  @override
+  String get syncConflictKindImeiDoubleReceipt =>
+      'IMEI ikki marta kirim qilindi';
+
+  @override
+  String syncConflictSubjectImei(String imei) {
+    return 'IMEI $imei';
+  }
+
+  @override
+  String syncConflictImeiDoubleSaleBody(String name, String imei) {
+    return '“$name” telefoni (IMEI $imei) aloqasiz ikki kassada sotildi. Cheklarni tekshiring va ortiqcha sotuvni qaytaring.';
+  }
+
+  @override
+  String syncConflictImeiDoubleReceiptBody(String name, String imei) {
+    return '“$name” telefoni (IMEI $imei) aloqasiz ikki kassada kirim qilindi: qoldiq 1 taga koʻp. Ortiqcha kirimni stornolang.';
+  }
+
+  @override
   String get warrantyTitle => 'Kafolat';
 
   @override

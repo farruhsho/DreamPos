@@ -16322,6 +16322,27 @@ class AppLocalizationsKy extends AppLocalizations {
       'Дүкөн DreamPOSко кайра туташмайынча касса сатпайт.';
 
   @override
+  String get syncConflictKindImeiDoubleSale => 'IMEI эки жолу сатылды';
+
+  @override
+  String get syncConflictKindImeiDoubleReceipt => 'IMEI эки жолу кириш кылынды';
+
+  @override
+  String syncConflictSubjectImei(String imei) {
+    return 'IMEI $imei';
+  }
+
+  @override
+  String syncConflictImeiDoubleSaleBody(String name, String imei) {
+    return '«$name» телефону (IMEI $imei) байланышсыз эки кассада сатылды. Чектерди текшерип, ашыкча сатууну кайтарыңыз.';
+  }
+
+  @override
+  String syncConflictImeiDoubleReceiptBody(String name, String imei) {
+    return '«$name» телефону (IMEI $imei) байланышсыз эки кассада кириш кылынды: калдык 1ге көп. Ашыкча киришти сторнолоңуз.';
+  }
+
+  @override
   String get warrantyTitle => 'Кепилдик';
 
   @override

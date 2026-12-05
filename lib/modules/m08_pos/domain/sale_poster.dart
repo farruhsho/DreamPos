@@ -354,7 +354,7 @@ final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, Ch
       // The phones of the IMEI lines leave stock with the movement (one
       // event per line; a phone from before IMEIs is registered first).
       for (var i = 0; i < r.lines.length; i++)
-        if (s.imei.units[i] case final u?) ...[
+        if (s.imei.unitAt(i) case final u?) ...[
           if (u.draft != null)
             ImeiEffects.event(
               docType: DocTypes.legacyManual,

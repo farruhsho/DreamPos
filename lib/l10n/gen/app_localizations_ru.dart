@@ -16346,6 +16346,27 @@ class AppLocalizationsRu extends AppLocalizations {
       'Касса перестанет продавать, пока магазин снова не подключат к DreamPOS.';
 
   @override
+  String get syncConflictKindImeiDoubleSale => 'IMEI продан дважды';
+
+  @override
+  String get syncConflictKindImeiDoubleReceipt => 'IMEI оприходован дважды';
+
+  @override
+  String syncConflictSubjectImei(String imei) {
+    return 'IMEI $imei';
+  }
+
+  @override
+  String syncConflictImeiDoubleSaleBody(String name, String imei) {
+    return 'Телефон «$name» с IMEI $imei продан на двух кассах без связи. Проверьте чеки и оформите возврат лишней продажи.';
+  }
+
+  @override
+  String syncConflictImeiDoubleReceiptBody(String name, String imei) {
+    return 'Телефон «$name» с IMEI $imei оприходован на двух кассах без связи: остаток больше на 1. Сторнируйте лишний приход.';
+  }
+
+  @override
   String get warrantyTitle => 'Гарантия';
 
   @override

@@ -12752,6 +12752,38 @@
   },
   "syncErrTariffRegisters": "Тариф магазина не позволяет подключить ещё одну кассу. Отключите неиспользуемую кассу или обратитесь к администратору платформы.",
   "syncDisconnectStopsSelling": "Касса перестанет продавать, пока магазин снова не подключат к DreamPOS.",
+  "syncConflictKindImeiDoubleSale": "IMEI продан дважды",
+  "syncConflictKindImeiDoubleReceipt": "IMEI оприходован дважды",
+  "syncConflictSubjectImei": "IMEI {imei}",
+  "@syncConflictSubjectImei": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictImeiDoubleSaleBody": "Телефон «{name}» с IMEI {imei} продан на двух кассах без связи. Проверьте чеки и оформите возврат лишней продажи.",
+  "@syncConflictImeiDoubleSaleBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictImeiDoubleReceiptBody": "Телефон «{name}» с IMEI {imei} оприходован на двух кассах без связи: остаток больше на 1. Сторнируйте лишний приход.",
+  "@syncConflictImeiDoubleReceiptBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
   "warrantyTitle": "Гарантия",
   "warrantySubtitle": "Гарантийные и сервисные заявки",
   "warrantyStatusReceived": "Принят",

@@ -16313,6 +16313,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'The till stops selling until the store is connected to DreamPOS again.';
 
   @override
+  String get syncConflictKindImeiDoubleSale => 'IMEI sold twice';
+
+  @override
+  String get syncConflictKindImeiDoubleReceipt => 'IMEI received twice';
+
+  @override
+  String syncConflictSubjectImei(String imei) {
+    return 'IMEI $imei';
+  }
+
+  @override
+  String syncConflictImeiDoubleSaleBody(String name, String imei) {
+    return 'Phone “$name” (IMEI $imei) was sold on two registers while offline. Check the receipts and return the extra sale.';
+  }
+
+  @override
+  String syncConflictImeiDoubleReceiptBody(String name, String imei) {
+    return 'Phone “$name” (IMEI $imei) was received on two registers while offline: the stock is 1 too high. Reverse the extra receipt.';
+  }
+
+  @override
   String get warrantyTitle => 'Warranty';
 
   @override

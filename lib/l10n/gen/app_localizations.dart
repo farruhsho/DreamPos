@@ -27171,6 +27171,36 @@ abstract class AppLocalizations {
   /// **'Касса перестанет продавать, пока магазин снова не подключат к DreamPOS.'**
   String get syncDisconnectStopsSelling;
 
+  /// No description provided for @syncConflictKindImeiDoubleSale.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI продан дважды'**
+  String get syncConflictKindImeiDoubleSale;
+
+  /// No description provided for @syncConflictKindImeiDoubleReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI оприходован дважды'**
+  String get syncConflictKindImeiDoubleReceipt;
+
+  /// No description provided for @syncConflictSubjectImei.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei}'**
+  String syncConflictSubjectImei(String imei);
+
+  /// No description provided for @syncConflictImeiDoubleSaleBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон «{name}» с IMEI {imei} продан на двух кассах без связи. Проверьте чеки и оформите возврат лишней продажи.'**
+  String syncConflictImeiDoubleSaleBody(String name, String imei);
+
+  /// No description provided for @syncConflictImeiDoubleReceiptBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон «{name}» с IMEI {imei} оприходован на двух кассах без связи: остаток больше на 1. Сторнируйте лишний приход.'**
+  String syncConflictImeiDoubleReceiptBody(String name, String imei);
+
   /// No description provided for @warrantyTitle.
   ///
   /// In ru, this message translates to:

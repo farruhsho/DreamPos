@@ -108,6 +108,11 @@ class SyncConflictPayload {
       SyncConflictPayload(SyncConflictMessage.photoNotSent, {'name': name});
 
   /// Users of this database deactivated when it joined a store.
+  /// One phone sold twice / received twice on registers offline
+  /// ([kind] = [SyncConflictKind.imeiDoubleSale] / `imeiDoubleReceipt`).
+  factory SyncConflictPayload.imeiDouble(String kind, {required String imei, required String name}) =>
+      SyncConflictPayload(kind, {'imei': imei, 'name': name});
+
   factory SyncConflictPayload.joinUsers({required List<String> names}) =>
       SyncConflictPayload(SyncConflictKind.joinUsers, {'names': names});
 
@@ -162,6 +167,8 @@ abstract final class ConflictText {
         SyncConflictKind.doubleVoid => l.syncConflictKindDoubleVoid,
         SyncConflictKind.voidRedeem => l.syncConflictKindVoidRedeem,
         SyncConflictKind.joinUsers => l.syncConflictKindJoinUsers,
+        SyncConflictKind.imeiDoubleSale => l.syncConflictKindImeiDoubleSale,
+        SyncConflictKind.imeiDoubleReceipt => l.syncConflictKindImeiDoubleReceipt,
         SyncConflictKind.rejected => l.syncConflictKindRejected,
         ConflictKinds.normalize => l.syncConflictKindNormalize,
         ConflictKinds.clockSkew => l.syncConflictKindClockSkew,
@@ -225,6 +232,7 @@ abstract final class ConflictText {
       SyncConflictKind.negativeStock => l.syncConflictSubjectStock(_s(a['name'])),
       SyncConflictKind.negativeBonus => l.syncConflictSubjectBonus(_s(a['name'])),
       SyncConflictKind.joinUsers => l.syncConflictSubjectJoinUsers,
+      SyncConflictKind.imeiDoubleSale || SyncConflictKind.imeiDoubleReceipt => l.syncConflictSubjectImei(_s(a['imei'])),
       SyncConflictMessage.photoRejected || SyncConflictMessage.photoNotSent => l.syncConflictSubjectPhoto(_s(a['name'])),
       _ => null,
     };
@@ -257,6 +265,8 @@ abstract final class ConflictText {
       SyncConflictKind.joinUsers =>
         l.syncConflictJoinUsersBody([for (final n in a['names']! as List) '$n'].join(', ')),
       SyncConflictKind.rejected => l.syncConflictRejectedBody(_s(a['entity']), _s(a['id'])),
+      SyncConflictKind.imeiDoubleSale => l.syncConflictImeiDoubleSaleBody(_s(a['name']), _s(a['imei'])),
+      SyncConflictKind.imeiDoubleReceipt => l.syncConflictImeiDoubleReceiptBody(_s(a['name']), _s(a['imei'])),
       SyncConflictMessage.photoRejected => l.syncConflictPhotoRejectedBody(_s(a['name'])),
       SyncConflictMessage.photoNotSent => l.syncConflictPhotoNotSentBody(_s(a['name'])),
       ConflictKinds.clockSkew => l.syncConflictClockSkewBody(
