@@ -98,6 +98,40 @@ void main() {
     });
   }
 
+  // Review 2026-12-06: a «Без цены» product (price 0) with a photo and 8
+  // spec lines made the price box tall (a stretched FittedBox keeps the
+  // text's aspect ratio) and left the table no room: FittedBox painted a
+  // 0/0 = NaN transform. Short prices («500», «15 000») only distorted it.
+  const eightRows = 'Экран: 6,7" Super Retina XDR OLED\nПроцессор: Apple A17 Pro\nОсновная камера: 48 Мп + 12 Мп + 12 Мп\n'
+      'Фронтальная камера: 12 Мп\nАккумулятор: 4441 мА·ч\nSIM: nano-SIM + eSIM\nОС: iOS 17\nКорпус: титан';
+  for (final f in SpecCardFormat.values) {
+    for (final price in [0, 1, 500, 15000]) {
+      test('${f.name}: price $price with a photo and 8 spec lines builds (no NaN)', () async {
+        final p = _p('n$price', 'iPhone 15 Pro Max, 256 ГБ, ОЗУ 8 ГБ, Natural Titanium',
+            price: price, barcode: '4006381333931', sku: '00077', description: eightRows, warranty: 12);
+        final bytes = await buildSpecCardsPdf([p],
+            format: f,
+            storeName: 'Магазин «Ташкент Мобайл»',
+            photos: {p.id: photo},
+            date: DateTime(2026, 12, 5),
+            lang: L.of('ru'),
+            theme: _theme());
+        expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+        expect(String.fromCharCodes(bytes), isNot(contains('NaN')));
+        await dump('cards_${f.name}_price$price', bytes);
+      });
+    }
+  }
+
+  test('a product without a price prints no «Цена 0»: the band keeps the warranty only', () {
+    final ru = L.of('ru');
+    final free = specCardContent(_p('z', 'Чехол', price: 0, warranty: 6), pl: ru, date: DateTime(2026, 12, 5));
+    expect(free.price, isNull);
+    expect(free.warranty, isNotNull);
+    final priced = specCardContent(_p('y', 'Чехол', price: 500), pl: ru, date: DateTime(2026, 12, 5));
+    expect(priced.price!.number, '500');
+  });
+
   test('builds in uz (Latin with ʻ ʼ) from a name written on a ru till', () async {
     final uz = L.of('uz');
     final bytes = await buildSpecCardsPdf(

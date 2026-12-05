@@ -108,7 +108,7 @@ void main() {
       await closeDialog();
 
       // Import dialog.
-      await tap(find.byTooltip(l.commonMore));
+      await tap(find.byKey(const ValueKey('products-more')));
       await tap(find.text(l.prodImportFromCsv));
       await shot('products_import');
       await closeDialog();
@@ -119,17 +119,25 @@ void main() {
       await tap(find.byType(ProductRow).at(1));
       await shot('products_bulk');
 
-      // Labels dialog.
-      if (size == 'phone') {
+      // Labels dialog: a button on a wide bar, an icon on a phone, in «⋯»
+      // on a bar with no room for icons (1024 with the card open).
+      if (find.text(l.prodPriceLabels).evaluate().isEmpty) {
         await tap(find.byTooltip(l.commonActions));
         await shot('products_bulk_menu');
-        await tester.tapAt(const Offset(5, 400));
-        await h.settle();
-        await tap(find.byTooltip(l.prodPriceLabels));
+        if (find.text(l.prodPriceLabels).evaluate().isNotEmpty) {
+          await tap(find.text(l.prodPriceLabels).last);
+        } else {
+          await tester.tapAt(const Offset(5, 400));
+          await h.settle();
+          await tap(find.byTooltip(l.prodPriceLabels));
+        }
       } else {
         await tap(find.text(l.prodPriceLabels).first);
       }
       await shot('products_labels');
+      // The sticker printer: its own intro (no «A4»), sizes, the buttons.
+      await tap(find.byKey(const ValueKey('labels-paper-roll')));
+      await shot('products_labels_roll');
       await closeDialog();
       await tap(find.byTooltip(l.prodCancelSelection));
 

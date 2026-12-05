@@ -10376,6 +10376,21 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String prodLabelsIntroRoll(String count) {
+    return 'Товаров: $count. Каждая наклейка — отдельная страница своего размера.';
+  }
+
+  @override
+  String prodLabelPrinterGone(String printer) {
+    return 'Принтер «$printer» не найден на этом компьютере — выберите принтер в окне печати';
+  }
+
+  @override
+  String prodLabelPrintFailed(String printer) {
+    return 'Не удалось напечатать на «$printer». Проверьте, что принтер включён и подключён, или нажмите «Сменить»';
+  }
+
+  @override
   String get profilesSwitch => 'Сменить магазин';
 
   @override

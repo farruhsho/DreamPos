@@ -75,8 +75,10 @@ class SpecCardContent {
   final List<SpecRow> rows;
   final List<String> notes;
 
-  /// Price split for the big type: number and currency symbol.
-  final ({String number, String symbol, bool symbolBefore}) price;
+  /// Price split for the big type: number and currency symbol; null when
+  /// the product has no price (the «Без цены» gap): the card then prints no
+  /// «Цена 0», only the warranty.
+  final ({String number, String symbol, bool symbolBefore})? price;
   final String? wholesale;
   final String? warranty;
   final String? barcode;
@@ -121,7 +123,9 @@ SpecCardContent specCardContent(
     badges: badges,
     rows: [for (final r in fit.rows) (key: t(r.key), value: t(r.value))],
     notes: [for (final n in fit.notes) t(n)],
-    price: (number: Money.format(p.price, withSymbol: false, c: cfg), symbol: cfg.symbol, symbolBefore: cfg.symbolBefore),
+    price: p.price <= 0
+        ? null
+        : (number: Money.format(p.price, withSymbol: false, c: cfg), symbol: cfg.symbol, symbolBefore: cfg.symbolBefore),
     wholesale: wholesale,
     warranty: p.warrantyMonths > 0 ? t('${pl.prodWarranty} ${pl.prodMonthsShort('${p.warrantyMonths}')}') : null,
     barcode: code == null || code.isEmpty ? null : code,
@@ -326,38 +330,63 @@ pw.Widget _card(SpecCardContent c, double k, double width, pw.Font? font) {
   // ---- price band
   final symbolStyle = st(13, color: SpecCardColors.onAccent, bold: true);
   final numberStyle = st(27, color: SpecCardColors.onAccent, bold: true);
-  final price = pw.FittedBox(
-    fit: pw.BoxFit.scaleDown,
-    alignment: pw.Alignment.centerLeft,
-    child: pw.RichText(
-      text: pw.TextSpan(children: [
-        if (c.price.symbolBefore) pw.TextSpan(text: '${c.price.symbol} ', style: symbolStyle),
-        pw.TextSpan(text: c.price.number, style: numberStyle),
-        if (!c.price.symbolBefore) pw.TextSpan(text: ' ${c.price.symbol}', style: symbolStyle),
-      ]),
-    ),
-  );
-  final band = pw.Container(
-    padding: pw.EdgeInsets.fromLTRB(u(12), u(9), u(12), u(10)),
-    decoration: pw.BoxDecoration(color: SpecCardColors.accent, borderRadius: pw.BorderRadius.circular(u(8))),
-    child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
-      pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
-        pw.Expanded(child: caption(c.priceTitle, color: SpecCardColors.onAccentMuted)),
-        if (c.warranty != null)
-          pw.Container(
-            padding: pw.EdgeInsets.fromLTRB(u(6), u(2.2), u(6), u(2.6)),
-            decoration: pw.BoxDecoration(color: SpecCardColors.onAccent, borderRadius: pw.BorderRadius.circular(u(6))),
-            child: pw.Text(c.warranty!, maxLines: 1, style: st(6.2, color: SpecCardColors.accent, bold: true)),
+  final amount = c.price;
+  // The price keeps its own height whatever its length: aligned (loose
+  // width), not stretched — a stretched FittedBox keeps the text's aspect
+  // ratio, so «0» or «500» made the band as tall as it was wide.
+  final price = amount == null
+      ? null
+      : pw.Align(
+          alignment: pw.Alignment.centerLeft,
+          child: pw.FittedBox(
+            fit: pw.BoxFit.scaleDown,
+            alignment: pw.Alignment.centerLeft,
+            child: pw.RichText(
+              text: pw.TextSpan(children: [
+                if (amount.symbolBefore) pw.TextSpan(text: '${amount.symbol} ', style: symbolStyle),
+                pw.TextSpan(text: amount.number, style: numberStyle),
+                if (!amount.symbolBefore) pw.TextSpan(text: ' ${amount.symbol}', style: symbolStyle),
+              ]),
+            ),
           ),
+        );
+  pw.Widget warrantyPill({required bool onAccent}) => pw.Container(
+        padding: pw.EdgeInsets.fromLTRB(u(6), u(2.2), u(6), u(2.6)),
+        decoration: pw.BoxDecoration(
+            color: onAccent ? SpecCardColors.onAccent : SpecCardColors.accentTint,
+            borderRadius: pw.BorderRadius.circular(u(6))),
+        child: pw.Text(c.warranty!, maxLines: 1, style: st(6.2, color: SpecCardColors.accent, bold: true)),
+      );
+  final pw.Widget? band;
+  if (price != null) {
+    band = pw.Container(
+      padding: pw.EdgeInsets.fromLTRB(u(12), u(9), u(12), u(10)),
+      decoration: pw.BoxDecoration(color: SpecCardColors.accent, borderRadius: pw.BorderRadius.circular(u(8))),
+      child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+        pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
+          pw.Expanded(child: caption(c.priceTitle, color: SpecCardColors.onAccentMuted)),
+          if (c.warranty != null) warrantyPill(onAccent: true),
+        ]),
+        gap(2),
+        price,
+        if (c.wholesale != null) ...[
+          gap(1),
+          pw.Text(c.wholesale!, maxLines: 1, style: st(7.2, color: SpecCardColors.onAccentMuted)),
+        ],
       ]),
-      gap(2),
-      price,
+    );
+  } else if (c.warranty != null || c.wholesale != null) {
+    // No price: no «Цена 0» on the shop window, the warranty stays.
+    band = pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
+      if (c.warranty != null) warrantyPill(onAccent: false),
       if (c.wholesale != null) ...[
-        gap(1),
-        pw.Text(c.wholesale!, maxLines: 1, style: st(7.2, color: SpecCardColors.onAccentMuted)),
+        gap(6),
+        pw.Expanded(child: pw.Text(c.wholesale!, maxLines: 1, style: st(7.2, color: SpecCardColors.muted))),
       ],
-    ]),
-  );
+    ]);
+  } else {
+    band = null;
+  }
 
   // ---- barcode, SKU, date
   final code = c.barcode;
@@ -396,21 +425,25 @@ pw.Widget _card(SpecCardContent c, double k, double width, pw.Font? font) {
       // The table takes the room left; [fitSpecText] keeps it about that
       // size, and a table that is still taller (long values, a long model
       // name) is scaled down to fit rather than cut.
-      // (An empty table is no box at all: FittedBox cannot scale a 0 × 0.)
+      // (An empty table, or no room left at all, is no box: FittedBox
+      // cannot scale into a 0 × 0 box — it would paint a NaN transform.)
       pw.Expanded(
         child: table.isEmpty
             ? pw.SizedBox()
-            : pw.FittedBox(
-                fit: pw.BoxFit.scaleDown,
-                alignment: pw.Alignment.topLeft,
-                child: pw.SizedBox(
-                  width: width - 2 * padX,
-                  child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: table),
-                ),
+            : pw.LayoutBuilder(
+                builder: (_, box) => box == null || box.maxHeight < 1
+                    ? pw.SizedBox()
+                    : pw.FittedBox(
+                        fit: pw.BoxFit.scaleDown,
+                        alignment: pw.Alignment.topLeft,
+                        child: pw.SizedBox(
+                          width: width - 2 * padX,
+                          child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: table),
+                        ),
+                      ),
               ),
       ),
-      gap(8),
-      band,
+      if (band != null) ...[gap(8), band],
       gap(10),
       footer,
     ]),

@@ -651,13 +651,18 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         _ => l.prodAdded30,
       };
 
-  /// «Выбрать все»: every product of the current filter (not only the
-  /// loaded page).
-  Future<void> _selectAll() async {
-    final all = await ref.read(productsRepoProvider).listProducts(_q.unlimited);
+  /// «Выбрать все»: exactly the products of the current filter (not only
+  /// the loaded page). [q] is the query the list shows — with the photo
+  /// index, so «Без фото» selects only the products without a photo — and
+  /// the selection becomes that set (products checked under another filter
+  /// are not carried along).
+  Future<void> _selectAll(ProductQuery q) async {
+    final all = await ref.read(productsRepoProvider).listProducts(q.unlimited);
     if (!mounted) return;
     setState(() {
-      _checked.addAll(all.map((p) => p.id));
+      _checked
+        ..clear()
+        ..addAll(all.map((p) => p.id));
       _selectionMode = true;
     });
   }
@@ -689,24 +694,26 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       constraints: const BoxConstraints(minHeight: DdSizesTokens.rowHeader + DdSpace.s8),
       color: c.primarySubtle,
       padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s4),
-      child: Row(children: [
+      // By the bar's own width, not the window's: at 1024 with the product
+      // card open the list pane is a phone's width.
+      child: LayoutBuilder(builder: (context, bar) => Row(children: [
         PIconBtn(icon: DdIcons.x, tooltip: l.prodCancelSelection, onPressed: _exitSelection, color: c.primaryText),
         const SizedBox(width: DdSpace.s4),
-        Text(l.prodSelectedCount('${ids.length}'), style: dd.type.label.copyWith(color: c.primaryText)),
-        // Phones: an icon (the bar has room for three icons only).
-        if (MediaQuery.sizeOf(context).width < 600)
+        Text(l.prodSelectedCount('${ids.length}'), maxLines: 1, style: dd.type.label.copyWith(color: c.primaryText)),
+        // A narrow bar: an icon (room for three more icons only).
+        if (bar.maxWidth < 600)
           PIconBtn(
             key: const ValueKey('products-select-all'),
             icon: DdIcons.checkCheck,
             tooltip: l.prodSelectAll,
-            onPressed: _selectAll,
+            onPressed: () => _selectAll(q),
             color: c.primaryText,
           )
         else ...[
           const SizedBox(width: DdSpace.s4),
           TextButton(
             key: const ValueKey('products-select-all'),
-            onPressed: _selectAll,
+            onPressed: () => _selectAll(q),
             child: Text(l.prodSelectAll),
           ),
         ],
@@ -715,8 +722,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           child: LayoutBuilder(builder: (context, box) {
             if (box.maxWidth < 560) {
               // Phones: the two most frequent actions stay one tap away as
-              // icon buttons; the rest go to the overflow menu.
-              const primary = [2, 0]; // Ценники, Категория
+              // icon buttons (when there is room for them); the rest go to
+              // the overflow menu.
+              // Ценники, Категория
+              final primary = box.maxWidth < 3 * kMinInteractiveDimension ? const <int>[] : const [2, 0];
               return Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                 for (final i in primary)
                   IconButton(
@@ -769,7 +778,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             );
           }),
         ),
-      ]),
+      ])),
     );
   }
 

@@ -2,11 +2,13 @@
 // A4, нужно в размере наклейки», Xprinter): one label per page of the
 // sticker's size, the chosen size / printer remembered on the device, and a
 // chosen printer printed to directly (no dialog) on a desktop.
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/features/catalog/price_labels.dart';
+import 'package:dreampos/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,15 +30,30 @@ import '../../helpers.dart';
 }
 
 class _FakeBackend extends LabelPrintBackend {
-  _FakeBackend({this.canPick = false, this.picked});
+  _FakeBackend({this.canPick = false, this.picked, this.available = true, this.direct, this.canPickGate});
   final bool canPick;
   final Printer? picked;
+
+  /// [printerAvailable]: false = the remembered printer is gone.
+  final bool available;
+
+  /// What a direct print answers (null: true at once).
+  final Future<bool> Function()? direct;
+
+  /// [canPickPrinter] waits for it (a slow platform call).
+  final Future<void>? canPickGate;
   final calls = <String>[];
   PdfPageFormat? format;
   Uint8List? bytes;
 
   @override
-  Future<bool> canPickPrinter() async => canPick;
+  Future<bool> canPickPrinter() async {
+    await canPickGate;
+    return canPick;
+  }
+
+  @override
+  Future<bool> printerAvailable(Printer printer) async => available;
 
   @override
   Future<Printer?> pickPrinter(BuildContext context) async => picked;
@@ -46,7 +63,7 @@ class _FakeBackend extends LabelPrintBackend {
     calls.add('direct:${printer.url}');
     this.format = format;
     this.bytes = bytes;
-    return true;
+    return direct == null ? true : direct!();
   }
 
   @override
@@ -198,6 +215,109 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(LabelPrefs.printerUrl), 'Xprinter XP-365B');
     expect(prefs.getString(LabelPrefs.roll), '45x30');
+    expect(tester.takeException(), isNull);
+    await _end(tester);
+  });
+
+  // Review 2026-12-06 (feature/combined): a remembered printer that is gone,
+  // a direct print that fails or never answers, the sticker intro, the
+  // saved choice read late, and the ky buttons at 390.
+  const xprinter = Printer(url: 'Xprinter XP-365B', name: 'Xprinter XP-365B');
+  Future<SharedPreferences> rememberPrinter() async {
+    SharedPreferences.setMockInitialValues({
+      LabelPrefs.mode: 'roll',
+      LabelPrefs.roll: '40x30',
+      LabelPrefs.printerUrl: xprinter.url,
+      LabelPrefs.printerName: xprinter.name,
+    });
+    return SharedPreferences.getInstance();
+  }
+
+  Future<void> tapPrint(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('Печать'));
+    await tester.tap(find.text('Печать'));
+    await _settle(tester);
+  }
+
+  testWidgets('a remembered printer that is gone: the print dialog, the printer forgotten, a message', (tester) async {
+    final prefs = await rememberPrinter();
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final f = await Fixture.create();
+    addTearDown(f.db.close);
+    final p = await f.product('Хлеб', price: 3000);
+    final backend = _FakeBackend(canPick: true, available: false);
+    await _open(tester, f.db, backend, {p.id});
+    expect(find.text('Печать сразу на: Xprinter XP-365B'), findsOneWidget);
+    await tapPrint(tester);
+    expect(backend.calls, ['dialog'], reason: 'never a direct print to a printer that is not there');
+    expect(find.textContaining('Принтер «Xprinter XP-365B» не найден'), findsOneWidget);
+    expect(prefs.getString(LabelPrefs.printerUrl), isNull);
+    await _end(tester);
+  });
+
+  testWidgets('a direct print that fails or never answers keeps the dialog open with a message', (tester) async {
+    await rememberPrinter();
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final f = await Fixture.create();
+    addTearDown(f.db.close);
+    final p = await f.product('Хлеб', price: 3000);
+
+    final refused = _FakeBackend(canPick: true, direct: () async => false);
+    await _open(tester, f.db, refused, {p.id});
+    await tapPrint(tester);
+    expect(refused.calls, ['direct:Xprinter XP-365B']);
+    expect(find.textContaining('Не удалось напечатать на «Xprinter XP-365B»'), findsOneWidget);
+    expect(find.text('Печать'), findsOneWidget, reason: 'the dialog stays: «Сменить» or try again');
+    await _end(tester);
+
+    final silent = _FakeBackend(canPick: true, direct: () => Completer<bool>().future);
+    await _open(tester, f.db, silent, {p.id});
+    await tapPrint(tester);
+    await tester.pump(const Duration(seconds: 70));
+    await _settle(tester);
+    expect(find.textContaining('Не удалось напечатать на «Xprinter XP-365B»'), findsOneWidget);
+    expect(find.text('Печать'), findsOneWidget);
+    await _end(tester);
+  });
+
+  testWidgets('sticker mode says so (no «A4, линии реза»); a choice made before the saved one is read stays',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({LabelPrefs.mode: 'a4', LabelPrefs.layout: 'large'});
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final f = await Fixture.create();
+    addTearDown(f.db.close);
+    final p = await f.product('Хлеб', price: 3000);
+    final gate = Completer<void>();
+    await _open(tester, f.db, _FakeBackend(canPickGate: gate.future), {p.id});
+    // tapped while the saved choice (A4) is still being read
+    await tester.tap(find.byKey(const ValueKey('labels-paper-roll')));
+    await _settle(tester);
+    gate.complete();
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('labels-roll-hint')), findsOneWidget, reason: 'still the sticker printer');
+    expect(find.text('Товаров: 1. Каждая наклейка — отдельная страница своего размера.'), findsOneWidget);
+    expect(find.textContaining('A4'), findsNWidgets(1), reason: 'only the «Лист A4» segment');
+    await _end(tester);
+  });
+
+  testWidgets('ky at 390: the dialog buttons fit (stacked when needed)', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    L.setCurrent('ky');
+    addTearDown(L.reset);
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final f = await Fixture.create();
+    addTearDown(f.db.close);
+    final p = await f.product('Хлеб', price: 3000);
+    await _open(tester, f.db, _FakeBackend(), {p.id});
+    expect(find.text(L.of('ky').commonPrint), findsOneWidget);
     expect(tester.takeException(), isNull);
     await _end(tester);
   });

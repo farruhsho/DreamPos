@@ -254,7 +254,11 @@ void main() {
     });
   }
 
-  testWidgets('a variant of a name typed by hand: the whole name is the model, no chip chosen', (tester) async {
+  // Review 2026-12-06: a hand-typed name the converter reads for sure is
+  // split like «Привести телефоны к формату» (no «Galaxy A15 128Gb, 256 ГБ»);
+  // a doubtful one stays whole with no chip chosen.
+  testWidgets('a variant of a name typed by hand: the model and the memory chip, read like the converter',
+      (tester) async {
     _size(tester, const Size(1440, 900));
     final (db, owner, _) = (await tester.runAsync(_seed))!;
     addTearDown(db.close);
@@ -267,11 +271,34 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('product-add-variant')));
     await _settle(tester, rounds: 20);
     expect(find.byKey(const ValueKey('phone-specs')), findsOneWidget);
-    expect(tester.widget<EditableText>(_input('product-name')).controller.text, 'Galaxy A15 128Gb');
+    expect(tester.widget<EditableText>(_input('product-name')).controller.text, 'Galaxy A15');
+    for (final g in [64, 128, 256]) {
+      expect(tester.widget<ChoiceChip>(find.byKey(ValueKey('phone-storage-$g'))).selected, g == 128, reason: '$g');
+    }
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'variant-storage');
+    await _dispose(tester);
+  });
+
+  testWidgets('a variant of a doubtful hand-typed name: the whole name is the model, no chip chosen', (tester) async {
+    _size(tester, const Size(1440, 900));
+    final (db, owner, _) = (await tester.runAsync(() async {
+      final r = await _seed();
+      await ProductsRepo(r.$1).saveProduct(ProductDraft(name: 'Poco X6 8/256 Aurora', price: 2500000), userId: r.$2.id);
+      return r;
+    }))!;
+    addTearDown(db.close);
+    await tester.pumpWidget(_app(db, owner, phoneShop: true));
+    await _settle(tester);
+    await tester.tap(find.text('Poco X6 8/256 Aurora'));
+    await _settle(tester);
+    await tester.tap(find.descendant(of: find.byType(ProductDetailView), matching: find.byTooltip('Ещё')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('product-add-variant')));
+    await _settle(tester, rounds: 20);
+    expect(tester.widget<EditableText>(_input('product-name')).controller.text, 'Poco X6 8/256 Aurora');
     for (final g in [64, 128, 256]) {
       expect(tester.widget<ChoiceChip>(find.byKey(ValueKey('phone-storage-$g'))).selected, isFalse);
     }
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'variant-storage');
     await _dispose(tester);
   });
 }

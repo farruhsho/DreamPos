@@ -19,6 +19,7 @@ import '../../modules/m22_data/application/subscription_providers.dart' show pho
 import 'categories_dialog.dart';
 import 'phone_specs_ui.dart';
 import 'product_photo_field.dart';
+import '../../modules/m04_catalog/domain/phone_name_convert.dart' show proposePhoneName;
 import '../../modules/m04_catalog/domain/phone_specs.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
 import '../../modules/m04_catalog/domain/spec_card.dart';
@@ -180,10 +181,26 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
         ..otherColor = parsed.specs.otherColor;
     }
     if (widget.variant) {
-      // A name typed by hand is the model as a whole (no «(копия)»); the
-      // chips start empty then.
       _phone = true;
-      if (parsed == null) d.name = widget.copyOf!.name.trim();
+      if (parsed == null) {
+        // A name typed by hand: read like «Привести телефоны к формату»
+        // («Galaxy A15 128Gb» → the model «Galaxy A15» and the 128 GB chip),
+        // so the variant does not repeat the memory in its model. A name
+        // the converter is not sure of is the model as a whole (no
+        // «(копия)»), and the chips start empty.
+        final typed = widget.copyOf!.name.trim();
+        final proposal = proposePhoneName(typed, phoneSpecLabels(L.current), formats: phoneSpecLabelSets(L.current));
+        if (proposal != null && proposal.sure) {
+          d.name = proposal.model;
+          _specs
+            ..storageGb = proposal.specs.storageGb
+            ..ramGb = proposal.specs.ramGb
+            ..color = proposal.specs.color
+            ..otherColor = proposal.specs.otherColor;
+        } else {
+          d.name = typed;
+        }
+      }
       final focus = _variantFocus =
           (node: FocusNode(debugLabel: 'variant-storage'), gb: _specs.storageGb ?? phoneStorageGb.first);
       WidgetsBinding.instance.addPostFrameCallback((_) {

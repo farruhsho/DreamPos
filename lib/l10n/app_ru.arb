@@ -8287,6 +8287,30 @@
       }
     }
   },
+  "prodLabelsIntroRoll": "Товаров: {count}. Каждая наклейка — отдельная страница своего размера.",
+  "@prodLabelsIntroRoll": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prodLabelPrinterGone": "Принтер «{printer}» не найден на этом компьютере — выберите принтер в окне печати",
+  "@prodLabelPrinterGone": {
+    "placeholders": {
+      "printer": {
+        "type": "String"
+      }
+    }
+  },
+  "prodLabelPrintFailed": "Не удалось напечатать на «{printer}». Проверьте, что принтер включён и подключён, или нажмите «Сменить»",
+  "@prodLabelPrintFailed": {
+    "placeholders": {
+      "printer": {
+        "type": "String"
+      }
+    }
+  },
   "profilesSwitch": "Сменить магазин",
   "profilesAdd": "Добавить магазин",
   "profilesTitle": "Магазины на этом устройстве",

@@ -10337,6 +10337,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String prodLabelsIntroRoll(String count) {
+    return 'Products: $count. Each sticker prints as its own page of its size.';
+  }
+
+  @override
+  String prodLabelPrinterGone(String printer) {
+    return 'Printer “$printer” was not found on this computer — choose a printer in the print dialog';
+  }
+
+  @override
+  String prodLabelPrintFailed(String printer) {
+    return 'Could not print to “$printer”. Check that the printer is on and connected, or press “Change”';
+  }
+
+  @override
   String get profilesSwitch => 'Switch store';
 
   @override

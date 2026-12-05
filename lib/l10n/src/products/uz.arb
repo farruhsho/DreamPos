@@ -456,5 +456,8 @@
   "prodPhotoErrNoCamera": "Qurilmada kamera ilovasi yoʻq. Galereyadan tayyor rasmni tanlang",
   "prodPhotoErrCamera": "Kamerani ochib boʻlmadi. Qaytadan urinib koʻring",
   "prodPhotoErrShot": "Suratni oʻqib boʻlmadi. Qaytadan suratga oling",
-  "prodPhotoErrShotTooLarge": "Surat juda katta: {mp} MP dan va uzun tomoni {px} pikseldan oshmasligi kerak. Kamera sozlamalarida rasm oʻlchamini kichraytirib, qaytadan suratga oling"
+  "prodPhotoErrShotTooLarge": "Surat juda katta: {mp} MP dan va uzun tomoni {px} pikseldan oshmasligi kerak. Kamera sozlamalarida rasm oʻlchamini kichraytirib, qaytadan suratga oling",
+  "prodLabelsIntroRoll": "Mahsulotlar: {count}. Har bir yorliq — oʻz oʻlchamidagi alohida sahifa.",
+  "prodLabelPrinterGone": "“{printer}” printeri bu kompyuterda topilmadi — chop etish oynasida printerni tanlang",
+  "prodLabelPrintFailed": "“{printer}” printerida chop etib boʻlmadi. Printer yoqilgan va ulanganini tekshiring yoki “Oʻzgartirish”ni bosing"
 }

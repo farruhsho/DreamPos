@@ -75,6 +75,8 @@ void main() {
     'Samsung A15, 4/128, Голубой': 'Samsung A15, 128 ГБ, ОЗУ 4 ГБ, Голубой',
     'Samsung A15 4/128 тёмно-синий': 'Samsung A15, 128 ГБ, ОЗУ 4 ГБ, Тёмно-синий',
     'Nokia G21 4/64 Nordic Blue': 'Nokia G21, 64 ГБ, ОЗУ 4 ГБ, Nordic Blue',
+    'Galaxy S23 8/256 Phantom Black': 'Galaxy S23, 256 ГБ, ОЗУ 8 ГБ, Phantom Black',
+    'iPhone 16 Pro 256GB Desert Titanium': 'iPhone 16 Pro, 256 ГБ, Desert Titanium',
     'Redmi A3 3/64 Midnight': 'Redmi A3, 64 ГБ, ОЗУ 3 ГБ, Midnight',
     'OnePlus Nord 8+256 brown': 'OnePlus Nord, 256 ГБ, ОЗУ 8 ГБ, Brown',
     'Tecno Spark Go 2024 3/64': 'Tecno Spark Go 2024, 64 ГБ, ОЗУ 3 ГБ',
@@ -96,6 +98,14 @@ void main() {
       'iPhone 13 Edition подарок коробка, 128 ГБ, Starlight',
       {PhoneNameDoubt.unknownWord}
     ),
+    // Not colour words before the colour (review 2026-12-06): an unknown
+    // word, never a made-up «другой цвет» proposed ticked.
+    'iPhone 12 64GB Б/У Black': ('iPhone 12 Б У, 64 ГБ, Чёрный', {PhoneNameDoubt.unknownWord}),
+    'iPhone 13 128GB LL/A Black': ('iPhone 13 LL A, 128 ГБ, Чёрный', {PhoneNameDoubt.unknownWord}),
+    'iPhone 13 128GB Original Black': ('iPhone 13 Original, 128 ГБ, Чёрный', {PhoneNameDoubt.unknownWord}),
+    'iPhone 15 128GB ЕАС чёрный': ('iPhone 15 ЕАС, 128 ГБ, Чёрный', {PhoneNameDoubt.unknownWord}),
+    'Samsung A15 4/128 Gift Box Black': ('Samsung A15 Gift Box, 128 ГБ, ОЗУ 4 ГБ, Чёрный', {PhoneNameDoubt.unknownWord}),
+    'iPhone 11 128GB Dubai Red': ('iPhone 11 Dubai, 128 ГБ, Красный', {PhoneNameDoubt.unknownWord}),
     'Карта памяти 64GB': ('Карта памяти, 64 ГБ', {PhoneNameDoubt.accessory}),
     'Флешка Kingston 32GB': ('Флешка Kingston, 32 ГБ', {PhoneNameDoubt.accessory}),
     'MicroSD SanDisk 128 GB': ('MicroSD SanDisk, 128 ГБ', {PhoneNameDoubt.accessory}),

@@ -1013,16 +1013,12 @@ final productCountProvider = StreamProvider.autoDispose.family<int, ProductQuery
     (ref, q) => ref.watch(productsRepoProvider).watchCount(q.unlimited));
 
 /// Key of [productGapCountsProvider]: the catalog filters that narrow the
-/// counts (not the gap itself, the order or the page) and the photo index.
+/// counts (every filter of the list — «Новые» too — but not the gap itself,
+/// the order or the page) and the photo index.
 class GapCountsQuery {
   GapCountsQuery(ProductQuery q, this.withPhoto)
-      : query = ProductQuery(
-            search: q.search,
-            categoryId: q.categoryId,
-            stock: q.stock,
-            active: q.active,
-            favoritesOnly: q.favoritesOnly,
-            limit: 0);
+      : query = q.copyWith(
+            gap: () => null, sort: ProductSort.name, descending: false, withPhoto: const {}, limit: 0);
   final ProductQuery query;
   final Set<String> withPhoto;
 

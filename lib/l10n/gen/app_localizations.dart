@@ -17171,6 +17171,24 @@ abstract class AppLocalizations {
   /// **'Снимок слишком большой: нужно не больше {mp} Мп и не больше {px} пикселей по длинной стороне. Уменьшите разрешение в настройках камеры и снимите ещё раз'**
   String prodPhotoErrShotTooLarge(String mp, String px);
 
+  /// No description provided for @prodLabelsIntroRoll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товаров: {count}. Каждая наклейка — отдельная страница своего размера.'**
+  String prodLabelsIntroRoll(String count);
+
+  /// No description provided for @prodLabelPrinterGone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принтер «{printer}» не найден на этом компьютере — выберите принтер в окне печати'**
+  String prodLabelPrinterGone(String printer);
+
+  /// No description provided for @prodLabelPrintFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось напечатать на «{printer}». Проверьте, что принтер включён и подключён, или нажмите «Сменить»'**
+  String prodLabelPrintFailed(String printer);
+
   /// No description provided for @profilesSwitch.
   ///
   /// In ru, this message translates to:

@@ -10354,6 +10354,21 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String prodLabelsIntroRoll(String count) {
+    return 'Mahsulotlar: $count. Har bir yorliq — oʻz oʻlchamidagi alohida sahifa.';
+  }
+
+  @override
+  String prodLabelPrinterGone(String printer) {
+    return '“$printer” printeri bu kompyuterda topilmadi — chop etish oynasida printerni tanlang';
+  }
+
+  @override
+  String prodLabelPrintFailed(String printer) {
+    return '“$printer” printerida chop etib boʻlmadi. Printer yoqilgan va ulanganini tekshiring yoki “Oʻzgartirish”ni bosing';
+  }
+
+  @override
   String get profilesSwitch => 'Do\'konni almashtirish';
 
   @override

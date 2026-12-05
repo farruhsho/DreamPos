@@ -10335,6 +10335,21 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String prodLabelsIntroRoll(String count) {
+    return 'Товарлар: $count. Ар бир чаптама — өз өлчөмүндөгү өзүнчө барак.';
+  }
+
+  @override
+  String prodLabelPrinterGone(String printer) {
+    return '«$printer» принтери бул компьютерде табылган жок — басып чыгаруу терезесинен принтерди тандаңыз';
+  }
+
+  @override
+  String prodLabelPrintFailed(String printer) {
+    return '«$printer» принтеринде басып чыгаруу мүмкүн болгон жок. Принтер күйгүзүлүп, туташканын текшериңиз же «Алмаштыруу» баскычын басыңыз';
+  }
+
+  @override
   String get profilesSwitch => 'Дүкөндү алмаштыруу';
 
   @override

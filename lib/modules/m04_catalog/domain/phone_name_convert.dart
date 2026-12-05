@@ -263,9 +263,12 @@ PhoneNameProposal? proposePhoneName(String name, PhoneSpecLabels labels,
   final lastColour = keep.lastIndexWhere(vocab.isColour);
   if (lastColour >= 0) {
     // The colour phrase ends with the last colour word and takes up to two
-    // words before it: «Midnight Black», «Natural Titanium», «light blue».
+    // colour words or modifiers before it: «Midnight Black», «Natural
+    // Titanium», «light blue». Any other word («Б/У», «LL/A», «Original»,
+    // «Gift Box», «Dubai») is not a colour: it stays an unknown word (a
+    // doubt, so the proposal is not ticked) instead of a made-up colour.
     var start = lastColour;
-    while (start > 0 && lastColour - start < 2) {
+    while (start > 0 && lastColour - start < 2 && vocab.isColourish(keep[start - 1])) {
       start--;
     }
     phrase = keep.sublist(start, lastColour + 1);
@@ -378,10 +381,13 @@ const List<String> _otherColourWords = [
   'olive',
 ];
 
-/// Words in front of a colour: «light blue», «тёмно-синий», «to‘q ko‘k».
+/// Words in front of a colour: «light blue», «тёмно-синий», «to‘q ko‘k»,
+/// and the makers' colour names («Natural Titanium», «Nordic Blue»).
 const Set<String> _modifiers = {
   'light', 'dark', 'deep', 'pale', 'space', 'sky', 'ice', 'светло', 'темно', 'ochiq', 'och', "to'q", 'toq',
-  'ачык', 'кочкул', 'тук',
+  'ачык', 'кочкул', 'тук', 'natural', 'nordic', 'phantom', 'cosmic', 'mystic', 'ocean', 'forest', 'desert',
+  'arctic', 'glacier', 'pearl', 'sierra', 'pacific', 'alpine', 'ceramic', 'starry', 'electric', 'matte',
+  'metallic', 'jet',
 };
 
 /// Words after the memory that belong to the model («5G», «NFC», «Dual SIM»).
