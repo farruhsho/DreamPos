@@ -432,6 +432,97 @@ class WarrantyClaims extends Table with SyncColumns {
   TextColumn get userId => text().nullable()();
 }
 
+/// IMEI units of phones (phone shops, 1.x; docs: lib/core/db/imei_state.dart).
+///
+/// Columns carry the v8 `serial_units` SQL names (DB §3.4.6) so a v8 import
+/// is a column copy; there is no `variant_id` / `warehouse_id` (the importer
+/// derives them). The id is deterministic, main's
+/// `naturalId('serial', [product_id, serial_key])` ([imeiUnitId]): two
+/// registers that record the same phone offline write ONE row. No UNIQUE
+/// index (a pulled row hitting it would be rejected for good): duplicates
+/// are checked in Dart. `status`, `last_doc_type`, `last_doc_id`,
+/// `last_moved_at` and the 1.x caches `sold_sale_id` / `sold_sale_item_id`
+/// are derived from [ImeiEvents] (`cachedColumns`, never synced as values).
+/// Only FKs to id columns: the product (document links are soft).
+class ImeiUnits extends Table with SyncColumns {
+  TextColumn get productId => text().references(Products, #id)();
+
+  /// IMEI 1: 15 digits (digits only).
+  TextColumn get serialNo => text()();
+
+  /// IMEI 2 (dual SIM), digits only; null when not entered.
+  TextColumn get serialNo2 => text().named('serial_no_2').nullable()();
+
+  /// The number before the last correction (audit `serial.status_change`).
+  TextColumn get serialNoPrev => text().nullable()();
+
+  /// Normalised [serialNo] (= the digits; the id is computed from it).
+  TextColumn get serialKey => text()();
+  TextColumn get serialKey2 => text().named('serial_key_2').nullable()();
+  TextColumn get serialKeyPrev => text().nullable()();
+
+  /// `imei` (v8: imei | serial | other).
+  TextColumn get serialKind => text().withDefault(const Constant('imei'))();
+
+  /// Purchase cost of this phone, minor units (from its first receipt line).
+  IntColumn get unitCost => integer().withDefault(const Constant(0))();
+
+  /// `goods_receipts.id` of the first receipt (soft reference).
+  TextColumn get firstReceiptDocId => text().nullable()();
+  BoolColumn get isBlocked => boolean().withDefault(const Constant(false))();
+  TextColumn get note => text().nullable()();
+
+  /// Cache: in_stock | sold | written_off | receipt_reversed | unknown.
+  TextColumn get status => text().withDefault(const Constant('unknown'))();
+
+  /// Cache: the document of the last event (table name, soft reference).
+  TextColumn get lastDocType => text().nullable()();
+  TextColumn get lastDocId => text().nullable()();
+  DateTimeColumn get lastMovedAt => dateTime().nullable()();
+
+  /// 1.x caches (rebuilt from the events): the sale and sale line of a sold
+  /// unit, null otherwise.
+  TextColumn get soldSaleId => text().nullable()();
+  TextColumn get soldSaleItemId => text().nullable()();
+}
+
+/// Document events of an IMEI unit: one row per (document line, unit, kind),
+/// append-only — a reversal is a new row, never an update. Id =
+/// [imeiEventId] (`UUIDv5('imei_event:<doc_type>:<doc_line_id>:<unit_id>:<kind>')`),
+/// so a document posted on two registers offline gives one row. Block, note
+/// and number correction are not events: audit `serial.status_change`.
+class ImeiEvents extends Table with SyncColumns {
+  TextColumn get unitId => text().references(ImeiUnits, #id)();
+
+  /// receipt | receipt_reversal | sale | sale_void | return | writeoff | inventory
+  TextColumn get kind => text()();
+
+  /// +1 (the phone came in) or −1 (it went out).
+  IntColumn get qty => integer()();
+
+  /// goods_receipts | sales | returns | inventory_counts | warranty_claims |
+  /// legacy_manual (soft references).
+  TextColumn get docType => text()();
+  TextColumn get docId => text()();
+
+  /// goods_receipt_items.id, sale_items.id, return_items.id … (soft).
+  TextColumn get docLineId => text()();
+
+  /// Unit index within the line (scan order, 0..n-1).
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  /// The v7 `stock_movements.id` the unit belongs to (null: none, e.g. a
+  /// return without restock or an IMEI added to a phone already in stock).
+  TextColumn get movementId => text().nullable()();
+
+  /// When it happened (the document's moment).
+  DateTimeColumn get effectAt => dateTime()();
+  TextColumn get userId => text().nullable()();
+
+  /// Register code (`A`, `B`…) that wrote it; null when sync is off.
+  TextColumn get deviceCode => text().nullable()();
+}
+
 /// Customer support / tasks / internal notifications.
 /// kind: low_stock | debt_due | birthday | shift | system | task
 @DataClassName('AppNotification')

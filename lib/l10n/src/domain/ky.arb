@@ -138,5 +138,21 @@
   "errDraftClosed": "Долбоор мурунтан өткөрүлгөн же өчүрүлгөн",
   "errDraftChangedElsewhere": "Долбоор башка түзмөктө өзгөртүлгөн — аны кайра ачыңыз",
   "errDraftTooManyLines": "Долбоордо {n} саптан ашпашы керек",
-  "errDraftTooLarge": "Долбоор өтө чоң — накладнойду бөлүңүз"
+  "errDraftTooLarge": "Долбоор өтө чоң — накладнойду бөлүңүз",
+  "errImeiInvalid": "IMEI {imei}: туура текшерүү цифрасы менен 15 цифра керек",
+  "errImeiSv": "{imei} — бул IMEISV (16 цифра). 15 цифралуу IMEI сканерлеңиз",
+  "errImeiSame": "IMEI 2 IMEI 1 менен бирдей",
+  "errImeiDuplicate": "IMEI {imei} кампада мурунтан эле бар",
+  "errImeiRepeated": "IMEI {imei} эки жолу киргизилди",
+  "errImeiCountMismatch": "«{name}»: {qty} ичинен {n} IMEI сканерленди",
+  "errImeiRequired": "«{name}» үчүн IMEI сканерлеңиз",
+  "errImeiOneUnitPerLine": "IMEI бар сап — бир телефон: саны 1",
+  "errImeiNotInStock": "IMEI {imei} кампада жок",
+  "errImeiSold": "IMEI {imei} мурунтан эле сатылган",
+  "errImeiBlocked": "IMEI {imei} бөгөттөлгөн",
+  "errImeiReverseNotInStock": "Сторно мүмкүн эмес: IMEI {imei} кампада жок",
+  "errImeiOtherProduct": "IMEI {imei} «{name}» товарына таандык",
+  "errImeiNoUntracked": "«{name}»: кампадагы бардык телефондор IMEI менен, IMEI {imei} алардын арасында жок",
+  "errImeiLeft": "IMEI {imei} кампада болгон жана чыгып кеткен: кирүү же кайтарууну тариздеңиз",
+  "errImeiUnitNotFound": "IMEI табылган жок"
 }

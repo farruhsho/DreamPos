@@ -47,7 +47,7 @@ final class ReceiptCommand {
 /// What [ReceiptPoster.load] read and checked.
 final class ReceiptState {
   const ReceiptState(this.id, this.products, this.supplier, this.order, this.applyPrices, this.deviceCode,
-      this.itemIds, this.at);
+      this.itemIds, this.at, {this.imei = const ImeiReceiptPlan([], [])});
   final String id;
   final Map<String, Product> products;
   final Supplier? supplier;
@@ -56,6 +56,9 @@ final class ReceiptState {
   final String? deviceCode;
   final List<String> itemIds;
   final DateTime at;
+
+  /// The phones (IMEI units) of each line, checked ([checkImeiReceipt]).
+  final ImeiReceiptPlan imei;
 }
 
 final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, PostedReceipt> {
@@ -141,8 +144,13 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
     } else if (lines.any((l) => l.orderItemId != null)) {
       throw BusinessException(L.current.errOrderLineWithoutOrder);
     }
-    return ReceiptState(run.ctx.commandId ?? newId(), products, sup, order, applyPrices, await db.deviceCode(),
-        [for (final _ in lines) newId()], DateTime.now());
+    final id = run.ctx.commandId ?? newId();
+    final imei = await checkImeiReceipt(
+        db, id, [for (final l in lines) (productId: l.productId, qty: l.qty, unitCost: l.unitCost, imeis: l.imeis)],
+        products: products);
+    return ReceiptState(id, products, sup, order, applyPrices, await db.deviceCode(), [for (final _ in lines) newId()],
+        DateTime.now(),
+        imei: imei);
   }
 
   @override
@@ -201,6 +209,7 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
             refId: id,
             userId: cmd.userId,
             reason: reason,
+            id: s.imei.movementIds.length > i ? s.imei.movementIds[i] : null,
           ),
         ];
         if (s.applyPrices && l.newPrice != null) {
@@ -234,6 +243,31 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
               oldPrice: Value(oldPrice),
               newPrice: Value(newPrice),
             )));
+        // The phones of the line: one IMEI unit each, in stock with the
+        // line's movement and cost.
+        final units = s.imei.units.length > i ? s.imei.units[i] : const <ImeiLineUnit>[];
+        for (var j = 0; j < units.length; j++) {
+          out.add(ImeiEffects.event(
+            docType: DocTypes.goodsReceipts,
+            docId: id,
+            effectKind: StockEffectKinds.stock,
+            lineRef: i + 1,
+            sub: j,
+            spec: ImeiEventSpec(
+              unitId: units[j].unitId,
+              kind: ImeiEventKind.receipt,
+              qty: 1,
+              docType: ImeiDocType.goodsReceipts,
+              docId: id,
+              docLineId: s.itemIds[i],
+              effectAt: s.at,
+              sortOrder: j,
+              movementId: s.imei.movementIds[i],
+              userId: cmd.userId,
+              create: units[j].draft,
+            ),
+          ));
+        }
         return out;
       }(),
       if (sup != null && total != 0)
@@ -290,7 +324,8 @@ typedef ReverseLine = ({GoodsReceiptItem item, Product before, int newCost, int 
 
 /// What [ReceiptReversePoster.load] read and checked.
 final class ReceiptReverseState {
-  const ReceiptReverseState(this.receipt, this.lines, this.order, this.orderItems, this.reopenOrder, this.at);
+  const ReceiptReverseState(this.receipt, this.lines, this.order, this.orderItems, this.reopenOrder, this.at,
+      {this.imei = const {}});
   final GoodsReceipt receipt;
   final List<ReverseLine> lines;
   final PurchaseOrder? order;
@@ -302,6 +337,10 @@ final class ReceiptReverseState {
   /// A `received` order gets `ordered` back when something remains.
   final bool reopenOrder;
   final DateTime at;
+
+  /// The phones received on each line (receipt line id → unit ids in scan
+  /// order), all still in stock ([checkImeiReceiptReversal]).
+  final Map<String, List<String>> imei;
 }
 
 final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, ReceiptReverseState, bool> {
@@ -378,7 +417,8 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
         }
       }
     }
-    return ReceiptReverseState(r, lines, order, orderItems, reopen, DateTime.now());
+    return ReceiptReverseState(r, lines, order, orderItems, reopen, DateTime.now(),
+        imei: await checkImeiReceiptReversal(db, r.id));
   }
 
   /// Per item: stock out at the item cost (legacy id), cost and price back
@@ -413,6 +453,27 @@ final class ReceiptReversePoster extends DocumentPoster<ReceiptReverseCommand, R
             // two registers offline takes the goods off once, not twice.
             idPolicy: LegacyRowId(LegacyEffectKinds.receiptReversal, item.id),
           ),
+          // Its phones leave stock with the movement.
+          for (final (j, unitId) in (s.imei[item.id] ?? const <String>[]).indexed)
+            ImeiEffects.event(
+              docType: DocTypes.goodsReceipts,
+              docId: r.id,
+              effectKind: mirrorOf(StockEffectKinds.stock),
+              lineRef: i + 1,
+              sub: j,
+              spec: ImeiEventSpec(
+                unitId: unitId,
+                kind: ImeiEventKind.receiptReversal,
+                qty: -1,
+                docType: ImeiDocType.goodsReceipts,
+                docId: r.id,
+                docLineId: item.id,
+                effectAt: s.at,
+                sortOrder: j,
+                movementId: before.trackStock ? effectId(LegacyEffectKinds.receiptReversal, item.id) : null,
+                userId: cmd.userId,
+              ),
+            ),
           if (item.newPrice != null && item.oldPrice != null && before.price == item.newPrice)
             AuditRecord(AuditCodes.productPrice,
                 userId: cmd.userId,

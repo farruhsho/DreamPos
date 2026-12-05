@@ -1636,6 +1636,81 @@ class AppLocalizationsUz extends AppLocalizations {
   String get errDraftTooLarge => 'Qoralama juda katta — yuk xatini boʻling';
 
   @override
+  String errImeiInvalid(String imei) {
+    return 'IMEI $imei: toʻgʻri nazorat raqami bilan 15 ta raqam kerak';
+  }
+
+  @override
+  String errImeiSv(String imei) {
+    return '$imei — bu IMEISV (16 ta raqam). 15 raqamli IMEI ni skanerlang';
+  }
+
+  @override
+  String get errImeiSame => 'IMEI 2 IMEI 1 bilan bir xil';
+
+  @override
+  String errImeiDuplicate(String imei) {
+    return 'IMEI $imei allaqachon omborda bor';
+  }
+
+  @override
+  String errImeiRepeated(String imei) {
+    return 'IMEI $imei ikki marta kiritildi';
+  }
+
+  @override
+  String errImeiCountMismatch(String name, String n, String qty) {
+    return '“$name”: $qty tadan $n ta IMEI skanerlandi';
+  }
+
+  @override
+  String errImeiRequired(String name) {
+    return '“$name” uchun IMEI ni skanerlang';
+  }
+
+  @override
+  String get errImeiOneUnitPerLine =>
+      'IMEI li qator — bitta telefon: miqdori 1';
+
+  @override
+  String errImeiNotInStock(String imei) {
+    return 'IMEI $imei omborda yoʻq';
+  }
+
+  @override
+  String errImeiSold(String imei) {
+    return 'IMEI $imei allaqachon sotilgan';
+  }
+
+  @override
+  String errImeiBlocked(String imei) {
+    return 'IMEI $imei bloklangan';
+  }
+
+  @override
+  String errImeiReverseNotInStock(String imei) {
+    return 'Storno mumkin emas: IMEI $imei endi omborda yoʻq';
+  }
+
+  @override
+  String errImeiOtherProduct(String imei, String name) {
+    return 'IMEI $imei “$name” mahsulotiga tegishli';
+  }
+
+  @override
+  String errImeiNoUntracked(String name, String imei) {
+    return '“$name”: ombordagi barcha telefonlar IMEI bilan, IMEI $imei esa ular orasida yoʻq';
+  }
+
+  @override
+  String errImeiLeft(String imei) {
+    return 'IMEI $imei omborda boʻlgan va chiqib ketgan: kirim yoki qaytarishni rasmiylashtiring';
+  }
+
+  @override
+  String get errImeiUnitNotFound => 'IMEI topilmadi';
+
+  @override
   String get authEnterPin => 'PIN-kodni kiriting';
 
   @override
@@ -15281,6 +15356,9 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get staffAuditProductBarcodeGenerate => 'Shtrix-kodlarni yaratish';
+
+  @override
+  String get staffAuditSerialStatusChange => 'IMEI: oʻzgartirish';
 
   @override
   String get subscriptionTariffStart => 'Start';

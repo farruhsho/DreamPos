@@ -105,6 +105,8 @@ Future<int> insertOpeningSupplierEntries(AppDatabase db) async {
   InventoryCounts,
   InventoryCountItems,
   WarrantyClaims,
+  ImeiUnits,
+  ImeiEvents,
   Notifications,
   AuditLog,
   SyncOutbox,
@@ -128,7 +130,7 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
-          for (final sql in _indexes) {
+          for (final sql in [..._indexes, ...imeiIndexes]) {
             await customStatement(sql);
           }
           await _installSync();
@@ -140,6 +142,10 @@ class AppDatabase extends _$AppDatabase {
           // before opening it (bootstrap); the web build cannot read the
           // version first and stops here (bootstrap shows the same screen).
           if (from > to) throw NewerDatabaseException(from);
+          // The IMEI tables are synced tables: every `_installSync` below
+          // creates their triggers, so they must exist first (a pre-v7 file
+          // never had them; createAll runs only in onCreate).
+          await transaction(() => _createImeiTables(m));
           // v3: goods receipt documents + supplier ledger (D-021, D-022).
           // drift does not wrap onUpgrade in a transaction and sets
           // user_version only afterwards, so the step is both atomic (SQLite
@@ -240,7 +246,14 @@ class AppDatabase extends _$AppDatabase {
           for (final sql in _syncIndexes) {
             await customStatement(sql);
           }
+          // A v7 file written by 1.1.8 or older (or restored from its
+          // backup; the web build's first open of staged bytes too): the
+          // IMEI tables and ONLY their triggers. Schema version stays 7.
+          await ensureImeiTables();
           await pruneUnconnectedOutbox();
+          // Downgrade / restore: IMEI rows a 1.1.8 register marked as sent
+          // without sending them go out again.
+          await requeueUnsentImei();
           // WAL improves concurrent read/write when several isolates/screens
           // query while a sale is being written.
           if (executor.dialect == SqlDialect.sqlite) {
@@ -256,6 +269,82 @@ class AppDatabase extends _$AppDatabase {
       await customStatement(sql);
     }
   }
+
+  /// IMEI tables and their indexes (CREATE … IF NOT EXISTS: idempotent).
+  Future<void> _createImeiTables(Migrator m) async {
+    await m.createTable(imeiUnits);
+    await m.createTable(imeiEvents);
+    for (final sql in imeiIndexes) {
+      await customStatement(sql);
+    }
+  }
+
+  /// Makes sure the IMEI tables, their indexes and their change-capture
+  /// triggers exist (a v7 file of 1.1.8 has none of them; schema version
+  /// stays 7, so no onUpgrade runs for it). Only the `trg_sync_imei_*`
+  /// triggers are touched — never the full trigger set on every open — and
+  /// one already as expected is left alone. One transaction; idempotent.
+  Future<void> ensureImeiTables() => transaction(() async {
+        await _createImeiTables(createMigrator());
+        await customStatement('INSERT OR IGNORE INTO sync_flags (id, applying) VALUES (1, 0)');
+        final have = {
+          for (final r in await customSelect("SELECT name, sql FROM sqlite_master WHERE type = 'trigger' "
+                  "AND tbl_name IN ('imei_units', 'imei_events')")
+              .get())
+            r.read<String>('name'): r.readNullable<String>('sql'),
+        };
+        for (final t in syncTriggerDdl(syncTableColumns, tables: imeiTables, settings: false)) {
+          if (have[t.name] == t.create) continue;
+          await customStatement('DROP TRIGGER IF EXISTS ${t.name}');
+          await customStatement(t.create);
+        }
+      });
+
+  /// IMEI rows a register on 1.1.8 (a downgrade, or a backup of this build
+  /// restored there) marked as sent without sending them: 1.1.8 marks the
+  /// outbox entries of entities it does not know as synced, and this build's
+  /// push records a version ≥ the entry's time for every entry it sends. So
+  /// a row with no version at all, or with a sent entry newer than its
+  /// version, and nothing pending, is queued again. Only on a database
+  /// connected to a store (the outbox of another one is pruned; connecting
+  /// queues every row). Returns the number of rows queued.
+  Future<int> requeueUnsentImei() async {
+    final connected = await customSelect(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sync_state'")
+        .get();
+    if (connected.isEmpty) return 0;
+    final store = await customSelect("SELECT 1 FROM sync_state WHERE key = 'store_id'").get();
+    if (store.isEmpty) return 0;
+    var n = 0;
+    for (final t in imeiTables) {
+      n += await customUpdate(
+          'INSERT INTO sync_outbox (entity, entity_id, op, at) '
+          "SELECT '$t', r.id, 'upsert', $sqlNowMs FROM $t r "
+          "WHERE NOT EXISTS (SELECT 1 FROM sync_outbox o WHERE o.entity = '$t' AND o.entity_id = r.id "
+          'AND o.synced_at IS NULL) '
+          "AND (NOT EXISTS (SELECT 1 FROM sync_row_versions v WHERE v.entity = '$t' AND v.entity_id = r.id) "
+          "OR EXISTS (SELECT 1 FROM sync_outbox o WHERE o.entity = '$t' AND o.entity_id = r.id "
+          'AND o.synced_at IS NOT NULL AND o.at > COALESCE((SELECT v.version FROM sync_row_versions v '
+          "WHERE v.entity_id = r.id AND v.entity = CASE WHEN o.op = 'stat' THEN '$t#s' ELSE '$t' END), -1))) "
+          'ORDER BY r.created_at, r.rowid',
+          updates: {syncOutbox},
+          updateKind: UpdateKind.insert);
+    }
+    return n;
+  }
+
+  /// Plain (never UNIQUE: a pulled row hitting a unique index would be
+  /// rejected for good) indexes of the IMEI tables: lookup by either IMEI
+  /// and per product (duplicates are checked in Dart), a unit's history,
+  /// the units of a document and of a document line.
+  static const imeiIndexes = [
+    'CREATE INDEX IF NOT EXISTS ix_imei_units_product_key ON imei_units(product_id, serial_key)',
+    'CREATE INDEX IF NOT EXISTS ix_imei_units_key ON imei_units(serial_key)',
+    'CREATE INDEX IF NOT EXISTS ix_imei_units_key2 ON imei_units(serial_key_2)',
+    'CREATE INDEX IF NOT EXISTS ix_imei_events_unit ON imei_events(unit_id, effect_at)',
+    'CREATE INDEX IF NOT EXISTS ix_imei_events_doc ON imei_events(doc_type, doc_id)',
+    'CREATE INDEX IF NOT EXISTS ix_imei_events_line ON imei_events(doc_line_id)',
+  ];
 
   /// SQL columns of every synced table (for the change-capture triggers).
   Map<String, List<String>> get syncTableColumns => {

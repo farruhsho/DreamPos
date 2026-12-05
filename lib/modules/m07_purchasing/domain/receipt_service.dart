@@ -24,7 +24,11 @@ import '../../../domain/posting/posting_guard.dart';
 import '../../../domain/posting/posting_plan.dart';
 import '../../../domain/posting/reversal.dart';
 import '../../m03_access/domain/permission_guard.dart';
+import '../../m06_stock/domain/imei/imei_ledger.dart';
+import '../../m06_stock/domain/imei/imei_number.dart' show ImeiPair;
+import '../../m06_stock/domain/imei/imei_postings.dart';
 import '../../m06_stock/domain/stock_ledger_writer.dart';
+import '../../../core/db/imei_state.dart';
 import 'supplier_ledger_writer.dart';
 
 part 'receipt_posters.dart';
@@ -37,10 +41,16 @@ class ReceiptLineInput {
     required this.unitCost,
     this.newPrice,
     this.orderItemId,
+    this.imeis = const [],
   });
   final String productId;
   final double qty;
   final int unitCost;
+
+  /// IMEIs of the phones of this line (IMEI 2 optional): none, or exactly
+  /// [qty] of them. Each becomes an IMEI unit in stock with this line's cost
+  /// (`imei_postings.dart` checks them).
+  final List<ImeiPair> imeis;
 
   /// New retail price; null = keep current.
   final int? newPrice;

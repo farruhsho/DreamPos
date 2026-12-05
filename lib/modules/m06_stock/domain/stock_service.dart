@@ -19,6 +19,8 @@ import '../../../domain/posting/posting_guard.dart';
 import '../../../domain/posting/posting_plan.dart';
 import '../../../domain/posting/reversal.dart';
 import '../../m03_access/domain/permission_guard.dart';
+import '../../../core/db/imei_state.dart';
+import 'imei/imei_ledger.dart';
 import 'stock_ledger_writer.dart';
 
 part 'stock_posters.dart';
@@ -88,7 +90,9 @@ class StockService {
   }
 
   /// Goods receipt: increases stock and recalculates weighted average cost.
+  /// [id]: the movement id (see [move]).
   Future<void> receive({
+    String? id,
     required String productId,
     required double qty,
     required int unitCost,
@@ -107,6 +111,7 @@ class StockService {
           : ((p.costPrice * oldQty + unitCost * qty) / (oldQty + qty)).round();
       await _writeProduct(productId, ProductsCompanion(costPrice: Value(newCost)));
       await move(
+        id: id,
         productId: productId,
         delta: qty,
         type: 'receipt',
@@ -130,6 +135,7 @@ class StockService {
   /// Writes [qty] off (`stock.writeoff`) through [WriteOffPoster]. [id]: see
   /// [move] (a one-time write-off passes `effectId`); [ctx] may carry the
   /// command id of the dialog (a repeat finds the movement it posted).
+  /// [imeiUnitId]: the phone written off ([qty] 1, see [WriteOffCommand]).
   Future<void> writeOff({
     String? id,
     required String productId,
@@ -138,14 +144,24 @@ class StockService {
     String? userId,
     String? refType,
     String? refId,
+    String? imeiUnitId,
     CommandContext? ctx,
   }) async {
     if (qty <= 0) throw BusinessException(L.current.errQtyMustBePositive);
     final c = commandContext(ctx, userId);
+    // The IMEI event names the movement: give it its id up front.
+    final movementId = id ?? (imeiUnitId != null && c.commandId == null ? newId() : null);
     await PostingEngine(db).post(
         const WriteOffPoster(),
         WriteOffCommand(
-            productId: productId, qty: qty, reason: reason, userId: userId, refType: refType, refId: refId, id: id),
+            productId: productId,
+            qty: qty,
+            reason: reason,
+            userId: userId,
+            refType: refType,
+            refId: refId,
+            id: movementId,
+            imeiUnitId: imeiUnitId),
         c);
   }
 

@@ -10,6 +10,7 @@ import '../../../domain/posting/document_poster.dart';
 import '../../../domain/posting/effects.dart';
 import '../../../domain/posting/posting_registry.dart';
 import '../../../core/registries/effect_kinds.g.dart' show StockEffectKinds;
+import 'imei/imei_ledger.dart';
 import 'stock_service.dart';
 
 /// Builds stock effects for posters (data contract of [StockLedgerWriter]).
@@ -57,7 +58,8 @@ abstract final class StockEffects {
 
   /// One goods receipt line ([StockService.receive]): the weighted average
   /// cost is recomputed from the product row at apply time, then `+qty` is
-  /// moved at [unitCost] (v7 `type` `receipt`).
+  /// moved at [unitCost] (v7 `type` `receipt`). [id]: the movement id
+  /// (default: a new one), given when IMEI events of the line refer to it.
   static Effect receive({
     required String docType,
     required String docId,
@@ -69,6 +71,7 @@ abstract final class StockEffects {
     String? refId,
     String? userId,
     String? reason,
+    String? id,
   }) =>
       Effect(
         journal: EffectJournal.stock,
@@ -78,6 +81,7 @@ abstract final class StockEffects {
         lineRef: lineRef,
         data: {
           'receive': true,
+          'id': id,
           'productId': productId,
           'qty': qty,
           'unitCost': unitCost,
@@ -98,8 +102,15 @@ final class StockLedgerWriter implements EffectWriter {
   @override
   Future<void> apply(Effect e, PostingRun run) async {
     final d = e.data;
+    // An IMEI event of a document line (ImeiEffects): after the line's
+    // movement, in the same transaction.
+    if (d[ImeiEffects.dataKey] case final ImeiEventSpec spec) {
+      await ImeiLedger(run.db).write(spec);
+      return;
+    }
     if (d['receive'] == true) {
       await StockService(run.db).receive(
+        id: d['id'] as String?,
         productId: d['productId']! as String,
         qty: d['qty']! as double,
         unitCost: d['unitCost']! as int,

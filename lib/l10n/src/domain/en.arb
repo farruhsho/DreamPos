@@ -138,5 +138,21 @@
   "errDraftClosed": "The draft is already posted or discarded",
   "errDraftChangedElsewhere": "The draft was changed on another device; open it again",
   "errDraftTooManyLines": "A draft can have at most {n} lines",
-  "errDraftTooLarge": "The draft is too large; split the invoice"
+  "errDraftTooLarge": "The draft is too large; split the invoice",
+  "errImeiInvalid": "IMEI {imei}: 15 digits with a valid check digit are needed",
+  "errImeiSv": "{imei} is an IMEISV (16 digits). Scan the 15-digit IMEI",
+  "errImeiSame": "IMEI 2 is the same as IMEI 1",
+  "errImeiDuplicate": "IMEI {imei} is already in stock",
+  "errImeiRepeated": "IMEI {imei} was entered twice",
+  "errImeiCountMismatch": "“{name}”: {n} of {qty} IMEIs scanned",
+  "errImeiRequired": "Scan the IMEI of “{name}”",
+  "errImeiOneUnitPerLine": "A line with an IMEI is one phone: quantity 1",
+  "errImeiNotInStock": "IMEI {imei} is not in stock",
+  "errImeiSold": "IMEI {imei} has already been sold",
+  "errImeiBlocked": "IMEI {imei} is blocked",
+  "errImeiReverseNotInStock": "Cannot reverse: IMEI {imei} is no longer in stock",
+  "errImeiOtherProduct": "IMEI {imei} belongs to “{name}”",
+  "errImeiNoUntracked": "“{name}”: every phone in stock already has an IMEI, and IMEI {imei} is not one of them",
+  "errImeiLeft": "IMEI {imei} was in stock and has left it: post a receipt or a return",
+  "errImeiUnitNotFound": "IMEI not found"
 }

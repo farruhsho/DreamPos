@@ -521,6 +521,7 @@ Map<String, String> _auditLabels(AppLocalizations l) => {
   AuditCodes.cashCollection: l.staffAuditCashCollection,
   AuditCodes.stockReceive: l.staffAuditStockReceive,
   AuditCodes.stockWriteoff: l.staffAuditStockWriteoff,
+  AuditCodes.serialStatusChange: l.staffAuditSerialStatusChange,
   AuditCodes.stockAdjust: l.staffAuditStockAdjust,
   AuditCodes.stockSet: l.staffAuditStockSet,
   AuditCodes.userCreate: l.staffAuditUserCreate,

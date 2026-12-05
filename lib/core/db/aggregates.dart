@@ -17,6 +17,7 @@
 // | sale_items.returned_qty            | sale voided → qty; else Qty.round(Σ return_items.qty of the item)    | SaleService.returnItems/voidSale |
 // | sales.refunded_total               | sale voided → total; else Σ returns.total of the sale               | SaleService.returnItems/voidSale |
 // | sales.status                       | voided/held kept; no returned qty → completed; every item fully returned → returned; else partially_returned | SaleService.returnItems/voidSale |
+// | imei_units.status, last_doc_type, last_doc_id, last_moved_at, sold_sale_id, sold_sale_item_id | deriveImeiState over imei_events (+ implicit reversals of sales voided / returned without IMEI events), lib/core/db/imei_state.dart | ImeiLedger (M06) after every event it writes |
 //
 // Not exactly derivable — kept last-writer-wins from the row (known
 // limitations, documented in the spec):
@@ -43,6 +44,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'database.dart';
+import 'imei_state.dart';
 import '../money.dart';
 import '../registries/conflict_kinds.g.dart';
 
@@ -98,6 +100,9 @@ class AggregateTargets {
   final purchaseOrderItems = <String>{};
   final sales = <String>{};
 
+  /// `imei_units` whose caches depend on the touched rows.
+  final imeiUnits = <String>{};
+
   bool get isEmpty =>
       products.isEmpty &&
       customers.isEmpty &&
@@ -105,7 +110,8 @@ class AggregateTargets {
       giftCards.isEmpty &&
       purchaseOrders.isEmpty &&
       purchaseOrderItems.isEmpty &&
-      sales.isEmpty;
+      sales.isEmpty &&
+      imeiUnits.isEmpty;
 }
 
 /// A redemption belongs to a card by id (v6); rows from before v6 have no
@@ -200,6 +206,17 @@ abstract final class SyncAggregates {
     await lookup(t.sales, 'sale_items', 'SELECT sale_id FROM sale_items WHERE id IN');
     await lookup(t.sales, 'return_items',
         'SELECT si.sale_id FROM return_items ri JOIN sale_items si ON si.id = ri.sale_item_id WHERE ri.id IN');
+
+    // IMEI units: their events, and the documents a register without IMEI
+    // events may change under them (a sale voided, a line returned).
+    t.imeiUnits.addAll(ids('imei_units'));
+    await lookup(t.imeiUnits, 'imei_events', 'SELECT unit_id FROM imei_events WHERE id IN');
+    await lookup(t.imeiUnits, 'sales', "SELECT unit_id FROM imei_events WHERE doc_type = 'sales' AND doc_id IN");
+    await lookup(t.imeiUnits, 'sale_items', 'SELECT unit_id FROM imei_events WHERE doc_line_id IN');
+    await lookup(t.imeiUnits, 'return_items',
+        'SELECT e.unit_id FROM return_items ri JOIN imei_events e ON e.doc_line_id = ri.sale_item_id WHERE ri.id IN');
+    await lookup(t.imeiUnits, 'returns',
+        'SELECT e.unit_id FROM return_items ri JOIN imei_events e ON e.doc_line_id = ri.sale_item_id WHERE ri.return_id IN');
     return t;
   }
 
@@ -347,6 +364,7 @@ abstract final class SyncAggregates {
         ...await _orderItemsReceived(db, t?.purchaseOrderItems),
         ...await _saleItemsReturned(db, t?.sales),
         ...await _sales(db, t?.sales),
+        ...await _imeiUnits(db, t?.imeiUnits),
       ];
 
   /// Runs `[select] FROM <table> t [WHERE t.<idCol> IN (…)]`, chunked; when
@@ -551,6 +569,27 @@ abstract final class SyncAggregates {
                   ? 'returned'
                   : 'partially_returned';
       if (status != dStatus) out.add(AggregateMismatch('sales', id, 'status', status, dStatus));
+    }
+    return out;
+  }
+
+  /// The caches of `imei_units` ([deriveImeiState] over the unit's events).
+  static Future<List<AggregateMismatch>> _imeiUnits(AppDatabase db, Set<String>? ids) async {
+    if (ids != null && ids.isEmpty) return const [];
+    final rows = await _rows(
+        db,
+        'SELECT t.id, t.status, t.last_doc_type, t.last_doc_id, t.last_moved_at, t.sold_sale_id, '
+        't.sold_sale_item_id FROM imei_units t',
+        ids);
+    if (rows.isEmpty) return const [];
+    final facts = await loadImeiFacts(db, ids == null ? null : {for (final r in rows) r.read<String>('id')});
+    final out = <AggregateMismatch>[];
+    for (final r in rows) {
+      final id = r.read<String>('id');
+      for (final e in deriveImeiState(facts[id] ?? const []).columns.entries) {
+        final cached = r.data[e.key];
+        if (cached != e.value) out.add(AggregateMismatch('imei_units', id, e.key, cached, e.value));
+      }
     }
     return out;
   }

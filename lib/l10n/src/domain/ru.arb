@@ -138,5 +138,21 @@
   "errDraftClosed": "Черновик уже проведён или удалён",
   "errDraftChangedElsewhere": "Черновик изменён на другом устройстве — откройте его заново",
   "errDraftTooManyLines": "В черновике не больше {n} строк",
-  "errDraftTooLarge": "Черновик слишком большой — разделите накладную"
+  "errDraftTooLarge": "Черновик слишком большой — разделите накладную",
+  "errImeiInvalid": "IMEI {imei}: нужно 15 цифр с верной контрольной цифрой",
+  "errImeiSv": "{imei} — это IMEISV (16 цифр). Отсканируйте IMEI из 15 цифр",
+  "errImeiSame": "IMEI 2 совпадает с IMEI 1",
+  "errImeiDuplicate": "IMEI {imei} уже числится на складе",
+  "errImeiRepeated": "IMEI {imei} введён дважды",
+  "errImeiCountMismatch": "«{name}»: отсканировано IMEI {n} из {qty}",
+  "errImeiRequired": "Отсканируйте IMEI для «{name}»",
+  "errImeiOneUnitPerLine": "Строка с IMEI — один телефон: количество 1",
+  "errImeiNotInStock": "IMEI {imei} не числится на складе",
+  "errImeiSold": "IMEI {imei} уже продан",
+  "errImeiBlocked": "IMEI {imei} заблокирован",
+  "errImeiReverseNotInStock": "Сторно невозможно: IMEI {imei} уже не на складе",
+  "errImeiOtherProduct": "IMEI {imei} относится к товару «{name}»",
+  "errImeiNoUntracked": "«{name}»: все телефоны на складе уже с IMEI, а IMEI {imei} среди них нет",
+  "errImeiLeft": "IMEI {imei} уже был на складе и выбыл: оформите приход или возврат",
+  "errImeiUnitNotFound": "IMEI не найден"
 }

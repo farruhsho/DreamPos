@@ -54,12 +54,13 @@
    "src": "SA §2.7 'запрет импорта features/<a> из features/<b>'; listed exceptions in tool/arch_allow.txt"}
  ],
  "tables": {
-  "doc": "MM §3.1 'Проверка полноты' — owners of the 38 v7 tables. accessor = drift getter on AppDatabase.",
+  "doc": "MM §3.1 'Проверка полноты' — owners of the 38 v7 tables, plus the 1.x IMEI tables (M06: serial units, MM §M06). accessor = drift getter on AppDatabase.",
   "owners": {
    "settings": ["M01", "settings"], "counters": ["M01", "counters"], "registers": ["M01", "registers"],
    "users": ["M03", "users"],
    "categories": ["M04", "categories"], "products": ["M04", "products"],
    "stock_movements": ["M06", "stockMovements"], "inventory_counts": ["M06", "inventoryCounts"], "inventory_count_items": ["M06", "inventoryCountItems"],
+   "imei_units": ["M06", "imeiUnits"], "imei_events": ["M06", "imeiEvents"],
    "suppliers": ["M07", "suppliers"], "purchase_orders": ["M07", "purchaseOrders"], "purchase_order_items": ["M07", "purchaseOrderItems"],
    "supplier_payments": ["M07", "supplierPayments"], "goods_receipts": ["M07", "goodsReceipts"], "goods_receipt_items": ["M07", "goodsReceiptItems"],
    "supplier_ledger": ["M07", "supplierLedger"],

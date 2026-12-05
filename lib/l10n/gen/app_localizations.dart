@@ -2783,6 +2783,102 @@ abstract class AppLocalizations {
   /// **'Черновик слишком большой — разделите накладную'**
   String get errDraftTooLarge;
 
+  /// No description provided for @errImeiInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei}: нужно 15 цифр с верной контрольной цифрой'**
+  String errImeiInvalid(String imei);
+
+  /// No description provided for @errImeiSv.
+  ///
+  /// In ru, this message translates to:
+  /// **'{imei} — это IMEISV (16 цифр). Отсканируйте IMEI из 15 цифр'**
+  String errImeiSv(String imei);
+
+  /// No description provided for @errImeiSame.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI 2 совпадает с IMEI 1'**
+  String get errImeiSame;
+
+  /// No description provided for @errImeiDuplicate.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} уже числится на складе'**
+  String errImeiDuplicate(String imei);
+
+  /// No description provided for @errImeiRepeated.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} введён дважды'**
+  String errImeiRepeated(String imei);
+
+  /// No description provided for @errImeiCountMismatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{name}»: отсканировано IMEI {n} из {qty}'**
+  String errImeiCountMismatch(String name, String n, String qty);
+
+  /// No description provided for @errImeiRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканируйте IMEI для «{name}»'**
+  String errImeiRequired(String name);
+
+  /// No description provided for @errImeiOneUnitPerLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Строка с IMEI — один телефон: количество 1'**
+  String get errImeiOneUnitPerLine;
+
+  /// No description provided for @errImeiNotInStock.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} не числится на складе'**
+  String errImeiNotInStock(String imei);
+
+  /// No description provided for @errImeiSold.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} уже продан'**
+  String errImeiSold(String imei);
+
+  /// No description provided for @errImeiBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} заблокирован'**
+  String errImeiBlocked(String imei);
+
+  /// No description provided for @errImeiReverseNotInStock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сторно невозможно: IMEI {imei} уже не на складе'**
+  String errImeiReverseNotInStock(String imei);
+
+  /// No description provided for @errImeiOtherProduct.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} относится к товару «{name}»'**
+  String errImeiOtherProduct(String imei, String name);
+
+  /// No description provided for @errImeiNoUntracked.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{name}»: все телефоны на складе уже с IMEI, а IMEI {imei} среди них нет'**
+  String errImeiNoUntracked(String name, String imei);
+
+  /// No description provided for @errImeiLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} уже был на складе и выбыл: оформите приход или возврат'**
+  String errImeiLeft(String imei);
+
+  /// No description provided for @errImeiUnitNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI не найден'**
+  String get errImeiUnitNotFound;
+
   /// No description provided for @authEnterPin.
   ///
   /// In ru, this message translates to:
@@ -25501,6 +25597,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Генерация штрихкодов'**
   String get staffAuditProductBarcodeGenerate;
+
+  /// No description provided for @staffAuditSerialStatusChange.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI: изменение'**
+  String get staffAuditSerialStatusChange;
 
   /// No description provided for @subscriptionTariffStart.
   ///

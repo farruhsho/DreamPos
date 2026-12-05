@@ -49,7 +49,8 @@ final class VoidCommand {
 
 /// What [VoidPoster.load] read and checked.
 final class VoidState {
-  const VoidState(this.sale, this.items, this.payments, this.customer, this.at, {this.approvedBy = const []});
+  const VoidState(this.sale, this.items, this.payments, this.customer, this.at,
+      {this.approvedBy = const [], this.imei = const {}});
   final Sale sale;
   final List<SaleItem> items;
   final List<SalePayment> payments;
@@ -61,6 +62,10 @@ final class VoidState {
   /// Approvers whose grants this void consumed (POS-13; audit
   /// `approved_by=`, §22 #14).
   final List<String> approvedBy;
+
+  /// The phone sold on each IMEI line (sale line id → unit, movement id of
+  /// the line's stock movement back).
+  final Map<String, ({String unitId, String? movementId})> imei;
 }
 
 final class VoidPoster extends DocumentPoster<VoidCommand, VoidState, void> {
@@ -108,7 +113,7 @@ final class VoidPoster extends DocumentPoster<VoidCommand, VoidState, void> {
         ? null
         : await (db.select(db.customers)..where((t) => t.id.equals(sale.customerId!))).getSingle();
     return VoidState(sale, items, payments, customer, DateTime.now(),
-        approvedBy: ApprovalService.approversConsumedBy(run.ctx));
+        approvedBy: ApprovalService.approversConsumedBy(run.ctx), imei: await imeiUnitsOfSale(db, cmd.saleId));
   }
 
   @override
@@ -129,7 +134,28 @@ final class VoidPoster extends DocumentPoster<VoidCommand, VoidState, void> {
           refId: saleId,
           userId: cmd.userId,
           reason: cmd.reason,
+          id: s.imei[s.items[i].id]?.movementId,
         ),
+        // The phone of an IMEI line is back in stock with the movement.
+        if (s.imei[s.items[i].id] case final u?)
+          ImeiEffects.event(
+            docType: DocTypes.sales,
+            docId: saleId,
+            effectKind: mirrorOf(StockEffectKinds.stock),
+            lineRef: i + 1,
+            sub: 0,
+            spec: ImeiEventSpec(
+              unitId: u.unitId,
+              kind: ImeiEventKind.saleVoid,
+              qty: 1,
+              docType: ImeiDocType.sales,
+              docId: saleId,
+              docLineId: s.items[i].id,
+              effectAt: s.at,
+              movementId: u.movementId,
+              userId: cmd.userId,
+            ),
+          ),
         RowWrite('sale_items', s.items[i].id,
             op: RowOp.update, phase: PlanPhase.lines, values: SaleItemsCompanion(returnedQty: Value(s.items[i].qty))),
       ],

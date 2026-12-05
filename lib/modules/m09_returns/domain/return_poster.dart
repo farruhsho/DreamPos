@@ -39,7 +39,10 @@ import '../../../domain/posting/reversal.dart';
 import '../../../l10n/l10n.dart';
 import '../../m03_access/domain/approval_service.dart' show ApprovalService, approvedByDetails;
 import '../../m03_access/domain/permission_guard.dart';
+import '../../m06_stock/domain/imei/imei_ledger.dart';
+import '../../m06_stock/domain/imei/imei_postings.dart';
 import '../../m06_stock/domain/stock_ledger_writer.dart';
+import '../../../core/db/imei_state.dart';
 import '../../m08_pos/domain/sale_caches.dart';
 import '../../m08_pos/domain/sale_service.dart' show ReturnCommand, paymentMethodLabel, checkCashOut;
 import '../../m11_marketing/domain/gift_card_writer.dart';
@@ -68,6 +71,7 @@ final class ReturnState {
     this.giftCard,
     this.methodOverride,
     this.approvedBy = const [],
+    this.imei = const {},
   });
   final String returnId;
   final Sale sale;
@@ -87,6 +91,10 @@ final class ReturnState {
   /// Approvers whose grants this return consumed (POS-13; audit
   /// `approved_by=`, §22 #14).
   final List<String> approvedBy;
+
+  /// The phone sold on each IMEI line of the sale (sale line id → unit,
+  /// movement id of the restock movement).
+  final Map<String, ({String unitId, String? movementId})> imei;
 }
 
 final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Return> {
@@ -211,6 +219,7 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
       giftCard: giftCard,
       methodOverride: override ? 'method=$method paid=$paid refunded=${paid - refundable} total=$total' : null,
       approvedBy: ApprovalService.approversConsumedBy(run.ctx),
+      imei: await imeiUnitsOfSale(db, saleId),
     );
   }
 
@@ -309,7 +318,49 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
             userId: cmd.userId,
             unitCost: s.lines[i].item.unitCost,
             reason: cmd.reason,
+            id: s.imei[s.lines[i].item.id]?.movementId,
           ),
+        // The phone of an IMEI line comes back: into stock with the
+        // movement, or — without restock — written off (it is neither with
+        // the customer nor for sale; imei_state.dart).
+        if (s.imei[s.lines[i].item.id] case final u?) ...[
+          ImeiEffects.event(
+            docType: DocTypes.returns,
+            docId: returnId,
+            effectKind: StockEffectKinds.returnIn,
+            lineRef: i + 1,
+            sub: 0,
+            spec: ImeiEventSpec(
+              unitId: u.unitId,
+              kind: ImeiEventKind.return_,
+              qty: 1,
+              docType: ImeiDocType.returns,
+              docId: returnId,
+              docLineId: s.lines[i].id,
+              effectAt: at,
+              movementId: cmd.restock ? u.movementId : null,
+              userId: cmd.userId,
+            ),
+          ),
+          if (!cmd.restock)
+            ImeiEffects.event(
+              docType: DocTypes.returns,
+              docId: returnId,
+              effectKind: StockEffectKinds.stock,
+              lineRef: i + 1,
+              sub: 0,
+              spec: ImeiEventSpec(
+                unitId: u.unitId,
+                kind: ImeiEventKind.writeoff,
+                qty: -1,
+                docType: ImeiDocType.returns,
+                docId: returnId,
+                docLineId: s.lines[i].id,
+                effectAt: at,
+                userId: cmd.userId,
+              ),
+            ),
+        ],
       ],
       RowWrite('returns', returnId,
           values: ReturnsCompanion.insert(

@@ -46,6 +46,7 @@ final class CheckoutState {
     required this.deviceCode,
     required this.discountOverridePct,
     this.discountOverrideBy,
+    this.imei = const ImeiSalePlan([], {}, []),
   });
   final String saleId;
   final List<String> itemIds;
@@ -68,6 +69,9 @@ final class CheckoutState {
   /// command consumed (PIN in the same command, §22 #1); never the cart's
   /// display-only `discountApprovedBy`.
   final String? discountOverrideBy;
+
+  /// The phone (IMEI unit) of each line, checked ([checkImeiSale]).
+  final ImeiSalePlan imei;
 }
 
 final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, CheckoutResult> {
@@ -136,6 +140,13 @@ final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, Ch
         throw BusinessException(L.current.errProductNotFoundOrDeleted);
       }
     }
+    // IMEIs: one phone per line, in stock; required for tracked products
+    // of a phone shop.
+    final imei = await checkImeiSale(
+        db,
+        [for (final l in r.lines) (productId: l.productId, qty: l.qty, imei: l.imei, skipped: l.imeiSkipped)],
+        products: products,
+        phoneShop: ImeiRules.phoneShopOn(db));
     final promos = await svc.activePromotions(r.now);
     final customerPct = await svc._customerPct(r.customerId);
     final roundingStep = await svc._roundingStep(r);
@@ -256,6 +267,7 @@ final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, Ch
       deviceCode: await db.deviceCode(),
       discountOverridePct: overridePct,
       discountOverrideBy: overrideBy,
+      imei: imei,
     );
   }
 
@@ -336,7 +348,41 @@ final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, Ch
           refId: saleId,
           userId: r.cashierId,
           enforce: true,
+          // IMEI events of the product's phones name this movement.
+          id: s.imei.movementIds[e.key],
         ),
+      // The phones of the IMEI lines leave stock with the movement (one
+      // event per line; a phone from before IMEIs is registered first).
+      for (var i = 0; i < r.lines.length; i++)
+        if (s.imei.units[i] case final u?) ...[
+          if (u.draft != null)
+            ImeiEffects.event(
+              docType: DocTypes.legacyManual,
+              docId: u.unitId,
+              effectKind: StockEffectKinds.stock,
+              lineRef: u.unitId,
+              sub: 0,
+              spec: legacyAddEvent(u, at: now, userId: r.cashierId),
+            ),
+          ImeiEffects.event(
+            docType: DocTypes.sales,
+            docId: saleId,
+            effectKind: StockEffectKinds.stock,
+            lineRef: i + 1,
+            sub: 0,
+            spec: ImeiEventSpec(
+              unitId: u.unitId,
+              kind: ImeiEventKind.sale,
+              qty: -1,
+              docType: ImeiDocType.sales,
+              docId: saleId,
+              docLineId: s.itemIds[i],
+              effectAt: now,
+              movementId: s.imei.movementIds[r.lines[i].productId],
+              userId: r.cashierId,
+            ),
+          ),
+        ],
       for (var i = 0; i < s.payments.length; i++) ...[
         RowWrite('sale_payments', s.payments[i].id,
             phase: PlanPhase.lines,
@@ -363,6 +409,13 @@ final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, Ch
           ),
       ],
       ..._customerSteps(r, s, now),
+      // «Без IMEI» at the till for a phone without units (ImeiRules).
+      for (final i in s.imei.skipped)
+        AuditRecord(AuditCodes.serialStatusChange,
+            userId: r.cashierId,
+            entity: 'product',
+            entityId: r.lines[i].productId,
+            details: 'imei_skipped; sale=$saleId'),
       if (priced.discountTotal > 0)
         AuditStep(AuditRecord(AuditCodes.saleDiscount,
             userId: r.cashierId,

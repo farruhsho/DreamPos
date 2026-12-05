@@ -290,5 +290,6 @@
   "staffLockedUntil": "Заблокирован до {time}",
   "staffUnlock": "Разблокировать",
   "staffUnlocked": "{name}: блокировка снята",
-  "staffAuditProductBarcodeGenerate": "Генерация штрихкодов"
+  "staffAuditProductBarcodeGenerate": "Генерация штрихкодов",
+  "staffAuditSerialStatusChange": "IMEI: изменение"
 }

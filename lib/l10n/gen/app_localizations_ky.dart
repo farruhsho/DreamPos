@@ -1632,6 +1632,80 @@ class AppLocalizationsKy extends AppLocalizations {
   String get errDraftTooLarge => 'Долбоор өтө чоң — накладнойду бөлүңүз';
 
   @override
+  String errImeiInvalid(String imei) {
+    return 'IMEI $imei: туура текшерүү цифрасы менен 15 цифра керек';
+  }
+
+  @override
+  String errImeiSv(String imei) {
+    return '$imei — бул IMEISV (16 цифра). 15 цифралуу IMEI сканерлеңиз';
+  }
+
+  @override
+  String get errImeiSame => 'IMEI 2 IMEI 1 менен бирдей';
+
+  @override
+  String errImeiDuplicate(String imei) {
+    return 'IMEI $imei кампада мурунтан эле бар';
+  }
+
+  @override
+  String errImeiRepeated(String imei) {
+    return 'IMEI $imei эки жолу киргизилди';
+  }
+
+  @override
+  String errImeiCountMismatch(String name, String n, String qty) {
+    return '«$name»: $qty ичинен $n IMEI сканерленди';
+  }
+
+  @override
+  String errImeiRequired(String name) {
+    return '«$name» үчүн IMEI сканерлеңиз';
+  }
+
+  @override
+  String get errImeiOneUnitPerLine => 'IMEI бар сап — бир телефон: саны 1';
+
+  @override
+  String errImeiNotInStock(String imei) {
+    return 'IMEI $imei кампада жок';
+  }
+
+  @override
+  String errImeiSold(String imei) {
+    return 'IMEI $imei мурунтан эле сатылган';
+  }
+
+  @override
+  String errImeiBlocked(String imei) {
+    return 'IMEI $imei бөгөттөлгөн';
+  }
+
+  @override
+  String errImeiReverseNotInStock(String imei) {
+    return 'Сторно мүмкүн эмес: IMEI $imei кампада жок';
+  }
+
+  @override
+  String errImeiOtherProduct(String imei, String name) {
+    return 'IMEI $imei «$name» товарына таандык';
+  }
+
+  @override
+  String errImeiNoUntracked(String name, String imei) {
+    return '«$name»: кампадагы бардык телефондор IMEI менен, IMEI $imei алардын арасында жок';
+  }
+
+  @override
+  String errImeiLeft(String imei) {
+    return 'IMEI $imei кампада болгон жана чыгып кеткен: кирүү же кайтарууну тариздеңиз';
+  }
+
+  @override
+  String get errImeiUnitNotFound => 'IMEI табылган жок';
+
+  @override
   String get authEnterPin => 'PIN-кодду киргизиңиз';
 
   @override
@@ -15254,6 +15328,9 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get staffAuditProductBarcodeGenerate => 'Штрих-коддорду түзүү';
+
+  @override
+  String get staffAuditSerialStatusChange => 'IMEI: өзгөртүү';
 
   @override
   String get subscriptionTariffStart => 'Старт';

@@ -1638,6 +1638,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errDraftTooLarge => 'The draft is too large; split the invoice';
 
   @override
+  String errImeiInvalid(String imei) {
+    return 'IMEI $imei: 15 digits with a valid check digit are needed';
+  }
+
+  @override
+  String errImeiSv(String imei) {
+    return '$imei is an IMEISV (16 digits). Scan the 15-digit IMEI';
+  }
+
+  @override
+  String get errImeiSame => 'IMEI 2 is the same as IMEI 1';
+
+  @override
+  String errImeiDuplicate(String imei) {
+    return 'IMEI $imei is already in stock';
+  }
+
+  @override
+  String errImeiRepeated(String imei) {
+    return 'IMEI $imei was entered twice';
+  }
+
+  @override
+  String errImeiCountMismatch(String name, String n, String qty) {
+    return '“$name”: $n of $qty IMEIs scanned';
+  }
+
+  @override
+  String errImeiRequired(String name) {
+    return 'Scan the IMEI of “$name”';
+  }
+
+  @override
+  String get errImeiOneUnitPerLine =>
+      'A line with an IMEI is one phone: quantity 1';
+
+  @override
+  String errImeiNotInStock(String imei) {
+    return 'IMEI $imei is not in stock';
+  }
+
+  @override
+  String errImeiSold(String imei) {
+    return 'IMEI $imei has already been sold';
+  }
+
+  @override
+  String errImeiBlocked(String imei) {
+    return 'IMEI $imei is blocked';
+  }
+
+  @override
+  String errImeiReverseNotInStock(String imei) {
+    return 'Cannot reverse: IMEI $imei is no longer in stock';
+  }
+
+  @override
+  String errImeiOtherProduct(String imei, String name) {
+    return 'IMEI $imei belongs to “$name”';
+  }
+
+  @override
+  String errImeiNoUntracked(String name, String imei) {
+    return '“$name”: every phone in stock already has an IMEI, and IMEI $imei is not one of them';
+  }
+
+  @override
+  String errImeiLeft(String imei) {
+    return 'IMEI $imei was in stock and has left it: post a receipt or a return';
+  }
+
+  @override
+  String get errImeiUnitNotFound => 'IMEI not found';
+
+  @override
   String get authEnterPin => 'Enter PIN';
 
   @override
@@ -15248,6 +15323,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffAuditProductBarcodeGenerate => 'Barcode generation';
+
+  @override
+  String get staffAuditSerialStatusChange => 'IMEI: change';
 
   @override
   String get subscriptionTariffStart => 'Start';

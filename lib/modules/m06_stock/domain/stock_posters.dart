@@ -13,7 +13,14 @@ part of 'stock_service.dart';
 /// A write-off command (`qty` > 0 checked by [StockService.writeOff]).
 final class WriteOffCommand {
   const WriteOffCommand(
-      {required this.productId, required this.qty, required this.reason, this.userId, this.refType, this.refId, this.id});
+      {required this.productId,
+      required this.qty,
+      required this.reason,
+      this.userId,
+      this.refType,
+      this.refId,
+      this.id,
+      this.imeiUnitId});
   final String productId;
   final double qty;
   final String reason;
@@ -23,6 +30,11 @@ final class WriteOffCommand {
 
   /// Movement id given by the caller (a legacy `effectId`, D-025).
   final String? id;
+
+  /// The phone written off (an IMEI unit of [productId] in stock; [qty] 1):
+  /// its `writeoff` event (doc type `legacy_manual`, doc id = the movement
+  /// id) is written with the movement.
+  final String? imeiUnitId;
 }
 
 /// A repeat of a header-less stock command (movement id = command id)
@@ -63,12 +75,34 @@ final class WriteOffPoster extends DocumentPoster<WriteOffCommand, bool, bool> {
     ]);
   }
 
+  /// An IMEI write-off: one phone of the product, in stock.
   @override
-  Future<bool> load(WriteOffCommand cmd, PostingRun run) async => true;
+  Future<bool> load(WriteOffCommand cmd, PostingRun run) async {
+    final unitId = cmd.imeiUnitId;
+    if (unitId == null) return true;
+    final u = await ImeiLedger(run.db).unitById(unitId);
+    if (u == null || u.deletedAt != null) {
+      throw BusinessException(L.current.errImeiUnitNotFound, code: ErrorCodes.serialNotInStock);
+    }
+    if (u.productId != cmd.productId) {
+      final owner = await (run.db.select(run.db.products)..where((p) => p.id.equals(u.productId))).getSingleOrNull();
+      throw BusinessException(L.current.errImeiOtherProduct(u.serialNo, owner?.name ?? u.productId),
+          code: ErrorCodes.serialMismatch);
+    }
+    if ((cmd.qty - 1).abs() > 1e-9) {
+      throw BusinessException(L.current.errImeiOneUnitPerLine, code: ErrorCodes.unitsCountMismatch);
+    }
+    if (u.status != ImeiStatus.inStock) {
+      throw BusinessException(L.current.errImeiNotInStock(u.serialNo), code: ErrorCodes.serialNotInStock);
+    }
+    if (cmd.id == null && run.ctx.commandId == null) throw StateError('an IMEI write-off needs its movement id');
+    return true;
+  }
 
   @override
   PostingPlan plan(WriteOffCommand cmd, bool state, Map<String, int> numbers, PostingRun run) {
     final docId = cmd.id ?? run.ctx.commandId ?? cmd.productId;
+    final unitId = cmd.imeiUnitId;
     return PostingPlan(order: PlanOrder.asWritten, steps: [
       StockEffects.move(
         docType: DocTypes.writeOffs,
@@ -86,6 +120,25 @@ final class WriteOffPoster extends DocumentPoster<WriteOffCommand, bool, bool> {
         id: cmd.id,
         idPolicy: _movementIdPolicy(run),
       ),
+      if (unitId != null)
+        ImeiEffects.event(
+          docType: DocTypes.writeOffs,
+          docId: docId,
+          effectKind: StockEffectKinds.stock,
+          lineRef: 1,
+          sub: 0,
+          spec: ImeiEventSpec(
+            unitId: unitId,
+            kind: ImeiEventKind.writeoff,
+            qty: -1,
+            docType: ImeiDocType.legacyManual,
+            docId: docId,
+            docLineId: docId,
+            effectAt: run.stepAt,
+            movementId: docId,
+            userId: cmd.userId,
+          ),
+        ),
       AuditRecord(AuditCodes.stockWriteoff,
           userId: cmd.userId, entity: 'product', entityId: cmd.productId, details: '${cmd.qty}; ${cmd.reason}'),
     ].map(planStep).toList(), events: [

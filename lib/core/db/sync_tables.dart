@@ -39,7 +39,16 @@ const syncedTables = <String>[
   'inventory_counts',
   'inventory_count_items',
   'warranty_claims',
+  // IMEI tracking (1.x, appended after 1.1.8's list: units before their
+  // events). 1.1.8 registers skip both and catch up once after their
+  // update (SyncService, [SyncKeys.imeiCatchUp]).
+  ...imeiTables,
 ];
+
+/// The IMEI tables, parents first ([syncedTables] order). Files written by
+/// 1.1.8 and older lack them: `AppDatabase` creates them with ONLY their
+/// own change-capture triggers on open (schema version stays 7).
+const imeiTables = <String>['imei_units', 'imei_events'];
 
 /// The key/value settings table: synced too (entity `settings`, entity_id =
 /// `key`), except [localSettingKeys] / [localSettingPrefixes].
@@ -83,6 +92,19 @@ const appendOnlyTables = <String>{
   'gift_card_sale_payments',
   'cash_movements',
   'goods_receipt_items',
+  'imei_events',
+};
+
+/// Derived columns of an IMEI unit (imei_state.dart), like main's
+/// `serial_units` caches: recomputed from `imei_events` after every pull
+/// page, never taken from a payload of an existing row.
+const imeiUnitCaches = <String>{
+  'status',
+  'last_doc_type',
+  'last_doc_id',
+  'last_moved_at',
+  'sold_sale_id',
+  'sold_sale_item_id',
 };
 
 /// Cached (derived) columns per table, SQL names. A remote upsert of an
@@ -98,6 +120,7 @@ const cachedColumns = <String, Set<String>>{
   'purchase_order_items': {'received_qty'},
   'sales': {'refunded_total'},
   'sale_items': {'returned_qty'},
+  'imei_units': imeiUnitCaches,
 };
 
 /// Columns written by bookkeeping (stock, balances, statistics) rather than
@@ -123,6 +146,7 @@ const statColumns = <String, Set<String>>{
   'purchase_order_items': {'received_qty'},
   'sales': {'refunded_total'},
   'sale_items': {'returned_qty'},
+  'imei_units': imeiUnitCaches,
 };
 
 /// Status columns whose changes between the listed values are bookkeeping
@@ -253,19 +277,31 @@ String _statChanged(String table) {
 /// user/stat split of the [statColumns] tables): an UPDATE that changes a
 /// user column writes op `upsert`; one that changes a stat column, or nothing
 /// but `updated_at`, writes op `stat` (both when both changed).
-List<String> syncTriggerStatements(Map<String, List<String>> columns) {
-  final out = <String>[];
+List<String> syncTriggerStatements(Map<String, List<String>> columns) => [
+      for (final t in syncTriggerDdl(columns)) ...['DROP TRIGGER IF EXISTS ${t.name}', t.create],
+    ];
+
+/// Name and CREATE statement of each sync trigger of [tables] (default:
+/// every synced table) and, with [settings], of the settings table. The
+/// bodies only write `sync_outbox` and read `sync_flags` (the v8 migration
+/// rebuilds other tables by DROP + RENAME: a trigger naming them would
+/// abort it). Used by [syncTriggerStatements] and, for the IMEI tables of a
+/// file written by 1.1.8, by `AppDatabase` on open.
+List<({String name, String create})> syncTriggerDdl(Map<String, List<String>> columns,
+    {Iterable<String> tables = syncedTables, bool settings = true}) {
+  final out = <({String name, String create})>[];
   void add(String table, String op, String event, String idExpr, String outOp, [String? extraWhen]) {
     final name = 'trg_sync_${table}_$op';
     final when = extraWhen == null ? _notApplying : '$_notApplying AND $extraWhen';
-    out
-      ..add('DROP TRIGGER IF EXISTS $name')
-      ..add('CREATE TRIGGER $name AFTER $event ON $table WHEN $when BEGIN '
+    out.add((
+      name: name,
+      create: 'CREATE TRIGGER $name AFTER $event ON $table WHEN $when BEGIN '
           'INSERT INTO sync_outbox (entity, entity_id, op, at) '
-          "VALUES (${_q(table)}, $idExpr, '$outOp', $sqlNowMs); END");
+          "VALUES (${_q(table)}, $idExpr, '$outOp', $sqlNowMs); END",
+    ));
   }
 
-  for (final t in syncedTables) {
+  for (final t in tables) {
     add(t, 'ins', 'INSERT', 'NEW.id', 'upsert');
     if (statColumns.containsKey(t)) {
       final cols = columns[t];
@@ -278,8 +314,10 @@ List<String> syncTriggerStatements(Map<String, List<String>> columns) {
     }
     add(t, 'del', 'DELETE', 'OLD.id', 'delete');
   }
-  add(settingsTable, 'ins', 'INSERT', 'NEW.key', 'upsert', _syncedKeyCondition('NEW'));
-  add(settingsTable, 'upd', 'UPDATE', 'NEW.key', 'upsert', _syncedKeyCondition('NEW'));
-  add(settingsTable, 'del', 'DELETE', 'OLD.key', 'delete', _syncedKeyCondition('OLD'));
+  if (settings) {
+    add(settingsTable, 'ins', 'INSERT', 'NEW.key', 'upsert', _syncedKeyCondition('NEW'));
+    add(settingsTable, 'upd', 'UPDATE', 'NEW.key', 'upsert', _syncedKeyCondition('NEW'));
+    add(settingsTable, 'del', 'DELETE', 'OLD.key', 'delete', _syncedKeyCondition('OLD'));
+  }
   return out;
 }

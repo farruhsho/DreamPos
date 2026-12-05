@@ -1189,6 +1189,125 @@
     }
   },
   "errDraftTooLarge": "Черновик слишком большой — разделите накладную",
+  "errImeiInvalid": "IMEI {imei}: нужно 15 цифр с верной контрольной цифрой",
+  "@errImeiInvalid": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "errImeiSv": "{imei} — это IMEISV (16 цифр). Отсканируйте IMEI из 15 цифр",
+  "@errImeiSv": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "errImeiSame": "IMEI 2 совпадает с IMEI 1",
+  "errImeiDuplicate": "IMEI {imei} уже числится на складе",
+  "@errImeiDuplicate": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "errImeiRepeated": "IMEI {imei} введён дважды",
+  "@errImeiRepeated": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "errImeiCountMismatch": "«{name}»: отсканировано IMEI {n} из {qty}",
+  "@errImeiCountMismatch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "errImeiRequired": "Отсканируйте IMEI для «{name}»",
+  "@errImeiRequired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errImeiOneUnitPerLine": "Строка с IMEI — один телефон: количество 1",
+  "errImeiNotInStock": "IMEI {imei} не числится на складе",
+  "@errImeiNotInStock": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "errImeiSold": "IMEI {imei} уже продан",
+  "@errImeiSold": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "errImeiBlocked": "IMEI {imei} заблокирован",
+  "@errImeiBlocked": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "errImeiReverseNotInStock": "Сторно невозможно: IMEI {imei} уже не на складе",
+  "@errImeiReverseNotInStock": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "errImeiOtherProduct": "IMEI {imei} относится к товару «{name}»",
+  "@errImeiOtherProduct": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errImeiNoUntracked": "«{name}»: все телефоны на складе уже с IMEI, а IMEI {imei} среди них нет",
+  "@errImeiNoUntracked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "errImeiLeft": "IMEI {imei} уже был на складе и выбыл: оформите приход или возврат",
+  "@errImeiLeft": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "errImeiUnitNotFound": "IMEI не найден",
   "authEnterPin": "Введите PIN-код",
   "authDemoMode": "Демо-режим",
   "setupDefaultReceiptFooter": "Спасибо за покупку!",
@@ -11872,6 +11991,7 @@
     }
   },
   "staffAuditProductBarcodeGenerate": "Генерация штрихкодов",
+  "staffAuditSerialStatusChange": "IMEI: изменение",
   "subscriptionTariffStart": "Старт",
   "subscriptionTariffBusiness": "Бизнес",
   "subscriptionTariffNetwork": "Сеть",

@@ -138,5 +138,21 @@
   "errDraftClosed": "Qoralama allaqachon oʻtkazilgan yoki oʻchirilgan",
   "errDraftChangedElsewhere": "Qoralama boshqa qurilmada oʻzgartirilgan — uni qaytadan oching",
   "errDraftTooManyLines": "Qoralamada {n} tadan koʻp qator boʻlmasligi kerak",
-  "errDraftTooLarge": "Qoralama juda katta — yuk xatini boʻling"
+  "errDraftTooLarge": "Qoralama juda katta — yuk xatini boʻling",
+  "errImeiInvalid": "IMEI {imei}: toʻgʻri nazorat raqami bilan 15 ta raqam kerak",
+  "errImeiSv": "{imei} — bu IMEISV (16 ta raqam). 15 raqamli IMEI ni skanerlang",
+  "errImeiSame": "IMEI 2 IMEI 1 bilan bir xil",
+  "errImeiDuplicate": "IMEI {imei} allaqachon omborda bor",
+  "errImeiRepeated": "IMEI {imei} ikki marta kiritildi",
+  "errImeiCountMismatch": "“{name}”: {qty} tadan {n} ta IMEI skanerlandi",
+  "errImeiRequired": "“{name}” uchun IMEI ni skanerlang",
+  "errImeiOneUnitPerLine": "IMEI li qator — bitta telefon: miqdori 1",
+  "errImeiNotInStock": "IMEI {imei} omborda yoʻq",
+  "errImeiSold": "IMEI {imei} allaqachon sotilgan",
+  "errImeiBlocked": "IMEI {imei} bloklangan",
+  "errImeiReverseNotInStock": "Storno mumkin emas: IMEI {imei} endi omborda yoʻq",
+  "errImeiOtherProduct": "IMEI {imei} “{name}” mahsulotiga tegishli",
+  "errImeiNoUntracked": "“{name}”: ombordagi barcha telefonlar IMEI bilan, IMEI {imei} esa ular orasida yoʻq",
+  "errImeiLeft": "IMEI {imei} omborda boʻlgan va chiqib ketgan: kirim yoki qaytarishni rasmiylashtiring",
+  "errImeiUnitNotFound": "IMEI topilmadi"
 }

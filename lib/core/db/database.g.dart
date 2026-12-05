@@ -22121,6 +22121,2123 @@ class WarrantyClaimsCompanion extends UpdateCompanion<WarrantyClaim> {
   }
 }
 
+class $ImeiUnitsTable extends ImeiUnits
+    with TableInfo<$ImeiUnitsTable, ImeiUnit> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ImeiUnitsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (id)',
+    ),
+  );
+  static const VerificationMeta _serialNoMeta = const VerificationMeta(
+    'serialNo',
+  );
+  @override
+  late final GeneratedColumn<String> serialNo = GeneratedColumn<String>(
+    'serial_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serialNo2Meta = const VerificationMeta(
+    'serialNo2',
+  );
+  @override
+  late final GeneratedColumn<String> serialNo2 = GeneratedColumn<String>(
+    'serial_no_2',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _serialNoPrevMeta = const VerificationMeta(
+    'serialNoPrev',
+  );
+  @override
+  late final GeneratedColumn<String> serialNoPrev = GeneratedColumn<String>(
+    'serial_no_prev',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _serialKeyMeta = const VerificationMeta(
+    'serialKey',
+  );
+  @override
+  late final GeneratedColumn<String> serialKey = GeneratedColumn<String>(
+    'serial_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serialKey2Meta = const VerificationMeta(
+    'serialKey2',
+  );
+  @override
+  late final GeneratedColumn<String> serialKey2 = GeneratedColumn<String>(
+    'serial_key_2',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _serialKeyPrevMeta = const VerificationMeta(
+    'serialKeyPrev',
+  );
+  @override
+  late final GeneratedColumn<String> serialKeyPrev = GeneratedColumn<String>(
+    'serial_key_prev',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _serialKindMeta = const VerificationMeta(
+    'serialKind',
+  );
+  @override
+  late final GeneratedColumn<String> serialKind = GeneratedColumn<String>(
+    'serial_kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('imei'),
+  );
+  static const VerificationMeta _unitCostMeta = const VerificationMeta(
+    'unitCost',
+  );
+  @override
+  late final GeneratedColumn<int> unitCost = GeneratedColumn<int>(
+    'unit_cost',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _firstReceiptDocIdMeta = const VerificationMeta(
+    'firstReceiptDocId',
+  );
+  @override
+  late final GeneratedColumn<String> firstReceiptDocId =
+      GeneratedColumn<String>(
+        'first_receipt_doc_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _isBlockedMeta = const VerificationMeta(
+    'isBlocked',
+  );
+  @override
+  late final GeneratedColumn<bool> isBlocked = GeneratedColumn<bool>(
+    'is_blocked',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_blocked" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('unknown'),
+  );
+  static const VerificationMeta _lastDocTypeMeta = const VerificationMeta(
+    'lastDocType',
+  );
+  @override
+  late final GeneratedColumn<String> lastDocType = GeneratedColumn<String>(
+    'last_doc_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastDocIdMeta = const VerificationMeta(
+    'lastDocId',
+  );
+  @override
+  late final GeneratedColumn<String> lastDocId = GeneratedColumn<String>(
+    'last_doc_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastMovedAtMeta = const VerificationMeta(
+    'lastMovedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastMovedAt = GeneratedColumn<DateTime>(
+    'last_moved_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _soldSaleIdMeta = const VerificationMeta(
+    'soldSaleId',
+  );
+  @override
+  late final GeneratedColumn<String> soldSaleId = GeneratedColumn<String>(
+    'sold_sale_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _soldSaleItemIdMeta = const VerificationMeta(
+    'soldSaleItemId',
+  );
+  @override
+  late final GeneratedColumn<String> soldSaleItemId = GeneratedColumn<String>(
+    'sold_sale_item_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    productId,
+    serialNo,
+    serialNo2,
+    serialNoPrev,
+    serialKey,
+    serialKey2,
+    serialKeyPrev,
+    serialKind,
+    unitCost,
+    firstReceiptDocId,
+    isBlocked,
+    note,
+    status,
+    lastDocType,
+    lastDocId,
+    lastMovedAt,
+    soldSaleId,
+    soldSaleItemId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'imei_units';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ImeiUnit> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('serial_no')) {
+      context.handle(
+        _serialNoMeta,
+        serialNo.isAcceptableOrUnknown(data['serial_no']!, _serialNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serialNoMeta);
+    }
+    if (data.containsKey('serial_no_2')) {
+      context.handle(
+        _serialNo2Meta,
+        serialNo2.isAcceptableOrUnknown(data['serial_no_2']!, _serialNo2Meta),
+      );
+    }
+    if (data.containsKey('serial_no_prev')) {
+      context.handle(
+        _serialNoPrevMeta,
+        serialNoPrev.isAcceptableOrUnknown(
+          data['serial_no_prev']!,
+          _serialNoPrevMeta,
+        ),
+      );
+    }
+    if (data.containsKey('serial_key')) {
+      context.handle(
+        _serialKeyMeta,
+        serialKey.isAcceptableOrUnknown(data['serial_key']!, _serialKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serialKeyMeta);
+    }
+    if (data.containsKey('serial_key_2')) {
+      context.handle(
+        _serialKey2Meta,
+        serialKey2.isAcceptableOrUnknown(
+          data['serial_key_2']!,
+          _serialKey2Meta,
+        ),
+      );
+    }
+    if (data.containsKey('serial_key_prev')) {
+      context.handle(
+        _serialKeyPrevMeta,
+        serialKeyPrev.isAcceptableOrUnknown(
+          data['serial_key_prev']!,
+          _serialKeyPrevMeta,
+        ),
+      );
+    }
+    if (data.containsKey('serial_kind')) {
+      context.handle(
+        _serialKindMeta,
+        serialKind.isAcceptableOrUnknown(data['serial_kind']!, _serialKindMeta),
+      );
+    }
+    if (data.containsKey('unit_cost')) {
+      context.handle(
+        _unitCostMeta,
+        unitCost.isAcceptableOrUnknown(data['unit_cost']!, _unitCostMeta),
+      );
+    }
+    if (data.containsKey('first_receipt_doc_id')) {
+      context.handle(
+        _firstReceiptDocIdMeta,
+        firstReceiptDocId.isAcceptableOrUnknown(
+          data['first_receipt_doc_id']!,
+          _firstReceiptDocIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_blocked')) {
+      context.handle(
+        _isBlockedMeta,
+        isBlocked.isAcceptableOrUnknown(data['is_blocked']!, _isBlockedMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('last_doc_type')) {
+      context.handle(
+        _lastDocTypeMeta,
+        lastDocType.isAcceptableOrUnknown(
+          data['last_doc_type']!,
+          _lastDocTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_doc_id')) {
+      context.handle(
+        _lastDocIdMeta,
+        lastDocId.isAcceptableOrUnknown(data['last_doc_id']!, _lastDocIdMeta),
+      );
+    }
+    if (data.containsKey('last_moved_at')) {
+      context.handle(
+        _lastMovedAtMeta,
+        lastMovedAt.isAcceptableOrUnknown(
+          data['last_moved_at']!,
+          _lastMovedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sold_sale_id')) {
+      context.handle(
+        _soldSaleIdMeta,
+        soldSaleId.isAcceptableOrUnknown(
+          data['sold_sale_id']!,
+          _soldSaleIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sold_sale_item_id')) {
+      context.handle(
+        _soldSaleItemIdMeta,
+        soldSaleItemId.isAcceptableOrUnknown(
+          data['sold_sale_item_id']!,
+          _soldSaleItemIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ImeiUnit map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ImeiUnit(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      serialNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}serial_no'],
+      )!,
+      serialNo2: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}serial_no_2'],
+      ),
+      serialNoPrev: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}serial_no_prev'],
+      ),
+      serialKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}serial_key'],
+      )!,
+      serialKey2: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}serial_key_2'],
+      ),
+      serialKeyPrev: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}serial_key_prev'],
+      ),
+      serialKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}serial_kind'],
+      )!,
+      unitCost: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unit_cost'],
+      )!,
+      firstReceiptDocId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}first_receipt_doc_id'],
+      ),
+      isBlocked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_blocked'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      lastDocType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_doc_type'],
+      ),
+      lastDocId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_doc_id'],
+      ),
+      lastMovedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_moved_at'],
+      ),
+      soldSaleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sold_sale_id'],
+      ),
+      soldSaleItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sold_sale_item_id'],
+      ),
+    );
+  }
+
+  @override
+  $ImeiUnitsTable createAlias(String alias) {
+    return $ImeiUnitsTable(attachedDatabase, alias);
+  }
+}
+
+class ImeiUnit extends DataClass implements Insertable<ImeiUnit> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String productId;
+
+  /// IMEI 1: 15 digits (digits only).
+  final String serialNo;
+
+  /// IMEI 2 (dual SIM), digits only; null when not entered.
+  final String? serialNo2;
+
+  /// The number before the last correction (audit `serial.status_change`).
+  final String? serialNoPrev;
+
+  /// Normalised [serialNo] (= the digits; the id is computed from it).
+  final String serialKey;
+  final String? serialKey2;
+  final String? serialKeyPrev;
+
+  /// `imei` (v8: imei | serial | other).
+  final String serialKind;
+
+  /// Purchase cost of this phone, minor units (from its first receipt line).
+  final int unitCost;
+
+  /// `goods_receipts.id` of the first receipt (soft reference).
+  final String? firstReceiptDocId;
+  final bool isBlocked;
+  final String? note;
+
+  /// Cache: in_stock | sold | written_off | receipt_reversed | unknown.
+  final String status;
+
+  /// Cache: the document of the last event (table name, soft reference).
+  final String? lastDocType;
+  final String? lastDocId;
+  final DateTime? lastMovedAt;
+
+  /// 1.x caches (rebuilt from the events): the sale and sale line of a sold
+  /// unit, null otherwise.
+  final String? soldSaleId;
+  final String? soldSaleItemId;
+  const ImeiUnit({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.productId,
+    required this.serialNo,
+    this.serialNo2,
+    this.serialNoPrev,
+    required this.serialKey,
+    this.serialKey2,
+    this.serialKeyPrev,
+    required this.serialKind,
+    required this.unitCost,
+    this.firstReceiptDocId,
+    required this.isBlocked,
+    this.note,
+    required this.status,
+    this.lastDocType,
+    this.lastDocId,
+    this.lastMovedAt,
+    this.soldSaleId,
+    this.soldSaleItemId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['product_id'] = Variable<String>(productId);
+    map['serial_no'] = Variable<String>(serialNo);
+    if (!nullToAbsent || serialNo2 != null) {
+      map['serial_no_2'] = Variable<String>(serialNo2);
+    }
+    if (!nullToAbsent || serialNoPrev != null) {
+      map['serial_no_prev'] = Variable<String>(serialNoPrev);
+    }
+    map['serial_key'] = Variable<String>(serialKey);
+    if (!nullToAbsent || serialKey2 != null) {
+      map['serial_key_2'] = Variable<String>(serialKey2);
+    }
+    if (!nullToAbsent || serialKeyPrev != null) {
+      map['serial_key_prev'] = Variable<String>(serialKeyPrev);
+    }
+    map['serial_kind'] = Variable<String>(serialKind);
+    map['unit_cost'] = Variable<int>(unitCost);
+    if (!nullToAbsent || firstReceiptDocId != null) {
+      map['first_receipt_doc_id'] = Variable<String>(firstReceiptDocId);
+    }
+    map['is_blocked'] = Variable<bool>(isBlocked);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || lastDocType != null) {
+      map['last_doc_type'] = Variable<String>(lastDocType);
+    }
+    if (!nullToAbsent || lastDocId != null) {
+      map['last_doc_id'] = Variable<String>(lastDocId);
+    }
+    if (!nullToAbsent || lastMovedAt != null) {
+      map['last_moved_at'] = Variable<DateTime>(lastMovedAt);
+    }
+    if (!nullToAbsent || soldSaleId != null) {
+      map['sold_sale_id'] = Variable<String>(soldSaleId);
+    }
+    if (!nullToAbsent || soldSaleItemId != null) {
+      map['sold_sale_item_id'] = Variable<String>(soldSaleItemId);
+    }
+    return map;
+  }
+
+  ImeiUnitsCompanion toCompanion(bool nullToAbsent) {
+    return ImeiUnitsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      productId: Value(productId),
+      serialNo: Value(serialNo),
+      serialNo2: serialNo2 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serialNo2),
+      serialNoPrev: serialNoPrev == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serialNoPrev),
+      serialKey: Value(serialKey),
+      serialKey2: serialKey2 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serialKey2),
+      serialKeyPrev: serialKeyPrev == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serialKeyPrev),
+      serialKind: Value(serialKind),
+      unitCost: Value(unitCost),
+      firstReceiptDocId: firstReceiptDocId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(firstReceiptDocId),
+      isBlocked: Value(isBlocked),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      status: Value(status),
+      lastDocType: lastDocType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastDocType),
+      lastDocId: lastDocId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastDocId),
+      lastMovedAt: lastMovedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastMovedAt),
+      soldSaleId: soldSaleId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(soldSaleId),
+      soldSaleItemId: soldSaleItemId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(soldSaleItemId),
+    );
+  }
+
+  factory ImeiUnit.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ImeiUnit(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      productId: serializer.fromJson<String>(json['productId']),
+      serialNo: serializer.fromJson<String>(json['serialNo']),
+      serialNo2: serializer.fromJson<String?>(json['serialNo2']),
+      serialNoPrev: serializer.fromJson<String?>(json['serialNoPrev']),
+      serialKey: serializer.fromJson<String>(json['serialKey']),
+      serialKey2: serializer.fromJson<String?>(json['serialKey2']),
+      serialKeyPrev: serializer.fromJson<String?>(json['serialKeyPrev']),
+      serialKind: serializer.fromJson<String>(json['serialKind']),
+      unitCost: serializer.fromJson<int>(json['unitCost']),
+      firstReceiptDocId: serializer.fromJson<String?>(
+        json['firstReceiptDocId'],
+      ),
+      isBlocked: serializer.fromJson<bool>(json['isBlocked']),
+      note: serializer.fromJson<String?>(json['note']),
+      status: serializer.fromJson<String>(json['status']),
+      lastDocType: serializer.fromJson<String?>(json['lastDocType']),
+      lastDocId: serializer.fromJson<String?>(json['lastDocId']),
+      lastMovedAt: serializer.fromJson<DateTime?>(json['lastMovedAt']),
+      soldSaleId: serializer.fromJson<String?>(json['soldSaleId']),
+      soldSaleItemId: serializer.fromJson<String?>(json['soldSaleItemId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'productId': serializer.toJson<String>(productId),
+      'serialNo': serializer.toJson<String>(serialNo),
+      'serialNo2': serializer.toJson<String?>(serialNo2),
+      'serialNoPrev': serializer.toJson<String?>(serialNoPrev),
+      'serialKey': serializer.toJson<String>(serialKey),
+      'serialKey2': serializer.toJson<String?>(serialKey2),
+      'serialKeyPrev': serializer.toJson<String?>(serialKeyPrev),
+      'serialKind': serializer.toJson<String>(serialKind),
+      'unitCost': serializer.toJson<int>(unitCost),
+      'firstReceiptDocId': serializer.toJson<String?>(firstReceiptDocId),
+      'isBlocked': serializer.toJson<bool>(isBlocked),
+      'note': serializer.toJson<String?>(note),
+      'status': serializer.toJson<String>(status),
+      'lastDocType': serializer.toJson<String?>(lastDocType),
+      'lastDocId': serializer.toJson<String?>(lastDocId),
+      'lastMovedAt': serializer.toJson<DateTime?>(lastMovedAt),
+      'soldSaleId': serializer.toJson<String?>(soldSaleId),
+      'soldSaleItemId': serializer.toJson<String?>(soldSaleItemId),
+    };
+  }
+
+  ImeiUnit copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? productId,
+    String? serialNo,
+    Value<String?> serialNo2 = const Value.absent(),
+    Value<String?> serialNoPrev = const Value.absent(),
+    String? serialKey,
+    Value<String?> serialKey2 = const Value.absent(),
+    Value<String?> serialKeyPrev = const Value.absent(),
+    String? serialKind,
+    int? unitCost,
+    Value<String?> firstReceiptDocId = const Value.absent(),
+    bool? isBlocked,
+    Value<String?> note = const Value.absent(),
+    String? status,
+    Value<String?> lastDocType = const Value.absent(),
+    Value<String?> lastDocId = const Value.absent(),
+    Value<DateTime?> lastMovedAt = const Value.absent(),
+    Value<String?> soldSaleId = const Value.absent(),
+    Value<String?> soldSaleItemId = const Value.absent(),
+  }) => ImeiUnit(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    productId: productId ?? this.productId,
+    serialNo: serialNo ?? this.serialNo,
+    serialNo2: serialNo2.present ? serialNo2.value : this.serialNo2,
+    serialNoPrev: serialNoPrev.present ? serialNoPrev.value : this.serialNoPrev,
+    serialKey: serialKey ?? this.serialKey,
+    serialKey2: serialKey2.present ? serialKey2.value : this.serialKey2,
+    serialKeyPrev: serialKeyPrev.present
+        ? serialKeyPrev.value
+        : this.serialKeyPrev,
+    serialKind: serialKind ?? this.serialKind,
+    unitCost: unitCost ?? this.unitCost,
+    firstReceiptDocId: firstReceiptDocId.present
+        ? firstReceiptDocId.value
+        : this.firstReceiptDocId,
+    isBlocked: isBlocked ?? this.isBlocked,
+    note: note.present ? note.value : this.note,
+    status: status ?? this.status,
+    lastDocType: lastDocType.present ? lastDocType.value : this.lastDocType,
+    lastDocId: lastDocId.present ? lastDocId.value : this.lastDocId,
+    lastMovedAt: lastMovedAt.present ? lastMovedAt.value : this.lastMovedAt,
+    soldSaleId: soldSaleId.present ? soldSaleId.value : this.soldSaleId,
+    soldSaleItemId: soldSaleItemId.present
+        ? soldSaleItemId.value
+        : this.soldSaleItemId,
+  );
+  ImeiUnit copyWithCompanion(ImeiUnitsCompanion data) {
+    return ImeiUnit(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      serialNo: data.serialNo.present ? data.serialNo.value : this.serialNo,
+      serialNo2: data.serialNo2.present ? data.serialNo2.value : this.serialNo2,
+      serialNoPrev: data.serialNoPrev.present
+          ? data.serialNoPrev.value
+          : this.serialNoPrev,
+      serialKey: data.serialKey.present ? data.serialKey.value : this.serialKey,
+      serialKey2: data.serialKey2.present
+          ? data.serialKey2.value
+          : this.serialKey2,
+      serialKeyPrev: data.serialKeyPrev.present
+          ? data.serialKeyPrev.value
+          : this.serialKeyPrev,
+      serialKind: data.serialKind.present
+          ? data.serialKind.value
+          : this.serialKind,
+      unitCost: data.unitCost.present ? data.unitCost.value : this.unitCost,
+      firstReceiptDocId: data.firstReceiptDocId.present
+          ? data.firstReceiptDocId.value
+          : this.firstReceiptDocId,
+      isBlocked: data.isBlocked.present ? data.isBlocked.value : this.isBlocked,
+      note: data.note.present ? data.note.value : this.note,
+      status: data.status.present ? data.status.value : this.status,
+      lastDocType: data.lastDocType.present
+          ? data.lastDocType.value
+          : this.lastDocType,
+      lastDocId: data.lastDocId.present ? data.lastDocId.value : this.lastDocId,
+      lastMovedAt: data.lastMovedAt.present
+          ? data.lastMovedAt.value
+          : this.lastMovedAt,
+      soldSaleId: data.soldSaleId.present
+          ? data.soldSaleId.value
+          : this.soldSaleId,
+      soldSaleItemId: data.soldSaleItemId.present
+          ? data.soldSaleItemId.value
+          : this.soldSaleItemId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImeiUnit(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('productId: $productId, ')
+          ..write('serialNo: $serialNo, ')
+          ..write('serialNo2: $serialNo2, ')
+          ..write('serialNoPrev: $serialNoPrev, ')
+          ..write('serialKey: $serialKey, ')
+          ..write('serialKey2: $serialKey2, ')
+          ..write('serialKeyPrev: $serialKeyPrev, ')
+          ..write('serialKind: $serialKind, ')
+          ..write('unitCost: $unitCost, ')
+          ..write('firstReceiptDocId: $firstReceiptDocId, ')
+          ..write('isBlocked: $isBlocked, ')
+          ..write('note: $note, ')
+          ..write('status: $status, ')
+          ..write('lastDocType: $lastDocType, ')
+          ..write('lastDocId: $lastDocId, ')
+          ..write('lastMovedAt: $lastMovedAt, ')
+          ..write('soldSaleId: $soldSaleId, ')
+          ..write('soldSaleItemId: $soldSaleItemId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    productId,
+    serialNo,
+    serialNo2,
+    serialNoPrev,
+    serialKey,
+    serialKey2,
+    serialKeyPrev,
+    serialKind,
+    unitCost,
+    firstReceiptDocId,
+    isBlocked,
+    note,
+    status,
+    lastDocType,
+    lastDocId,
+    lastMovedAt,
+    soldSaleId,
+    soldSaleItemId,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ImeiUnit &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.productId == this.productId &&
+          other.serialNo == this.serialNo &&
+          other.serialNo2 == this.serialNo2 &&
+          other.serialNoPrev == this.serialNoPrev &&
+          other.serialKey == this.serialKey &&
+          other.serialKey2 == this.serialKey2 &&
+          other.serialKeyPrev == this.serialKeyPrev &&
+          other.serialKind == this.serialKind &&
+          other.unitCost == this.unitCost &&
+          other.firstReceiptDocId == this.firstReceiptDocId &&
+          other.isBlocked == this.isBlocked &&
+          other.note == this.note &&
+          other.status == this.status &&
+          other.lastDocType == this.lastDocType &&
+          other.lastDocId == this.lastDocId &&
+          other.lastMovedAt == this.lastMovedAt &&
+          other.soldSaleId == this.soldSaleId &&
+          other.soldSaleItemId == this.soldSaleItemId);
+}
+
+class ImeiUnitsCompanion extends UpdateCompanion<ImeiUnit> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> productId;
+  final Value<String> serialNo;
+  final Value<String?> serialNo2;
+  final Value<String?> serialNoPrev;
+  final Value<String> serialKey;
+  final Value<String?> serialKey2;
+  final Value<String?> serialKeyPrev;
+  final Value<String> serialKind;
+  final Value<int> unitCost;
+  final Value<String?> firstReceiptDocId;
+  final Value<bool> isBlocked;
+  final Value<String?> note;
+  final Value<String> status;
+  final Value<String?> lastDocType;
+  final Value<String?> lastDocId;
+  final Value<DateTime?> lastMovedAt;
+  final Value<String?> soldSaleId;
+  final Value<String?> soldSaleItemId;
+  final Value<int> rowid;
+  const ImeiUnitsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.serialNo = const Value.absent(),
+    this.serialNo2 = const Value.absent(),
+    this.serialNoPrev = const Value.absent(),
+    this.serialKey = const Value.absent(),
+    this.serialKey2 = const Value.absent(),
+    this.serialKeyPrev = const Value.absent(),
+    this.serialKind = const Value.absent(),
+    this.unitCost = const Value.absent(),
+    this.firstReceiptDocId = const Value.absent(),
+    this.isBlocked = const Value.absent(),
+    this.note = const Value.absent(),
+    this.status = const Value.absent(),
+    this.lastDocType = const Value.absent(),
+    this.lastDocId = const Value.absent(),
+    this.lastMovedAt = const Value.absent(),
+    this.soldSaleId = const Value.absent(),
+    this.soldSaleItemId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ImeiUnitsCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String productId,
+    required String serialNo,
+    this.serialNo2 = const Value.absent(),
+    this.serialNoPrev = const Value.absent(),
+    required String serialKey,
+    this.serialKey2 = const Value.absent(),
+    this.serialKeyPrev = const Value.absent(),
+    this.serialKind = const Value.absent(),
+    this.unitCost = const Value.absent(),
+    this.firstReceiptDocId = const Value.absent(),
+    this.isBlocked = const Value.absent(),
+    this.note = const Value.absent(),
+    this.status = const Value.absent(),
+    this.lastDocType = const Value.absent(),
+    this.lastDocId = const Value.absent(),
+    this.lastMovedAt = const Value.absent(),
+    this.soldSaleId = const Value.absent(),
+    this.soldSaleItemId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       productId = Value(productId),
+       serialNo = Value(serialNo),
+       serialKey = Value(serialKey);
+  static Insertable<ImeiUnit> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? productId,
+    Expression<String>? serialNo,
+    Expression<String>? serialNo2,
+    Expression<String>? serialNoPrev,
+    Expression<String>? serialKey,
+    Expression<String>? serialKey2,
+    Expression<String>? serialKeyPrev,
+    Expression<String>? serialKind,
+    Expression<int>? unitCost,
+    Expression<String>? firstReceiptDocId,
+    Expression<bool>? isBlocked,
+    Expression<String>? note,
+    Expression<String>? status,
+    Expression<String>? lastDocType,
+    Expression<String>? lastDocId,
+    Expression<DateTime>? lastMovedAt,
+    Expression<String>? soldSaleId,
+    Expression<String>? soldSaleItemId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (productId != null) 'product_id': productId,
+      if (serialNo != null) 'serial_no': serialNo,
+      if (serialNo2 != null) 'serial_no_2': serialNo2,
+      if (serialNoPrev != null) 'serial_no_prev': serialNoPrev,
+      if (serialKey != null) 'serial_key': serialKey,
+      if (serialKey2 != null) 'serial_key_2': serialKey2,
+      if (serialKeyPrev != null) 'serial_key_prev': serialKeyPrev,
+      if (serialKind != null) 'serial_kind': serialKind,
+      if (unitCost != null) 'unit_cost': unitCost,
+      if (firstReceiptDocId != null) 'first_receipt_doc_id': firstReceiptDocId,
+      if (isBlocked != null) 'is_blocked': isBlocked,
+      if (note != null) 'note': note,
+      if (status != null) 'status': status,
+      if (lastDocType != null) 'last_doc_type': lastDocType,
+      if (lastDocId != null) 'last_doc_id': lastDocId,
+      if (lastMovedAt != null) 'last_moved_at': lastMovedAt,
+      if (soldSaleId != null) 'sold_sale_id': soldSaleId,
+      if (soldSaleItemId != null) 'sold_sale_item_id': soldSaleItemId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ImeiUnitsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? productId,
+    Value<String>? serialNo,
+    Value<String?>? serialNo2,
+    Value<String?>? serialNoPrev,
+    Value<String>? serialKey,
+    Value<String?>? serialKey2,
+    Value<String?>? serialKeyPrev,
+    Value<String>? serialKind,
+    Value<int>? unitCost,
+    Value<String?>? firstReceiptDocId,
+    Value<bool>? isBlocked,
+    Value<String?>? note,
+    Value<String>? status,
+    Value<String?>? lastDocType,
+    Value<String?>? lastDocId,
+    Value<DateTime?>? lastMovedAt,
+    Value<String?>? soldSaleId,
+    Value<String?>? soldSaleItemId,
+    Value<int>? rowid,
+  }) {
+    return ImeiUnitsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      productId: productId ?? this.productId,
+      serialNo: serialNo ?? this.serialNo,
+      serialNo2: serialNo2 ?? this.serialNo2,
+      serialNoPrev: serialNoPrev ?? this.serialNoPrev,
+      serialKey: serialKey ?? this.serialKey,
+      serialKey2: serialKey2 ?? this.serialKey2,
+      serialKeyPrev: serialKeyPrev ?? this.serialKeyPrev,
+      serialKind: serialKind ?? this.serialKind,
+      unitCost: unitCost ?? this.unitCost,
+      firstReceiptDocId: firstReceiptDocId ?? this.firstReceiptDocId,
+      isBlocked: isBlocked ?? this.isBlocked,
+      note: note ?? this.note,
+      status: status ?? this.status,
+      lastDocType: lastDocType ?? this.lastDocType,
+      lastDocId: lastDocId ?? this.lastDocId,
+      lastMovedAt: lastMovedAt ?? this.lastMovedAt,
+      soldSaleId: soldSaleId ?? this.soldSaleId,
+      soldSaleItemId: soldSaleItemId ?? this.soldSaleItemId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (serialNo.present) {
+      map['serial_no'] = Variable<String>(serialNo.value);
+    }
+    if (serialNo2.present) {
+      map['serial_no_2'] = Variable<String>(serialNo2.value);
+    }
+    if (serialNoPrev.present) {
+      map['serial_no_prev'] = Variable<String>(serialNoPrev.value);
+    }
+    if (serialKey.present) {
+      map['serial_key'] = Variable<String>(serialKey.value);
+    }
+    if (serialKey2.present) {
+      map['serial_key_2'] = Variable<String>(serialKey2.value);
+    }
+    if (serialKeyPrev.present) {
+      map['serial_key_prev'] = Variable<String>(serialKeyPrev.value);
+    }
+    if (serialKind.present) {
+      map['serial_kind'] = Variable<String>(serialKind.value);
+    }
+    if (unitCost.present) {
+      map['unit_cost'] = Variable<int>(unitCost.value);
+    }
+    if (firstReceiptDocId.present) {
+      map['first_receipt_doc_id'] = Variable<String>(firstReceiptDocId.value);
+    }
+    if (isBlocked.present) {
+      map['is_blocked'] = Variable<bool>(isBlocked.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (lastDocType.present) {
+      map['last_doc_type'] = Variable<String>(lastDocType.value);
+    }
+    if (lastDocId.present) {
+      map['last_doc_id'] = Variable<String>(lastDocId.value);
+    }
+    if (lastMovedAt.present) {
+      map['last_moved_at'] = Variable<DateTime>(lastMovedAt.value);
+    }
+    if (soldSaleId.present) {
+      map['sold_sale_id'] = Variable<String>(soldSaleId.value);
+    }
+    if (soldSaleItemId.present) {
+      map['sold_sale_item_id'] = Variable<String>(soldSaleItemId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImeiUnitsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('productId: $productId, ')
+          ..write('serialNo: $serialNo, ')
+          ..write('serialNo2: $serialNo2, ')
+          ..write('serialNoPrev: $serialNoPrev, ')
+          ..write('serialKey: $serialKey, ')
+          ..write('serialKey2: $serialKey2, ')
+          ..write('serialKeyPrev: $serialKeyPrev, ')
+          ..write('serialKind: $serialKind, ')
+          ..write('unitCost: $unitCost, ')
+          ..write('firstReceiptDocId: $firstReceiptDocId, ')
+          ..write('isBlocked: $isBlocked, ')
+          ..write('note: $note, ')
+          ..write('status: $status, ')
+          ..write('lastDocType: $lastDocType, ')
+          ..write('lastDocId: $lastDocId, ')
+          ..write('lastMovedAt: $lastMovedAt, ')
+          ..write('soldSaleId: $soldSaleId, ')
+          ..write('soldSaleItemId: $soldSaleItemId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ImeiEventsTable extends ImeiEvents
+    with TableInfo<$ImeiEventsTable, ImeiEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ImeiEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _unitIdMeta = const VerificationMeta('unitId');
+  @override
+  late final GeneratedColumn<String> unitId = GeneratedColumn<String>(
+    'unit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES imei_units (id)',
+    ),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qtyMeta = const VerificationMeta('qty');
+  @override
+  late final GeneratedColumn<int> qty = GeneratedColumn<int>(
+    'qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _docTypeMeta = const VerificationMeta(
+    'docType',
+  );
+  @override
+  late final GeneratedColumn<String> docType = GeneratedColumn<String>(
+    'doc_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _docIdMeta = const VerificationMeta('docId');
+  @override
+  late final GeneratedColumn<String> docId = GeneratedColumn<String>(
+    'doc_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _docLineIdMeta = const VerificationMeta(
+    'docLineId',
+  );
+  @override
+  late final GeneratedColumn<String> docLineId = GeneratedColumn<String>(
+    'doc_line_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _movementIdMeta = const VerificationMeta(
+    'movementId',
+  );
+  @override
+  late final GeneratedColumn<String> movementId = GeneratedColumn<String>(
+    'movement_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _effectAtMeta = const VerificationMeta(
+    'effectAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> effectAt = GeneratedColumn<DateTime>(
+    'effect_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deviceCodeMeta = const VerificationMeta(
+    'deviceCode',
+  );
+  @override
+  late final GeneratedColumn<String> deviceCode = GeneratedColumn<String>(
+    'device_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    unitId,
+    kind,
+    qty,
+    docType,
+    docId,
+    docLineId,
+    sortOrder,
+    movementId,
+    effectAt,
+    userId,
+    deviceCode,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'imei_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ImeiEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('unit_id')) {
+      context.handle(
+        _unitIdMeta,
+        unitId.isAcceptableOrUnknown(data['unit_id']!, _unitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('qty')) {
+      context.handle(
+        _qtyMeta,
+        qty.isAcceptableOrUnknown(data['qty']!, _qtyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qtyMeta);
+    }
+    if (data.containsKey('doc_type')) {
+      context.handle(
+        _docTypeMeta,
+        docType.isAcceptableOrUnknown(data['doc_type']!, _docTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_docTypeMeta);
+    }
+    if (data.containsKey('doc_id')) {
+      context.handle(
+        _docIdMeta,
+        docId.isAcceptableOrUnknown(data['doc_id']!, _docIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_docIdMeta);
+    }
+    if (data.containsKey('doc_line_id')) {
+      context.handle(
+        _docLineIdMeta,
+        docLineId.isAcceptableOrUnknown(data['doc_line_id']!, _docLineIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_docLineIdMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('movement_id')) {
+      context.handle(
+        _movementIdMeta,
+        movementId.isAcceptableOrUnknown(data['movement_id']!, _movementIdMeta),
+      );
+    }
+    if (data.containsKey('effect_at')) {
+      context.handle(
+        _effectAtMeta,
+        effectAt.isAcceptableOrUnknown(data['effect_at']!, _effectAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_effectAtMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('device_code')) {
+      context.handle(
+        _deviceCodeMeta,
+        deviceCode.isAcceptableOrUnknown(data['device_code']!, _deviceCodeMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ImeiEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ImeiEvent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      unitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      qty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}qty'],
+      )!,
+      docType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doc_type'],
+      )!,
+      docId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doc_id'],
+      )!,
+      docLineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doc_line_id'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      movementId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}movement_id'],
+      ),
+      effectAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}effect_at'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      deviceCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_code'],
+      ),
+    );
+  }
+
+  @override
+  $ImeiEventsTable createAlias(String alias) {
+    return $ImeiEventsTable(attachedDatabase, alias);
+  }
+}
+
+class ImeiEvent extends DataClass implements Insertable<ImeiEvent> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String unitId;
+
+  /// receipt | receipt_reversal | sale | sale_void | return | writeoff | inventory
+  final String kind;
+
+  /// +1 (the phone came in) or −1 (it went out).
+  final int qty;
+
+  /// goods_receipts | sales | returns | inventory_counts | warranty_claims |
+  /// legacy_manual (soft references).
+  final String docType;
+  final String docId;
+
+  /// goods_receipt_items.id, sale_items.id, return_items.id … (soft).
+  final String docLineId;
+
+  /// Unit index within the line (scan order, 0..n-1).
+  final int sortOrder;
+
+  /// The v7 `stock_movements.id` the unit belongs to (null: none, e.g. a
+  /// return without restock or an IMEI added to a phone already in stock).
+  final String? movementId;
+
+  /// When it happened (the document's moment).
+  final DateTime effectAt;
+  final String? userId;
+
+  /// Register code (`A`, `B`…) that wrote it; null when sync is off.
+  final String? deviceCode;
+  const ImeiEvent({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.unitId,
+    required this.kind,
+    required this.qty,
+    required this.docType,
+    required this.docId,
+    required this.docLineId,
+    required this.sortOrder,
+    this.movementId,
+    required this.effectAt,
+    this.userId,
+    this.deviceCode,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['unit_id'] = Variable<String>(unitId);
+    map['kind'] = Variable<String>(kind);
+    map['qty'] = Variable<int>(qty);
+    map['doc_type'] = Variable<String>(docType);
+    map['doc_id'] = Variable<String>(docId);
+    map['doc_line_id'] = Variable<String>(docLineId);
+    map['sort_order'] = Variable<int>(sortOrder);
+    if (!nullToAbsent || movementId != null) {
+      map['movement_id'] = Variable<String>(movementId);
+    }
+    map['effect_at'] = Variable<DateTime>(effectAt);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    if (!nullToAbsent || deviceCode != null) {
+      map['device_code'] = Variable<String>(deviceCode);
+    }
+    return map;
+  }
+
+  ImeiEventsCompanion toCompanion(bool nullToAbsent) {
+    return ImeiEventsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      unitId: Value(unitId),
+      kind: Value(kind),
+      qty: Value(qty),
+      docType: Value(docType),
+      docId: Value(docId),
+      docLineId: Value(docLineId),
+      sortOrder: Value(sortOrder),
+      movementId: movementId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(movementId),
+      effectAt: Value(effectAt),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      deviceCode: deviceCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceCode),
+    );
+  }
+
+  factory ImeiEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ImeiEvent(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      unitId: serializer.fromJson<String>(json['unitId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      qty: serializer.fromJson<int>(json['qty']),
+      docType: serializer.fromJson<String>(json['docType']),
+      docId: serializer.fromJson<String>(json['docId']),
+      docLineId: serializer.fromJson<String>(json['docLineId']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      movementId: serializer.fromJson<String?>(json['movementId']),
+      effectAt: serializer.fromJson<DateTime>(json['effectAt']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      deviceCode: serializer.fromJson<String?>(json['deviceCode']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'unitId': serializer.toJson<String>(unitId),
+      'kind': serializer.toJson<String>(kind),
+      'qty': serializer.toJson<int>(qty),
+      'docType': serializer.toJson<String>(docType),
+      'docId': serializer.toJson<String>(docId),
+      'docLineId': serializer.toJson<String>(docLineId),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'movementId': serializer.toJson<String?>(movementId),
+      'effectAt': serializer.toJson<DateTime>(effectAt),
+      'userId': serializer.toJson<String?>(userId),
+      'deviceCode': serializer.toJson<String?>(deviceCode),
+    };
+  }
+
+  ImeiEvent copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? unitId,
+    String? kind,
+    int? qty,
+    String? docType,
+    String? docId,
+    String? docLineId,
+    int? sortOrder,
+    Value<String?> movementId = const Value.absent(),
+    DateTime? effectAt,
+    Value<String?> userId = const Value.absent(),
+    Value<String?> deviceCode = const Value.absent(),
+  }) => ImeiEvent(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    unitId: unitId ?? this.unitId,
+    kind: kind ?? this.kind,
+    qty: qty ?? this.qty,
+    docType: docType ?? this.docType,
+    docId: docId ?? this.docId,
+    docLineId: docLineId ?? this.docLineId,
+    sortOrder: sortOrder ?? this.sortOrder,
+    movementId: movementId.present ? movementId.value : this.movementId,
+    effectAt: effectAt ?? this.effectAt,
+    userId: userId.present ? userId.value : this.userId,
+    deviceCode: deviceCode.present ? deviceCode.value : this.deviceCode,
+  );
+  ImeiEvent copyWithCompanion(ImeiEventsCompanion data) {
+    return ImeiEvent(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      unitId: data.unitId.present ? data.unitId.value : this.unitId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      qty: data.qty.present ? data.qty.value : this.qty,
+      docType: data.docType.present ? data.docType.value : this.docType,
+      docId: data.docId.present ? data.docId.value : this.docId,
+      docLineId: data.docLineId.present ? data.docLineId.value : this.docLineId,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      movementId: data.movementId.present
+          ? data.movementId.value
+          : this.movementId,
+      effectAt: data.effectAt.present ? data.effectAt.value : this.effectAt,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      deviceCode: data.deviceCode.present
+          ? data.deviceCode.value
+          : this.deviceCode,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImeiEvent(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('unitId: $unitId, ')
+          ..write('kind: $kind, ')
+          ..write('qty: $qty, ')
+          ..write('docType: $docType, ')
+          ..write('docId: $docId, ')
+          ..write('docLineId: $docLineId, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('movementId: $movementId, ')
+          ..write('effectAt: $effectAt, ')
+          ..write('userId: $userId, ')
+          ..write('deviceCode: $deviceCode')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    unitId,
+    kind,
+    qty,
+    docType,
+    docId,
+    docLineId,
+    sortOrder,
+    movementId,
+    effectAt,
+    userId,
+    deviceCode,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ImeiEvent &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.unitId == this.unitId &&
+          other.kind == this.kind &&
+          other.qty == this.qty &&
+          other.docType == this.docType &&
+          other.docId == this.docId &&
+          other.docLineId == this.docLineId &&
+          other.sortOrder == this.sortOrder &&
+          other.movementId == this.movementId &&
+          other.effectAt == this.effectAt &&
+          other.userId == this.userId &&
+          other.deviceCode == this.deviceCode);
+}
+
+class ImeiEventsCompanion extends UpdateCompanion<ImeiEvent> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> unitId;
+  final Value<String> kind;
+  final Value<int> qty;
+  final Value<String> docType;
+  final Value<String> docId;
+  final Value<String> docLineId;
+  final Value<int> sortOrder;
+  final Value<String?> movementId;
+  final Value<DateTime> effectAt;
+  final Value<String?> userId;
+  final Value<String?> deviceCode;
+  final Value<int> rowid;
+  const ImeiEventsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.unitId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.qty = const Value.absent(),
+    this.docType = const Value.absent(),
+    this.docId = const Value.absent(),
+    this.docLineId = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.movementId = const Value.absent(),
+    this.effectAt = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.deviceCode = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ImeiEventsCompanion.insert({
+    required String id,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String unitId,
+    required String kind,
+    required int qty,
+    required String docType,
+    required String docId,
+    required String docLineId,
+    this.sortOrder = const Value.absent(),
+    this.movementId = const Value.absent(),
+    required DateTime effectAt,
+    this.userId = const Value.absent(),
+    this.deviceCode = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       unitId = Value(unitId),
+       kind = Value(kind),
+       qty = Value(qty),
+       docType = Value(docType),
+       docId = Value(docId),
+       docLineId = Value(docLineId),
+       effectAt = Value(effectAt);
+  static Insertable<ImeiEvent> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? unitId,
+    Expression<String>? kind,
+    Expression<int>? qty,
+    Expression<String>? docType,
+    Expression<String>? docId,
+    Expression<String>? docLineId,
+    Expression<int>? sortOrder,
+    Expression<String>? movementId,
+    Expression<DateTime>? effectAt,
+    Expression<String>? userId,
+    Expression<String>? deviceCode,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (unitId != null) 'unit_id': unitId,
+      if (kind != null) 'kind': kind,
+      if (qty != null) 'qty': qty,
+      if (docType != null) 'doc_type': docType,
+      if (docId != null) 'doc_id': docId,
+      if (docLineId != null) 'doc_line_id': docLineId,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (movementId != null) 'movement_id': movementId,
+      if (effectAt != null) 'effect_at': effectAt,
+      if (userId != null) 'user_id': userId,
+      if (deviceCode != null) 'device_code': deviceCode,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ImeiEventsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? unitId,
+    Value<String>? kind,
+    Value<int>? qty,
+    Value<String>? docType,
+    Value<String>? docId,
+    Value<String>? docLineId,
+    Value<int>? sortOrder,
+    Value<String?>? movementId,
+    Value<DateTime>? effectAt,
+    Value<String?>? userId,
+    Value<String?>? deviceCode,
+    Value<int>? rowid,
+  }) {
+    return ImeiEventsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      unitId: unitId ?? this.unitId,
+      kind: kind ?? this.kind,
+      qty: qty ?? this.qty,
+      docType: docType ?? this.docType,
+      docId: docId ?? this.docId,
+      docLineId: docLineId ?? this.docLineId,
+      sortOrder: sortOrder ?? this.sortOrder,
+      movementId: movementId ?? this.movementId,
+      effectAt: effectAt ?? this.effectAt,
+      userId: userId ?? this.userId,
+      deviceCode: deviceCode ?? this.deviceCode,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (unitId.present) {
+      map['unit_id'] = Variable<String>(unitId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (qty.present) {
+      map['qty'] = Variable<int>(qty.value);
+    }
+    if (docType.present) {
+      map['doc_type'] = Variable<String>(docType.value);
+    }
+    if (docId.present) {
+      map['doc_id'] = Variable<String>(docId.value);
+    }
+    if (docLineId.present) {
+      map['doc_line_id'] = Variable<String>(docLineId.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (movementId.present) {
+      map['movement_id'] = Variable<String>(movementId.value);
+    }
+    if (effectAt.present) {
+      map['effect_at'] = Variable<DateTime>(effectAt.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (deviceCode.present) {
+      map['device_code'] = Variable<String>(deviceCode.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImeiEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('unitId: $unitId, ')
+          ..write('kind: $kind, ')
+          ..write('qty: $qty, ')
+          ..write('docType: $docType, ')
+          ..write('docId: $docId, ')
+          ..write('docLineId: $docLineId, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('movementId: $movementId, ')
+          ..write('effectAt: $effectAt, ')
+          ..write('userId: $userId, ')
+          ..write('deviceCode: $deviceCode, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $NotificationsTable extends Notifications
     with TableInfo<$NotificationsTable, AppNotification> {
   @override
@@ -24947,6 +27064,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $InventoryCountItemsTable inventoryCountItems =
       $InventoryCountItemsTable(this);
   late final $WarrantyClaimsTable warrantyClaims = $WarrantyClaimsTable(this);
+  late final $ImeiUnitsTable imeiUnits = $ImeiUnitsTable(this);
+  late final $ImeiEventsTable imeiEvents = $ImeiEventsTable(this);
   late final $NotificationsTable notifications = $NotificationsTable(this);
   late final $AuditLogTable auditLog = $AuditLogTable(this);
   late final $SyncOutboxTable syncOutbox = $SyncOutboxTable(this);
@@ -24992,6 +27111,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     inventoryCounts,
     inventoryCountItems,
     warrantyClaims,
+    imeiUnits,
+    imeiEvents,
     notifications,
     auditLog,
     syncOutbox,
@@ -26895,6 +29016,24 @@ final class $$ProductsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ImeiUnitsTable, List<ImeiUnit>>
+  _imeiUnitsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.imeiUnits,
+    aliasName: $_aliasNameGenerator(db.products.id, db.imeiUnits.productId),
+  );
+
+  $$ImeiUnitsTableProcessedTableManager get imeiUnitsRefs {
+    final manager = $$ImeiUnitsTableTableManager(
+      $_db,
+      $_db.imeiUnits,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_imeiUnitsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ProductsTableFilterComposer
@@ -27175,6 +29314,31 @@ class $$ProductsTableFilterComposer
           }) => $$InventoryCountItemsTableFilterComposer(
             $db: $db,
             $table: $db.inventoryCountItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> imeiUnitsRefs(
+    Expression<bool> Function($$ImeiUnitsTableFilterComposer f) f,
+  ) {
+    final $$ImeiUnitsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.imeiUnits,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ImeiUnitsTableFilterComposer(
+            $db: $db,
+            $table: $db.imeiUnits,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -27586,6 +29750,31 @@ class $$ProductsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> imeiUnitsRefs<T extends Object>(
+    Expression<T> Function($$ImeiUnitsTableAnnotationComposer a) f,
+  ) {
+    final $$ImeiUnitsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.imeiUnits,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ImeiUnitsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.imeiUnits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProductsTableTableManager
@@ -27609,6 +29798,7 @@ class $$ProductsTableTableManager
             bool saleItemsRefs,
             bool returnItemsRefs,
             bool inventoryCountItemsRefs,
+            bool imeiUnitsRefs,
           })
         > {
   $$ProductsTableTableManager(_$AppDatabase db, $ProductsTable table)
@@ -27739,6 +29929,7 @@ class $$ProductsTableTableManager
                 saleItemsRefs = false,
                 returnItemsRefs = false,
                 inventoryCountItemsRefs = false,
+                imeiUnitsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -27749,6 +29940,7 @@ class $$ProductsTableTableManager
                     if (saleItemsRefs) db.saleItems,
                     if (returnItemsRefs) db.returnItems,
                     if (inventoryCountItemsRefs) db.inventoryCountItems,
+                    if (imeiUnitsRefs) db.imeiUnits,
                   ],
                   addJoins:
                       <
@@ -27910,6 +30102,27 @@ class $$ProductsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (imeiUnitsRefs)
+                        await $_getPrefetchedData<
+                          Product,
+                          $ProductsTable,
+                          ImeiUnit
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._imeiUnitsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).imeiUnitsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.productId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -27938,6 +30151,7 @@ typedef $$ProductsTableProcessedTableManager =
         bool saleItemsRefs,
         bool returnItemsRefs,
         bool inventoryCountItemsRefs,
+        bool imeiUnitsRefs,
       })
     >;
 typedef $$StockMovementsTableCreateCompanionBuilder =
@@ -40689,6 +42903,1265 @@ typedef $$WarrantyClaimsTableProcessedTableManager =
       WarrantyClaim,
       PrefetchHooks Function()
     >;
+typedef $$ImeiUnitsTableCreateCompanionBuilder =
+    ImeiUnitsCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String productId,
+      required String serialNo,
+      Value<String?> serialNo2,
+      Value<String?> serialNoPrev,
+      required String serialKey,
+      Value<String?> serialKey2,
+      Value<String?> serialKeyPrev,
+      Value<String> serialKind,
+      Value<int> unitCost,
+      Value<String?> firstReceiptDocId,
+      Value<bool> isBlocked,
+      Value<String?> note,
+      Value<String> status,
+      Value<String?> lastDocType,
+      Value<String?> lastDocId,
+      Value<DateTime?> lastMovedAt,
+      Value<String?> soldSaleId,
+      Value<String?> soldSaleItemId,
+      Value<int> rowid,
+    });
+typedef $$ImeiUnitsTableUpdateCompanionBuilder =
+    ImeiUnitsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> productId,
+      Value<String> serialNo,
+      Value<String?> serialNo2,
+      Value<String?> serialNoPrev,
+      Value<String> serialKey,
+      Value<String?> serialKey2,
+      Value<String?> serialKeyPrev,
+      Value<String> serialKind,
+      Value<int> unitCost,
+      Value<String?> firstReceiptDocId,
+      Value<bool> isBlocked,
+      Value<String?> note,
+      Value<String> status,
+      Value<String?> lastDocType,
+      Value<String?> lastDocId,
+      Value<DateTime?> lastMovedAt,
+      Value<String?> soldSaleId,
+      Value<String?> soldSaleItemId,
+      Value<int> rowid,
+    });
+
+final class $$ImeiUnitsTableReferences
+    extends BaseReferences<_$AppDatabase, $ImeiUnitsTable, ImeiUnit> {
+  $$ImeiUnitsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ProductsTable _productIdTable(_$AppDatabase db) =>
+      db.products.createAlias(
+        $_aliasNameGenerator(db.imeiUnits.productId, db.products.id),
+      );
+
+  $$ProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<String>('product_id')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$ImeiEventsTable, List<ImeiEvent>>
+  _imeiEventsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.imeiEvents,
+    aliasName: $_aliasNameGenerator(db.imeiUnits.id, db.imeiEvents.unitId),
+  );
+
+  $$ImeiEventsTableProcessedTableManager get imeiEventsRefs {
+    final manager = $$ImeiEventsTableTableManager(
+      $_db,
+      $_db.imeiEvents,
+    ).filter((f) => f.unitId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_imeiEventsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ImeiUnitsTableFilterComposer
+    extends Composer<_$AppDatabase, $ImeiUnitsTable> {
+  $$ImeiUnitsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serialNo => $composableBuilder(
+    column: $table.serialNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serialNo2 => $composableBuilder(
+    column: $table.serialNo2,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serialNoPrev => $composableBuilder(
+    column: $table.serialNoPrev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serialKey => $composableBuilder(
+    column: $table.serialKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serialKey2 => $composableBuilder(
+    column: $table.serialKey2,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serialKeyPrev => $composableBuilder(
+    column: $table.serialKeyPrev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serialKind => $composableBuilder(
+    column: $table.serialKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unitCost => $composableBuilder(
+    column: $table.unitCost,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get firstReceiptDocId => $composableBuilder(
+    column: $table.firstReceiptDocId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isBlocked => $composableBuilder(
+    column: $table.isBlocked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastDocType => $composableBuilder(
+    column: $table.lastDocType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastDocId => $composableBuilder(
+    column: $table.lastDocId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastMovedAt => $composableBuilder(
+    column: $table.lastMovedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get soldSaleId => $composableBuilder(
+    column: $table.soldSaleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get soldSaleItemId => $composableBuilder(
+    column: $table.soldSaleItemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> imeiEventsRefs(
+    Expression<bool> Function($$ImeiEventsTableFilterComposer f) f,
+  ) {
+    final $$ImeiEventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.imeiEvents,
+      getReferencedColumn: (t) => t.unitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ImeiEventsTableFilterComposer(
+            $db: $db,
+            $table: $db.imeiEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ImeiUnitsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ImeiUnitsTable> {
+  $$ImeiUnitsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serialNo => $composableBuilder(
+    column: $table.serialNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serialNo2 => $composableBuilder(
+    column: $table.serialNo2,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serialNoPrev => $composableBuilder(
+    column: $table.serialNoPrev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serialKey => $composableBuilder(
+    column: $table.serialKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serialKey2 => $composableBuilder(
+    column: $table.serialKey2,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serialKeyPrev => $composableBuilder(
+    column: $table.serialKeyPrev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serialKind => $composableBuilder(
+    column: $table.serialKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unitCost => $composableBuilder(
+    column: $table.unitCost,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get firstReceiptDocId => $composableBuilder(
+    column: $table.firstReceiptDocId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isBlocked => $composableBuilder(
+    column: $table.isBlocked,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastDocType => $composableBuilder(
+    column: $table.lastDocType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastDocId => $composableBuilder(
+    column: $table.lastDocId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastMovedAt => $composableBuilder(
+    column: $table.lastMovedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get soldSaleId => $composableBuilder(
+    column: $table.soldSaleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get soldSaleItemId => $composableBuilder(
+    column: $table.soldSaleItemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ImeiUnitsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ImeiUnitsTable> {
+  $$ImeiUnitsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get serialNo =>
+      $composableBuilder(column: $table.serialNo, builder: (column) => column);
+
+  GeneratedColumn<String> get serialNo2 =>
+      $composableBuilder(column: $table.serialNo2, builder: (column) => column);
+
+  GeneratedColumn<String> get serialNoPrev => $composableBuilder(
+    column: $table.serialNoPrev,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get serialKey =>
+      $composableBuilder(column: $table.serialKey, builder: (column) => column);
+
+  GeneratedColumn<String> get serialKey2 => $composableBuilder(
+    column: $table.serialKey2,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get serialKeyPrev => $composableBuilder(
+    column: $table.serialKeyPrev,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get serialKind => $composableBuilder(
+    column: $table.serialKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unitCost =>
+      $composableBuilder(column: $table.unitCost, builder: (column) => column);
+
+  GeneratedColumn<String> get firstReceiptDocId => $composableBuilder(
+    column: $table.firstReceiptDocId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isBlocked =>
+      $composableBuilder(column: $table.isBlocked, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get lastDocType => $composableBuilder(
+    column: $table.lastDocType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastDocId =>
+      $composableBuilder(column: $table.lastDocId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastMovedAt => $composableBuilder(
+    column: $table.lastMovedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get soldSaleId => $composableBuilder(
+    column: $table.soldSaleId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get soldSaleItemId => $composableBuilder(
+    column: $table.soldSaleItemId,
+    builder: (column) => column,
+  );
+
+  $$ProductsTableAnnotationComposer get productId {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> imeiEventsRefs<T extends Object>(
+    Expression<T> Function($$ImeiEventsTableAnnotationComposer a) f,
+  ) {
+    final $$ImeiEventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.imeiEvents,
+      getReferencedColumn: (t) => t.unitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ImeiEventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.imeiEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ImeiUnitsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ImeiUnitsTable,
+          ImeiUnit,
+          $$ImeiUnitsTableFilterComposer,
+          $$ImeiUnitsTableOrderingComposer,
+          $$ImeiUnitsTableAnnotationComposer,
+          $$ImeiUnitsTableCreateCompanionBuilder,
+          $$ImeiUnitsTableUpdateCompanionBuilder,
+          (ImeiUnit, $$ImeiUnitsTableReferences),
+          ImeiUnit,
+          PrefetchHooks Function({bool productId, bool imeiEventsRefs})
+        > {
+  $$ImeiUnitsTableTableManager(_$AppDatabase db, $ImeiUnitsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ImeiUnitsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ImeiUnitsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ImeiUnitsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<String> serialNo = const Value.absent(),
+                Value<String?> serialNo2 = const Value.absent(),
+                Value<String?> serialNoPrev = const Value.absent(),
+                Value<String> serialKey = const Value.absent(),
+                Value<String?> serialKey2 = const Value.absent(),
+                Value<String?> serialKeyPrev = const Value.absent(),
+                Value<String> serialKind = const Value.absent(),
+                Value<int> unitCost = const Value.absent(),
+                Value<String?> firstReceiptDocId = const Value.absent(),
+                Value<bool> isBlocked = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> lastDocType = const Value.absent(),
+                Value<String?> lastDocId = const Value.absent(),
+                Value<DateTime?> lastMovedAt = const Value.absent(),
+                Value<String?> soldSaleId = const Value.absent(),
+                Value<String?> soldSaleItemId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ImeiUnitsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                productId: productId,
+                serialNo: serialNo,
+                serialNo2: serialNo2,
+                serialNoPrev: serialNoPrev,
+                serialKey: serialKey,
+                serialKey2: serialKey2,
+                serialKeyPrev: serialKeyPrev,
+                serialKind: serialKind,
+                unitCost: unitCost,
+                firstReceiptDocId: firstReceiptDocId,
+                isBlocked: isBlocked,
+                note: note,
+                status: status,
+                lastDocType: lastDocType,
+                lastDocId: lastDocId,
+                lastMovedAt: lastMovedAt,
+                soldSaleId: soldSaleId,
+                soldSaleItemId: soldSaleItemId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String productId,
+                required String serialNo,
+                Value<String?> serialNo2 = const Value.absent(),
+                Value<String?> serialNoPrev = const Value.absent(),
+                required String serialKey,
+                Value<String?> serialKey2 = const Value.absent(),
+                Value<String?> serialKeyPrev = const Value.absent(),
+                Value<String> serialKind = const Value.absent(),
+                Value<int> unitCost = const Value.absent(),
+                Value<String?> firstReceiptDocId = const Value.absent(),
+                Value<bool> isBlocked = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> lastDocType = const Value.absent(),
+                Value<String?> lastDocId = const Value.absent(),
+                Value<DateTime?> lastMovedAt = const Value.absent(),
+                Value<String?> soldSaleId = const Value.absent(),
+                Value<String?> soldSaleItemId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ImeiUnitsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                productId: productId,
+                serialNo: serialNo,
+                serialNo2: serialNo2,
+                serialNoPrev: serialNoPrev,
+                serialKey: serialKey,
+                serialKey2: serialKey2,
+                serialKeyPrev: serialKeyPrev,
+                serialKind: serialKind,
+                unitCost: unitCost,
+                firstReceiptDocId: firstReceiptDocId,
+                isBlocked: isBlocked,
+                note: note,
+                status: status,
+                lastDocType: lastDocType,
+                lastDocId: lastDocId,
+                lastMovedAt: lastMovedAt,
+                soldSaleId: soldSaleId,
+                soldSaleItemId: soldSaleItemId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ImeiUnitsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({productId = false, imeiEventsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (imeiEventsRefs) db.imeiEvents],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (productId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.productId,
+                                referencedTable: $$ImeiUnitsTableReferences
+                                    ._productIdTable(db),
+                                referencedColumn: $$ImeiUnitsTableReferences
+                                    ._productIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (imeiEventsRefs)
+                    await $_getPrefetchedData<
+                      ImeiUnit,
+                      $ImeiUnitsTable,
+                      ImeiEvent
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ImeiUnitsTableReferences
+                          ._imeiEventsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$ImeiUnitsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).imeiEventsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.unitId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ImeiUnitsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ImeiUnitsTable,
+      ImeiUnit,
+      $$ImeiUnitsTableFilterComposer,
+      $$ImeiUnitsTableOrderingComposer,
+      $$ImeiUnitsTableAnnotationComposer,
+      $$ImeiUnitsTableCreateCompanionBuilder,
+      $$ImeiUnitsTableUpdateCompanionBuilder,
+      (ImeiUnit, $$ImeiUnitsTableReferences),
+      ImeiUnit,
+      PrefetchHooks Function({bool productId, bool imeiEventsRefs})
+    >;
+typedef $$ImeiEventsTableCreateCompanionBuilder =
+    ImeiEventsCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String unitId,
+      required String kind,
+      required int qty,
+      required String docType,
+      required String docId,
+      required String docLineId,
+      Value<int> sortOrder,
+      Value<String?> movementId,
+      required DateTime effectAt,
+      Value<String?> userId,
+      Value<String?> deviceCode,
+      Value<int> rowid,
+    });
+typedef $$ImeiEventsTableUpdateCompanionBuilder =
+    ImeiEventsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> unitId,
+      Value<String> kind,
+      Value<int> qty,
+      Value<String> docType,
+      Value<String> docId,
+      Value<String> docLineId,
+      Value<int> sortOrder,
+      Value<String?> movementId,
+      Value<DateTime> effectAt,
+      Value<String?> userId,
+      Value<String?> deviceCode,
+      Value<int> rowid,
+    });
+
+final class $$ImeiEventsTableReferences
+    extends BaseReferences<_$AppDatabase, $ImeiEventsTable, ImeiEvent> {
+  $$ImeiEventsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ImeiUnitsTable _unitIdTable(_$AppDatabase db) => db.imeiUnits
+      .createAlias($_aliasNameGenerator(db.imeiEvents.unitId, db.imeiUnits.id));
+
+  $$ImeiUnitsTableProcessedTableManager get unitId {
+    final $_column = $_itemColumn<String>('unit_id')!;
+
+    final manager = $$ImeiUnitsTableTableManager(
+      $_db,
+      $_db.imeiUnits,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_unitIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ImeiEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $ImeiEventsTable> {
+  $$ImeiEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get docType => $composableBuilder(
+    column: $table.docType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get docId => $composableBuilder(
+    column: $table.docId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get docLineId => $composableBuilder(
+    column: $table.docLineId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get movementId => $composableBuilder(
+    column: $table.movementId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get effectAt => $composableBuilder(
+    column: $table.effectAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceCode => $composableBuilder(
+    column: $table.deviceCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ImeiUnitsTableFilterComposer get unitId {
+    final $$ImeiUnitsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.unitId,
+      referencedTable: $db.imeiUnits,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ImeiUnitsTableFilterComposer(
+            $db: $db,
+            $table: $db.imeiUnits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ImeiEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ImeiEventsTable> {
+  $$ImeiEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get docType => $composableBuilder(
+    column: $table.docType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get docId => $composableBuilder(
+    column: $table.docId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get docLineId => $composableBuilder(
+    column: $table.docLineId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get movementId => $composableBuilder(
+    column: $table.movementId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get effectAt => $composableBuilder(
+    column: $table.effectAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceCode => $composableBuilder(
+    column: $table.deviceCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ImeiUnitsTableOrderingComposer get unitId {
+    final $$ImeiUnitsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.unitId,
+      referencedTable: $db.imeiUnits,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ImeiUnitsTableOrderingComposer(
+            $db: $db,
+            $table: $db.imeiUnits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ImeiEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ImeiEventsTable> {
+  $$ImeiEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get qty =>
+      $composableBuilder(column: $table.qty, builder: (column) => column);
+
+  GeneratedColumn<String> get docType =>
+      $composableBuilder(column: $table.docType, builder: (column) => column);
+
+  GeneratedColumn<String> get docId =>
+      $composableBuilder(column: $table.docId, builder: (column) => column);
+
+  GeneratedColumn<String> get docLineId =>
+      $composableBuilder(column: $table.docLineId, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get movementId => $composableBuilder(
+    column: $table.movementId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get effectAt =>
+      $composableBuilder(column: $table.effectAt, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceCode => $composableBuilder(
+    column: $table.deviceCode,
+    builder: (column) => column,
+  );
+
+  $$ImeiUnitsTableAnnotationComposer get unitId {
+    final $$ImeiUnitsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.unitId,
+      referencedTable: $db.imeiUnits,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ImeiUnitsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.imeiUnits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ImeiEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ImeiEventsTable,
+          ImeiEvent,
+          $$ImeiEventsTableFilterComposer,
+          $$ImeiEventsTableOrderingComposer,
+          $$ImeiEventsTableAnnotationComposer,
+          $$ImeiEventsTableCreateCompanionBuilder,
+          $$ImeiEventsTableUpdateCompanionBuilder,
+          (ImeiEvent, $$ImeiEventsTableReferences),
+          ImeiEvent,
+          PrefetchHooks Function({bool unitId})
+        > {
+  $$ImeiEventsTableTableManager(_$AppDatabase db, $ImeiEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ImeiEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ImeiEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ImeiEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> unitId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int> qty = const Value.absent(),
+                Value<String> docType = const Value.absent(),
+                Value<String> docId = const Value.absent(),
+                Value<String> docLineId = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<String?> movementId = const Value.absent(),
+                Value<DateTime> effectAt = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String?> deviceCode = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ImeiEventsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                unitId: unitId,
+                kind: kind,
+                qty: qty,
+                docType: docType,
+                docId: docId,
+                docLineId: docLineId,
+                sortOrder: sortOrder,
+                movementId: movementId,
+                effectAt: effectAt,
+                userId: userId,
+                deviceCode: deviceCode,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String unitId,
+                required String kind,
+                required int qty,
+                required String docType,
+                required String docId,
+                required String docLineId,
+                Value<int> sortOrder = const Value.absent(),
+                Value<String?> movementId = const Value.absent(),
+                required DateTime effectAt,
+                Value<String?> userId = const Value.absent(),
+                Value<String?> deviceCode = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ImeiEventsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                unitId: unitId,
+                kind: kind,
+                qty: qty,
+                docType: docType,
+                docId: docId,
+                docLineId: docLineId,
+                sortOrder: sortOrder,
+                movementId: movementId,
+                effectAt: effectAt,
+                userId: userId,
+                deviceCode: deviceCode,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ImeiEventsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({unitId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (unitId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.unitId,
+                                referencedTable: $$ImeiEventsTableReferences
+                                    ._unitIdTable(db),
+                                referencedColumn: $$ImeiEventsTableReferences
+                                    ._unitIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ImeiEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ImeiEventsTable,
+      ImeiEvent,
+      $$ImeiEventsTableFilterComposer,
+      $$ImeiEventsTableOrderingComposer,
+      $$ImeiEventsTableAnnotationComposer,
+      $$ImeiEventsTableCreateCompanionBuilder,
+      $$ImeiEventsTableUpdateCompanionBuilder,
+      (ImeiEvent, $$ImeiEventsTableReferences),
+      ImeiEvent,
+      PrefetchHooks Function({bool unitId})
+    >;
 typedef $$NotificationsTableCreateCompanionBuilder =
     NotificationsCompanion Function({
       required String id,
@@ -42300,6 +45773,10 @@ class $AppDatabaseManager {
       $$InventoryCountItemsTableTableManager(_db, _db.inventoryCountItems);
   $$WarrantyClaimsTableTableManager get warrantyClaims =>
       $$WarrantyClaimsTableTableManager(_db, _db.warrantyClaims);
+  $$ImeiUnitsTableTableManager get imeiUnits =>
+      $$ImeiUnitsTableTableManager(_db, _db.imeiUnits);
+  $$ImeiEventsTableTableManager get imeiEvents =>
+      $$ImeiEventsTableTableManager(_db, _db.imeiEvents);
   $$NotificationsTableTableManager get notifications =>
       $$NotificationsTableTableManager(_db, _db.notifications);
   $$AuditLogTableTableManager get auditLog =>

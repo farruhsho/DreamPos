@@ -10,8 +10,12 @@ import '../../../l10n/l10n.dart';
 import '../../../domain/errors.dart';
 import '../../m11_marketing/domain/gift_card_writer.dart';
 import '../../m11_marketing/domain/pricing.dart';
+import '../../m06_stock/domain/imei/imei_ledger.dart';
+import '../../m06_stock/domain/imei/imei_postings.dart';
+import '../../m06_stock/domain/imei/imei_rules.dart';
 import '../../m06_stock/domain/stock_ledger_writer.dart';
 import '../../m06_stock/domain/stock_service.dart';
+import '../../../core/db/imei_state.dart';
 import '../../m12_credit/domain/customer_ledger_writer.dart';
 import '../../../core/registries/audit_codes.g.dart';
 import '../../../core/registries/effect_kinds.g.dart';
@@ -65,9 +69,21 @@ class CheckoutLine {
     this.manualDiscount = 0,
     this.basePrice,
     this.priceEditedBy,
+    this.imei,
+    this.imeiSkipped = false,
   });
   final String productId;
   final double qty;
+
+  /// IMEI of the phone sold on this line (one phone per line: [qty] 1). The
+  /// unit must be in stock; a phone in stock from before IMEIs were
+  /// recorded is registered with the sale (`imei_postings.dart`). A product
+  /// with IMEI units in a phone shop cannot be sold without it.
+  final String? imei;
+
+  /// The cashier chose «Без IMEI» when the till offered «Сканируйте IMEI»
+  /// (`ImeiRules.atSale` = offer): audited with the sale.
+  final bool imeiSkipped;
   /// Price used at the till (may be edited by users with editPrices).
   final int unitPrice;
   final int manualDiscount;

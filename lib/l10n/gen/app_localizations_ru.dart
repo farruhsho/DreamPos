@@ -1651,6 +1651,81 @@ class AppLocalizationsRu extends AppLocalizations {
       'Черновик слишком большой — разделите накладную';
 
   @override
+  String errImeiInvalid(String imei) {
+    return 'IMEI $imei: нужно 15 цифр с верной контрольной цифрой';
+  }
+
+  @override
+  String errImeiSv(String imei) {
+    return '$imei — это IMEISV (16 цифр). Отсканируйте IMEI из 15 цифр';
+  }
+
+  @override
+  String get errImeiSame => 'IMEI 2 совпадает с IMEI 1';
+
+  @override
+  String errImeiDuplicate(String imei) {
+    return 'IMEI $imei уже числится на складе';
+  }
+
+  @override
+  String errImeiRepeated(String imei) {
+    return 'IMEI $imei введён дважды';
+  }
+
+  @override
+  String errImeiCountMismatch(String name, String n, String qty) {
+    return '«$name»: отсканировано IMEI $n из $qty';
+  }
+
+  @override
+  String errImeiRequired(String name) {
+    return 'Отсканируйте IMEI для «$name»';
+  }
+
+  @override
+  String get errImeiOneUnitPerLine =>
+      'Строка с IMEI — один телефон: количество 1';
+
+  @override
+  String errImeiNotInStock(String imei) {
+    return 'IMEI $imei не числится на складе';
+  }
+
+  @override
+  String errImeiSold(String imei) {
+    return 'IMEI $imei уже продан';
+  }
+
+  @override
+  String errImeiBlocked(String imei) {
+    return 'IMEI $imei заблокирован';
+  }
+
+  @override
+  String errImeiReverseNotInStock(String imei) {
+    return 'Сторно невозможно: IMEI $imei уже не на складе';
+  }
+
+  @override
+  String errImeiOtherProduct(String imei, String name) {
+    return 'IMEI $imei относится к товару «$name»';
+  }
+
+  @override
+  String errImeiNoUntracked(String name, String imei) {
+    return '«$name»: все телефоны на складе уже с IMEI, а IMEI $imei среди них нет';
+  }
+
+  @override
+  String errImeiLeft(String imei) {
+    return 'IMEI $imei уже был на складе и выбыл: оформите приход или возврат';
+  }
+
+  @override
+  String get errImeiUnitNotFound => 'IMEI не найден';
+
+  @override
   String get authEnterPin => 'Введите PIN-код';
 
   @override
@@ -15283,6 +15358,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get staffAuditProductBarcodeGenerate => 'Генерация штрихкодов';
+
+  @override
+  String get staffAuditSerialStatusChange => 'IMEI: изменение';
 
   @override
   String get subscriptionTariffStart => 'Старт';

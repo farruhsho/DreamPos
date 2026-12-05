@@ -71,3 +71,20 @@ String legacyEffectId(String kind, String sourceId) {
   if (!LegacyEffectKinds.all.contains(kind)) throw ArgumentError.value(kind, 'kind', 'not a legacy effect kind');
   return _uuid.v5(EffectKeyFormat.namespace, '$kind:$sourceId');
 }
+
+/// Natural-key id (DB §1.1): `UUIDv5(ns, '<entity>:<part>:<part>…')`, an empty
+/// or null part written as `*`. [entity] is a short name of DB §3 (`serial`,
+/// `pin`, `batch` …) that is never a table name, a legacy effect kind, `v8`
+/// or `reversal` (the key shapes of DB §1.1 cannot collide). Byte-identical
+/// to main's `naturalId` (lib/core/ids/effect_key.dart there): ids made on
+/// 1.x carry over to v8 unchanged (IMEI units: `naturalId('serial',
+/// [product_id, serial_key])`; test/core/imei/imei_ids_test.dart).
+String naturalId(String entity, List<Object?> parts) {
+  if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(entity)) throw ArgumentError.value(entity, 'entity', 'not a key entity');
+  if (parts.isEmpty) throw ArgumentError.value(parts, 'parts', 'empty');
+  final key = [entity, for (final p in parts) (p == null || '$p'.isEmpty) ? '*' : '$p'].join(':');
+  return _uuid.v5(EffectKeyFormat.namespace, key);
+}
+
+/// `UUIDv5(ns, name)` of any key string (main: the SQL function `dp_uuid5`).
+String uuid5Of(String name) => _uuid.v5(EffectKeyFormat.namespace, name);
