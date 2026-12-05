@@ -11327,6 +11327,228 @@ abstract class AppLocalizations {
   /// **'Причины'**
   String get platformRegistryCsvHealthReasons;
 
+  /// No description provided for @platformSubsConfirmed.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} подтверждено'**
+  String platformSubsConfirmed(String count);
+
+  /// No description provided for @platformSubsMonthly.
+  ///
+  /// In ru, this message translates to:
+  /// **'≈ {amount} в месяц по последним оплатам'**
+  String platformSubsMonthly(String amount);
+
+  /// No description provided for @platformSubsTabs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус подписки'**
+  String get platformSubsTabs;
+
+  /// No description provided for @platformSubsTabNeedPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуют оплаты'**
+  String get platformSubsTabNeedPayment;
+
+  /// No description provided for @platformSubsTabEndingSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Истекают ≤ {days} дн.'**
+  String platformSubsTabEndingSoon(String days);
+
+  /// No description provided for @platformSubsTabTrial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробные'**
+  String get platformSubsTabTrial;
+
+  /// No description provided for @platformSubsRemindTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кому напомнить сегодня: {names}'**
+  String platformSubsRemindTitle(String names);
+
+  /// No description provided for @platformSubsRemindMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'и ещё {count}'**
+  String platformSubsRemindMore(String count);
+
+  /// No description provided for @platformSubsRemindHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автоматических напоминаний нет: SMS и e-mail требуют сервера. Свяжитесь сами: контакт для оплаты в карточке магазина.'**
+  String get platformSubsRemindHint;
+
+  /// No description provided for @platformSubsColUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок до'**
+  String get platformSubsColUntil;
+
+  /// No description provided for @platformSubsColTrialUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный до'**
+  String get platformSubsColTrialUntil;
+
+  /// No description provided for @platformSubsColGraceEnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конец льготы'**
+  String get platformSubsColGraceEnd;
+
+  /// No description provided for @platformSubsColLastPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя оплата'**
+  String get platformSubsColLastPayment;
+
+  /// No description provided for @platformSubsColMonthly.
+  ///
+  /// In ru, this message translates to:
+  /// **'≈ в месяц'**
+  String get platformSubsColMonthly;
+
+  /// No description provided for @platformSubsDaysLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'осталось {days} дн.'**
+  String platformSubsDaysLeft(String days);
+
+  /// No description provided for @platformSubsOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'просрочено {days} дн.'**
+  String platformSubsOverdue(String days);
+
+  /// No description provided for @platformSubsWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'ждёт {days} дн.'**
+  String platformSubsWaiting(String days);
+
+  /// No description provided for @platformSubsSellingYes.
+  ///
+  /// In ru, this message translates to:
+  /// **'продажи после: да'**
+  String get platformSubsSellingYes;
+
+  /// No description provided for @platformSubsSellingNo.
+  ///
+  /// In ru, this message translates to:
+  /// **'продажи после: нет'**
+  String get platformSubsSellingNo;
+
+  /// No description provided for @platformSubsStatusPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не подтверждён'**
+  String get platformSubsStatusPending;
+
+  /// No description provided for @platformSubsPerMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'≈ {amount} в месяц'**
+  String platformSubsPerMonth(String amount);
+
+  /// No description provided for @platformSubsLastPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя оплата {date} · {amount}'**
+  String platformSubsLastPayment(String date, String amount);
+
+  /// No description provided for @platformSubsGraceUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'льгота до {date}'**
+  String platformSubsGraceUntil(String date);
+
+  /// No description provided for @platformSubsTills.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касс: {count}'**
+  String platformSubsTills(String count);
+
+  /// No description provided for @platformSubsConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердить'**
+  String get platformSubsConfirm;
+
+  /// No description provided for @platformSubsEmptyNeedPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Должников нет'**
+  String get platformSubsEmptyNeedPayment;
+
+  /// No description provided for @platformSubsEmptyNeedPaymentHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все подтверждённые магазины оплачены, в пробном периоде или на пилоте.'**
+  String get platformSubsEmptyNeedPaymentHint;
+
+  /// No description provided for @platformSubsEmptyEndingSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ни у кого срок не заканчивается в ближайшие {days} дн.'**
+  String platformSubsEmptyEndingSoon(String days);
+
+  /// No description provided for @platformSubsEmptyTrial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробных периодов нет'**
+  String get platformSubsEmptyTrial;
+
+  /// No description provided for @platformSubsEmptyPilot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазинов на пилоте нет'**
+  String get platformSubsEmptyPilot;
+
+  /// No description provided for @platformSubsEmptyPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все магазины подтверждены'**
+  String get platformSubsEmptyPending;
+
+  /// No description provided for @platformSubsEmptyPendingHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый магазин появится здесь, когда касса создаст его в облаке. Его кассы не продают, пока вы его не подтвердите.'**
+  String get platformSubsEmptyPendingHint;
+
+  /// No description provided for @platformSubsCsvDaysLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось дней'**
+  String get platformSubsCsvDaysLeft;
+
+  /// No description provided for @platformSubsCsvDaysOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено дней'**
+  String get platformSubsCsvDaysOverdue;
+
+  /// No description provided for @platformSubsCsvLastAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма последней оплаты'**
+  String get platformSubsCsvLastAmount;
+
+  /// No description provided for @platformSubsCsvCurrency.
+  ///
+  /// In ru, this message translates to:
+  /// **'Валюта'**
+  String get platformSubsCsvCurrency;
+
+  /// No description provided for @platformSubsCsvMonthly.
+  ///
+  /// In ru, this message translates to:
+  /// **'≈ в месяц по последней оплате'**
+  String get platformSubsCsvMonthly;
+
   /// No description provided for @posNotFound.
   ///
   /// In ru, this message translates to:

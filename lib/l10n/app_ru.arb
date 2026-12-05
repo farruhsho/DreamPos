@@ -5470,6 +5470,137 @@
   "platformRegistryCsvTillsActive": "Активных касс за 30 дн.",
   "platformRegistryCsvTillsLimit": "Лимит касс",
   "platformRegistryCsvHealthReasons": "Причины",
+  "platformSubsConfirmed": "{count} подтверждено",
+  "@platformSubsConfirmed": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubsMonthly": "≈ {amount} в месяц по последним оплатам",
+  "@platformSubsMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubsTabs": "Статус подписки",
+  "platformSubsTabNeedPayment": "Требуют оплаты",
+  "platformSubsTabEndingSoon": "Истекают ≤ {days} дн.",
+  "@platformSubsTabEndingSoon": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubsTabTrial": "Пробные",
+  "platformSubsRemindTitle": "Кому напомнить сегодня: {names}",
+  "@platformSubsRemindTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubsRemindMore": "и ещё {count}",
+  "@platformSubsRemindMore": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubsRemindHint": "Автоматических напоминаний нет: SMS и e-mail требуют сервера. Свяжитесь сами: контакт для оплаты в карточке магазина.",
+  "platformSubsColUntil": "Срок до",
+  "platformSubsColTrialUntil": "Пробный до",
+  "platformSubsColGraceEnd": "Конец льготы",
+  "platformSubsColLastPayment": "Последняя оплата",
+  "platformSubsColMonthly": "≈ в месяц",
+  "platformSubsDaysLeft": "осталось {days} дн.",
+  "@platformSubsDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubsOverdue": "просрочено {days} дн.",
+  "@platformSubsOverdue": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubsWaiting": "ждёт {days} дн.",
+  "@platformSubsWaiting": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubsSellingYes": "продажи после: да",
+  "platformSubsSellingNo": "продажи после: нет",
+  "platformSubsStatusPending": "Не подтверждён",
+  "platformSubsPerMonth": "≈ {amount} в месяц",
+  "@platformSubsPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubsLastPayment": "Последняя оплата {date} · {amount}",
+  "@platformSubsLastPayment": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubsGraceUntil": "льгота до {date}",
+  "@platformSubsGraceUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubsTills": "Касс: {count}",
+  "@platformSubsTills": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubsConfirm": "Подтвердить",
+  "platformSubsEmptyNeedPayment": "Должников нет",
+  "platformSubsEmptyNeedPaymentHint": "Все подтверждённые магазины оплачены, в пробном периоде или на пилоте.",
+  "platformSubsEmptyEndingSoon": "Ни у кого срок не заканчивается в ближайшие {days} дн.",
+  "@platformSubsEmptyEndingSoon": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "platformSubsEmptyTrial": "Пробных периодов нет",
+  "platformSubsEmptyPilot": "Магазинов на пилоте нет",
+  "platformSubsEmptyPending": "Все магазины подтверждены",
+  "platformSubsEmptyPendingHint": "Новый магазин появится здесь, когда касса создаст его в облаке. Его кассы не продают, пока вы его не подтвердите.",
+  "platformSubsCsvDaysLeft": "Осталось дней",
+  "platformSubsCsvDaysOverdue": "Просрочено дней",
+  "platformSubsCsvLastAmount": "Сумма последней оплаты",
+  "platformSubsCsvCurrency": "Валюта",
+  "platformSubsCsvMonthly": "≈ в месяц по последней оплате",
   "posNotFound": "Не найдено: {code}",
   "@posNotFound": {
     "placeholders": {

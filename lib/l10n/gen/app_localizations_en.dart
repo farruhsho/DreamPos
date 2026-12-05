@@ -6789,6 +6789,146 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformRegistryCsvHealthReasons => 'Reasons';
 
   @override
+  String platformSubsConfirmed(String count) {
+    return '$count confirmed';
+  }
+
+  @override
+  String platformSubsMonthly(String amount) {
+    return '≈ $amount a month by the latest payments';
+  }
+
+  @override
+  String get platformSubsTabs => 'Subscription status';
+
+  @override
+  String get platformSubsTabNeedPayment => 'Payment due';
+
+  @override
+  String platformSubsTabEndingSoon(String days) {
+    return 'Ending in ≤ $days days';
+  }
+
+  @override
+  String get platformSubsTabTrial => 'Trials';
+
+  @override
+  String platformSubsRemindTitle(String names) {
+    return 'Who to remind today: $names';
+  }
+
+  @override
+  String platformSubsRemindMore(String count) {
+    return 'and $count more';
+  }
+
+  @override
+  String get platformSubsRemindHint =>
+      'There are no automatic reminders: SMS and e-mail need a server. Contact them yourself: the payment contact is on the store card.';
+
+  @override
+  String get platformSubsColUntil => 'Term until';
+
+  @override
+  String get platformSubsColTrialUntil => 'Trial until';
+
+  @override
+  String get platformSubsColGraceEnd => 'Grace ends';
+
+  @override
+  String get platformSubsColLastPayment => 'Last payment';
+
+  @override
+  String get platformSubsColMonthly => '≈ a month';
+
+  @override
+  String platformSubsDaysLeft(String days) {
+    return '$days d left';
+  }
+
+  @override
+  String platformSubsOverdue(String days) {
+    return '$days d overdue';
+  }
+
+  @override
+  String platformSubsWaiting(String days) {
+    return 'waiting $days d';
+  }
+
+  @override
+  String get platformSubsSellingYes => 'sells after: yes';
+
+  @override
+  String get platformSubsSellingNo => 'sells after: no';
+
+  @override
+  String get platformSubsStatusPending => 'Not confirmed';
+
+  @override
+  String platformSubsPerMonth(String amount) {
+    return '≈ $amount a month';
+  }
+
+  @override
+  String platformSubsLastPayment(String date, String amount) {
+    return 'Last payment $date · $amount';
+  }
+
+  @override
+  String platformSubsGraceUntil(String date) {
+    return 'grace until $date';
+  }
+
+  @override
+  String platformSubsTills(String count) {
+    return 'Tills: $count';
+  }
+
+  @override
+  String get platformSubsConfirm => 'Confirm';
+
+  @override
+  String get platformSubsEmptyNeedPayment => 'No debtors';
+
+  @override
+  String get platformSubsEmptyNeedPaymentHint =>
+      'Every confirmed store is paid up, on a trial or on the pilot.';
+
+  @override
+  String platformSubsEmptyEndingSoon(String days) {
+    return 'No term ends in the next $days days';
+  }
+
+  @override
+  String get platformSubsEmptyTrial => 'No stores on a trial';
+
+  @override
+  String get platformSubsEmptyPilot => 'No stores on the pilot';
+
+  @override
+  String get platformSubsEmptyPending => 'Every store is confirmed';
+
+  @override
+  String get platformSubsEmptyPendingHint =>
+      'A new store appears here when a till creates it in the cloud. Its tills do not sell until you confirm it.';
+
+  @override
+  String get platformSubsCsvDaysLeft => 'Days left';
+
+  @override
+  String get platformSubsCsvDaysOverdue => 'Days overdue';
+
+  @override
+  String get platformSubsCsvLastAmount => 'Last payment amount';
+
+  @override
+  String get platformSubsCsvCurrency => 'Currency';
+
+  @override
+  String get platformSubsCsvMonthly => '≈ a month by the last payment';
+
+  @override
   String posNotFound(String code) {
     return 'Not found: $code';
   }

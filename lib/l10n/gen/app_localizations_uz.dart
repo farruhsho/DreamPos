@@ -6796,6 +6796,146 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformRegistryCsvHealthReasons => 'Sabablar';
 
   @override
+  String platformSubsConfirmed(String count) {
+    return '$count ta tasdiqlangan';
+  }
+
+  @override
+  String platformSubsMonthly(String amount) {
+    return 'oxirgi toʻlovlar boʻyicha oyiga ≈ $amount';
+  }
+
+  @override
+  String get platformSubsTabs => 'Obuna holati';
+
+  @override
+  String get platformSubsTabNeedPayment => 'Toʻlov kerak';
+
+  @override
+  String platformSubsTabEndingSoon(String days) {
+    return '≤ $days kunda tugaydi';
+  }
+
+  @override
+  String get platformSubsTabTrial => 'Sinovdagilar';
+
+  @override
+  String platformSubsRemindTitle(String names) {
+    return 'Bugun kimga eslatish kerak: $names';
+  }
+
+  @override
+  String platformSubsRemindMore(String count) {
+    return 'yana $count ta';
+  }
+
+  @override
+  String get platformSubsRemindHint =>
+      'Avtomatik eslatmalar yoʻq: SMS va e-mail uchun server kerak. Oʻzingiz bogʻlaning: toʻlov uchun aloqa doʻkon kartasida.';
+
+  @override
+  String get platformSubsColUntil => 'Muddat';
+
+  @override
+  String get platformSubsColTrialUntil => 'Sinov tugashi';
+
+  @override
+  String get platformSubsColGraceEnd => 'Imtiyoz tugashi';
+
+  @override
+  String get platformSubsColLastPayment => 'Oxirgi toʻlov';
+
+  @override
+  String get platformSubsColMonthly => '≈ oyiga';
+
+  @override
+  String platformSubsDaysLeft(String days) {
+    return '$days kun qoldi';
+  }
+
+  @override
+  String platformSubsOverdue(String days) {
+    return '$days kun kechikdi';
+  }
+
+  @override
+  String platformSubsWaiting(String days) {
+    return '$days kun kutmoqda';
+  }
+
+  @override
+  String get platformSubsSellingYes => 'keyin savdo: ha';
+
+  @override
+  String get platformSubsSellingNo => 'keyin savdo: yoʻq';
+
+  @override
+  String get platformSubsStatusPending => 'Tasdiqlanmagan';
+
+  @override
+  String platformSubsPerMonth(String amount) {
+    return 'oyiga ≈ $amount';
+  }
+
+  @override
+  String platformSubsLastPayment(String date, String amount) {
+    return 'Oxirgi toʻlov $date · $amount';
+  }
+
+  @override
+  String platformSubsGraceUntil(String date) {
+    return 'imtiyoz $date gacha';
+  }
+
+  @override
+  String platformSubsTills(String count) {
+    return 'Kassalar: $count';
+  }
+
+  @override
+  String get platformSubsConfirm => 'Tasdiqlash';
+
+  @override
+  String get platformSubsEmptyNeedPayment => 'Qarzdorlar yoʻq';
+
+  @override
+  String get platformSubsEmptyNeedPaymentHint =>
+      'Barcha tasdiqlangan doʻkonlar toʻlangan, sinov muddatida yoki pilotda.';
+
+  @override
+  String platformSubsEmptyEndingSoon(String days) {
+    return 'Keyingi $days kunda hech kimning muddati tugamaydi';
+  }
+
+  @override
+  String get platformSubsEmptyTrial => 'Sinov muddatidagi doʻkonlar yoʻq';
+
+  @override
+  String get platformSubsEmptyPilot => 'Pilotdagi doʻkonlar yoʻq';
+
+  @override
+  String get platformSubsEmptyPending => 'Barcha doʻkonlar tasdiqlangan';
+
+  @override
+  String get platformSubsEmptyPendingHint =>
+      'Kassa bulutda doʻkon yaratganda u shu yerda paydo boʻladi. Siz tasdiqlamaguningizcha uning kassalari sotmaydi.';
+
+  @override
+  String get platformSubsCsvDaysLeft => 'Qolgan kunlar';
+
+  @override
+  String get platformSubsCsvDaysOverdue => 'Kechikkan kunlar';
+
+  @override
+  String get platformSubsCsvLastAmount => 'Oxirgi toʻlov summasi';
+
+  @override
+  String get platformSubsCsvCurrency => 'Valyuta';
+
+  @override
+  String get platformSubsCsvMonthly => 'Oxirgi toʻlov boʻyicha oyiga ≈';
+
+  @override
   String posNotFound(String code) {
     return 'Topilmadi: $code';
   }

@@ -6802,6 +6802,146 @@ class AppLocalizationsRu extends AppLocalizations {
   String get platformRegistryCsvHealthReasons => 'Причины';
 
   @override
+  String platformSubsConfirmed(String count) {
+    return '$count подтверждено';
+  }
+
+  @override
+  String platformSubsMonthly(String amount) {
+    return '≈ $amount в месяц по последним оплатам';
+  }
+
+  @override
+  String get platformSubsTabs => 'Статус подписки';
+
+  @override
+  String get platformSubsTabNeedPayment => 'Требуют оплаты';
+
+  @override
+  String platformSubsTabEndingSoon(String days) {
+    return 'Истекают ≤ $days дн.';
+  }
+
+  @override
+  String get platformSubsTabTrial => 'Пробные';
+
+  @override
+  String platformSubsRemindTitle(String names) {
+    return 'Кому напомнить сегодня: $names';
+  }
+
+  @override
+  String platformSubsRemindMore(String count) {
+    return 'и ещё $count';
+  }
+
+  @override
+  String get platformSubsRemindHint =>
+      'Автоматических напоминаний нет: SMS и e-mail требуют сервера. Свяжитесь сами: контакт для оплаты в карточке магазина.';
+
+  @override
+  String get platformSubsColUntil => 'Срок до';
+
+  @override
+  String get platformSubsColTrialUntil => 'Пробный до';
+
+  @override
+  String get platformSubsColGraceEnd => 'Конец льготы';
+
+  @override
+  String get platformSubsColLastPayment => 'Последняя оплата';
+
+  @override
+  String get platformSubsColMonthly => '≈ в месяц';
+
+  @override
+  String platformSubsDaysLeft(String days) {
+    return 'осталось $days дн.';
+  }
+
+  @override
+  String platformSubsOverdue(String days) {
+    return 'просрочено $days дн.';
+  }
+
+  @override
+  String platformSubsWaiting(String days) {
+    return 'ждёт $days дн.';
+  }
+
+  @override
+  String get platformSubsSellingYes => 'продажи после: да';
+
+  @override
+  String get platformSubsSellingNo => 'продажи после: нет';
+
+  @override
+  String get platformSubsStatusPending => 'Не подтверждён';
+
+  @override
+  String platformSubsPerMonth(String amount) {
+    return '≈ $amount в месяц';
+  }
+
+  @override
+  String platformSubsLastPayment(String date, String amount) {
+    return 'Последняя оплата $date · $amount';
+  }
+
+  @override
+  String platformSubsGraceUntil(String date) {
+    return 'льгота до $date';
+  }
+
+  @override
+  String platformSubsTills(String count) {
+    return 'Касс: $count';
+  }
+
+  @override
+  String get platformSubsConfirm => 'Подтвердить';
+
+  @override
+  String get platformSubsEmptyNeedPayment => 'Должников нет';
+
+  @override
+  String get platformSubsEmptyNeedPaymentHint =>
+      'Все подтверждённые магазины оплачены, в пробном периоде или на пилоте.';
+
+  @override
+  String platformSubsEmptyEndingSoon(String days) {
+    return 'Ни у кого срок не заканчивается в ближайшие $days дн.';
+  }
+
+  @override
+  String get platformSubsEmptyTrial => 'Пробных периодов нет';
+
+  @override
+  String get platformSubsEmptyPilot => 'Магазинов на пилоте нет';
+
+  @override
+  String get platformSubsEmptyPending => 'Все магазины подтверждены';
+
+  @override
+  String get platformSubsEmptyPendingHint =>
+      'Новый магазин появится здесь, когда касса создаст его в облаке. Его кассы не продают, пока вы его не подтвердите.';
+
+  @override
+  String get platformSubsCsvDaysLeft => 'Осталось дней';
+
+  @override
+  String get platformSubsCsvDaysOverdue => 'Просрочено дней';
+
+  @override
+  String get platformSubsCsvLastAmount => 'Сумма последней оплаты';
+
+  @override
+  String get platformSubsCsvCurrency => 'Валюта';
+
+  @override
+  String get platformSubsCsvMonthly => '≈ в месяц по последней оплате';
+
+  @override
   String posNotFound(String code) {
     return 'Не найдено: $code';
   }
