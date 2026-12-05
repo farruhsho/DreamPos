@@ -637,8 +637,12 @@ class _SearchFieldState extends State<SearchField> {
         hintStyle: dense ? dd.type.bodySm.copyWith(color: c.textTertiary) : null,
         hintText: widget.hint ?? context.l10n.commonSearch,
         prefixIcon: DdIcon(DdIcons.search, size: DdSizesTokens.iconSm, color: c.textTertiary),
-        prefixIconConstraints: const BoxConstraints(minWidth: 40),
-        suffixIconConstraints: BoxConstraints(minWidth: h),
+        // Both icon boxes are the field's full height: the outline is then
+        // [h] high with or without text (the decorator sizes its border to
+        // the content — empty, the hint alone made a squashed pill at the
+        // top of the slot, and the field jumped when the clear button came).
+        prefixIconConstraints: BoxConstraints(minWidth: 40, minHeight: h),
+        suffixIconConstraints: BoxConstraints(minWidth: h, minHeight: h),
         suffixIcon: ListenableBuilder(
           listenable: _c,
           builder: (_, _) => _c.text.isEmpty

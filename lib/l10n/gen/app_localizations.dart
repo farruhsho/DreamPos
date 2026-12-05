@@ -10190,7 +10190,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformBlockStoreMessage.
   ///
   /// In ru, this message translates to:
-  /// **'Кассы магазина «{name}» перестанут продавать в течение нескольких минут (без интернета — при следующем подключении) и не смогут синхронизироваться. Данные не удаляются.'**
+  /// **'Кассы магазина {name} перестанут продавать в течение нескольких минут (без интернета — при следующем подключении) и не смогут синхронизироваться. Данные не удаляются.'**
   String platformBlockStoreMessage(String name);
 
   /// No description provided for @platformUnblockStoreTitle.
@@ -10202,19 +10202,19 @@ abstract class AppLocalizations {
   /// No description provided for @platformUnblockStoreMessage.
   ///
   /// In ru, this message translates to:
-  /// **'Кассы магазина «{name}» снова смогут синхронизироваться.'**
+  /// **'Кассы магазина {name} снова смогут синхронизироваться.'**
   String platformUnblockStoreMessage(String name);
 
   /// No description provided for @platformStoreBlockedToast.
   ///
   /// In ru, this message translates to:
-  /// **'Магазин «{name}» заблокирован'**
+  /// **'Магазин {name} заблокирован'**
   String platformStoreBlockedToast(String name);
 
   /// No description provided for @platformStoreUnblockedToast.
   ///
   /// In ru, this message translates to:
-  /// **'Магазин «{name}» разблокирован'**
+  /// **'Магазин {name} разблокирован'**
   String platformStoreUnblockedToast(String name);
 
   /// No description provided for @platformReason.
@@ -10328,7 +10328,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformRemoveMemberMessage.
   ///
   /// In ru, this message translates to:
-  /// **'{email} потеряет доступ к магазину «{store}». Запись участника сохранится с отметкой «Убран», его можно вернуть.'**
+  /// **'{email} потеряет доступ к магазину {store}. Запись участника сохранится с отметкой «Убран», его можно вернуть.'**
   String platformRemoveMemberMessage(String email, String store);
 
   /// No description provided for @platformMemberRemoved.
@@ -10418,7 +10418,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformStoreCreated.
   ///
   /// In ru, this message translates to:
-  /// **'Магазин «{name}» создан'**
+  /// **'Магазин {name} создан'**
   String platformStoreCreated(String name);
 
   /// No description provided for @platformUsersSearch.
@@ -10538,7 +10538,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformAdminsIntro.
   ///
   /// In ru, this message translates to:
-  /// **'Супер-администраторы видят и управляют всеми магазинами и аккаунтами, но не другими администраторами. Назначать и отключать их может только владелец платформы.'**
+  /// **'Супер-администраторы видят все магазины и аккаунты и управляют ими, но не другими администраторами. Назначать и отключать их может только владелец платформы.'**
   String get platformAdminsIntro;
 
   /// No description provided for @platformAppoint.
@@ -11030,7 +11030,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformSubPaymentMonths.
   ///
   /// In ru, this message translates to:
-  /// **'Продлить на, мес. (0 — не продлевать)'**
+  /// **'Продлить на (мес.)'**
   String get platformSubPaymentMonths;
 
   /// No description provided for @platformSubFeatures.
@@ -11225,23 +11225,11 @@ abstract class AppLocalizations {
   /// **'Выкл.'**
   String get platformSubOff;
 
-  /// No description provided for @platformSubPending.
-  ///
-  /// In ru, this message translates to:
-  /// **'Ожидает подтверждения'**
-  String get platformSubPending;
-
   /// No description provided for @platformApprove.
   ///
   /// In ru, this message translates to:
   /// **'Подтвердить магазин'**
   String get platformApprove;
-
-  /// No description provided for @platformApproveTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Подтвердить магазин «{store}»'**
-  String platformApproveTitle(String store);
 
   /// No description provided for @platformApproveHint.
   ///
@@ -11480,7 +11468,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformPayTermUntil.
   ///
   /// In ru, this message translates to:
-  /// **'Оплачено до станет {date}'**
+  /// **'Будет оплачено до {date}'**
   String platformPayTermUntil(String date);
 
   /// No description provided for @platformBucketAll.
@@ -11692,6 +11680,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Память, ОЗУ, цвет и варианты телефонов в каталоге этого магазина. Не входит ни в один тариф.'**
   String get platformSubPhoneShopHint;
+
+  /// A store name in quotes inside a sentence; used only when the name has no quotes of its own.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{name}»'**
+  String platformQuoted(String name);
+
+  /// No description provided for @platformEmailField.
+  ///
+  /// In ru, this message translates to:
+  /// **'E-mail *'**
+  String get platformEmailField;
+
+  /// No description provided for @platformSubPaymentMonthsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'0 — не продлевать'**
+  String get platformSubPaymentMonthsHint;
 
   /// No description provided for @platformMoneyPaymentsCount.
   ///
@@ -12170,7 +12176,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformOverviewEndingTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Заканчивается в ближайшие 7 дней'**
+  /// **'Истекают в ближайшие 7 дней'**
   String get platformOverviewEndingTitle;
 
   /// No description provided for @platformOverviewEndingEmpty.
@@ -12596,20 +12602,14 @@ abstract class AppLocalizations {
   /// No description provided for @platformSubsSellingYes.
   ///
   /// In ru, this message translates to:
-  /// **'продажи после: да'**
+  /// **'затем продаёт'**
   String get platformSubsSellingYes;
 
   /// No description provided for @platformSubsSellingNo.
   ///
   /// In ru, this message translates to:
-  /// **'продажи после: нет'**
+  /// **'затем не продаёт'**
   String get platformSubsSellingNo;
-
-  /// No description provided for @platformSubsStatusPending.
-  ///
-  /// In ru, this message translates to:
-  /// **'Не подтверждён'**
-  String get platformSubsStatusPending;
 
   /// No description provided for @platformSubsPerMonth.
   ///

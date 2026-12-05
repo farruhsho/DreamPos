@@ -86,9 +86,13 @@ class PlatformHead extends StatelessWidget {
         ],
       ],
     );
+    // Beside the title the actions keep to the right edge when they wrap
+    // (not a ragged left edge under the first one); on a phone they start
+    // under the title.
     final bar = Wrap(
       spacing: DdSpace.s8,
       runSpacing: DdSpace.s8,
+      alignment: phone ? WrapAlignment.start : WrapAlignment.end,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: actions,
     );
@@ -469,7 +473,9 @@ List<Widget> _cells(List<PlatformCol> cols, List<Widget> cells) => [
   ],
 ];
 
-/// Header row of a console table: `surface-2`, 40 high, `table-head` labels.
+/// Header row of a console table: `surface-2`, 40 high, `table-head` labels
+/// (a label longer than its column — ky «Төлөнгөн мөөнөт» over a date —
+/// takes a second line instead of an ellipsis).
 class PlatformTableHead extends StatelessWidget {
   const PlatformTableHead(this.columns, {super.key});
   final List<PlatformCol> columns;
@@ -492,7 +498,7 @@ class PlatformTableHead extends StatelessWidget {
             for (final col in columns)
               Text(
                 col.label,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: style,
                 textAlign: col.end ? TextAlign.end : TextAlign.start,
@@ -550,11 +556,13 @@ class _HoverRow extends StatelessWidget {
 }
 
 /// Text of a table cell: [title] in `body-strong` over a `caption` [sub].
+/// [titleLines]: a store name may take two lines rather than lose its end.
 class PlatformCellText extends StatelessWidget {
-  const PlatformCellText(this.title, {super.key, this.sub, this.mono = false});
+  const PlatformCellText(this.title, {super.key, this.sub, this.mono = false, this.titleLines = 1});
   final String title;
   final String? sub;
   final bool mono;
+  final int titleLines;
 
   @override
   Widget build(BuildContext context) {
@@ -566,7 +574,7 @@ class PlatformCellText extends StatelessWidget {
       children: [
         Text(
           title,
-          maxLines: 1,
+          maxLines: titleLines,
           overflow: TextOverflow.ellipsis,
           style: dd.type.bodyStrong.copyWith(color: c.textPrimary),
         ),
@@ -650,6 +658,43 @@ class PlatformDialogTitle extends StatelessWidget {
 const platformDialogTitlePadding = EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s24, DdSpace.s24, DdSpace.s12);
 const platformDialogContentPadding = EdgeInsets.fromLTRB(DdSpace.s24, 0, DdSpace.s24, DdSpace.s8);
 const platformDialogActionsPadding = EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s16, DdSpace.s24, DdSpace.s24);
+
+/// The actions of a console dialog: a row on the right on a tablet or a
+/// desktop; on a phone one under the other, full width, the main one
+/// ([primaryLast]: the last of [actions]) on top. A long label (uz, ky) once
+/// pushed «Отмена» alone onto its own right-aligned line over the main
+/// button.
+List<Widget> platformDialogActions(BuildContext context, List<Widget> actions, {bool primaryLast = true}) =>
+    DdLayout.of(context).isPhone && actions.length > 1
+        ? [PlatformStackedActions(primaryLast ? actions.reversed.toList() : actions)]
+        : actions;
+
+/// Dialog actions one under the other, full width (a phone).
+class PlatformStackedActions extends StatelessWidget {
+  const PlatformStackedActions(this.actions, {super.key});
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    key: const ValueKey('platform-dialog-actions-stacked'),
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (i, a) in actions.indexed) ...[
+        if (i > 0) const SizedBox(height: DdSpace.s8),
+        a,
+      ],
+    ],
+  );
+}
+
+/// The console's dialogs on a phone: 16 px from the screen edges, not 40
+/// (two segments, «Администратор | Владелец», then fit their words).
+ThemeData platformPhoneDialogTheme(ThemeData t) => t.copyWith(
+  dialogTheme: t.dialogTheme.copyWith(
+    insetPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s16, vertical: DdSpace.s24),
+  ),
+);
 
 /// Lead text of a dialog (`body`, secondary).
 class PlatformDialogLead extends StatelessWidget {
@@ -759,7 +804,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
           ),
         ),
       ),
-      actions: [
+      actions: platformDialogActions(context, [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
         FilledButton(
           key: const ValueKey('platform-reason-ok'),
@@ -767,7 +812,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
           onPressed: _submit,
           child: Text(widget.ok),
         ),
-      ],
+      ]),
     );
   }
 }
@@ -864,13 +909,20 @@ class _TextDialogState extends State<_TextDialog> {
           onSubmitted: widget.multiline ? null : (_) => _submit(),
         ),
       ),
-      actions: [
+      actions: platformDialogActions(context, [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
         FilledButton(key: const ValueKey('platform-text-ok'), onPressed: _submit, child: Text(l.commonSave)),
-      ],
+      ]),
     );
   }
 }
+
+/// A store name for a sentence: as it is when it carries its own quotes
+/// («Магазин «Нур»», “Korzinka” Mini), else in the UI language's quotes
+/// («Нур» in ru / ky, “Nur” in uz / en). The sentences have no quotes of
+/// their own, so a quoted name is never wrapped in a second pair.
+String platformQuotedName(AppLocalizations l, String name) =>
+    RegExp('[«»“”„"]').hasMatch(name) ? name : l.platformQuoted(name);
 
 /// «Заблокирован» pill.
 class PlatformBlockedBadge extends StatelessWidget {
@@ -1039,8 +1091,12 @@ class PlatformToolbar extends StatelessWidget {
         if (box.maxWidth < stackBelow) return stacked();
         // The search keeps 200–320 px (a third of the bar); the filters wrap
         // onto a second line only when they do not fit next to it.
+        // When they do wrap, the search and «Найдено …» stay on the first
+        // line with the first chips (they once floated between two rows).
         final searchWidth = (box.maxWidth / 3).clamp(200.0, 320.0);
+        final line = context.dd.sizes.controlSm;
         return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(width: searchWidth, child: search),
             if (actions.isNotEmpty) ...[
@@ -1050,7 +1106,7 @@ class PlatformToolbar extends StatelessWidget {
               const Spacer(),
             if (summaryText != null) ...[
               const SizedBox(width: DdSpace.s12),
-              summaryText,
+              SizedBox(height: line, child: Center(child: summaryText)),
             ],
           ],
         );
@@ -1376,5 +1432,7 @@ String platformTime(DateTime t) {
   return formatDateTime(local);
 }
 
-/// «данные на 14:32» of the last read (the end of a page head's facts).
-String platformDataAt(AppLocalizations l, DateTime fetchedAt) => l.platformDataAt(platformTime(fetchedAt));
+/// «данные на 14:32» of the last read (the end of a page head's facts),
+/// kept on one line: a wrap never leaves «14:32» alone under «данные на».
+String platformDataAt(AppLocalizations l, DateTime fetchedAt) =>
+    l.platformDataAt(platformTime(fetchedAt)).replaceAll(' ', '\u00A0');

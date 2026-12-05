@@ -3,12 +3,19 @@
 //  * every page at 700 × 1000 and 800 × 1024 (a tablet with the rail; the
 //    lists choose cards or a narrow table) in ru and uz: no overflow, no
 //    layout error (the «Подписки» cards once put a flex row inline);
+//  * a phone (390 × 844) in ru and ky: an empty search box is drawn at its
+//    full height (its icon in the middle, not a squashed pill at the top
+//    of its slot); a dialog's two-segment choice keeps «Администратор»
+//    whole and its actions stack full width, the main one on top;
+//  * a store page at 1024: its actions in one row under the facts;
 //  * the status tabs at 1024 (they do not fit next to the sidebar): a mouse
-//    drags them, a scrollbar shows there is more, and a deep link to the
-//    last tab («Заблокированы») scrolls it into view.
+//    drags them, a chevron over a faded edge shows there is more and pages
+//    the row, and a deep link to the last tab («Заблокированы») scrolls it
+//    into view.
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:dreampos/app/app.dart';
 import 'package:dreampos/app/router.dart';
+import 'package:dreampos/core/design/design.dart';
 import 'package:dreampos/core/platform/platform_providers.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/features/platform/platform_shell.dart';
@@ -19,8 +26,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../design/support/load_dd_fonts.dart';
 import '../../helpers.dart';
 import '../../support/platform_fixture.dart';
+import '../../ux/harness.dart' show loadUxFonts;
 
 class _App {
   _App(this.tester, this.container, this.fixture);
@@ -149,6 +158,76 @@ void main() {
     }
   }
 
+  for (final locale in ['ru', 'ky']) {
+    testWidgets('phone in $locale: whole search boxes, segments and stacked dialog actions', (tester) async {
+      // The real faces: whether a word fits is a question of its glyphs
+      // (the test font draws every letter as a wide square).
+      await tester.runAsync(loadUxFonts);
+      await tester.runAsync(loadDdFonts);
+      final (w, ids) = (await tester.runAsync(seedPlatformRich))!;
+      final app = await _console(tester, w, size: const Size(390, 844), locale: locale);
+
+      // Every list's empty search box: the outline is the whole slot (the
+      // icon in its middle), as tall as it is with text in it.
+      Future<void> searchWhole(String key) async {
+        await app.settle(6);
+        final field = find.byKey(ValueKey(key));
+        expect(field, findsOneWidget, reason: key);
+        final icon = find.descendant(of: field, matching: find.byType(DdIcon)).first;
+        expect(tester.getCenter(icon).dy, closeTo(tester.getCenter(field).dy, 0.5), reason: '$key in $locale');
+      }
+
+      app.nav.openStores(null);
+      await searchWhole('platform-stores-search');
+      app.nav.open(PlatformSection.users);
+      await searchWhole('platform-users-search');
+
+      // A store page: «Добавить участника» on a phone.
+      app.nav.openStores(null);
+      await app.settle(6);
+      await app.tapKey('platform-store-${ids['network']}', 14);
+      expect(find.byKey(const ValueKey('platform-store-detail')), findsOneWidget);
+      await app.tapKey('platform-add-member', 8);
+      final dialog = find.byKey(const ValueKey('platform-add-member-dialog'));
+      expect(dialog, findsOneWidget);
+      // The two segments: each label on one line (it once broke «Администрат / ор»).
+      final l = L.of(locale);
+      final role = find.byKey(const ValueKey('platform-member-role'));
+      final admin = tester.getSize(find.descendant(of: role, matching: find.text(l.platformMemberAdmin)));
+      final owner = tester.getSize(find.descendant(of: role, matching: find.text(l.platformMemberOwner)));
+      expect(admin.height, owner.height, reason: '«${l.platformMemberAdmin}» on one line');
+      // The actions one under the other, full width, the main one on top.
+      expect(find.descendant(of: dialog, matching: find.byKey(const ValueKey('platform-dialog-actions-stacked'))),
+          findsOneWidget);
+      final submit = tester.getRect(find.byKey(const ValueKey('platform-add-member-submit')));
+      final cancel = tester.getRect(find.descendant(of: dialog, matching: find.text(l.commonCancel)).first);
+      expect(submit.top, lessThan(cancel.top));
+      final actions = tester.getRect(find.byKey(const ValueKey('platform-dialog-actions-stacked')));
+      expect(submit.width, actions.width);
+      expect(tester.takeException(), isNull);
+      await app.dispose();
+    });
+  }
+
+  testWidgets('1024: a store page keeps its actions in one row under the facts', (tester) async {
+    await tester.runAsync(loadUxFonts);
+    await tester.runAsync(loadDdFonts);
+    final (w, ids) = (await tester.runAsync(seedPlatformRich))!;
+    final app = await _console(tester, w, size: const Size(1024, 768));
+    app.nav.openStores(null);
+    await app.settle(6);
+    await app.tapKey('platform-store-${ids['network']}', 14);
+    final actions = find.byKey(const ValueKey('platform-store-actions'));
+    expect(actions, findsOneWidget);
+    final plan = tester.getRect(find.byKey(const ValueKey('platform-store-plan')));
+    final notes = tester.getRect(find.byKey(const ValueKey('platform-store-notes')));
+    final block = tester.getRect(find.byKey(const ValueKey('platform-store-block')));
+    expect(notes.top, plan.top, reason: 'one row');
+    expect(block.top, plan.top, reason: 'one row');
+    expect(tester.takeException(), isNull);
+    await app.dispose();
+  });
+
   testWidgets('1024: the status tabs scroll with a mouse; a deep link shows the chosen tab', (tester) async {
     final (w, _) = (await tester.runAsync(seedPlatformRich))!;
     final app = await _console(tester, w, size: const Size(1024, 768));
@@ -167,9 +246,22 @@ void main() {
     expect(position.maxScrollExtent, greaterThan(0), reason: 'the tabs do not fit next to the sidebar at 1024');
     expect(whole(7), isTrue, reason: '«Заблокированы» scrolled into view');
     expect(whole(0), isFalse);
-    // A thin scrollbar says there is more.
-    final bar = tester.widget<RawScrollbar>(find.ancestor(of: strip, matching: find.byType(RawScrollbar)).first);
-    expect(bar.thumbVisibility, isTrue);
+    // No grey bar over the row (it read as a stray divider): the edge with
+    // more tabs behind it fades under a chevron that pages the row.
+    expect(find.ancestor(of: strip, matching: find.byType(RawScrollbar)), findsNothing);
+    final moreStart = find.byKey(const ValueKey('platform-stores-tab-more-start'));
+    final moreEnd = find.byKey(const ValueKey('platform-stores-tab-more-end'));
+    expect(moreStart, findsOneWidget, reason: 'tabs hidden before «Заблокированы»');
+    expect(moreEnd, findsNothing, reason: 'the last tab is shown');
+    final before = position.pixels;
+    await tester.tap(moreStart);
+    await app.settle(4);
+    expect(position.pixels, lessThan(before), reason: 'the chevron pages the row back');
+    expect(moreEnd, findsOneWidget);
+    await tester.tap(moreEnd);
+    await app.settle(4);
+    expect(position.pixels, position.maxScrollExtent);
+    expect(moreEnd, findsNothing);
 
     // Back to the first tab with the mouse: drag the row like a finger.
     await tester.dragFrom(tester.getCenter(strip), const Offset(2000, 0), kind: PointerDeviceKind.mouse);

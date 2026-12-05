@@ -73,7 +73,10 @@ DdTone platformHealthTone(StoreHealthLevel h) => switch (h) {
     };
 
 /// The health dot and the first reason («● касс больше, чем в тарифе»);
-/// every reason in the tooltip. [compact]: the dot alone.
+/// every reason in the tooltip. [compact]: the dot alone. The reason wraps
+/// to a second line rather than losing its end («ждёт подтверждения
+/// больше 3 дн.» told apart from «…ждёт подтвер…»): a tooltip is not there
+/// on a touch screen.
 class PlatformHealthDot extends StatelessWidget {
   const PlatformHealthDot(this.health, {super.key, this.compact = false});
   final StoreHealth health;
@@ -108,9 +111,9 @@ class PlatformHealthDot extends StatelessWidget {
               const SizedBox(width: DdSpace.s6),
               Flexible(
                 child: Text(word,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: dd.type.bodySm.copyWith(color: dd.colors.textSecondary)),
+                    style: dd.type.caption.copyWith(color: dd.colors.textSecondary)),
               ),
             ],
           ],
@@ -152,11 +155,13 @@ class PlatformStatusTab<T> {
 /// `dd-tabs` with `dd-tab__count`: a scrolling row of tabs, the selected
 /// one underlined in primary. Keys: `[keyPrefix]-<index>`.
 ///
-/// When the tabs do not fit (a 1024 px window next to the sidebar, uz), the
-/// row scrolls with any pointer — a mouse drags it as a finger does — and
-/// a thin scrollbar over it shows there is more (always on a desktop or a
-/// tablet, while scrolling on a phone). The selected tab is scrolled into
-/// view when the row is first laid out (a deep link from «Обзор» to
+/// When the tabs do not fit (a 1024 px window next to the sidebar, uz, a
+/// phone), the row scrolls with any pointer — a mouse drags it as a finger
+/// does — and each edge with more tabs behind it fades out under a round
+/// chevron button that pages the row that way (keys `[keyPrefix]-more-start`
+/// / `-more-end`): a tab is never just cut in the middle of a word, and the
+/// hint is not a stray grey bar over the row. The selected tab is scrolled
+/// into view when the row is first laid out (a deep link from «Обзор» to
 /// «Заблокированы») and whenever it changes.
 class PlatformStatusTabs<T> extends StatefulWidget {
   const PlatformStatusTabs({
@@ -181,10 +186,38 @@ class _PlatformStatusTabsState<T> extends State<PlatformStatusTabs<T>> {
   final _scroll = ScrollController();
   final _keys = <GlobalKey>[];
 
+  /// More tabs before / after what the row shows.
+  bool _moreStart = false;
+  bool _moreEnd = false;
+
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(_edges);
     _reveal();
+  }
+
+  /// Which edges hide tabs (after a scroll or a new layout).
+  void _edges() {
+    if (!mounted || !_scroll.hasClients) return;
+    final p = _scroll.position;
+    if (!p.hasContentDimensions) return;
+    final start = p.pixels > p.minScrollExtent + 0.5;
+    final end = p.pixels < p.maxScrollExtent - 0.5;
+    if (start != _moreStart || end != _moreEnd) {
+      setState(() {
+        _moreStart = start;
+        _moreEnd = end;
+      });
+    }
+  }
+
+  /// A chevron: the row moves by most of its width that way.
+  void _page(int dir) {
+    if (!_scroll.hasClients) return;
+    final p = _scroll.position;
+    final to = (p.pixels + dir * p.viewportDimension * 0.7).clamp(p.minScrollExtent, p.maxScrollExtent);
+    _scroll.animateTo(to, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
   }
 
   @override
@@ -195,6 +228,7 @@ class _PlatformStatusTabsState<T> extends State<PlatformStatusTabs<T>> {
 
   @override
   void dispose() {
+    _scroll.removeListener(_edges);
     _scroll.dispose();
     super.dispose();
   }
@@ -204,6 +238,7 @@ class _PlatformStatusTabsState<T> extends State<PlatformStatusTabs<T>> {
   void _reveal({bool animate = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
+      _edges();
       final i = widget.tabs.indexWhere((t) => t.value == widget.selected);
       if (i < 0 || i >= _keys.length) return;
       final box = _keys[i].currentContext?.findRenderObject();
@@ -246,73 +281,140 @@ class _PlatformStatusTabsState<T> extends State<PlatformStatusTabs<T>> {
             dragDevices: PointerDeviceKind.values.toSet(),
             scrollbars: false,
           ),
-          child: RawScrollbar(
-            controller: _scroll,
-            thumbVisibility: !touch,
-            thickness: DdSpace.s4,
-            radius: const Radius.circular(DdRadius.full),
-            thumbColor: c.borderStrong,
-            // Over the top edge: the selected tab's underline stays clear.
-            scrollbarOrientation: ScrollbarOrientation.top,
-            child: SingleChildScrollView(
-              key: ValueKey('${widget.keyPrefix}-scroll'),
-              controller: _scroll,
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (var i = 0; i < tabs.length; i++)
-                    () {
-                      final t = tabs[i];
-                      final active = t.value == widget.selected;
-                      final n = t.count;
-                      final tone = (n ?? 0) > 0 ? (t.tone ?? DdTone.neutral) : DdTone.neutral;
-                      final tc = tone.colors(c);
-                      return Semantics(
-                        key: _keys[i],
-                        selected: active,
-                        button: true,
-                        child: InkWell(
-                          key: ValueKey('${widget.keyPrefix}-$i'),
-                          onTap: () => widget.onSelected(t.value),
-                          child: Container(
-                            height: touch ? DdSizesTokens.touchMin : DdSizesTokens.controlLg,
-                            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8 + DdSpace.s2),
-                            decoration: BoxDecoration(
-                              border: Border(
-                                bottom: BorderSide(color: active ? c.primary : Colors.transparent, width: 2),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(t.label,
-                                    style: dd.type.body.copyWith(
-                                        color: active ? c.textPrimary : c.textSecondary, fontWeight: FontWeight.w500)),
-                                if (n != null) ...[
-                                  const SizedBox(width: DdSpace.s6),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: DdSpace.s6),
-                                    decoration: BoxDecoration(
-                                      color: tone == DdTone.neutral ? c.surface3 : tc.subtle,
-                                      borderRadius: DdRadius.borderFull,
+          child: NotificationListener<ScrollMetricsNotification>(
+            // A new width (a resize, the counters loaded) moves the edges.
+            onNotification: (_) {
+              WidgetsBinding.instance.addPostFrameCallback((_) => _edges());
+              return false;
+            },
+            child: Stack(
+              children: [
+                ShaderMask(
+                  // An edge with more behind it fades out (only the mask's
+                  // alpha counts: the row shows through the opaque part).
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (bounds) {
+                    final f = bounds.width <= 0 ? 0.0 : (DdSpace.s48 / bounds.width).clamp(0.0, 0.5);
+                    return LinearGradient(
+                      colors: [
+                        _moreStart ? Colors.transparent : c.canvas,
+                        c.canvas,
+                        c.canvas,
+                        _moreEnd ? Colors.transparent : c.canvas,
+                      ],
+                      stops: [0, f, 1 - f, 1],
+                    ).createShader(bounds);
+                  },
+                  child: SingleChildScrollView(
+                    key: ValueKey('${widget.keyPrefix}-scroll'),
+                    controller: _scroll,
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < tabs.length; i++)
+                          () {
+                            final t = tabs[i];
+                            final active = t.value == widget.selected;
+                            final n = t.count;
+                            final tone = (n ?? 0) > 0 ? (t.tone ?? DdTone.neutral) : DdTone.neutral;
+                            final tc = tone.colors(c);
+                            return Semantics(
+                              key: _keys[i],
+                              selected: active,
+                              button: true,
+                              child: InkWell(
+                                key: ValueKey('${widget.keyPrefix}-$i'),
+                                onTap: () => widget.onSelected(t.value),
+                                child: Container(
+                                  height: touch ? DdSizesTokens.touchMin : DdSizesTokens.controlLg,
+                                  padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8 + DdSpace.s2),
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                      bottom: BorderSide(color: active ? c.primary : Colors.transparent, width: 2),
                                     ),
-                                    child: Text('$n',
-                                        style: dd.type.caption.copyWith(
-                                          color: tone == DdTone.neutral ? c.textSecondary : tc.text,
-                                          fontWeight: FontWeight.w600,
-                                          fontFeatures: const [FontFeature.tabularFigures()],
-                                        )),
                                   ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    }(),
-                ],
-              ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(t.label,
+                                          style: dd.type.body.copyWith(
+                                              color: active ? c.textPrimary : c.textSecondary, fontWeight: FontWeight.w500)),
+                                      if (n != null) ...[
+                                        const SizedBox(width: DdSpace.s6),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s6),
+                                          decoration: BoxDecoration(
+                                            color: tone == DdTone.neutral ? c.surface3 : tc.subtle,
+                                            borderRadius: DdRadius.borderFull,
+                                          ),
+                                          child: Text('$n',
+                                              style: dd.type.caption.copyWith(
+                                                color: tone == DdTone.neutral ? c.textSecondary : tc.text,
+                                                fontWeight: FontWeight.w600,
+                                                fontFeatures: const [FontFeature.tabularFigures()],
+                                              )),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          }(),
+                      ],
+                    ),
+                  ),
+                ),
+                if (_moreStart)
+                  PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: _TabsMore(
+                      key: ValueKey('${widget.keyPrefix}-more-start'),
+                      icon: Directionality.of(context) == TextDirection.ltr ? DdIcons.chevronLeft : DdIcons.chevronRight,
+                      onTap: () => _page(Directionality.of(context) == TextDirection.ltr ? -1 : 1),
+                    ),
+                  ),
+                if (_moreEnd)
+                  PositionedDirectional(
+                    end: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: _TabsMore(
+                      key: ValueKey('${widget.keyPrefix}-more-end'),
+                      icon: Directionality.of(context) == TextDirection.ltr ? DdIcons.chevronRight : DdIcons.chevronLeft,
+                      onTap: () => _page(Directionality.of(context) == TextDirection.ltr ? 1 : -1),
+                    ),
+                  ),
+              ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The round chevron over a faded edge of [PlatformStatusTabs].
+class _TabsMore extends StatelessWidget {
+  const _TabsMore({super.key, required this.icon, required this.onTap});
+  final DdIconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dd.colors;
+    return Center(
+      child: Material(
+        color: c.surface,
+        shape: CircleBorder(side: BorderSide(color: c.borderDefault)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: DdSizesTokens.avatarMd,
+            child: Center(child: DdIcon(icon, size: DdSizesTokens.iconSm, color: c.textSecondary)),
           ),
         ),
       ),

@@ -100,13 +100,14 @@ Future<_App> _console(WidgetTester tester, PlatformWorld w,
   return app;
 }
 
-/// The figure of a tile (its second Text; a money figure is a Text.rich).
+/// The figure of a tile (its second Text; a money figure is a Text.rich
+/// whose unit is a span of its own, after a plain space).
 String _figure(WidgetTester tester, String key) {
   final t = tester.widget<Text>(find.descendant(of: find.byKey(ValueKey(key)), matching: find.byType(Text)).at(1));
-  return t.data ?? t.textSpan!.toPlainText();
+  return (t.data ?? t.textSpan!.toPlainText()).replaceAll(' UZS', '\u00A0UZS');
 }
 
-String _uzs(int v) => '${Money.format(v, withSymbol: false, c: const CurrencyConfig())} UZS';
+String _uzs(int v) => '${Money.format(v, withSymbol: false, c: const CurrencyConfig())}\u00A0UZS';
 
 void main() {
   setUp(() {
@@ -124,7 +125,7 @@ void main() {
       await app.settle(4);
 
       // Head: what waits, and when the data was read.
-      expect(find.textContaining('11 магазинов · 3 ждут подтверждения · 2 требуют оплаты · данные на '), findsOneWidget,
+      expect(find.textContaining('11 магазинов · 3 ждут подтверждения · 2 требуют оплаты · данные\u00A0на\u00A0'), findsOneWidget,
           reason: size);
 
       // Row 1: money first.
@@ -218,7 +219,7 @@ void main() {
     int shown(Iterable<String> keys) => keys.where((k) => find.byKey(ValueKey(k)).evaluate().isNotEmpty).length;
     String stat(String key) {
       final card = tester.widget<DdStatCard>(find.byKey(ValueKey(key)));
-      return [card.value, ?card.unit].join(' ');
+      return [card.value, ?card.unit].join('\u00A0');
     }
 
     final opened = <String, String Function()>{

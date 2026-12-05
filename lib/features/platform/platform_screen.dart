@@ -87,6 +87,8 @@ class _PlatformScreenState extends ConsumerState<PlatformScreen> {
     // Android back (and Esc-free desktop back gestures) = «Выйти из
     // консоли»: never closes the app from the console (R4 exit paths). In
     // the console it first closes the menu or what was opened in a section.
+    // A phone's console dialogs use the width (platformPhoneDialogTheme).
+    final phone = DdLayout.of(context).isPhone;
     Widget guard(Widget child) => PopScope(
           canPop: false,
           onPopInvokedWithResult: (didPop, _) {
@@ -94,7 +96,7 @@ class _PlatformScreenState extends ConsumerState<PlatformScreen> {
             if (_console.currentState?.handleBack() ?? false) return;
             _leave();
           },
-          child: child,
+          child: phone ? Theme(data: platformPhoneDialogTheme(Theme.of(context)), child: child) : child,
         );
     if (st.signedIn && access != null && access.claimed && access.isAdmin) {
       return guard(PlatformConsole(key: _console, access: access, onSignOut: _signOut, onLeave: _leave));
@@ -456,35 +458,45 @@ class _NoAccessViewState extends ConsumerState<_NoAccessView> with PlatformBusy 
                   variant: DdBannerVariant.info,
                   message: l.platformVerifyHint(widget.email),
                 ),
-                const SizedBox(height: DdSpace.s8),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: OutlinedButton.icon(
-                    key: const ValueKey('platform-verify-send'),
-                    onPressed: busy ? null : _sendVerification,
-                    icon: const DdIcon(DdIcons.mail),
-                    label: Text(l.platformVerifySend),
-                  ),
-                ),
               ],
+              // One centred column of actions in the order they are used:
+              // the letter (when the e-mail is not verified), «Проверить
+              // снова», then the two ways out — not a right-aligned button,
+              // two links and the main action last.
               const SizedBox(height: DdSpace.s24),
-              Wrap(
-                spacing: DdSpace.s8,
-                runSpacing: DdSpace.s8,
-                alignment: WrapAlignment.center,
+              Column(
+                key: const ValueKey('platform-no-access-actions'),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const PlatformBackToShopButton(),
-                  TextButton.icon(
-                    key: const ValueKey('platform-no-access-sign-out'),
-                    onPressed: busy ? null : session.signOut,
-                    icon: const DdIcon(DdIcons.logOut),
-                    label: Text(l.platformSignInOther),
-                  ),
+                  if (!verified) ...[
+                    OutlinedButton.icon(
+                      key: const ValueKey('platform-verify-send'),
+                      onPressed: busy ? null : _sendVerification,
+                      icon: const DdIcon(DdIcons.mail),
+                      label: Text(l.platformVerifySend, textAlign: TextAlign.center),
+                    ),
+                    const SizedBox(height: DdSpace.s8),
+                  ],
                   FilledButton.icon(
                     key: const ValueKey('platform-no-access-retry'),
                     onPressed: busy ? null : () => runPlatform(session.refreshAccess),
                     icon: busy ? const PlatformButtonSpinner() : const DdIcon(DdIcons.refresh),
                     label: Text(l.platformCheckAgain),
+                  ),
+                  const SizedBox(height: DdSpace.s12),
+                  Wrap(
+                    spacing: DdSpace.s8,
+                    runSpacing: DdSpace.s8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      const PlatformBackToShopButton(),
+                      TextButton.icon(
+                        key: const ValueKey('platform-no-access-sign-out'),
+                        onPressed: busy ? null : session.signOut,
+                        icon: const DdIcon(DdIcons.logOut),
+                        label: Text(l.platformSignInOther),
+                      ),
+                    ],
                   ),
                 ],
               ),

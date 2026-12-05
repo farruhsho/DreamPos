@@ -5932,7 +5932,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String platformClaimIntro(String email) {
-    return 'Platformaning hali egasi yoʻq. Dasturchidan olingan bir martalik egasi kodini kiriting: $email akkaunti DreamPOS platformasining egasi boʻladi.';
+    return 'Platformaning hali egasi yoʻq. Dasturchidan olingan bir martalik egalik kodini kiriting: $email akkaunti DreamPOS platformasining egasi boʻladi.';
   }
 
   @override
@@ -5940,11 +5940,11 @@ class AppLocalizationsUz extends AppLocalizations {
       'Bu bir marta qilinadi va bekor qilinmaydi. Egasi super-administratorlarni tayinlaydi va barcha doʻkonlarni boshqaradi.';
 
   @override
-  String get platformCode => 'Bir martalik egasi kodi';
+  String get platformCode => 'Bir martalik egalik kodi';
 
   @override
   String get platformCodeHelp =>
-      'Kodni toʻliq qoʻyish mumkin: boʻshliqlar va qator koʻchirishlari olib tashlanadi, 5 belgidan iborat guruhlar avtomatik qoʻyiladi.';
+      'Kodni toʻliq joylashtirish mumkin: boʻshliqlar va qator koʻchirishlari olib tashlanadi, kod 5 belgili guruhlarga avtomatik ajratiladi.';
 
   @override
   String get platformCodePaste => 'Qoʻyish';
@@ -5953,7 +5953,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformCodeTooShort => 'Kod juda qisqa.';
 
   @override
-  String get platformClaimSubmit => 'Egasi boʻlish';
+  String get platformClaimSubmit => 'Ega boʻlish';
 
   @override
   String get platformClaimConfirmTitle => 'Platforma egasi boʻlasizmi?';
@@ -6114,7 +6114,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String platformBlockStoreMessage(String name) {
-    return '«$name» doʻkonining kassalari bir necha daqiqada savdoni toʻxtatadi (internetsiz — keyingi ulanishda) va sinxronlana olmaydi. Maʼlumotlar oʻchirilmaydi.';
+    return '$name doʻkonining kassalari bir necha daqiqada savdoni toʻxtatadi (internetsiz — keyingi ulanishda) va sinxronlana olmaydi. Maʼlumotlar oʻchirilmaydi.';
   }
 
   @override
@@ -6122,17 +6122,17 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String platformUnblockStoreMessage(String name) {
-    return '“$name” doʻkoni kassalari yana sinxronlana oladi.';
+    return '$name doʻkoni kassalari yana sinxronlana oladi.';
   }
 
   @override
   String platformStoreBlockedToast(String name) {
-    return '“$name” doʻkoni bloklandi';
+    return '$name doʻkoni bloklandi';
   }
 
   @override
   String platformStoreUnblockedToast(String name) {
-    return '“$name” doʻkoni blokdan chiqarildi';
+    return '$name doʻkoni blokdan chiqarildi';
   }
 
   @override
@@ -6199,7 +6199,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String platformRemoveMemberMessage(String email, String store) {
-    return '$email “$store” doʻkoniga ruxsatini yoʻqotadi. Ishtirokchi yozuvi “Olib tashlangan” belgisi bilan saqlanadi, uni qaytarish mumkin.';
+    return '$email $store doʻkoniga ruxsatini yoʻqotadi. Ishtirokchi yozuvi “Olib tashlangan” belgisi bilan saqlanadi, uni qaytarish mumkin.';
   }
 
   @override
@@ -6255,7 +6255,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String platformStoreCreated(String name) {
-    return '“$name” doʻkoni yaratildi';
+    return '$name doʻkoni yaratildi';
   }
 
   @override
@@ -6528,7 +6528,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get platformSubNone =>
-      'Obuna yoʻq: doʻkon «Pilot» sifatida ishlaydi — hammasi yoqilgan, muddatsiz.';
+      'Obuna yoʻq: doʻkon “Pilot” sifatida ishlaydi — hammasi yoqilgan, muddatsiz.';
 
   @override
   String get platformSubTariff => 'Tarif';
@@ -6566,7 +6566,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get platformSubContactHint =>
-      'Doʻkon uni «Tarifda mavjud …» xabarida koʻradi, masalan telefon.';
+      'Doʻkon uni “Tarifda mavjud …” xabarida koʻradi, masalan telefon.';
 
   @override
   String get platformSubNote => 'Eslatma';
@@ -6616,14 +6616,14 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformSubComment => 'Izoh';
 
   @override
-  String get platformSubPaymentMonths => 'Uzaytirish, oy (0 — uzaytirmaslik)';
+  String get platformSubPaymentMonths => 'Necha oyga uzaytirish';
 
   @override
   String get platformSubFeatures => 'Funksiyalar';
 
   @override
   String get platformSubFeaturesHint =>
-      'Kalit funksiyani faqat shu doʻkon uchun oʻzgartiradi. «Tarif boʻyicha» tarif qiymatini qaytaradi.';
+      'Kalit funksiyani faqat shu doʻkon uchun oʻzgartiradi. “Tarif boʻyicha” tarif qiymatini qaytaradi.';
 
   @override
   String get platformSubByTariff => 'Tarif boʻyicha';
@@ -6744,15 +6744,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformSubOff => 'Oʻch.';
 
   @override
-  String get platformSubPending => 'Tasdiqlashni kutmoqda';
-
-  @override
   String get platformApprove => 'Doʻkonni tasdiqlash';
-
-  @override
-  String platformApproveTitle(String store) {
-    return '«$store» doʻkonini tasdiqlash';
-  }
 
   @override
   String get platformApproveHint =>
@@ -6931,7 +6923,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformBucketBlocked => 'Bloklangan';
 
   @override
-  String get platformHealthOk => 'Joyida';
+  String get platformHealthOk => 'Hammasi joyida';
 
   @override
   String get platformHealthWarn => 'Diqqat';
@@ -7026,6 +7018,17 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get platformSubPhoneShopHint =>
       'Ushbu doʻkon katalogida telefonlarning xotirasi, RAM, rangi va variantlari. Hech qaysi tarifga kirmaydi.';
+
+  @override
+  String platformQuoted(String name) {
+    return '“$name”';
+  }
+
+  @override
+  String get platformEmailField => 'E-mail *';
+
+  @override
+  String get platformSubPaymentMonthsHint => '0 — uzaytirilmaydi';
 
   @override
   String platformMoneyPaymentsCount(int count) {
@@ -7248,10 +7251,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformMoneyMonthMay => 'may';
 
   @override
-  String get platformMoneyMonthJun => 'iyn';
+  String get platformMoneyMonthJun => 'iyun';
 
   @override
-  String get platformMoneyMonthJul => 'iyl';
+  String get platformMoneyMonthJul => 'iyul';
 
   @override
   String get platformMoneyMonthAug => 'avg';
@@ -7454,17 +7457,17 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformRegistryColHealth => 'Sogʻlik';
 
   @override
-  String get platformRegistryColUpload => 'Yuborish';
+  String get platformRegistryColUpload => 'Oxirgi yuborish';
 
   @override
-  String get platformRegistryStatusPending => 'Tasdiq kutmoqda';
+  String get platformRegistryStatusPending => 'Tasdiq kutilmoqda';
 
   @override
   String platformRegistryDaysLeft(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'yana $days kun',
+      other: '$days kun qoldi',
     );
     return '$_temp0';
   }
@@ -7474,7 +7477,7 @@ class AppLocalizationsUz extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days kun qarz',
+      other: '$days kun kechikdi',
     );
     return '$_temp0';
   }
@@ -7501,14 +7504,14 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String platformRegistryRowFacts(String tills, String upload) {
-    return 'Kassalar: $tills · yuborish: $upload';
+    return 'Kassalar: $tills · oxirgi yuborish: $upload';
   }
 
   @override
   String get platformRegistryOpen => 'Ochish';
 
   @override
-  String get platformRegistryCopyId => 'ID nusxalash';
+  String get platformRegistryCopyId => 'IDʼni nusxalash';
 
   @override
   String platformRegistryIdCopied(String id) {
@@ -7615,13 +7618,10 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
-  String get platformSubsSellingYes => 'keyin savdo: ha';
+  String get platformSubsSellingYes => 'keyin ham sotadi';
 
   @override
-  String get platformSubsSellingNo => 'keyin savdo: yoʻq';
-
-  @override
-  String get platformSubsStatusPending => 'Tasdiqlanmagan';
+  String get platformSubsSellingNo => 'keyin sotmaydi';
 
   @override
   String platformSubsPerMonth(String amount) {
@@ -16106,7 +16106,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get syncEnvTest => 'Test doʻkoni';
 
   @override
-  String get syncEnvProduction => 'Ishchi doʻkon';
+  String get syncEnvProduction => 'Haqiqiy doʻkon';
 
   @override
   String syncConflictTitle(String subject) {
@@ -16248,7 +16248,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'Firebase loyihasi ID si, Web API key va doʻkon egasining hisob maʼlumotlarini kiriting.';
 
   @override
-  String get syncProjectId => 'Firebase loyihasi ID si *';
+  String get syncProjectId => 'Firebase loyihasi IDʼsi *';
 
   @override
   String get syncProjectIdHint => 'masalan, dreampos-1a2b3';

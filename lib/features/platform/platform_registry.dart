@@ -66,11 +66,17 @@ enum _Tier {
   medium,
 
   /// Without «Владелец», «Последняя оплата» and «Создан»; no avatar, the
-  /// health as a dot (a 1024 px window next to the sidebar, a tablet with
-  /// the rail).
+  /// health as a dot before the name, not a column of its own (a 1024 px
+  /// window next to the sidebar, a tablet with the rail): the store name
+  /// keeps ~190 px, not ~120.
   narrow;
 
   bool get owner => this != narrow;
+  bool get healthColumn => this != narrow;
+
+  /// The store avatar only where the name has room beside it (1920): at
+  /// 1280–1440 the name keeps the ~44 px (it was cut to «Магазин «Ташк…»).
+  bool get avatar => this == full;
   bool get lastPayment => this == full || this == wide;
   bool get created => this == full;
 
@@ -666,19 +672,20 @@ class _StoreList extends StatelessWidget {
         ],
       );
     }
-    // Widths from the real figures: a date ~84 px, «2 400 000 UZS» ~108,
-    // the «Ждёт подтверждения» pill ~161.
+    // Widths from the real figures: a date ~84 px («пробный период» under
+    // it ~96), «2 400 000 UZS» ~108, the «Ждёт подтверждения» pill ~161;
+    // the health reason gets two lines of ~125 px.
     final cols = [
       PlatformCol(l.platformStore, flex: 3),
       if (tier.owner) PlatformCol(l.platformStoreOwner, flex: 2),
       PlatformCol(l.platformRegistryColStatus, width: 164),
-      PlatformCol(l.platformSubPaidUntil, width: 88),
+      PlatformCol(l.platformSubPaidUntil, width: 100),
       if (tier.lastPayment) PlatformCol(l.platformRegistryColLastPayment, width: 116, end: true),
       PlatformCol(l.platformColDevices, width: 56, end: true),
       tier == _Tier.full
           ? PlatformCol(l.platformLastUpload, width: 128)
           : PlatformCol(l.platformRegistryColUpload, width: 96),
-      PlatformCol(l.platformRegistryColHealth, width: switch (tier) { _Tier.full => 160, _Tier.narrow => 60, _ => 120 }),
+      if (tier.healthColumn) PlatformCol(l.platformRegistryColHealth, width: tier == _Tier.full ? 180 : 150),
       if (tier.created) PlatformCol(l.platformCreatedAt, width: 88, end: true),
       const PlatformCol('', width: DdSizesTokens.controlMd),
     ];
@@ -791,10 +798,15 @@ class _StoreRow extends StatelessWidget {
           ],
         );
 
-    // The narrow table has no room for the avatar: the name goes first.
+    // The narrow table has no room for a health column: the health dot goes
+    // before the name. A long name takes a second line.
     final storeCell = Row(
       children: [
-        if (!narrow) ...[_avatar(l, r), const SizedBox(width: DdSpace.s12)],
+        if (tier.avatar) ...[_avatar(l, r), const SizedBox(width: DdSpace.s12)],
+        if (narrow) ...[
+          PlatformHealthDot(r.healthAt(now), compact: true, key: ValueKey('platform-store-health-${r.id}')),
+          const SizedBox(width: DdSpace.s8),
+        ],
         Flexible(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -807,7 +819,8 @@ class _StoreRow extends StatelessWidget {
                       message: _storeName(l, r),
                       child: Text(
                         _storeName(l, r),
-                        maxLines: 1,
+                        key: ValueKey('platform-store-name-${r.id}'),
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: dd.type.bodyStrong.copyWith(color: c.textPrimary),
                       ),
@@ -872,7 +885,7 @@ class _StoreRow extends StatelessWidget {
         else if (line.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: DdSpace.s2),
-            child: Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: caption),
+            child: Text(line, maxLines: 2, overflow: TextOverflow.ellipsis, style: caption),
           ),
       ],
     );
@@ -913,7 +926,7 @@ class _StoreRow extends StatelessWidget {
       message: l.platformLastUploadHint,
       child: Text(
         platformAgo(l, r.lastUpload, now: now),
-        maxLines: 1,
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: dd.type.bodySm.copyWith(color: r.lastUpload == null ? c.textTertiary : c.textSecondary),
       ),
@@ -931,7 +944,7 @@ class _StoreRow extends StatelessWidget {
         if (tier.lastPayment) payCell,
         tillsCell,
         uploadCell,
-        PlatformHealthDot(r.healthAt(now), compact: narrow),
+        if (tier.healthColumn) PlatformHealthDot(r.healthAt(now), key: ValueKey('platform-store-health-${r.id}')),
         if (tier.created)
           PlatformNum(r.store.createdAt == null ? '—' : formatDate(r.store.createdAt!.toLocal())),
         _RowMenu(row: r, onAction: onAction),

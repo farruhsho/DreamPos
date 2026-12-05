@@ -6127,7 +6127,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String platformBlockStoreMessage(String name) {
-    return 'Кассы магазина «$name» перестанут продавать в течение нескольких минут (без интернета — при следующем подключении) и не смогут синхронизироваться. Данные не удаляются.';
+    return 'Кассы магазина $name перестанут продавать в течение нескольких минут (без интернета — при следующем подключении) и не смогут синхронизироваться. Данные не удаляются.';
   }
 
   @override
@@ -6135,17 +6135,17 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String platformUnblockStoreMessage(String name) {
-    return 'Кассы магазина «$name» снова смогут синхронизироваться.';
+    return 'Кассы магазина $name снова смогут синхронизироваться.';
   }
 
   @override
   String platformStoreBlockedToast(String name) {
-    return 'Магазин «$name» заблокирован';
+    return 'Магазин $name заблокирован';
   }
 
   @override
   String platformStoreUnblockedToast(String name) {
-    return 'Магазин «$name» разблокирован';
+    return 'Магазин $name разблокирован';
   }
 
   @override
@@ -6212,7 +6212,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String platformRemoveMemberMessage(String email, String store) {
-    return '$email потеряет доступ к магазину «$store». Запись участника сохранится с отметкой «Убран», его можно вернуть.';
+    return '$email потеряет доступ к магазину $store. Запись участника сохранится с отметкой «Убран», его можно вернуть.';
   }
 
   @override
@@ -6268,7 +6268,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String platformStoreCreated(String name) {
-    return 'Магазин «$name» создан';
+    return 'Магазин $name создан';
   }
 
   @override
@@ -6343,7 +6343,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get platformAdminsIntro =>
-      'Супер-администраторы видят и управляют всеми магазинами и аккаунтами, но не другими администраторами. Назначать и отключать их может только владелец платформы.';
+      'Супер-администраторы видят все магазины и аккаунты и управляют ими, но не другими администраторами. Назначать и отключать их может только владелец платформы.';
 
   @override
   String get platformAppoint => 'Назначить супер-администратора';
@@ -6627,8 +6627,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get platformSubComment => 'Комментарий';
 
   @override
-  String get platformSubPaymentMonths =>
-      'Продлить на, мес. (0 — не продлевать)';
+  String get platformSubPaymentMonths => 'Продлить на (мес.)';
 
   @override
   String get platformSubFeatures => 'Функции';
@@ -6756,15 +6755,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get platformSubOff => 'Выкл.';
 
   @override
-  String get platformSubPending => 'Ожидает подтверждения';
-
-  @override
   String get platformApprove => 'Подтвердить магазин';
-
-  @override
-  String platformApproveTitle(String store) {
-    return 'Подтвердить магазин «$store»';
-  }
 
   @override
   String get platformApproveHint =>
@@ -6921,7 +6912,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String platformPayTermUntil(String date) {
-    return 'Оплачено до станет $date';
+    return 'Будет оплачено до $date';
   }
 
   @override
@@ -7042,6 +7033,17 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get platformSubPhoneShopHint =>
       'Память, ОЗУ, цвет и варианты телефонов в каталоге этого магазина. Не входит ни в один тариф.';
+
+  @override
+  String platformQuoted(String name) {
+    return '«$name»';
+  }
+
+  @override
+  String get platformEmailField => 'E-mail *';
+
+  @override
+  String get platformSubPaymentMonthsHint => '0 — не продлевать';
 
   @override
   String platformMoneyPaymentsCount(int count) {
@@ -7343,7 +7345,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get platformOverviewTrials => 'Пробные';
 
   @override
-  String get platformOverviewEndingTitle => 'Заканчивается в ближайшие 7 дней';
+  String get platformOverviewEndingTitle => 'Истекают в ближайшие 7 дней';
 
   @override
   String get platformOverviewEndingEmpty =>
@@ -7645,13 +7647,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get platformSubsSellingYes => 'продажи после: да';
+  String get platformSubsSellingYes => 'затем продаёт';
 
   @override
-  String get platformSubsSellingNo => 'продажи после: нет';
-
-  @override
-  String get platformSubsStatusPending => 'Не подтверждён';
+  String get platformSubsSellingNo => 'затем не продаёт';
 
   @override
   String platformSubsPerMonth(String amount) {

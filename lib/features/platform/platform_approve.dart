@@ -10,6 +10,7 @@ import '../../core/platform/platform_api.dart' show PlatformApi;
 import '../../core/platform/subscription.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/subscription_labels.dart';
+import 'platform_widgets.dart';
 
 /// The term of a confirmation.
 enum PlatformApprovalTerm { trial, paid, pilot }
@@ -35,7 +36,7 @@ class PlatformApproval {
       };
 }
 
-/// «Подтвердить магазин «…»»: term (trial days / paid months / pilot) and
+/// «Подтвердить магазин» (the store's name under it): term (trial days / paid months / pilot) and
 /// tariff. Pops a [PlatformApproval], or null when cancelled.
 class PlatformApproveDialog extends StatefulWidget {
   const PlatformApproveDialog({super.key, required this.storeName});
@@ -79,78 +80,99 @@ class _PlatformApproveDialogState extends State<PlatformApproveDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final dd = context.dd;
     final pilot = _term == PlatformApprovalTerm.pilot;
     final valid = pilot || _value != null;
+    // The console's `dd-dialog` chrome (icon disc, small title), the terms
+    // as one radio choice, the number's label above its field.
     return AlertDialog(
       key: const ValueKey('platform-approve-dialog'),
-      title: Text(l.platformApproveTitle(widget.storeName)),
+      titlePadding: platformDialogTitlePadding,
+      contentPadding: platformDialogContentPadding,
+      actionsPadding: platformDialogActionsPadding,
+      // «Подтвердить магазин» over the store's name on a line of its own
+      // (a sentence around a name that has its own quotes read «…магазин
+      // «Магазин «Нур»»»).
+      title: PlatformDialogTitle(l.platformApprove, icon: DdIcons.checkCircle),
+      scrollable: true,
       content: SizedBox(
-        width: 420,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l.platformApproveHint, style: dd.type.bodySm.copyWith(color: dd.colors.textSecondary)),
+        width: platformDialogWidth(context, DdSizesTokens.dialogSm + DdSpace.s64),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              widget.storeName,
+              key: const ValueKey('platform-approve-store'),
+              style: context.dd.type.bodyStrong.copyWith(color: context.dd.colors.textPrimary),
+            ),
+            const SizedBox(height: DdSpace.s4),
+            PlatformDialogLead(l.platformApproveHint),
+            const SizedBox(height: DdSpace.s12),
+            RadioGroup<PlatformApprovalTerm>(
+              groupValue: _term,
+              onChanged: (t) {
+                if (t != null) _setTerm(t);
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final t in PlatformApprovalTerm.values)
+                    RadioListTile<PlatformApprovalTerm>(
+                      key: ValueKey('platform-approve-term-${t.name}'),
+                      value: t,
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(switch (t) {
+                        PlatformApprovalTerm.trial => l.platformApproveTrial,
+                        PlatformApprovalTerm.paid => l.platformApprovePaid,
+                        PlatformApprovalTerm.pilot => l.platformApprovePilot,
+                      }),
+                    ),
+                ],
+              ),
+            ),
+            if (!pilot) ...[
               const SizedBox(height: DdSpace.s12),
-              for (final t in PlatformApprovalTerm.values)
-                ListTile(
-                  key: ValueKey('platform-approve-term-${t.name}'),
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  leading: DdIcon(t == _term ? DdIcons.check : DdIcons.clock, size: DdSizesTokens.iconSm),
-                  selected: t == _term,
-                  title: Text(switch (t) {
-                    PlatformApprovalTerm.trial => l.platformApproveTrial,
-                    PlatformApprovalTerm.paid => l.platformApprovePaid,
-                    PlatformApprovalTerm.pilot => l.platformApprovePilot,
-                  }),
-                  onTap: () => _setTerm(t),
+              PlatformFieldLabel(_term == PlatformApprovalTerm.trial ? l.platformApproveDays : l.platformSubMonths),
+              TextField(
+                key: const ValueKey('platform-approve-amount'),
+                controller: _amount,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+                decoration: InputDecoration(
+                  errorText: _value == null ? l.platformSubInvalidNumber('1', '$_max') : null,
                 ),
-              if (!pilot) ...[
-                const SizedBox(height: DdSpace.s8),
-                TextField(
-                  key: const ValueKey('platform-approve-amount'),
-                  controller: _amount,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
-                  decoration: InputDecoration(
-                    labelText: _term == PlatformApprovalTerm.trial ? l.platformApproveDays : l.platformSubMonths,
-                    errorText: _value == null ? l.platformSubInvalidNumber('1', '$_max') : null,
-                  ),
-                  onChanged: (_) => setState(() {}),
-                  onSubmitted: (_) => _ok(),
-                ),
-                const SizedBox(height: DdSpace.s12),
-                Text(l.platformApproveTariff, style: dd.type.label.copyWith(color: dd.colors.textPrimary)),
-                const SizedBox(height: DdSpace.s4),
-                Wrap(
-                  spacing: DdSpace.s8,
-                  runSpacing: DdSpace.s8,
-                  children: [
-                    for (final t in Tariff.offered)
-                      ChoiceChip(
-                        key: ValueKey('platform-approve-tariff-${t.wire}'),
-                        label: Text(tariffLabel(l, t)),
-                        selected: t == _tariff,
-                        onSelected: (_) => setState(() => _tariff = t),
-                      ),
-                  ],
-                ),
-              ],
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) => _ok(),
+              ),
+              const SizedBox(height: DdSpace.s16),
+              PlatformFieldLabel(l.platformApproveTariff),
+              Wrap(
+                spacing: DdSpace.s8,
+                runSpacing: DdSpace.s8,
+                children: [
+                  for (final t in Tariff.offered)
+                    ChoiceChip(
+                      key: ValueKey('platform-approve-tariff-${t.wire}'),
+                      label: Text(tariffLabel(l, t)),
+                      selected: t == _tariff,
+                      onSelected: (_) => setState(() => _tariff = t),
+                    ),
+                ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
-      actions: [
+      actions: platformDialogActions(context, [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
-        FilledButton(
+        FilledButton.icon(
           key: const ValueKey('platform-approve-ok'),
           onPressed: valid ? _ok : null,
-          child: Text(l.platformApprove),
+          icon: const DdIcon(DdIcons.check),
+          label: Text(l.platformApprove),
         ),
-      ],
+      ]),
     );
   }
 }

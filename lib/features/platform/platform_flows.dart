@@ -17,6 +17,7 @@
 // left meanwhile (another menu item, the window resized) never keeps the old
 // figures.
 import 'dart:async' show unawaited;
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,9 +43,48 @@ void platformSubscriptionChanged(ProviderContainer container, String storeId) {
   container.invalidate(platformSnapshotProvider);
 }
 
-/// «1 250 000 UZS».
+/// «1 250 000 UZS»: grouped with no-break spaces and a no-break space
+/// before the currency, so a line never ends in «0» over a lone «UZS».
 String platformMoney(int amount, String currency) =>
-    '${Money.format(amount, withSymbol: false, c: const CurrencyConfig())} $currency';
+    '${Money.format(amount, withSymbol: false, c: const CurrencyConfig())}\u00A0$currency';
+
+/// The quick picks of «Записать оплату» (Наличные · Перевод · Карта) in
+/// every UI language, keyed by their lower case, to the Russian word's
+/// lower case. The method is the text it was written with (a payment
+/// recorded from an uz console says «Naqd pul»): the console groups and
+/// shows the quick picks as one method in its own language, not «Наличные»
+/// and «Cash» as two.
+final Map<String, String> _quickMethods = () {
+  final ru = L.of('ru');
+  final out = <String, String>{};
+  for (final lang in supportedLanguageCodes) {
+    final l = L.of(lang);
+    out[l.platformPayMethodCash.trim().toLowerCase()] = ru.platformPayMethodCash.toLowerCase();
+    out[l.platformPayMethodTransfer.trim().toLowerCase()] = ru.platformPayMethodTransfer.toLowerCase();
+    out[l.platformPayMethodCard.trim().toLowerCase()] = ru.platformPayMethodCard.toLowerCase();
+  }
+  return out;
+}();
+
+/// The key a payment method is grouped and filtered by: a quick pick in
+/// any language is the Russian word's lower case, anything else its own.
+String platformMethodKey(String m) {
+  final k = m.trim().toLowerCase();
+  return _quickMethods[k] ?? k;
+}
+
+/// A payment method as the console shows it: a quick pick in the UI
+/// language of [l] (whatever language it was written in), anything else as
+/// written.
+String platformPaymentMethodLabel(AppLocalizations l, String method) {
+  final ru = L.of('ru');
+  return switch (platformMethodKey(method)) {
+    final k when k == ru.platformPayMethodCash.toLowerCase() => l.platformPayMethodCash,
+    final k when k == ru.platformPayMethodTransfer.toLowerCase() => l.platformPayMethodTransfer,
+    final k when k == ru.platformPayMethodCard.toLowerCase() => l.platformPayMethodCard,
+    _ => method.trim(),
+  };
+}
 
 /// [months] after today, or after the current paid term when it is later
 /// (how «Продлить» and a payment with months extend).
@@ -175,18 +215,29 @@ Future<bool> showConfirmStore(BuildContext context, PlatformStore store) {
 }
 
 /// «Бизнес · Активна · Осталось 23 дн.» of [sub] for a store that is
-/// [blocked] or not, at [now]. A store without a subscription document is
-/// «Ожидает подтверждения» (the platform owner's control: its tills do not
-/// sell until he confirms it).
+/// [blocked] or not, at [now]. A store without a subscription document
+/// «Ждёт подтверждения» (the platform owner's control: its tills do not
+/// sell until he confirms it) — the word of the «Магазины» pill — blocked
+/// or not: it is not on the pilot. A grace period counts the days the
+/// payment is late («просрочено 4 дн.», as «Подписки» and «Обзор» say),
+/// not the grace days left, which read as paid time.
 String subscriptionSummary(AppLocalizations l, StoreSubscription? sub, {required bool blocked, required DateTime now}) {
-  if (sub == null && !blocked) return l.platformSubPending;
-  final s = sub ?? StoreSubscription.pilot;
+  if (sub == null) {
+    return [l.platformRegistryStatusPending, if (blocked) subStatusLabel(l, SubStatus.blocked)].join(' · ');
+  }
+  final s = sub;
   final status = s.statusAt(now, blocked: blocked);
-  final days = s.daysLeftAt(now);
+  final end = s.endsAt;
+  final String? days = switch (status) {
+    _ when blocked => null,
+    SubStatus.grace when end != null =>
+      l.platformSubsOverdue('${math.max(0, now.toUtc().difference(end.toUtc()).inDays)}'),
+    _ => switch (s.daysLeftAt(now)) { null => null, final d => l.subscriptionDaysLeft('$d') },
+  };
   return [
     tariffLabel(l, s.tariff),
     if (status != SubStatus.pilot) subStatusLabel(l, status),
-    if (days != null && !blocked) l.subscriptionDaysLeft('$days'),
+    ?days,
   ].join(' · ');
 }
 
@@ -318,7 +369,7 @@ class _OpDialogFrame extends StatelessWidget {
             ],
           ),
         ),
-        actions: [
+        actions: platformDialogActions(context, [
           TextButton(
             key: const ValueKey('platform-op-cancel'),
             onPressed: busy ? null : () => Navigator.pop(context, failed ? _Outcome.unsure : null),
@@ -330,7 +381,7 @@ class _OpDialogFrame extends StatelessWidget {
             icon: busy ? const PlatformButtonSpinner() : DdIcon(icon, size: DdSizesTokens.iconSm),
             label: Text(failed ? l.platformOpRetry : submitLabel),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -369,11 +420,16 @@ class _Preview extends StatelessWidget {
 
 /// − N + months (0 … [max]).
 class _MonthsStepper extends StatelessWidget {
-  const _MonthsStepper({required this.value, required this.onChanged, required this.label, this.min = 0, this.enabled = true});
+  const _MonthsStepper(
+      {required this.value, required this.onChanged, required this.label, this.hint, this.min = 0, this.enabled = true});
   final int value;
   final int min;
   final ValueChanged<int> onChanged;
   final String label;
+
+  /// A line under the label («0 — не продлевать»): the label stays short
+  /// beside the −/+ (it once wrapped to three lines on a phone).
+  final String? hint;
   final bool enabled;
 
   @override
@@ -383,7 +439,16 @@ class _MonthsStepper extends StatelessWidget {
     const max = PlatformApi.maxExtendMonths;
     return Row(
       children: [
-        Expanded(child: Text(label, style: dd.type.body.copyWith(color: c.textPrimary))),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label, style: dd.type.body.copyWith(color: c.textPrimary)),
+              if (hint != null) Text(hint!, style: dd.type.caption.copyWith(color: c.textTertiary)),
+            ],
+          ),
+        ),
         IconButton.outlined(
           key: const ValueKey('platform-op-months-minus'),
           tooltip: '−1',
@@ -621,6 +686,7 @@ class _PlatformPaymentDialogState extends ConsumerState<PlatformPaymentDialog> w
           value: _months,
           enabled: edit,
           label: l.platformSubPaymentMonths,
+          hint: l.platformSubPaymentMonthsHint,
           onChanged: (v) => setState(() => _months = v),
         ),
         const SizedBox(height: DdSpace.s8),

@@ -97,7 +97,7 @@ String _name(AppLocalizations l, PlatformStoreRow r) => r.name.trim().isEmpty ? 
 
 /// The word of the status pill (and of the export).
 String _statusLabel(AppLocalizations l, StoreBucket b) => switch (b) {
-      StoreBucket.pending => l.platformSubsStatusPending,
+      StoreBucket.pending => l.platformRegistryStatusPending,
       StoreBucket.trial => l.subscriptionStatusTrial,
       StoreBucket.active => l.subscriptionStatusActive,
       StoreBucket.pilot => l.subscriptionStatusPilot,
@@ -118,8 +118,9 @@ String? _date(DateTime? t) => t == null ? null : formatDate(t.toLocal());
 
 /// «Бизнес · farid@market.test»: the tariff (none while waiting) and the
 /// owner's e-mail (whom to contact).
+/// «Бизнес · e-mail владельца»; a pilot store's pill already says «Пилот».
 String _storeSub(AppLocalizations l, PlatformStoreRow r) => [
-      if (r.subscription != null) tariffLabel(l, r.subscription!.tariff),
+      if (r.subscription != null && r.subscription!.tariff != Tariff.pilot) tariffLabel(l, r.subscription!.tariff),
       if ((r.owner?.email ?? '').isNotEmpty) r.owner!.email,
     ].join(' · ');
 
@@ -438,10 +439,11 @@ class _SubsList extends StatelessWidget {
 
   /// Width of the row cells (the table row has 16 px on each side) from
   /// which every column fits.
-  static const _fullFrom = 1000.0;
+  static const _fullFrom = 1024.0;
   static const _tableFrom = 600.0;
 
-  static const _statusW = 140.0;
+  // The widest pill: «Ждёт подтверждения» (~161), ky «Жеңилдик мөөнөтү».
+  static const _statusW = 164.0;
   static const _termW = 116.0;
   static const _graceW = 120.0;
   static const _lastW = 112.0;
@@ -562,7 +564,7 @@ class _StoreCell extends StatelessWidget {
     final l = context.l10n;
     return Row(
       children: [
-        Flexible(child: PlatformCellText(_name(l, row), sub: _storeSub(l, row))),
+        Flexible(child: PlatformCellText(_name(l, row), sub: _storeSub(l, row), titleLines: 2)),
         if (_testStore(row)) ...[
           const SizedBox(width: DdSpace.s6),
           const DdBadge(label: 'TEST', tone: DdTone.warning),

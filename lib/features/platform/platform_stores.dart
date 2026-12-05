@@ -49,7 +49,7 @@ Future<PlatformStore?> showCreateStoreForClient(BuildContext context, WidgetRef 
   );
   if (store != null) platformStoreChanged(container, store.id);
   if (store == null || !context.mounted) return store;
-  showSuccess(context, context.l10n.platformStoreCreated(store.name));
+  showSuccess(context, context.l10n.platformStoreCreated(platformQuotedName(context.l10n, store.name)));
   await openPlatformStore(context, store.id);
   return store;
 }
@@ -100,7 +100,7 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
   Future<void> _setBlocked(PlatformStore s, bool blocked) async {
     if (busy) return;
     final l = context.l10n;
-    final name = _storeName(s, l);
+    final name = platformQuotedName(l, _storeName(s, l));
     final reason = await askPlatformReason(
       context,
       title: blocked ? l.platformBlockStoreTitle : l.platformUnblockStoreTitle,
@@ -168,7 +168,7 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
     final reason = await askPlatformReason(
       context,
       title: l.platformRemoveMemberTitle,
-      message: l.platformRemoveMemberMessage(who, _storeName(s, l)),
+      message: l.platformRemoveMemberMessage(who, platformQuotedName(l, _storeName(s, l))),
       ok: l.platformRemoveMember,
     );
     if (reason == null || !mounted) return;
@@ -310,25 +310,46 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
                 Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: actions),
               ],
             )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _storeAvatar(s, l, size: DdSizesTokens.avatarXl),
-                const SizedBox(width: DdSpace.s16),
-                Expanded(child: titles),
-                const SizedBox(width: DdSpace.s16),
-                Flexible(
-                  child: Align(
-                    alignment: AlignmentDirectional.topEnd,
-                    child: Wrap(
-                      spacing: DdSpace.s8,
-                      runSpacing: DdSpace.s8,
-                      alignment: WrapAlignment.end,
-                      children: actions,
+          // The three actions beside the title only where they fit in one
+          // row (a wide window); else one row under the facts (they once
+          // stacked into a ragged column and squeezed the facts line).
+          : LayoutBuilder(
+              builder: (context, box) {
+                final side = box.maxWidth >= _headActionsBeside;
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _storeAvatar(s, l, size: DdSizesTokens.avatarXl),
+                    const SizedBox(width: DdSpace.s16),
+                    Expanded(
+                      child: side
+                          ? titles
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                titles,
+                                const SizedBox(height: DdSpace.s12),
+                                Wrap(
+                                  key: const ValueKey('platform-store-actions'),
+                                  spacing: DdSpace.s8,
+                                  runSpacing: DdSpace.s8,
+                                  children: actions,
+                                ),
+                              ],
+                            ),
                     ),
-                  ),
-                ),
-              ],
+                    if (side) ...[
+                      const SizedBox(width: DdSpace.s16),
+                      Wrap(
+                        key: const ValueKey('platform-store-actions'),
+                        spacing: DdSpace.s8,
+                        runSpacing: DdSpace.s8,
+                        children: actions,
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
     );
 
@@ -526,11 +547,14 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
         ],
       );
     }
+    // The action holds one text button («Убрать» / uz «Olib tashlash»): the
+    // room it does not need goes to the date under the e-mail and the
+    // status pill («Аккаунт заблокирован» was cut).
     final cols = [
       PlatformCol(l.platformColMember, flex: 4),
-      PlatformCol(l.platformColRole, width: 132),
+      PlatformCol(l.platformColRole, width: 124),
       PlatformCol(l.platformColStatus, flex: 3),
-      const PlatformCol('', width: 168, end: true),
+      const PlatformCol('', width: 148, end: true),
     ];
     final caption = dd.type.caption.copyWith(color: c.textTertiary);
     return Column(
@@ -557,8 +581,9 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
                           overflow: TextOverflow.ellipsis,
                           style: dd.type.bodyStrong.copyWith(color: c.textPrimary),
                         ),
+                        // «Добавлен: <date> <time>» wraps rather than losing the time.
                         for (final line in _memberLines(m, l))
-                          Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: caption),
+                          Text(line, maxLines: 2, overflow: TextOverflow.ellipsis, style: caption),
                       ],
                     ),
                   ),
@@ -641,6 +666,9 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
   }
 }
 
+/// From this content width the store page's actions sit beside its title.
+const _headActionsBeside = 1200.0;
+
 // ------------------------------------------------------------ add member
 
 class _AddMemberDialog extends StatefulWidget {
@@ -715,7 +743,7 @@ class _AddMemberDialogState extends State<_AddMemberDialog> {
                   keyboardType: TextInputType.emailAddress,
                   autocorrect: false,
                   textInputAction: TextInputAction.done,
-                  label: l.syncEmail,
+                  label: l.platformEmailField,
                   prefixIcon: const Center(
                     widthFactor: 1,
                     heightFactor: 1,
@@ -742,7 +770,7 @@ class _AddMemberDialogState extends State<_AddMemberDialog> {
             ),
           ),
         ),
-        actions: [
+        actions: platformDialogActions(context, [
           TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(l.commonCancel)),
           FilledButton.icon(
             key: const ValueKey('platform-add-member-submit'),
@@ -750,7 +778,7 @@ class _AddMemberDialogState extends State<_AddMemberDialog> {
             icon: _busy ? const PlatformButtonSpinner() : const DdIcon(DdIcons.userPlus),
             label: Text(l.platformAddMember),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -927,7 +955,7 @@ class _CreateStoreDialogState extends State<_CreateStoreDialog> {
             ),
           ),
         ),
-        actions: [
+        actions: platformDialogActions(context, [
           TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(l.commonCancel)),
           FilledButton.icon(
             key: const ValueKey('platform-create-store-submit'),
@@ -935,7 +963,7 @@ class _CreateStoreDialogState extends State<_CreateStoreDialog> {
             icon: _busy ? const PlatformButtonSpinner() : const DdIcon(DdIcons.plus),
             label: Text(l.commonCreate),
           ),
-        ],
+        ]),
       ),
     );
   }

@@ -151,7 +151,7 @@ void main() {
     expect(monthly, 250000 + 120000 + 800000 + 120000);
     expect(find.textContaining('7 подтверждено · 2 требуют оплаты · ≈ ${platformMoney(monthly, 'UZS')} в месяц'),
         findsOneWidget);
-    expect(find.textContaining('данные на'), findsOneWidget);
+    expect(find.textContaining('данные\u00A0на'), findsOneWidget);
 
     // Nobody is reminded automatically: the banner names whom to contact.
     final remind = find.byKey(const ValueKey('platform-subs-remind'));
@@ -168,12 +168,12 @@ void main() {
     // After the grace days the expired store has stopped selling (the
     // fixture confirms it with sellWhenExpired off, as the console does);
     // the grace store would keep selling.
-    expect(find.descendant(of: app.row(ids['expired']!), matching: find.text('продажи после: нет')), findsOneWidget);
-    expect(find.descendant(of: app.row(ids['expired']!), matching: find.text('продажи после: да')), findsNothing);
-    expect(find.descendant(of: app.row(ids['grace']!), matching: find.text('продажи после: да')), findsOneWidget);
+    expect(find.descendant(of: app.row(ids['expired']!), matching: find.text('затем не продаёт')), findsOneWidget);
+    expect(find.descendant(of: app.row(ids['expired']!), matching: find.text('затем продаёт')), findsNothing);
+    expect(find.descendant(of: app.row(ids['grace']!), matching: find.text('затем продаёт')), findsOneWidget);
     // Stopped selling is red; the grace store's note has no tone.
     final stopped = tester.widget<Text>(
-        find.descendant(of: app.row(ids['expired']!), matching: find.text('продажи после: нет')));
+        find.descendant(of: app.row(ids['expired']!), matching: find.text('затем не продаёт')));
     expect(stopped.style?.fontWeight, FontWeight.w600);
     expect(find.byKey(ValueKey('platform-subs-pay-${ids['grace']}')), findsOneWidget);
     expect(find.byKey(ValueKey('platform-subs-extend-${ids['grace']}')), findsOneWidget);

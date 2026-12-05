@@ -475,7 +475,8 @@ class _PaymentsList extends ConsumerWidget {
             for (final p in value)
               PlatformFact(
                 [
-                  l.platformSubPaymentLine(formatDate((p.paidAt ?? p.createdAt ?? DateTime.now()).toLocal()), p.method),
+                  l.platformSubPaymentLine(
+                      formatDate((p.paidAt ?? p.createdAt ?? DateTime.now()).toLocal()), platformPaymentMethodLabel(l, p.method)),
                   if (p.comment.isNotEmpty) p.comment,
                 ].join(' — '),
                 [platformMoney(p.amount, p.currency), if (p.months > 0) l.platformSubPaymentExtended('${p.months}')].join(' '),

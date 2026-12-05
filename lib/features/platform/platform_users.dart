@@ -316,7 +316,7 @@ class _PlatformProfilePageState extends ConsumerState<PlatformProfilePage> with 
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PlatformFact(l.platformEmail, p.email.isEmpty ? '—' : p.email, selectable: true),
-          PlatformFact(l.platformEmailStatus, p.emailVerified ? l.platformEmailVerified : l.platformEmailUnverified),
+          PlatformFact(l.platformEmailStatus, p.emailVerified ? l.platformEmailVerified : l.platformRegistryOwnerUnverified),
           if ((p.displayName ?? '').isNotEmpty) PlatformFact(l.platformDisplayName, p.displayName!),
           PlatformFact('UID', p.uid, selectable: true, mono: true),
           PlatformFact(l.platformRegisteredAt, platformDate(p.createdAt)),

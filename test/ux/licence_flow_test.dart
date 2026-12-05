@@ -280,7 +280,10 @@ void main() {
     testWidgets('«Подтвердить магазин»: trial days of the owner\'s choice, paid months, pilot; a wrong number is refused',
         (tester) async {
       var a = await approve(tester, () async {
-        expect(find.text('Подтвердить магазин «Магазин у дома»'), findsOneWidget);
+        expect(find.descendant(of: find.byKey(const ValueKey('platform-approve-dialog')), matching: find.text('Подтвердить магазин')),
+            findsWidgets);
+        expect(find.byKey(const ValueKey('platform-approve-store')), findsOneWidget);
+        expect(find.text('Магазин у дома'), findsOneWidget);
         await tester.enterText(find.byKey(const ValueKey('platform-approve-amount')), '30');
         await tester.tap(find.byKey(const ValueKey('platform-approve-tariff-start')));
         await tester.pump();
@@ -314,7 +317,7 @@ void main() {
       expect(a?.term, PlatformApprovalTerm.pilot);
     });
 
-    testWidgets('a store without a subscription is «Ожидает подтверждения»', (tester) async {
+    testWidgets('a store without a subscription «Ждёт подтверждения»', (tester) async {
       await tester.pumpWidget(MaterialApp(
         locale: const Locale('ru'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -327,8 +330,11 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
-      expect(find.text('Ожидает подтверждения'), findsOneWidget);
+      expect(find.text('Ждёт подтверждения'), findsOneWidget);
       expect(find.textContaining('Заблок'), findsOneWidget, reason: 'a blocked store says blocked');
+      // …and that it was never confirmed: it is not on the pilot.
+      expect(find.text('Ждёт подтверждения · Заблокирован'), findsOneWidget);
+      expect(find.textContaining('Пилот'), findsNothing);
     });
   });
 }

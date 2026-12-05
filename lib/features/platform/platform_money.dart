@@ -93,20 +93,19 @@ class PlatformPaymentTotals {
   String get text => [platformMoney(amount, _uzs), ...others].join(' + ');
 }
 
-String _methodKey(String m) => m.trim().toLowerCase();
-
-/// A payment method of the filter chips: [key] matches case-insensitively,
-/// [label] as first written.
+/// A payment method of the filter chips: [key] matches case-insensitively
+/// (a quick pick in any language is one key), [label] as first written, or
+/// in the language of `l` when given.
 typedef PlatformPaymentMethod = ({String key, String label, int count});
 
 /// The methods used in [list], most used first.
-List<PlatformPaymentMethod> platformPaymentMethods(Iterable<StorePayment> list) {
+List<PlatformPaymentMethod> platformPaymentMethods(Iterable<StorePayment> list, {AppLocalizations? l}) {
   final labels = <String, String>{};
   final counts = <String, int>{};
   for (final p in list) {
-    final k = _methodKey(p.payment.method);
+    final k = platformMethodKey(p.payment.method);
     if (k.isEmpty) continue;
-    labels.putIfAbsent(k, () => p.payment.method.trim());
+    labels.putIfAbsent(k, () => l == null ? p.payment.method.trim() : platformPaymentMethodLabel(l, p.payment.method));
     counts[k] = (counts[k] ?? 0) + 1;
   }
   final keys = counts.keys.toList()
@@ -123,7 +122,7 @@ List<StorePayment> platformFilterPayments(List<StorePayment> list, {String query
   final q = query.trim().toLowerCase();
   return [
     for (final p in list)
-      if ((method == null || _methodKey(p.payment.method) == method) &&
+      if ((method == null || platformMethodKey(p.payment.method) == method) &&
           (q.isEmpty || p.row.name.toLowerCase().contains(q) || p.row.id.toLowerCase().contains(q)))
         p,
   ];
@@ -155,7 +154,7 @@ List<List<Object?>> platformPaymentsCsv(AppLocalizations l, List<StorePayment> l
           p.row.id,
           p.payment.amount,
           p.payment.currency,
-          p.payment.method,
+          platformPaymentMethodLabel(l, p.payment.method),
           p.payment.months,
           p.payment.comment,
           p.payment.createdAt == null ? null : formatDateTime(p.payment.createdAt!.toLocal()),
@@ -288,7 +287,9 @@ String _num(int amount) => Money.format(amount, withSymbol: false, c: const Curr
 String _keep(String s) => s.replaceAll(' ', '\u00A0');
 
 /// «+12 %» / «−8 %» / «0 %».
-String _percent(int p) => '${p > 0 ? '+' : p < 0 ? '\u2212' : ''}${p.abs()}\u00A0%';
+/// In the UI language (\u00AB+12%\u00BB in en), never broken over two lines.
+String _percent(AppLocalizations l, int p) =>
+    _keep(l.platformOverviewDelta('${p > 0 ? '+' : p < 0 ? '\u2212' : ''}${p.abs()}'));
 
 // ------------------------------------------------------------ shared parts
 
@@ -576,11 +577,10 @@ class _PlatformPaymentsPageState extends ConsumerState<PlatformPaymentsPage> {
     final now = DateTime.now();
     final inPeriod = platformPaymentsOf(snap, period, now);
     final totals = PlatformPaymentTotals.of(inPeriod);
-    final methods = platformPaymentMethods(inPeriod);
+    final methods = platformPaymentMethods(inPeriod, l: l);
     // A method chosen in another period that has none of it filters nothing.
     final method = methods.any((m) => m.key == _method) ? _method : null;
     final shown = platformFilterPayments(inPeriod, query: _query, method: method);
-    final filtering = _query.isNotEmpty || method != null;
     final notice = _staleNotice(context, ref, async, snap);
 
     final List<Widget> body;
@@ -680,6 +680,8 @@ class _PlatformPaymentsPageState extends ConsumerState<PlatformPaymentsPage> {
             search: SearchField(
               key: const ValueKey('platform-payments-search'),
               controller: _search,
+              // `--control-sm` next to the 32 px chips; touch size on a phone.
+              dense: !DdLayout.of(context).isPhone,
               hint: l.platformMoneySearch,
               onChanged: (v) => setState(() => _query = v),
             ),
@@ -700,7 +702,10 @@ class _PlatformPaymentsPageState extends ConsumerState<PlatformPaymentsPage> {
                   ),
               ],
             ],
-            summary: filtering ? l.platformMoneyFound('${shown.length}', '${inPeriod.length}') : null,
+            // Always there (as on «Магазины»): a filter changes the figures,
+            // not the bar's layout (the summary once pushed a chip onto a
+            // second row the moment a method was picked).
+            summary: l.platformMoneyFound('${shown.length}', '${inPeriod.length}'),
           ),
           children: body,
         ),
@@ -740,14 +745,19 @@ class _FilterBar extends StatelessWidget {
         ],
       );
     }
-    // The search gives way to the chips on a narrow card (rail, 1024).
+    // The search gives way to the chips on a narrow card (rail, 1024); when
+    // the chips wrap, the search and the summary stay on their first line.
     return LayoutBuilder(
       builder: (context, box) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(width: (box.maxWidth * 0.35).clamp(200.0, 320.0), child: search),
           const SizedBox(width: DdSpace.s12),
           Expanded(child: wrap),
-          if (text != null) ...[const SizedBox(width: DdSpace.s12), text],
+          if (text != null) ...[
+            const SizedBox(width: DdSpace.s12),
+            SizedBox(height: dd.sizes.controlSm, child: Center(child: text)),
+          ],
         ],
       ),
     );
@@ -839,7 +849,7 @@ class _PaymentsTable extends StatelessWidget {
                   PlatformNum(at == null ? '—' : formatDate(at), strong: true),
                   PlatformCellText(_storeName(l, p.row.store), sub: full || comment.isEmpty ? tariff : comment),
                   PlatformNum(platformMoney(pay.amount, pay.currency), strong: true),
-                  _CellLines(pay.method.trim().isEmpty ? '—' : pay.method, sub: full ? null : months),
+                  _CellLines(pay.method.trim().isEmpty ? '—' : platformPaymentMethodLabel(l, pay.method), sub: full ? null : months),
                   if (full) PlatformNum(pay.months > 0 ? '+${pay.months}' : '—'),
                   if (full)
                     comment.isEmpty
@@ -891,7 +901,7 @@ class _PaymentTile extends StatelessWidget {
               lines: [
                 [
                   at == null ? '—' : formatDate(at),
-                  if (pay.method.trim().isNotEmpty) pay.method.trim(),
+                  if (pay.method.trim().isNotEmpty) platformPaymentMethodLabel(l, pay.method),
                   if (pay.months > 0) _keep(l.platformSubPaymentExtended('${pay.months}')),
                 ].join(' · '),
                 pay.comment.trim(),
@@ -930,6 +940,13 @@ class _StorePickerDialog extends StatefulWidget {
 
 class _StorePickerDialogState extends State<_StorePickerDialog> {
   String _query = '';
+  final _list = ScrollController();
+
+  @override
+  void dispose() {
+    _list.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -973,43 +990,57 @@ class _StorePickerDialogState extends State<_StorePickerDialog> {
                       compact: true,
                       title: widget.rows.isEmpty ? l.platformMoneyPickEmpty : l.commonNothingFound,
                     )
-                  : SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final r in shown)
-                            InkWell(
-                              key: ValueKey('platform-payments-pick-${r.id}'),
-                              borderRadius: DdRadius.borderMd,
-                              hoverColor: c.surface3,
-                              onTap: () => Navigator.pop(context, r),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s8),
-                                child: Row(
-                                  children: [
-                                    PlatformAvatar(label: _initials(_storeName(l, r.store))),
-                                    const SizedBox(width: DdSpace.s12),
-                                    Expanded(
-                                      child: PlatformItemText(
-                                        title: _storeName(l, r.store),
-                                        lines: [
-                                          subscriptionSummary(l, r.subscription, blocked: false, now: widget.now),
-                                          if (r.lastPayment != null)
-                                            l.platformMoneyLastPayment([
-                                              formatDate((r.lastPayment!.paidAt ?? r.lastPayment!.createdAt ?? widget.now)
-                                                  .toLocal()),
-                                              platformMoney(r.lastPayment!.amount, r.lastPayment!.currency),
-                                            ].join(' · ')),
-                                        ],
-                                      ),
+                  // The list scrolls inside a framed box with its scrollbar
+                  // shown: a cut that falls between two rows no longer
+                  // reads as the end of the list.
+                  : DecoratedBox(
+                      key: const ValueKey('platform-payments-pick-list'),
+                      decoration: BoxDecoration(
+                        border: Border.symmetric(horizontal: BorderSide(color: c.borderSubtle)),
+                      ),
+                      child: Scrollbar(
+                        controller: _list,
+                        thumbVisibility: true,
+                        child: SingleChildScrollView(
+                          controller: _list,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final r in shown)
+                                InkWell(
+                                  key: ValueKey('platform-payments-pick-${r.id}'),
+                                  borderRadius: DdRadius.borderMd,
+                                  hoverColor: c.surface3,
+                                  onTap: () => Navigator.pop(context, r),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s8),
+                                    child: Row(
+                                      children: [
+                                        PlatformAvatar(label: _initials(_storeName(l, r.store))),
+                                        const SizedBox(width: DdSpace.s12),
+                                        Expanded(
+                                          child: PlatformItemText(
+                                            title: _storeName(l, r.store),
+                                            lines: [
+                                              subscriptionSummary(l, r.subscription, blocked: false, now: widget.now),
+                                              if (r.lastPayment != null)
+                                                l.platformMoneyLastPayment([
+                                                  formatDate((r.lastPayment!.paidAt ?? r.lastPayment!.createdAt ?? widget.now)
+                                                      .toLocal()),
+                                                  platformMoney(r.lastPayment!.amount, r.lastPayment!.currency),
+                                                ].join(' · ')),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: DdSpace.s8),
+                                        const PlatformChevron(),
+                                      ],
                                     ),
-                                    const SizedBox(width: DdSpace.s8),
-                                    const PlatformChevron(),
-                                  ],
+                                  ),
                                 ),
-                              ),
-                            ),
-                        ],
+                            ],
+                          ),
+                        ),
                       ),
                     ),
             ),
@@ -1022,7 +1053,7 @@ class _StorePickerDialogState extends State<_StorePickerDialog> {
           ],
         ),
       ),
-      actions: [
+      actions: platformDialogActions(context, [
         if (widget.pending > 0)
           TextButton(
             key: const ValueKey('platform-payments-pick-pending'),
@@ -1030,7 +1061,7 @@ class _StorePickerDialogState extends State<_StorePickerDialog> {
             child: Text(l.platformMenuCountPending(widget.pending)),
           ),
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
-      ],
+      ], primaryLast: false),
     );
   }
 }
@@ -1083,7 +1114,7 @@ class PlatformIncomePage extends ConsumerWidget {
             label: l.platformMoneyKpiThisMonth,
             value: _num(current),
             unit: _uzs,
-            delta: delta == null ? null : _percent(delta),
+            delta: delta == null ? null : _percent(l, delta),
             deltaDirection: delta == null || delta == 0
                 ? DdDeltaDirection.flat
                 : (delta > 0 ? DdDeltaDirection.up : DdDeltaDirection.down),
@@ -1141,7 +1172,6 @@ class _IncomeChartCardState extends State<_IncomeChartCard> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final dd = context.dd;
-    final c = dd.colors;
     final empty = widget.months.every((m) => m.count == 0);
     return _MoneyCard(
       key: const ValueKey('platform-income-chart'),
@@ -1153,11 +1183,9 @@ class _IncomeChartCardState extends State<_IncomeChartCard> {
           visualDensity: VisualDensity.compact,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           textStyle: WidgetStatePropertyAll(dd.type.label),
-          backgroundColor:
-              WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.surfaceRaised : c.surface2),
-          foregroundColor:
-              WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.textPrimary : c.textSecondary),
-          side: WidgetStatePropertyAll(BorderSide(color: c.borderDefault)),
+          // The theme's colours: the selected view tinted primary, as every
+          // other segmented control of the console (a white selected and a
+          // grey idle segment read the other way round).
         ),
         segments: [
           ButtonSegment(
@@ -1381,7 +1409,7 @@ class _TariffCard extends StatelessWidget {
             const SizedBox(width: DdSpace.s8),
             SizedBox(
               width: DdSpace.s48,
-              child: Text('${(t.share * 100).round()}\u00A0%',
+              child: Text(_percent(l, (t.share * 100).round()).replaceFirst('+', ''),
                   textAlign: TextAlign.end,
                   style: dd.type.bodySm.copyWith(color: c.textSecondary, fontFeatures: const [FontFeature.tabularFigures()])),
             ),

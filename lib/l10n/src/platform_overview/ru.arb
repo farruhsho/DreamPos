@@ -10,7 +10,7 @@
   "platformOverviewDelta": "{value} %",
   "platformOverviewMonthly": "≈ в месяц по последним оплатам",
   "platformOverviewTrials": "Пробные",
-  "platformOverviewEndingTitle": "Заканчивается в ближайшие 7 дней",
+  "platformOverviewEndingTitle": "Истекают в ближайшие 7 дней",
   "platformOverviewEndingEmpty": "В ближайшие 7 дней ни один срок не заканчивается",
   "platformOverviewNeedPaymentEmpty": "Просроченных оплат нет",
   "platformOverviewColEnds": "Заканчивается",
