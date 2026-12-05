@@ -38,3 +38,7 @@ lib/modules/m07_purchasing/domain/invoice/invoice_numbers.dart
 lib/modules/m07_purchasing/domain/invoice/invoice_parser.dart
 lib/modules/m07_purchasing/domain/invoice/product_matcher.dart
 lib/modules/m07_purchasing/domain/receipt_posters.dart | дубль накладной
+
+# «Привести телефоны к формату»: colour, RAM and accessory words a phone name
+# typed by hand is read with (ru / uz / ky / en). Recognition data, not UI text.
+lib/modules/m04_catalog/domain/phone_name_convert.dart

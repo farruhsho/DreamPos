@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
+import 'phone_specs_ui.dart';
 import 'price_labels.dart';
 import 'product_editor.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
@@ -272,7 +273,11 @@ class _Detail extends ConsumerWidget {
           hint: s == null ? ' ' : daysAgo(s.lastReceiptAt)),
     ]);
 
+    // A phone named by the chips: its memory, RAM and colour first (read
+    // from the name, as the price tag and the spec card do).
+    final phoneParts = phoneSpecParts(p.name, phoneSpecLabelSets(l), l)?.parts ?? const <(String, String)>[];
     final specs = PKvList([
+      for (final (k, v) in phoneParts) PKv(k, v),
       PKv(l.commonBarcode, p.barcode ?? '—', selectable: true, mono: p.barcode != null),
       PKv(l.commonSku, p.sku ?? '—', selectable: true, mono: p.sku != null),
       PKv(l.commonUnit, Qty.unitLabel(p.unit, l)),

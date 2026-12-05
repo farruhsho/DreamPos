@@ -4,7 +4,10 @@
 // Files: build/screens/<size>_phone_shop_*.png (…_uz.png): the catalog rows
 // with «⋯», the row menu, the variant editor, the product card menu, the
 // phone's product lookup with «Характеристики» and its dialog (phone size),
-// and the console's «Подписка» card with the «Магазин телефонов» switch.
+// and the console's «Подписка» card with the «Магазин телефонов» switch;
+// «Привести телефоны к формату» (the «Ещё» item, the «было → станет»
+// preview, the renamed list) and the catalog's camera search (the button,
+// the card of a scanned phone, «Товара нет в каталоге»).
 // The test fails on any overflow or render error.
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -15,8 +18,10 @@ import 'package:dreampos/app/app_hooks.dart';
 import 'package:dreampos/app/router.dart';
 import 'package:dreampos/app/routes.dart';
 import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/hardware/camera/camera_scan.dart';
 import 'package:dreampos/core/platform/platform_providers.dart';
 import 'package:dreampos/core/providers.dart';
+import 'package:dreampos/features/catalog/phone_names_dialog.dart';
 import 'package:dreampos/features/catalog/product_detail.dart';
 import 'package:dreampos/features/catalog/product_widgets.dart';
 import 'package:dreampos/l10n/l10n.dart';
@@ -47,8 +52,92 @@ Future<void> _seedPhones(AppDatabase db) async {
   await repo.saveProduct(ProductDraft(name: 'Samsung Galaxy A55, 256 ГБ, ОЗУ 8 ГБ, Голубой', price: 5490000));
 }
 
+/// Phones typed by hand before the chips (the owner's «Poco C85 5G 8/256
+/// black»), two of them doubtful.
+Future<void> _seedHandTyped(AppDatabase db) async {
+  await _seedPhones(db);
+  final repo = ProductsRepo(db);
+  for (final n in [
+    'Poco C85 5G 8/256 black',
+    'iPhone 13 128gb blue',
+    'Redmi Note 13 Pro 8+256 Midnight Black',
+    'Tecno Spark 20 8/256 qora',
+    'Samsung A05 64 black',
+    'Poco X6 8/256 Aurora',
+  ]) {
+    await repo.saveProduct(ProductDraft(name: n, price: 2500000));
+  }
+}
+
+/// A camera that "sees" [code].
+class _Scanner extends CameraScanner {
+  String? code;
+  @override
+  Future<String?> scanOne(BuildContext context, {String? title}) async => code;
+  @override
+  Future<void> scanMany(BuildContext context, {required ScanHandler onCode, String? title}) async {}
+}
+
 void main() {
   setUp(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  testWidgets('till: «Привести телефоны к формату», the camera search of the catalog', (tester) async {
+    final scanner = _Scanner();
+    final h = await UxHarness.start(tester, seed: _seedHandTyped, overrides: [
+      ...appHookOverrides,
+      phoneShopProvider.overrideWithValue(true),
+      cameraScanSupportProvider.overrideWithValue(true),
+      cameraScannerProvider.overrideWithValue(scanner),
+    ]);
+    final l = L.of(h.locale);
+    final errors = <String, List<String>>{};
+    Future<void> shot(String name) async {
+      final e = await h.shot(name);
+      if (e.isNotEmpty) errors['${h.sizeName}_$name'] = e;
+    }
+
+    Future<void> tap(Finder f, [int rounds = 6]) async {
+      await tester.ensureVisible(f.first);
+      await tester.pump();
+      await tester.tap(f.first, warnIfMissed: false);
+      await h.settle(rounds);
+    }
+
+    for (final size in ['desktop', 'tablet', 'phone']) {
+      h.setSize(size);
+      await h.go(AppRoutes.catalogProducts);
+      await shot('catalog_camera_search');
+
+      // «Ещё» → «Привести телефоны к формату» → the preview
+      await tap(find.byKey(const ValueKey('products-more')));
+      await shot('phone_names_menu');
+      await tap(find.byKey(const ValueKey('products-phone-names')), 12);
+      await shot('phone_names_preview');
+      if (size != 'phone') {
+        await tap(find.descendant(of: find.byType(PhoneNamesPreview), matching: find.text(l.commonCancel)));
+      } else {
+        // the doubtful group at the bottom of the page, then «Применить»
+        await tester.ensureVisible(find.byKey(const ValueKey('phone-names-all-unsure')));
+        await h.settle(2);
+        await shot('phone_names_preview_unsure');
+        await tap(find.byKey(const ValueKey('phone-names-apply')), 12);
+        await shot('phone_names_done');
+      }
+
+      // the camera: a phone's card, an unknown code
+      scanner.code = '4006381333931';
+      await tap(find.byKey(const ValueKey('camera-scan')), 10);
+      await shot('catalog_scan_card');
+      if (size == 'phone') await tap(find.byType(BackButton).first);
+      scanner.code = '4600000000017';
+      await tap(find.byKey(const ValueKey('camera-scan')), 8);
+      await shot('catalog_scan_not_found');
+      await tap(find.text(l.commonClose).last);
+      await h.go(AppRoutes.dashboard);
+    }
+    await h.finish();
+    expect(errors, isEmpty, reason: errors.entries.map((e) => '${e.key}: ${e.value.first}').join('\n'));
+  }, skip: !screenshotsEnabled, timeout: const Timeout(Duration(minutes: 10)));
 
   testWidgets('till: row «⋯», «Добавить вариант», the card menu, «Характеристики» on the phone', (tester) async {
     final h = await UxHarness.start(tester,

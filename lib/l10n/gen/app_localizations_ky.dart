@@ -8866,6 +8866,78 @@ class AppLocalizationsKy extends AppLocalizations {
       'Ошол эле модель, башка эс тутум же түс: аларды тандаңыз, бул варианттын штрих-кодун сканерлеңиз жана баасын текшериңиз.';
 
   @override
+  String get prodPhoneNamesAction => 'Телефондорду форматка келтирүү';
+
+  @override
+  String get prodPhoneNamesActionSub => '8/256 black → 256 ГБ, ОЗУ 8 ГБ, Кара';
+
+  @override
+  String get prodPhoneNamesIntro =>
+      'Аталыштар эс тутум, ОЗУ жана түс баскычтары менен киргизилген телефондордукундай болот. Штрих-коддор, баалар жана калдыктар өзгөрбөйт.';
+
+  @override
+  String prodPhoneNamesSure(String count) {
+    return 'Таанылды: $count';
+  }
+
+  @override
+  String prodPhoneNamesUnsure(String count) {
+    return 'Ишеним жок: $count';
+  }
+
+  @override
+  String get prodPhoneNamesUnsureHint =>
+      'Жаңы аталышты текшерип, туура болсо белгилеңиз.';
+
+  @override
+  String get prodPhoneNamesNone =>
+      'Келтире турган эч нерсе жок: телефондордун аталышында «8/256» же «128GB» түрүндөгү эс тутум жок, же алар буга чейин форматта.';
+
+  @override
+  String prodPhoneNamesDone(String count) {
+    return 'Аты өзгөртүлгөн товарлар: $count';
+  }
+
+  @override
+  String prodPhoneNamesSkipped(String done, String skipped) {
+    return 'Аты өзгөртүлдү: $done. $skipped өткөрүлүп жиберилди: алар буга чейин өзгөртүлгөн.';
+  }
+
+  @override
+  String get prodPhoneDoubtBare => '«ГБ»сыз сан';
+
+  @override
+  String get prodPhoneDoubtOneSize => 'бир сан: эс тутум же ОЗУ?';
+
+  @override
+  String get prodPhoneDoubtTwoSizes => 'эс тутумдун эки башка көлөмү';
+
+  @override
+  String get prodPhoneDoubtOrder => 'адегенде эс тутум, андан кийин ОЗУ?';
+
+  @override
+  String prodPhoneDoubtWord(String words) {
+    return 'түшүнүксүз сөз: $words';
+  }
+
+  @override
+  String get prodPhoneDoubtAccessory => 'аксессуарга окшош';
+
+  @override
+  String get prodPhoneDoubtSameName => 'мындай аталыш мурунтан эле бар';
+
+  @override
+  String get prodScanTitle => 'Товарды код боюнча табуу';
+
+  @override
+  String get prodScanNotFoundTitle => 'Бул товар каталогдо жок';
+
+  @override
+  String prodScanNotFoundMessage(String code) {
+    return '$code коду эч бир товардан табылган жок.';
+  }
+
+  @override
   String get profilesSwitch => 'Дүкөндү алмаштыруу';
 
   @override

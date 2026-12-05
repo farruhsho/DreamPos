@@ -14831,6 +14831,120 @@ abstract class AppLocalizations {
   /// **'Та же модель с другой памятью или цветом: выберите их, отсканируйте штрихкод этого варианта и проверьте цену.'**
   String get prodVariantHint;
 
+  /// No description provided for @prodPhoneNamesAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привести телефоны к формату'**
+  String get prodPhoneNamesAction;
+
+  /// No description provided for @prodPhoneNamesActionSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'8/256 black → 256 ГБ, ОЗУ 8 ГБ, Чёрный'**
+  String get prodPhoneNamesActionSub;
+
+  /// No description provided for @prodPhoneNamesIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Названия станут такими же, как у телефонов, заведённых кнопками памяти, ОЗУ и цвета. Штрихкоды, цены и остатки не меняются.'**
+  String get prodPhoneNamesIntro;
+
+  /// No description provided for @prodPhoneNamesSure.
+  ///
+  /// In ru, this message translates to:
+  /// **'Распознано: {count}'**
+  String prodPhoneNamesSure(String count);
+
+  /// No description provided for @prodPhoneNamesUnsure.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не уверен: {count}'**
+  String prodPhoneNamesUnsure(String count);
+
+  /// No description provided for @prodPhoneNamesUnsureHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте новое название и отметьте, если оно верное.'**
+  String get prodPhoneNamesUnsureHint;
+
+  /// No description provided for @prodPhoneNamesNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нечего приводить: в названиях телефонов нет памяти вида «8/256» или «128GB», или они уже в формате.'**
+  String get prodPhoneNamesNone;
+
+  /// No description provided for @prodPhoneNamesDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переименовано товаров: {count}'**
+  String prodPhoneNamesDone(String count);
+
+  /// No description provided for @prodPhoneNamesSkipped.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переименовано: {done}. Пропущено {skipped}: их уже изменили.'**
+  String prodPhoneNamesSkipped(String done, String skipped);
+
+  /// No description provided for @prodPhoneDoubtBare.
+  ///
+  /// In ru, this message translates to:
+  /// **'число без «ГБ»'**
+  String get prodPhoneDoubtBare;
+
+  /// No description provided for @prodPhoneDoubtOneSize.
+  ///
+  /// In ru, this message translates to:
+  /// **'одно число: память или ОЗУ?'**
+  String get prodPhoneDoubtOneSize;
+
+  /// No description provided for @prodPhoneDoubtTwoSizes.
+  ///
+  /// In ru, this message translates to:
+  /// **'два разных размера памяти'**
+  String get prodPhoneDoubtTwoSizes;
+
+  /// No description provided for @prodPhoneDoubtOrder.
+  ///
+  /// In ru, this message translates to:
+  /// **'сначала память, потом ОЗУ?'**
+  String get prodPhoneDoubtOrder;
+
+  /// No description provided for @prodPhoneDoubtWord.
+  ///
+  /// In ru, this message translates to:
+  /// **'непонятное слово: {words}'**
+  String prodPhoneDoubtWord(String words);
+
+  /// No description provided for @prodPhoneDoubtAccessory.
+  ///
+  /// In ru, this message translates to:
+  /// **'похоже на аксессуар'**
+  String get prodPhoneDoubtAccessory;
+
+  /// No description provided for @prodPhoneDoubtSameName.
+  ///
+  /// In ru, this message translates to:
+  /// **'такое название уже есть'**
+  String get prodPhoneDoubtSameName;
+
+  /// No description provided for @prodScanTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти товар по коду'**
+  String get prodScanTitle;
+
+  /// No description provided for @prodScanNotFoundTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товара нет в каталоге'**
+  String get prodScanNotFoundTitle;
+
+  /// No description provided for @prodScanNotFoundMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код {code} не найден ни у одного товара.'**
+  String prodScanNotFoundMessage(String code);
+
   /// No description provided for @profilesSwitch.
   ///
   /// In ru, this message translates to:

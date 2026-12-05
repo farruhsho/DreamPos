@@ -8882,6 +8882,78 @@ class AppLocalizationsUz extends AppLocalizations {
       'Xuddi shu model, boshqa xotira yoki rang: ularni tanlang, ushbu variantning shtrix-kodini skanerlang va narxni tekshiring.';
 
   @override
+  String get prodPhoneNamesAction => 'Telefonlarni formatga keltirish';
+
+  @override
+  String get prodPhoneNamesActionSub => '8/256 black → 256 GB, RAM 8 GB, Qora';
+
+  @override
+  String get prodPhoneNamesIntro =>
+      'Nomlar xotira, RAM va rang tugmalari bilan kiritilgan telefonlarnikidek boʻladi. Shtrix-kodlar, narxlar va qoldiqlar oʻzgarmaydi.';
+
+  @override
+  String prodPhoneNamesSure(String count) {
+    return 'Aniqlandi: $count';
+  }
+
+  @override
+  String prodPhoneNamesUnsure(String count) {
+    return 'Ishonch yoʻq: $count';
+  }
+
+  @override
+  String get prodPhoneNamesUnsureHint =>
+      'Yangi nomni tekshiring va toʻgʻri boʻlsa, belgilang.';
+
+  @override
+  String get prodPhoneNamesNone =>
+      'Keltiradigan narsa yoʻq: telefon nomlarida “8/256” yoki “128GB” koʻrinishidagi xotira yoʻq yoki ular allaqachon formatda.';
+
+  @override
+  String prodPhoneNamesDone(String count) {
+    return 'Nomi oʻzgartirilgan mahsulotlar: $count';
+  }
+
+  @override
+  String prodPhoneNamesSkipped(String done, String skipped) {
+    return 'Nomi oʻzgartirildi: $done. $skipped tasi oʻtkazib yuborildi: ular allaqachon oʻzgartirilgan.';
+  }
+
+  @override
+  String get prodPhoneDoubtBare => '“GB”siz son';
+
+  @override
+  String get prodPhoneDoubtOneSize => 'bitta son: xotira yoki RAM?';
+
+  @override
+  String get prodPhoneDoubtTwoSizes => 'ikki xil xotira hajmi';
+
+  @override
+  String get prodPhoneDoubtOrder => 'avval xotira, keyin RAM?';
+
+  @override
+  String prodPhoneDoubtWord(String words) {
+    return 'tushunarsiz soʻz: $words';
+  }
+
+  @override
+  String get prodPhoneDoubtAccessory => 'aksessuarga oʻxshaydi';
+
+  @override
+  String get prodPhoneDoubtSameName => 'bunday nom allaqachon bor';
+
+  @override
+  String get prodScanTitle => 'Mahsulotni kod boʻyicha topish';
+
+  @override
+  String get prodScanNotFoundTitle => 'Bu mahsulot katalogda yoʻq';
+
+  @override
+  String prodScanNotFoundMessage(String code) {
+    return '$code kodi hech bir mahsulotda topilmadi.';
+  }
+
+  @override
   String get profilesSwitch => 'Do\'konni almashtirish';
 
   @override

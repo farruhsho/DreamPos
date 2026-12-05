@@ -690,6 +690,37 @@ class ProductsRepo {
     });
   }
 
+  /// Renames products («Привести телефоны к формату»): id → the name it had
+  /// in the preview ([from]) and the new one ([to]). Only the name changes
+  /// (barcodes, prices and stock stay); each rename is synced and audited
+  /// like the editor's (`product.update`, «название: было → стало»). A
+  /// product deleted or renamed by someone else since the preview is
+  /// skipped. Returns how many were renamed.
+  Future<int> renameProducts(Map<String, ({String from, String to})> renames, {String? userId}) async {
+    final l = L.current;
+    for (final r in renames.values) {
+      final to = r.to.trim();
+      if (to.isEmpty) throw BusinessException(l.prodErrEnterName);
+      if (to.length > 200) throw BusinessException(l.prodNameTooLong);
+    }
+    var done = 0;
+    await db.transaction(() async {
+      final now = DateTime.now();
+      for (final e in renames.entries) {
+        final to = e.value.to.trim();
+        final cur = await (db.select(db.products)..where((t) => t.id.equals(e.key))).getSingleOrNull();
+        if (cur == null || cur.deletedAt != null || cur.name != e.value.from || cur.name == to) continue;
+        await (db.update(db.products)..where((t) => t.id.equals(cur.id)))
+            .write(ProductsCompanion(name: Value(to), updatedAt: Value(now)));
+        await db.markDirty('products', cur.id);
+        await db.audit(AuditCodes.productUpdate,
+            userId: userId, entity: 'product', entityId: cur.id, details: 'название: ${cur.name} → $to'); // l10n-ignore
+        done++;
+      }
+    });
+    return done;
+  }
+
   Future<void> setActive(Iterable<String> ids, bool active, {String? userId}) async {
     final list = ids.toList();
     if (list.isEmpty) return;

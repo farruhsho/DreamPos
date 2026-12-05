@@ -8864,6 +8864,78 @@ class AppLocalizationsEn extends AppLocalizations {
       'The same model with another memory or color: pick them, scan this variant\'s barcode and check the price.';
 
   @override
+  String get prodPhoneNamesAction => 'Bring phone names to the format';
+
+  @override
+  String get prodPhoneNamesActionSub => '8/256 black → 256 GB, RAM 8 GB, Black';
+
+  @override
+  String get prodPhoneNamesIntro =>
+      'Names become the same as for phones entered with the memory, RAM and color buttons. Barcodes, prices and stock do not change.';
+
+  @override
+  String prodPhoneNamesSure(String count) {
+    return 'Recognized: $count';
+  }
+
+  @override
+  String prodPhoneNamesUnsure(String count) {
+    return 'Not sure: $count';
+  }
+
+  @override
+  String get prodPhoneNamesUnsureHint =>
+      'Check the new name and tick it if it is right.';
+
+  @override
+  String get prodPhoneNamesNone =>
+      'Nothing to convert: no phone name has memory like “8/256” or “128GB”, or they are already in the format.';
+
+  @override
+  String prodPhoneNamesDone(String count) {
+    return 'Products renamed: $count';
+  }
+
+  @override
+  String prodPhoneNamesSkipped(String done, String skipped) {
+    return 'Renamed: $done. Skipped $skipped: they were already changed.';
+  }
+
+  @override
+  String get prodPhoneDoubtBare => 'number without “GB”';
+
+  @override
+  String get prodPhoneDoubtOneSize => 'one number: memory or RAM?';
+
+  @override
+  String get prodPhoneDoubtTwoSizes => 'two different memory sizes';
+
+  @override
+  String get prodPhoneDoubtOrder => 'memory before RAM?';
+
+  @override
+  String prodPhoneDoubtWord(String words) {
+    return 'unclear word: $words';
+  }
+
+  @override
+  String get prodPhoneDoubtAccessory => 'looks like an accessory';
+
+  @override
+  String get prodPhoneDoubtSameName => 'this name already exists';
+
+  @override
+  String get prodScanTitle => 'Find a product by code';
+
+  @override
+  String get prodScanNotFoundTitle => 'The product is not in the catalog';
+
+  @override
+  String prodScanNotFoundMessage(String code) {
+    return 'No product has the code $code.';
+  }
+
+  @override
   String get profilesSwitch => 'Switch store';
 
   @override

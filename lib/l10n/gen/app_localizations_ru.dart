@@ -8886,6 +8886,79 @@ class AppLocalizationsRu extends AppLocalizations {
       'Та же модель с другой памятью или цветом: выберите их, отсканируйте штрихкод этого варианта и проверьте цену.';
 
   @override
+  String get prodPhoneNamesAction => 'Привести телефоны к формату';
+
+  @override
+  String get prodPhoneNamesActionSub =>
+      '8/256 black → 256 ГБ, ОЗУ 8 ГБ, Чёрный';
+
+  @override
+  String get prodPhoneNamesIntro =>
+      'Названия станут такими же, как у телефонов, заведённых кнопками памяти, ОЗУ и цвета. Штрихкоды, цены и остатки не меняются.';
+
+  @override
+  String prodPhoneNamesSure(String count) {
+    return 'Распознано: $count';
+  }
+
+  @override
+  String prodPhoneNamesUnsure(String count) {
+    return 'Не уверен: $count';
+  }
+
+  @override
+  String get prodPhoneNamesUnsureHint =>
+      'Проверьте новое название и отметьте, если оно верное.';
+
+  @override
+  String get prodPhoneNamesNone =>
+      'Нечего приводить: в названиях телефонов нет памяти вида «8/256» или «128GB», или они уже в формате.';
+
+  @override
+  String prodPhoneNamesDone(String count) {
+    return 'Переименовано товаров: $count';
+  }
+
+  @override
+  String prodPhoneNamesSkipped(String done, String skipped) {
+    return 'Переименовано: $done. Пропущено $skipped: их уже изменили.';
+  }
+
+  @override
+  String get prodPhoneDoubtBare => 'число без «ГБ»';
+
+  @override
+  String get prodPhoneDoubtOneSize => 'одно число: память или ОЗУ?';
+
+  @override
+  String get prodPhoneDoubtTwoSizes => 'два разных размера памяти';
+
+  @override
+  String get prodPhoneDoubtOrder => 'сначала память, потом ОЗУ?';
+
+  @override
+  String prodPhoneDoubtWord(String words) {
+    return 'непонятное слово: $words';
+  }
+
+  @override
+  String get prodPhoneDoubtAccessory => 'похоже на аксессуар';
+
+  @override
+  String get prodPhoneDoubtSameName => 'такое название уже есть';
+
+  @override
+  String get prodScanTitle => 'Найти товар по коду';
+
+  @override
+  String get prodScanNotFoundTitle => 'Товара нет в каталоге';
+
+  @override
+  String prodScanNotFoundMessage(String code) {
+    return 'Код $code не найден ни у одного товара.';
+  }
+
+  @override
   String get profilesSwitch => 'Сменить магазин';
 
   @override

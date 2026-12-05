@@ -486,4 +486,60 @@ void main() {
       expect(() => repo.nextStoreBarcode(), throwsA(isA<BusinessException>()));
     });
   });
+
+  group('renameProducts («Привести телефоны к формату»)', () {
+    test('only the name changes; synced and audited like an edit; a changed or deleted product is skipped',
+        () async {
+      final a = await repo.saveProduct(
+          ProductDraft(name: 'Poco C85 5G 8/256 black', price: 2500000, costPrice: 2100000, barcode: '4006381333931',
+              sku: 'POCO-C85', initialStock: 4),
+          userId: f.owner.id);
+      final b = await repo.saveProduct(ProductDraft(name: 'iPhone 13 128gb blue', price: 7000000), userId: f.owner.id);
+      final c = await repo.saveProduct(ProductDraft(name: 'Galaxy A15 128Gb', price: 1500000), userId: f.owner.id);
+      final d = await repo.saveProduct(ProductDraft(name: 'Redmi 9A 2/32', price: 900000), userId: f.owner.id);
+      // Since the preview: someone renamed c, d was deleted.
+      final pc = (await repo.byIds({c})).single;
+      await repo.saveProduct(ProductDraft.fromProduct(pc)..name = 'Galaxy A15 128 ГБ синий', existing: pc);
+      await repo.deleteProduct(d, userId: f.owner.id);
+      await f.db.customStatement('DELETE FROM sync_outbox');
+      final before = (await repo.byIds({a})).single;
+
+      final n = await repo.renameProducts({
+        a: (from: 'Poco C85 5G 8/256 black', to: 'Poco C85 5G, 256 ГБ, ОЗУ 8 ГБ, Чёрный'),
+        b: (from: 'iPhone 13 128gb blue', to: 'iPhone 13, 128 ГБ, Синий'),
+        c: (from: 'Galaxy A15 128Gb', to: 'Galaxy A15, 128 ГБ'),
+        d: (from: 'Redmi 9A 2/32', to: 'Redmi 9A, 32 ГБ, ОЗУ 2 ГБ'),
+      }, userId: f.owner.id);
+      expect(n, 2);
+
+      final all = {for (final p in await f.db.select(f.db.products).get()) p.id: p};
+      final pa = all[a]!;
+      expect(pa.name, 'Poco C85 5G, 256 ГБ, ОЗУ 8 ГБ, Чёрный');
+      expect(pa.barcode, before.barcode);
+      expect(pa.sku, before.sku);
+      expect(pa.price, before.price);
+      expect(pa.costPrice, before.costPrice);
+      expect(pa.stockQty, before.stockQty);
+      expect(all[b]!.name, 'iPhone 13, 128 ГБ, Синий');
+      expect(all[c]!.name, 'Galaxy A15 128 ГБ синий', reason: 'renamed by someone else meanwhile: skipped');
+      expect(all[d]!.name, 'Redmi 9A 2/32', reason: 'deleted: skipped');
+
+      final outbox = await f.db.select(f.db.syncOutbox).get();
+      expect({for (final o in outbox) o.entityId}, {a, b});
+      final log = [for (final e in await audits('product.update')) if (e.entityId == a || e.entityId == b) e];
+      expect(log, hasLength(2));
+      expect(log.firstWhere((e) => e.entityId == a).details,
+          'название: Poco C85 5G 8/256 black → Poco C85 5G, 256 ГБ, ОЗУ 8 ГБ, Чёрный');
+      expect(log.every((e) => e.userId == f.owner.id), isTrue);
+      expect(await f.db.select(f.db.stockMovements).get(), hasLength(1), reason: 'only the opening stock');
+    });
+
+    test('an empty or too long name is refused before anything is written', () async {
+      final a = await repo.saveProduct(ProductDraft(name: 'A 8/256', price: 1));
+      await expectLater(repo.renameProducts({a: (from: 'A 8/256', to: ' ')}), throwsA(isA<BusinessException>()));
+      await expectLater(
+          repo.renameProducts({a: (from: 'A 8/256', to: 'x' * 201)}), throwsA(isA<BusinessException>()));
+      expect((await repo.byIds({a})).single.name, 'A 8/256');
+    });
+  });
 }

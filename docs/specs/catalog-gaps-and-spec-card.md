@@ -83,3 +83,41 @@ Status: done on the 1.x line (branch feature/catalog-print, no version bump). De
   signed in), so features/stock does not import the catalog.
 - One reader of the phone parts for both prints: `phoneSpecParts` (phone_specs_ui.dart); the price tag's
   `labelPhoneSpecs` (1.1.8) keeps the values as written, the spec card prints them in its own language.
+
+## «Привести телефоны к формату» (D-036, owner 2026-12-05)
+- Where: the catalog's «Ещё» (`products-phone-names`), only with `phone_shop` and `Perm.editProducts`. Subtitle: an
+  example in the UI language («8/256 black → 256 ГБ, ОЗУ 8 ГБ, Чёрный»).
+- Parser (pure, `lib/modules/m04_catalog/domain/phone_name_convert.dart`, table test
+  `test/modules/m04_catalog/phone_name_convert_test.dart`): `proposePhoneName(name, labels, formats:)` →
+  `PhoneNameProposal` (new name, model, specs, doubts) or null (no memory in free form, no model, already a chips name
+  in any language — `readPhoneName`). Reads: pairs RAM-then-memory «8/256», «8+256», «8GB/256GB», «12/1TB» (a rejected
+  pair such as «12+ 8» of «Note 12+ 8/256» is retried one character on); single sizes «128gb», «256 ГБ», «1TB»; markers
+  «RAM / ОЗУ / ROM / ПЗУ» before or after a size (a marker that does not fit the size belongs to the next one); a bare
+  number 32–512 after the model followed only by a colour. Colours: chip colours in ru / uz / ky / en with Russian
+  endings and every apostrophe of «koʻk» (plus the labels of all four languages, «light blue», «ачык көк»); colours
+  without a chip (graphite, midnight, navy…) and phrases of up to three words ending with a colour word («Midnight
+  Black», «Natural Titanium») are kept as typed («другой цвет»). Words after the memory: with digits or model words
+  (5G, NFC, Dual SIM…) join the model; anything else joins the model with a doubt. The model is the text before the
+  memory as typed, separators at its ends dropped, commas made spaces. A proposal must read back as a chips name.
+- Doubts (offered unticked, reason under the row): `bareNumber`, `oneSize` (only RAM, or 16 GB alone), `twoSizes`,
+  `order` («256/8»), `unknownWord` (named), `accessory` (чехол, кабель, карта, флешка, microsd…), `sameName` (another
+  product has the name, archived ones included, or two proposals get one name).
+- `planPhoneRenames(briefs, labels, formats:)`: active products only, sorted by the current name.
+- Preview (`phone_names_dialog.dart`): a page on phones, a 760 px dialog wider; intro (barcodes, prices and stock do
+  not change), group «Распознано: N» (ticked) and «Не уверен: N» with a hint, a tristate checkbox per group, each row
+  «было» (muted) → «станет»; «Применить к N». Nothing to convert → a toast.
+- Apply (`convertPhoneNamesAction` in bulk_dialogs.dart → `ProductsRepo.renameProducts({id: (from, to)})`): one
+  transaction; only the name and `updated_at`; `markDirty` (synced like any edit); audit `product.update` «название:
+  было → стало»; a product renamed or deleted since the preview is skipped (the toast says how many). No undo button:
+  the audit keeps the old names.
+
+## Camera search in the catalog (D-036)
+- `products_screen.dart`: where `cameraScanSupportProvider` is true (phones, tablets, phone browsers) the search row
+  has `CameraScanButton(outlined: false)` (key `camera-scan`, title «Найти товар по коду»). A desktop till without a
+  camera has no button; Enter in the field (USB scanner) behaves as before.
+- A code goes through the same `ProductsRepo.findByCode` (barcode, then SKU, exact, trimmed) and opens the product
+  card: the pane beside the list on wide screens (≥ 1000 px), `ProductDetailPage` otherwise — also in selection mode.
+- Unknown code: «Товара нет в каталоге» / «Код … не найден ни у одного товара.» with «Создать товар» (the editor with
+  the code as its barcode, new products must be allowed) and «Закрыть»; those who cannot edit products get a toast.
+- The product card (`ProductDetailView`, every store) now lists «Память», «ОЗУ», «Цвет» first in «Характеристики»
+  for a name written by the chips (`phoneSpecParts`). A scan in the catalog never adds anything to a sale.

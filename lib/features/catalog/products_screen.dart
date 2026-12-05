@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/commands.dart';
 import '../../core/db/database.dart';
 import '../../core/design/design.dart';
+import '../../core/hardware/camera/camera_scan.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/widgets.dart';
@@ -125,6 +126,12 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       _toggle(p.id, !_checked.contains(p.id));
       return;
     }
+    _showCard(p);
+  }
+
+  /// The product card: the pane beside the list on wide screens, a page on
+  /// phones and narrow tablets.
+  void _showCard(Product p) {
     if (context.isWide) {
       setState(() => _openId = p.id);
     } else {
@@ -166,6 +173,32 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     }
   }
 
+  /// A code from the camera button of the search (phones and tablets; a
+  /// desktop's USB scanner keeps Enter above): the same exact barcode / SKU
+  /// lookup opens the product's card; an unknown code offers «Создать товар»
+  /// with the code as its barcode. Only looks up: nothing goes to a sale.
+  Future<void> _onCameraCode(String raw) async {
+    final code = raw.trim();
+    if (code.isEmpty) return;
+    final p = await ref.read(productsRepoProvider).findByCode(code);
+    if (!mounted) return;
+    if (p != null) {
+      _showCard(p);
+      return;
+    }
+    final l = context.l10n;
+    if (!(ref.read(sessionProvider)?.can(Perm.editProducts) ?? false)) {
+      showError(context, l.invLookupNotFound(code));
+      return;
+    }
+    final ok = await confirm(context,
+        title: l.prodScanNotFoundTitle,
+        message: l.prodScanNotFoundMessage(code),
+        ok: l.coreScanCreateProduct,
+        cancel: l.commonClose);
+    if (ok && mounted) await _create(barcode: code);
+  }
+
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(sessionProvider);
@@ -199,6 +232,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         );
 
     final menu = PopupMenuButton<String>(
+      key: const ValueKey('products-more'),
       tooltip: l.commonMore,
       icon: DdIcon(DdIcons.moreHorizontal, size: DdSizesTokens.iconMd, color: c.textSecondary),
       onSelected: (v) {
@@ -211,6 +245,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             exportProductsCsv(context, ref, q);
           case 'barcodes':
             generateBarcodesAction(context, ref);
+          case 'phoneNames':
+            convertPhoneNamesAction(context, ref);
         }
       },
       itemBuilder: (_) => [
@@ -221,6 +257,12 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               key: const ValueKey('products-gen-barcodes-all'),
               value: 'barcodes',
               child: menuRow(DdIcons.scan, l.prodGenBarcodesAll, subtitle: l.prodGenBarcodesAllSub)),
+        // «Магазин телефонов»: names typed by hand → the chips' format.
+        if (canEdit && phoneShop)
+          PopupMenuItem(
+              key: const ValueKey('products-phone-names'),
+              value: 'phoneNames',
+              child: menuRow(DdIcons.smartphone, l.prodPhoneNamesAction, subtitle: l.prodPhoneNamesActionSub)),
         PopupMenuItem(
             value: 'export',
             child: menuRow(DdIcons.download, l.prodExportToCsv,
@@ -387,6 +429,16 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       onChanged: (v) => _setQuery(_q.copyWith(search: v)),
       onSubmitted: _onSearchSubmitted,
     );
+    // Phones and tablets: a camera button beside the search finds a product
+    // by its code (hidden where there is no camera scanner, e.g. a desktop
+    // till with a USB scanner: Enter in the field does the same).
+    final searchRow = ref.watch(cameraScanSupportProvider)
+        ? Row(children: [
+            Expanded(child: search),
+            const SizedBox(width: DdSpace.s4),
+            CameraScanButton(onCode: _onCameraCode, outlined: false, title: l.prodScanTitle),
+          ])
+        : search;
     final chips = <Widget>[
       PMenuChip<String?>(
         icon: DdIcons.folder,
@@ -467,13 +519,25 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         // Wider list panes (desktop and the tablet master-detail list):
         // dd-filterbar — search with the count and «Выбрать» on the right,
         // the filter chips on the line below (they wrap, none hides off-edge).
+        // A narrow list pane (a tablet with the card open beside it): the
+        // search gets its own line, the count and «Выбрать» go under it —
+        // side by side they squeezed the field to a few pixels.
+        if (!compact && box.maxWidth < 440) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            searchRow,
+            const SizedBox(height: DdSpace.s4),
+            Align(alignment: Alignment.centerRight, child: summary),
+            const SizedBox(height: DdSpace.s4),
+            chipWrap,
+          ]);
+        }
         if (!compact) {
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Expanded(
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: search),
+                  child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: searchRow),
                 ),
               ),
               const SizedBox(width: DdSpace.s12),
@@ -484,7 +548,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           ]);
         }
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(padding: const EdgeInsets.only(right: DdSpace.s8), child: search),
+          Padding(padding: const EdgeInsets.only(right: DdSpace.s8), child: searchRow),
           const SizedBox(height: DdSpace.s8),
           // Phones: one swipeable row (vertical space is scarce).
           SingleChildScrollView(
