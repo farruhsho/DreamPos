@@ -14,6 +14,7 @@ import '../../../domain/posting/document_poster.dart';
 import '../../../domain/posting/command_context.dart';
 import '../../m07_purchasing/domain/receipt_service.dart';
 import '../domain/stock_service.dart';
+import '../domain/imei/imei_number.dart' show ImeiPair;
 import '../../../l10n/l10n.dart';
 import 'providers.dart';
 import '../../m07_purchasing/application/providers.dart';
@@ -405,7 +406,14 @@ String? validateQty(double? q, String unit, {bool allowZero = false}) {
 // ------------------------------------------------------------------ receipt document
 
 class ReceiptLine {
-  ReceiptLine({required this.product, required this.qty, required this.unitCost, this.newPrice});
+  ReceiptLine({
+    required this.product,
+    required this.qty,
+    required this.unitCost,
+    this.newPrice,
+    this.imeis = const [],
+    this.imeiSkipped = false,
+  });
   final Product product;
   double qty;
   int unitCost;
@@ -413,10 +421,22 @@ class ReceiptLine {
   /// New retail price; null = keep current.
   int? newPrice;
 
+  /// IMEIs of the phones of the line (phone shops): none, or one per unit.
+  final List<ImeiPair> imeis;
+
+  /// «Без IMEI» chosen for the line (audited).
+  final bool imeiSkipped;
+
   int get total => lineValue(qty, unitCost);
 
-  ReceiptLineInput toInput() =>
-      ReceiptLineInput(productId: product.id, qty: Qty.round(qty), unitCost: unitCost, newPrice: newPrice);
+  ReceiptLineInput toInput() => ReceiptLineInput(
+        productId: product.id,
+        qty: Qty.round(qty),
+        unitCost: unitCost,
+        newPrice: newPrice,
+        imeis: imeis,
+        imeiSkipped: imeiSkipped,
+      );
 }
 
 // ------------------------------------------------------------------ count

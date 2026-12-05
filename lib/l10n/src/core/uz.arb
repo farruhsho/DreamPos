@@ -180,5 +180,6 @@
   "coreScanUnavailableMessage": "Kamerani ishga tushirib boʻlmadi. Shtrix-kodni qoʻlda kiritish mumkin.",
   "coreScanWaiting": "Skanerlangan tovarlar shu yerda koʻrinadi",
   "coreScanDoneCount": "Tayyor · {count}",
-  "coreScanWithCamera": "Kamera bilan skanerlash"
+  "coreScanWithCamera": "Kamera bilan skanerlash",
+  "corePrintImei": "IMEI: {imei}"
 }

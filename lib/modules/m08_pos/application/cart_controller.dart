@@ -30,6 +30,8 @@ class CartLine {
     this.discountPercent = 0,
     this.discountApprovedBy,
     this.priceEditedBy,
+    this.imei,
+    this.imeiSkipped = false,
   });
 
   final String key;
@@ -56,6 +58,16 @@ class CartLine {
   /// this user, OQ-P6). Null when the price is the catalogue one or the line
   /// comes from a cart parked before E4.
   final String? priceEditedBy;
+
+  /// The IMEI of the phone sold on this line (phone shops): one phone per
+  /// line, quantity 1, never merged with another line.
+  final String? imei;
+
+  /// «Без IMEI» chosen at the till for this phone line (audited at sale).
+  final bool imeiSkipped;
+
+  /// A one-phone line: its quantity cannot change.
+  bool get qtyLocked => imei != null;
 
   bool get fractional => Qty.isFractional(unit);
   bool get priceEdited => unitPrice != basePrice;
@@ -90,6 +102,8 @@ class CartLine {
             ? this.discountApprovedBy
             : discountApprovedBy as String?,
         priceEditedBy: identical(priceEditedBy, _keep) ? this.priceEditedBy : priceEditedBy as String?,
+        imei: imei,
+        imeiSkipped: imeiSkipped,
       );
 
   Map<String, dynamic> toJson() => {
@@ -105,6 +119,8 @@ class CartLine {
         'discountPercent': discountPercent,
         'discountApprovedBy': discountApprovedBy,
         if (priceEditedBy != null) 'priceEditedBy': priceEditedBy,
+        if (imei != null) 'imei': imei,
+        if (imeiSkipped) 'imeiSkipped': true,
       };
 
   static CartLine fromJson(Map<String, dynamic> j) => CartLine(
@@ -120,6 +136,8 @@ class CartLine {
         discountPercent: (j['discountPercent'] as num?)?.toDouble() ?? 0,
         discountApprovedBy: j['discountApprovedBy'] as String?,
         priceEditedBy: j['priceEditedBy'] as String?,
+        imei: j['imei'] as String?,
+        imeiSkipped: j['imeiSkipped'] == true,
       );
 }
 
@@ -167,6 +185,9 @@ class CartState {
   bool get isEmpty => lines.isEmpty;
   bool get isNotEmpty => lines.isNotEmpty;
   int get grossTotal => lines.fold(0, (s, l) => s + l.gross);
+
+  /// IMEIs of the phone lines of the receipt.
+  Set<String> get imeis => {for (final l in lines) ?l.imei};
 
   /// Quantity of [productId] in the receipt (all its lines); 0 when absent.
   double qtyOf(String productId) {
@@ -240,6 +261,8 @@ class CartState {
         discountAmount: min(l.discountAmount, (p.price * l.qty).round()),
         discountPercent: l.discountPercent,
         discountApprovedBy: l.discountApprovedBy,
+        imei: l.imei,
+        imeiSkipped: l.imeiSkipped,
       ));
     }
     return (copyWith(lines: out), changed);
@@ -322,6 +345,8 @@ class CartState {
               manualDiscount: l.manualDiscount,
               basePrice: l.basePrice,
               priceEditedBy: l.priceEdited ? l.priceEditedBy : null,
+              imei: l.imei,
+              imeiSkipped: l.imeiSkipped,
             ),
         ],
         payments: payments,
@@ -475,11 +500,30 @@ class CartController extends Notifier<CartState> {
   String _newKey() => '${DateTime.now().microsecondsSinceEpoch}-${_seq++}';
 
   /// Adds [qty] of [p]; merges with an existing line of the same product.
+  /// A phone with an [imei] is a line of its own (quantity 1, never merged);
+  /// [imeiSkipped] lines («Без IMEI») merge only with each other.
   /// Returns an error message (and leaves the cart unchanged) when invalid.
-  String? addProduct(Product p, {double qty = 1}) {
+  String? addProduct(Product p, {double qty = 1, String? imei, bool imeiSkipped = false}) {
+    if (imei != null) {
+      if (state.imeis.contains(imei)) return L.current.imeiInCart(imei);
+      final line = CartLine(
+        key: _newKey(),
+        productId: p.id,
+        name: p.name,
+        unit: p.unit,
+        categoryId: p.categoryId,
+        basePrice: p.price,
+        unitPrice: p.price,
+        qty: 1,
+        imei: imei,
+      );
+      state = state.copyWith(lines: [...state.lines, line], selectedKey: line.key);
+      return null;
+    }
     final err = validateQty(qty, p.unit);
     if (err != null) return err;
-    final idx = state.lines.indexWhere((l) => l.productId == p.id);
+    final idx = state.lines
+        .indexWhere((l) => l.productId == p.id && l.imei == null && l.imeiSkipped == imeiSkipped);
     if (idx >= 0) {
       final l = state.lines[idx];
       final newQty = Qty.round(l.qty + qty);
@@ -497,6 +541,7 @@ class CartController extends Notifier<CartState> {
       basePrice: p.price,
       unitPrice: p.price,
       qty: Qty.round(qty),
+      imeiSkipped: imeiSkipped,
     );
     state = state.copyWith(lines: [...state.lines, line], selectedKey: line.key);
     return null;
@@ -512,6 +557,7 @@ class CartController extends Notifier<CartState> {
   String? setQty(String key, double qty) {
     final l = state.line(key);
     if (l == null) return L.current.posLineNotFound;
+    if (l.qtyLocked) return (qty - 1).abs() < 1e-9 ? null : L.current.imeiQtyLocked;
     final err = validateQty(qty, l.unit);
     if (err != null) return err;
     _replace(key, (l) => l.copyWith(qty: Qty.round(qty)));
@@ -521,7 +567,7 @@ class CartController extends Notifier<CartState> {
   /// +/- one unit. Never goes to zero (removal is an explicit action).
   bool changeQty(String key, int delta) {
     final l = state.line(key);
-    if (l == null) return false;
+    if (l == null || l.qtyLocked) return false;
     final next = Qty.round(l.qty + delta);
     if (next <= 0 || next > maxLineQty) return false;
     _replace(key, (l) => l.copyWith(qty: next));

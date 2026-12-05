@@ -13,10 +13,14 @@ import '../../core/widgets/pickers.dart';
 import '../../core/widgets/product_hooks.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/posting/command_context.dart';
+import '../../modules/m06_stock/application/imei_providers.dart';
 import '../../modules/m06_stock/application/inventory_logic.dart';
 import '../../modules/m07_purchasing/application/invoice_import.dart';
 import '../../modules/m07_purchasing/domain/invoice/receipt_draft.dart';
 import '../../modules/m22_data/application/providers.dart' show syncServiceProvider;
+import '../../modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
+import 'imei_capture.dart';
+import 'imei_ui.dart';
 import 'receipt_document.dart';
 import 'receipt_documents_view.dart';
 import 'receipt_drafts_view.dart';
@@ -35,7 +39,16 @@ class _Line {
   final TextEditingController price;
   final key = UniqueKey();
 
+  /// IMEIs scanned for the phones of this line (phone shops): one per unit.
+  List<ImeiPair> imeis = const [];
+
+  /// «Без IMEI» chosen for this line (audited with the receipt).
+  bool imeiSkipped = false;
+
   double? get q => QtyField.parse(qty.text);
+
+  /// Units the line needs IMEIs for (the quantity, whole).
+  int get units => (q ?? 0) <= 0 ? 0 : q!.round();
   int? get c => Money.parse(cost.text);
   int? get newPrice => price.text.trim().isEmpty ? null : Money.parse(price.text);
   int get total => (q ?? 0) <= 0 || c == null ? 0 : lineValue(q!, c!);
@@ -132,6 +145,9 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
   final _invoice = TextEditingController();
   String? _supplierId;
   bool _busy = false;
+
+  /// The line the last scan / add went to (an IMEI scanned next goes there).
+  _Line? _lastLine;
 
   /// The draft this form was loaded from (plan_final §5), if any.
   ReceiptDraft? _draft;
@@ -268,10 +284,83 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
       if (existing != null) {
         final q = (existing.q ?? 0) + 1;
         existing.qty.text = Qty.format(q);
+        _lastLine = existing;
       } else {
-        _lines.add(_Line(p));
+        _lines.add(_lastLine = _Line(p));
       }
     });
+  }
+
+  // ------------------------------------------------------------------ IMEI
+
+  Set<String> get _tracked => ref.read(imeiTrackedProductsProvider).value ?? const {};
+
+  /// What the form asks about the IMEIs of [p] (phone shops only).
+  ImeiPrompt _imeiPrompt(Product p) => ImeiRules.atReceipt(
+        phoneShop: ref.read(phoneShopProvider),
+        tracked: _tracked.contains(p.id),
+        looksLikePhone: ref.read(phoneNameReaderProvider)?.call(p.name) != null,
+      );
+
+  /// A line whose IMEIs block the posting: a tracked phone (the shop
+  /// records its IMEIs) or a line scanned only partly, without «Без IMEI».
+  bool _imeiMissing(_Line x) {
+    if (x.imeiSkipped || _imeiPrompt(x.product) == ImeiPrompt.none) return false;
+    final required = _tracked.contains(x.product.id);
+    return (required || x.imeis.isNotEmpty) && x.imeis.length != x.units;
+  }
+
+  /// IMEIs of the other lines of this receipt.
+  Set<String> _takenBesides(_Line line) => {
+        for (final x in _lines)
+          if (x != line) for (final p in x.imeis) ...p.keys,
+      };
+
+  /// «Сканировать IMEI» of [line]: the scan dialog for its quantity.
+  Future<void> _scanImeis(_Line line) async {
+    final l = context.l10n;
+    final total = line.units < 1 ? 1 : line.units;
+    final r = await showImeiCapture(
+      context,
+      productName: line.product.name,
+      total: total,
+      initial: line.imeis.take(total).toList(),
+      taken: _takenBesides(line),
+      allowSkip: true,
+      skipHint: l.imeiReceiptSkipHint,
+      check: imeiStockCheck(ref, line.product.id),
+    );
+    if (r == null || !mounted) return;
+    setState(() {
+      _lastLine = line;
+      line.imeiSkipped = r.skipped;
+      line.imeis = r.skipped ? const [] : r.imeis;
+    });
+  }
+
+  /// An IMEI scanned into the form's scan field (USB scanner or camera):
+  /// it goes to the last phone line still waiting for IMEIs. The error, or
+  /// null when it was taken; [handled] false when no line waits for one.
+  Future<({bool handled, String? error, _Line? line})> _attachImei(String code) async {
+    final l = context.l10n;
+    bool waits(_Line x) =>
+        !x.imeiSkipped && _imeiPrompt(x.product) != ImeiPrompt.none && x.imeis.length < x.units;
+    final last = _lastLine;
+    final target = last != null && _lines.contains(last) && waits(last) ? last : _lines.where(waits).firstOrNull;
+    if (target == null) return (handled: false, error: null, line: null);
+    final digits = ImeiNumber.strip(code);
+    if (_lines.any((x) => x.imeis.any((p) => p.keys.contains(digits)))) {
+      return (handled: true, error: l.imeiAlreadyInDoc(digits), line: target);
+    }
+    final c = await imeiStockCheck(ref, target.product.id)(ImeiPair(digits));
+    if (!mounted) return (handled: true, error: null, line: target);
+    if (c.error != null) return (handled: true, error: c.error, line: target);
+    setState(() {
+      target.imeis = [...target.imeis, ImeiPair(digits)];
+      target.imeiSkipped = false;
+      _lastLine = target;
+    });
+    return (handled: true, error: null, line: target);
   }
 
   Future<void> _onScan(String code) async {
@@ -279,7 +368,13 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     final p = await findByCode(ref.read(databaseProvider), code);
     if (!mounted) return;
     if (p == null) {
-      showError(context, context.l10n.invScanNotFound(code.trim()));
+      final imei = looksLikeImei(code) ? await _attachImei(code) : null;
+      if (!mounted) return;
+      if (imei == null || !imei.handled) {
+        showError(context, context.l10n.invScanNotFound(code.trim()));
+      } else if (imei.error != null) {
+        showError(context, imei.error!);
+      }
     } else {
       _add(p);
     }
@@ -296,6 +391,15 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     final p = await findByCode(ref.read(databaseProvider), c);
     if (!mounted) return ScanFeedback.error(l.invScanNotFound(c));
     if (p != null) return _addFeedback(p);
+    if (looksLikeImei(c)) {
+      final imei = await _attachImei(c);
+      if (!mounted) return ScanFeedback.error(l.invScanNotFound(c));
+      if (imei.error != null) return ScanFeedback.error(imei.error!);
+      if (imei.handled) {
+        final x = imei.line!;
+        return ScanFeedback.ok('${x.product.name}: ${l.imeiLineProgress('${x.imeis.length}', '${x.units}')}');
+      }
+    }
     final creator = ref.read(productCreatorProvider);
     return ScanFeedback.unknown(
       l.invScanNotFound(c),
@@ -344,6 +448,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
 
   void _remove(_Line l) => setState(() {
     _lines.remove(l);
+    if (_lastLine == l) _lastLine = null;
     l.dispose();
   });
 
@@ -363,6 +468,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
         l.dispose();
       }
       _lines.clear();
+      _lastLine = null;
       _note.clear();
       _invoice.clear();
       _supplierId = null;
@@ -384,6 +490,19 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     }
     if (!_formKey.currentState!.validate()) {
       showError(context, l.invCheckFields);
+      return;
+    }
+    // Phones: every IMEI scanned, or «Без IMEI» chosen for the line.
+    final missing = _lines.where(_imeiMissing).toList();
+    if (missing.isNotEmpty) {
+      final scan = await confirm(
+        context,
+        title: l.imeiPostMissingTitle,
+        message: l.imeiPostMissingMessage(missing.map((x) => x.product.name).join(', ')),
+        ok: l.imeiLineScan,
+        cancel: l.commonClose,
+      );
+      if (scan && mounted) await _scanImeis(missing.first);
       return;
     }
     final sup = suppliers.where((s) => s.id == _supplierId).firstOrNull;
@@ -438,7 +557,14 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     final canPrices = ref.read(sessionProvider)?.can(Perm.editPrices) ?? false;
     final lines = [
       for (final l in _lines)
-        ReceiptLine(product: l.product, qty: l.q!, unitCost: l.c!, newPrice: canPrices ? l.newPrice : null),
+        ReceiptLine(
+          product: l.product,
+          qty: l.q!,
+          unitCost: l.c!,
+          newPrice: canPrices ? l.newPrice : null,
+          imeis: l.imeis.length == l.units ? l.imeis : const [],
+          imeiSkipped: l.imeiSkipped,
+        ),
     ];
     PostedReceipt? posted;
     final invoice = _invoice.text.trim();
@@ -481,6 +607,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
           l.dispose();
         }
         _lines.clear();
+        _lastLine = null;
         _note.clear();
         _invoice.clear();
       }
@@ -556,6 +683,9 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     final canPrices = session?.can(Perm.editPrices) ?? false;
     final suppliers = ref.watch(invSuppliersProvider).value ?? const <Supplier>[];
     final narrowScreen = context.width < 700;
+    // IMEI prompts follow the store feature and the tracked products.
+    ref.watch(phoneShopProvider);
+    ref.watch(imeiTrackedProductsProvider);
     final sup = DdField(
       label: l.commonSupplier,
       helper: l.invSupplierHelper,
@@ -780,6 +910,9 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
                         canPrices: canPrices,
                         table: table,
                         last: i == _lines.length - 1 && !table,
+                        imei: _imeiPrompt(_lines[i].product) != ImeiPrompt.none,
+                        imeiMissing: _imeiMissing(_lines[i]),
+                        onImei: () => _scanImeis(_lines[i]),
                         onChanged: () => setState(() {}),
                         onRemove: () => _remove(_lines[i]),
                       ),
@@ -899,6 +1032,9 @@ class _LineRow extends StatelessWidget {
     required this.last,
     required this.onChanged,
     required this.onRemove,
+    this.imei = false,
+    this.imeiMissing = false,
+    this.onImei,
   });
   final int index;
   final _Line line;
@@ -908,12 +1044,50 @@ class _LineRow extends StatelessWidget {
   final VoidCallback onChanged;
   final VoidCallback onRemove;
 
+  /// The line asks for IMEIs (a phone of a phone shop): «IMEI: 3 из 5».
+  final bool imei;
+
+  /// Its IMEIs block the posting (warning tone).
+  final bool imeiMissing;
+  final VoidCallback? onImei;
+
   static const double wQty = 96;
   static const double wCost = 132;
   static const double wTotal = 130;
   static const double wPrice = 140;
   static const double wRemove = 40;
   static const double tableWidth = 860;
+
+  /// «IMEI: 3 из 5» / «Без IMEI» / «Сканировать IMEI»: opens the scan dialog.
+  Widget _imeiButton(BuildContext context) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final done = line.imeis.length;
+    final total = line.units;
+    final complete = total > 0 && done == total;
+    final label = line.imeiSkipped
+        ? l.imeiLineSkipped
+        : (done == 0 && !imeiMissing ? l.imeiLineScan : l.imeiLineProgress('$done', '$total'));
+    final color = line.imeiSkipped
+        ? c.textSecondary
+        : complete
+            ? c.successText
+            : (imeiMissing ? c.warningText : c.primaryText);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        key: ValueKey('receipt-imei-$index'),
+        onPressed: onImei,
+        style: TextButton.styleFrom(
+          foregroundColor: color,
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s4),
+        ),
+        icon: DdIcon(complete ? DdIcons.checkCircle : DdIcons.scan, size: DdSizesTokens.iconSm, color: color),
+        label: Text(label),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1011,6 +1185,7 @@ class _LineRow extends StatelessWidget {
           ].join(' · '),
           style: t.bodySm.copyWith(color: margin != null && margin < 0 ? c.dangerText : c.textTertiary),
         ),
+        if (imei) _imeiButton(context),
       ],
     );
     if (table) {

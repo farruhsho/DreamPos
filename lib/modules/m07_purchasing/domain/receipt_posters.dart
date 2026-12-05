@@ -243,6 +243,11 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
               oldPrice: Value(oldPrice),
               newPrice: Value(newPrice),
             )));
+        // «Без IMEI» chosen for the phones of this line (phone shops).
+        if (l.imeiSkipped && l.imeis.isEmpty) {
+          out.add(AuditRecord(AuditCodes.serialStatusChange,
+              userId: cmd.userId, entity: 'product', entityId: l.productId, details: 'imei_skipped; receipt=$id'));
+        }
         // The phones of the line: one IMEI unit each, in stock with the
         // line's movement and cost.
         final units = s.imei.units.length > i ? s.imei.units[i] : const <ImeiLineUnit>[];

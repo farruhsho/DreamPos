@@ -5,7 +5,9 @@ import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
+import '../../modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
 import 'counts_tab.dart';
+import 'imei_card.dart';
 import 'movements_tab.dart';
 import 'receipt_tab.dart';
 import 'stock_phone.dart';
@@ -73,8 +75,20 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> with SingleTi
     final phone = isPhoneWidth(context);
     final section = phone ? ref.watch(stockPhoneSectionProvider) : null;
     void toHub() => ref.read(stockPhoneSectionProvider.notifier).open(null);
+    // «Узнать по IMEI» (phone shops; phones have the tile).
+    final imeiLookup = !phone && ref.watch(phoneShopProvider)
+        ? [
+            OutlinedButton.icon(
+              key: const ValueKey('stock-imei-lookup'),
+              onPressed: () => openImeiLookup(context),
+              icon: const DdIcon(DdIcons.smartphone, size: DdSizesTokens.iconSm),
+              label: Text(l.imeiLookupTitle),
+            ),
+          ]
+        : const <Widget>[];
     final tabsPage = PageScaffold(
       title: l.navInventory,
+      actions: imeiLookup,
       leading: !phone
           ? null
           : IconButton(

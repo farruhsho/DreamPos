@@ -1194,6 +1194,12 @@ abstract class AppLocalizations {
   /// **'Сканировать камерой'**
   String get coreScanWithCamera;
 
+  /// No description provided for @corePrintImei.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI: {imei}'**
+  String corePrintImei(String imei);
+
   /// No description provided for @navDashboard.
   ///
   /// In ru, this message translates to:
@@ -4966,6 +4972,546 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'запрос'**
   String get designErrRequestWord;
+
+  /// No description provided for @imeiStatusInStock.
+  ///
+  /// In ru, this message translates to:
+  /// **'На складе'**
+  String get imeiStatusInStock;
+
+  /// No description provided for @imeiStatusSold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продан'**
+  String get imeiStatusSold;
+
+  /// No description provided for @imeiStatusWrittenOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списан'**
+  String get imeiStatusWrittenOff;
+
+  /// No description provided for @imeiStatusReceiptReversed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход сторнирован'**
+  String get imeiStatusReceiptReversed;
+
+  /// No description provided for @imeiStatusUnknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неизвестно'**
+  String get imeiStatusUnknown;
+
+  /// No description provided for @imeiStatusMaybeSold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возможно, продан'**
+  String get imeiStatusMaybeSold;
+
+  /// No description provided for @imeiBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокирован'**
+  String get imeiBlocked;
+
+  /// No description provided for @imeiKindReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход'**
+  String get imeiKindReceipt;
+
+  /// No description provided for @imeiKindReceiptReversal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сторно прихода'**
+  String get imeiKindReceiptReversal;
+
+  /// No description provided for @imeiKindSale.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа'**
+  String get imeiKindSale;
+
+  /// No description provided for @imeiKindSaleVoid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аннулирование продажи'**
+  String get imeiKindSaleVoid;
+
+  /// No description provided for @imeiKindReturn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возврат'**
+  String get imeiKindReturn;
+
+  /// No description provided for @imeiKindWriteoff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списание'**
+  String get imeiKindWriteoff;
+
+  /// No description provided for @imeiKindAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI добавлен к остатку'**
+  String get imeiKindAdded;
+
+  /// No description provided for @imeiKindInventoryOut.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостача'**
+  String get imeiKindInventoryOut;
+
+  /// No description provided for @imeiImplicit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записано кассой без IMEI'**
+  String get imeiImplicit;
+
+  /// No description provided for @imeiLookupTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Узнать по IMEI'**
+  String get imeiLookupTitle;
+
+  /// No description provided for @imeiLookupHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI или его последние цифры'**
+  String get imeiLookupHint;
+
+  /// No description provided for @imeiLookupStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканируйте IMEI с коробки или наклейки телефона или введите его. Чтобы увидеть IMEI на самом телефоне, наберите *#06#.'**
+  String get imeiLookupStart;
+
+  /// No description provided for @imeiLookupHubHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продан ли телефон, когда, кому'**
+  String get imeiLookupHubHint;
+
+  /// No description provided for @imeiNotFoundTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} не найден'**
+  String imeiNotFoundTitle(String imei);
+
+  /// No description provided for @imeiNotFoundMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Такого телефона нет ни в одном приходе и ни в одной продаже магазина. Проверьте цифры или поищите по последним 4–6 цифрам. Если телефон лежит на складе без IMEI, откройте товар и нажмите «Добавить IMEI».'**
+  String get imeiNotFoundMessage;
+
+  /// No description provided for @imeiFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено: {n}'**
+  String imeiFound(String n);
+
+  /// No description provided for @imeiMatchImei2.
+  ///
+  /// In ru, this message translates to:
+  /// **'совпал IMEI 2'**
+  String get imeiMatchImei2;
+
+  /// No description provided for @imeiMatchPrev.
+  ///
+  /// In ru, this message translates to:
+  /// **'совпал прежний номер'**
+  String get imeiMatchPrev;
+
+  /// No description provided for @imeiCardTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон по IMEI'**
+  String get imeiCardTitle;
+
+  /// No description provided for @imeiImei1.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI 1'**
+  String get imeiImei1;
+
+  /// No description provided for @imeiImei2.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI 2'**
+  String get imeiImei2;
+
+  /// No description provided for @imeiPrevNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прежний номер'**
+  String get imeiPrevNumber;
+
+  /// No description provided for @imeiSecReceived.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поступление'**
+  String get imeiSecReceived;
+
+  /// No description provided for @imeiSecSale.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа'**
+  String get imeiSecSale;
+
+  /// No description provided for @imeiSecHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История'**
+  String get imeiSecHistory;
+
+  /// No description provided for @imeiSecWarranty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Гарантийные обращения'**
+  String get imeiSecWarranty;
+
+  /// No description provided for @imeiRowReceiptNo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход №'**
+  String get imeiRowReceiptNo;
+
+  /// No description provided for @imeiRowSaleNo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек №'**
+  String get imeiRowSaleNo;
+
+  /// No description provided for @imeiRowReceivedBy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принял'**
+  String get imeiRowReceivedBy;
+
+  /// No description provided for @imeiRowCashier.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кассир'**
+  String get imeiRowCashier;
+
+  /// No description provided for @imeiRowCustomer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупатель'**
+  String get imeiRowCustomer;
+
+  /// No description provided for @imeiRowPrice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена продажи'**
+  String get imeiRowPrice;
+
+  /// No description provided for @imeiRowRegister.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса'**
+  String get imeiRowRegister;
+
+  /// No description provided for @imeiRowWarrantyUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'Гарантия до'**
+  String get imeiRowWarrantyUntil;
+
+  /// No description provided for @imeiOpenSale.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть чек'**
+  String get imeiOpenSale;
+
+  /// No description provided for @imeiOpenReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть приход'**
+  String get imeiOpenReceipt;
+
+  /// No description provided for @imeiUncertainTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус не точный'**
+  String get imeiUncertainTitle;
+
+  /// No description provided for @imeiUncertainMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефонов этого товара с IMEI на складе больше, чем остаток ({tracked} и {stock}): часть могла быть продана на кассе со старой версией, без IMEI. Проверьте, есть ли телефон на полке.'**
+  String imeiUncertainMessage(String tracked, String stock);
+
+  /// No description provided for @imeiSameElsewhere.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот же IMEI записан у товара «{name}»'**
+  String imeiSameElsewhere(String name);
+
+  /// No description provided for @imeiWarrantyBySerial.
+  ///
+  /// In ru, this message translates to:
+  /// **'по IMEI'**
+  String get imeiWarrantyBySerial;
+
+  /// No description provided for @imeiWarrantyBySale.
+  ///
+  /// In ru, this message translates to:
+  /// **'по продаже'**
+  String get imeiWarrantyBySale;
+
+  /// No description provided for @imeiReturnToStock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернули на склад'**
+  String get imeiReturnToStock;
+
+  /// No description provided for @imeiReturnNotToStock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не на склад: списан'**
+  String get imeiReturnNotToStock;
+
+  /// No description provided for @imeiDocNo.
+  ///
+  /// In ru, this message translates to:
+  /// **'№{no}'**
+  String imeiDocNo(String no);
+
+  /// No description provided for @imeiScanTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканируйте IMEI'**
+  String get imeiScanTitle;
+
+  /// No description provided for @imeiScanProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканировано {done} из {total}'**
+  String imeiScanProgress(String done, String total);
+
+  /// No description provided for @imeiScanFieldLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI'**
+  String get imeiScanFieldLabel;
+
+  /// No description provided for @imeiScanFieldHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканер или 15 цифр, затем Enter'**
+  String get imeiScanFieldHint;
+
+  /// No description provided for @imeiScanSecondHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI 2 телефона {n} или Enter без него'**
+  String imeiScanSecondHint(String n);
+
+  /// No description provided for @imeiDualSim.
+  ///
+  /// In ru, this message translates to:
+  /// **'Два IMEI на телефон (2 SIM)'**
+  String get imeiDualSim;
+
+  /// No description provided for @imeiAllScanned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все {total} отсканированы'**
+  String imeiAllScanned(String total);
+
+  /// No description provided for @imeiRemove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать'**
+  String get imeiRemove;
+
+  /// No description provided for @imeiSkip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без IMEI'**
+  String get imeiSkip;
+
+  /// No description provided for @imeiReceiptSkipHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефоны этой строки будут оприходованы без IMEI, это попадёт в журнал. IMEI можно добавить позже: «Добавить IMEI» в карточке товара.'**
+  String get imeiReceiptSkipHint;
+
+  /// No description provided for @imeiAlreadyInDoc.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} уже есть в этом документе'**
+  String imeiAlreadyInDoc(String imei);
+
+  /// No description provided for @imeiInCart.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} уже в чеке'**
+  String imeiInCart(String imei);
+
+  /// No description provided for @imeiSecondOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI 2: {imei}'**
+  String imeiSecondOf(String imei);
+
+  /// No description provided for @imeiLineProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI: {done} из {total}'**
+  String imeiLineProgress(String done, String total);
+
+  /// No description provided for @imeiLineSkipped.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без IMEI'**
+  String get imeiLineSkipped;
+
+  /// No description provided for @imeiLineScan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканировать IMEI'**
+  String get imeiLineScan;
+
+  /// No description provided for @imeiPostMissingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не все IMEI отсканированы'**
+  String get imeiPostMissingTitle;
+
+  /// No description provided for @imeiPostMissingMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'{names}: отсканируйте IMEI каждого телефона или выберите для строки «Без IMEI».'**
+  String imeiPostMissingMessage(String names);
+
+  /// No description provided for @imeiSaleRequiredHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот телефон продаётся только по IMEI.'**
+  String get imeiSaleRequiredHint;
+
+  /// No description provided for @imeiSaleOfferHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканируйте IMEI, чтобы потом найти продажу по нему.'**
+  String get imeiSaleOfferHint;
+
+  /// No description provided for @imeiSaleSoldAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} уже продан {date}, чек №{no}'**
+  String imeiSaleSoldAt(String imei, String date, String no);
+
+  /// No description provided for @imeiSaleNewUnit.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} запишется при продаже: телефонов этого товара без IMEI на складе: {n}'**
+  String imeiSaleNewUnit(String imei, String n);
+
+  /// No description provided for @imeiSaleNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} не найден ни у одного товара'**
+  String imeiSaleNotFound(String imei);
+
+  /// No description provided for @imeiDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подробнее'**
+  String get imeiDetails;
+
+  /// No description provided for @imeiCartLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei}'**
+  String imeiCartLine(String imei);
+
+  /// No description provided for @imeiCartSkipped.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без IMEI'**
+  String get imeiCartSkipped;
+
+  /// No description provided for @imeiQtyLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Один телефон — одна строка'**
+  String get imeiQtyLocked;
+
+  /// No description provided for @imeiSaleWarnTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон не на складе'**
+  String get imeiSaleWarnTitle;
+
+  /// No description provided for @imeiStatusLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус: {status}'**
+  String imeiStatusLine(String status);
+
+  /// No description provided for @imeiAddTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить IMEI'**
+  String get imeiAddTitle;
+
+  /// No description provided for @imeiAddCounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'На складе {stock}: с IMEI {tracked}, без IMEI {untracked}'**
+  String imeiAddCounts(String stock, String tracked, String untracked);
+
+  /// No description provided for @imeiAddHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканируйте IMEI телефонов, которые уже лежат на складе. Остаток не меняется.'**
+  String get imeiAddHint;
+
+  /// No description provided for @imeiAddOverTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Больше, чем телефонов без IMEI'**
+  String get imeiAddOverTitle;
+
+  /// No description provided for @imeiAddOverMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефонов «{name}» без IMEI на складе: {n}. Добавить IMEI сверх остатка? Новый телефон оформите приходом.'**
+  String imeiAddOverMessage(String name, String n);
+
+  /// No description provided for @imeiAddDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено IMEI: {n}'**
+  String imeiAddDone(String n);
+
+  /// No description provided for @imeiSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI телефонов'**
+  String get imeiSection;
+
+  /// No description provided for @imeiSectionCounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'С IMEI на складе: {tracked} из {stock}'**
+  String imeiSectionCounts(String tracked, String stock);
+
+  /// No description provided for @imeiNoUnitsYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI ещё не записаны'**
+  String get imeiNoUnitsYet;
+
+  /// No description provided for @imeiNoCostRight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Себестоимость скрыта'**
+  String get imeiNoCostRight;
 
   /// No description provided for @invReceipt.
   ///

@@ -6,10 +6,14 @@ import '../../core/design/design.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/product_hooks.dart';
 import '../../core/widgets/widgets.dart';
 import '../catalog/product_ui.dart' show PMenuChip, PMenuItem;
 import '../catalog/product_widgets.dart' show CategoryDot;
+import '../../modules/m06_stock/application/imei_providers.dart' show imeiTrackedProductsProvider;
 import '../../modules/m06_stock/application/inventory_logic.dart';
+import '../../modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
+import 'imei_add.dart';
 import 'stock_dialogs.dart';
 import 'stock_ui.dart';
 import '../../l10n/l10n.dart';
@@ -409,6 +413,12 @@ class _StockRow extends ConsumerWidget {
     final l = context.l10n;
     final c = context.dd.colors;
     final t = context.dd.type;
+    // «Добавить IMEI»: a phone of a phone shop (tracked, or named by the
+    // phone chips), for those who may receive goods.
+    final imei = ref.watch(phoneShopProvider) &&
+        canAddImei(ref) &&
+        ((ref.watch(imeiTrackedProductsProvider).value?.contains(p.id) ?? false) ||
+            ref.watch(phoneNameReaderProvider)?.call(p.name) != null);
     final menu = PopupMenuButton<String>(
       tooltip: l.commonActions,
       icon: DdIcon(DdIcons.moreHorizontal, size: DdSizesTokens.iconSm, color: c.textSecondary),
@@ -428,6 +438,8 @@ class _StockRow extends ConsumerWidget {
             showAdjustDialog(context, ref, p);
           case 'hist':
             showProductHistoryDialog(context, p);
+          case 'imei':
+            showAddImeiDialog(context, ref, p);
         }
       },
       itemBuilder: (_) => [
@@ -447,6 +459,13 @@ class _StockRow extends ConsumerWidget {
           value: 'hist',
           child: ListTile(leading: const DdIcon(DdIcons.history), title: Text(l.invMovements)),
         ),
+        // Phones already in stock without IMEIs (phone shops).
+        if (imei)
+          PopupMenuItem(
+            key: ValueKey('stock-add-imei-${p.id}'),
+            value: 'imei',
+            child: ListTile(leading: const DdIcon(DdIcons.scan), title: Text(l.imeiAddTitle)),
+          ),
       ],
     );
     final sub = [

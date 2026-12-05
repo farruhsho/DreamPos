@@ -15,7 +15,11 @@ import '../../core/widgets/product_hooks.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m06_stock/application/inventory_logic.dart';
+import '../../modules/m06_stock/application/imei_providers.dart';
 import '../../modules/m07_purchasing/application/invoice_import.dart' show openReceiptDraftsProvider;
+import '../../modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
+import 'imei_add.dart';
+import 'imei_card.dart';
 import 'invoice_capture_page.dart';
 import 'receipt_drafts_view.dart';
 import 'stock_ui.dart';
@@ -73,6 +77,7 @@ class StockPhoneHub extends ConsumerWidget {
     final view = session?.can(Perm.viewProducts) ?? false;
     final ocr = ref.watch(invoiceOcrSupportProvider);
     final drafts = stock ? ref.watch(openReceiptDraftsProvider).length : 0;
+    final phoneShop = ref.watch(phoneShopProvider);
     void open(StockSection s) => ref.read(stockPhoneSectionProvider.notifier).open(s);
     final tiles = <Widget>[
       if (stock)
@@ -115,6 +120,15 @@ class StockPhoneHub extends ConsumerWidget {
           title: l.invLookupTitle,
           subtitle: l.invHubLookupHint,
           onTap: () => openProductLookup(context),
+        ),
+      // «Узнать по IMEI» (phone shops): was a phone sold, when, to whom.
+      if (view && phoneShop)
+        _HubTile(
+          key: const ValueKey('hub-imei'),
+          icon: DdIcons.smartphone,
+          title: l.imeiLookupTitle,
+          subtitle: l.imeiLookupHubHint,
+          onTap: () => openImeiLookup(context),
         ),
       if (stock)
         _HubTile(
@@ -230,6 +244,18 @@ class _ProductLookupPageState extends ConsumerState<ProductLookupPage> {
     if (code.isEmpty) return;
     final p = await findByCode(ref.read(databaseProvider), code);
     if (!mounted) return;
+    // A phone's IMEI (phone shops): the phone's card, not «Товар не найден».
+    if (p == null && ref.read(phoneShopProvider) && ImeiNumber.isValid(code)) {
+      final digits = ImeiNumber.strip(code);
+      final hits = await ref.read(imeiLookupProvider).find(digits);
+      if (!mounted) return;
+      if (hits.length == 1) {
+        await openImeiCard(context, hits.first.unit.id);
+      } else {
+        await openImeiLookup(context, query: digits);
+      }
+      return;
+    }
     setState(() {
       _search.text = code;
       _q = code;
@@ -315,6 +341,17 @@ class _ProductLookupPageState extends ConsumerState<ProductLookupPage> {
                   onPressed: () => specCard(context, live),
                   icon: const DdIcon(DdIcons.fileText, size: DdSizesTokens.iconSm),
                   label: Text(l.prodSpecs),
+                ),
+              // A phone of a phone shop without IMEIs yet: «Добавить IMEI».
+              if (ref.watch(phoneShopProvider) &&
+                  canAddImei(ref) &&
+                  ((ref.watch(imeiTrackedProductsProvider).value?.contains(live.id) ?? false) ||
+                      ref.watch(phoneNameReaderProvider)?.call(live.name) != null))
+                OutlinedButton.icon(
+                  key: const ValueKey('lookup-add-imei'),
+                  onPressed: () => showAddImeiDialog(context, ref, live),
+                  icon: const DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm),
+                  label: Text(l.imeiAddTitle),
                 ),
               if (editor != null)
                 OutlinedButton.icon(

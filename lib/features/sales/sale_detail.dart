@@ -12,7 +12,9 @@ import '../../core/permissions.dart';
 import '../../modules/m08_pos/application/receipt.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
+import '../../core/widgets/product_hooks.dart';
 import '../../core/widgets/widgets.dart';
+import '../../modules/m06_stock/application/imei_providers.dart' show imeiOfSaleProvider;
 import '../../modules/m08_pos/domain/sale_service.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m09_returns/application/return_slip.dart';
@@ -78,6 +80,8 @@ class _DetailBody extends ConsumerWidget {
     // «Аннулировать»; without the key the command ends in POS-13 (a
     // manager's PIN in the same command).
     final canSell = session?.can(Perm.sell) ?? false;
+    // The phone (IMEI) of each IMEI line.
+    final imeis = ref.watch(imeiOfSaleProvider(s.id)).value ?? const {};
     final canRefund = session?.can(Perm.refund) ?? false;
     final canVoid = session?.can(Perm.voidSale) ?? false;
     final voidBlock = voidBlockReason(s, shift);
@@ -191,7 +195,7 @@ class _DetailBody extends ConsumerWidget {
             decoration: it == d.items.last
                 ? null
                 : BoxDecoration(border: Border(bottom: BorderSide(color: c.borderSubtle))),
-            child: _ItemRow(item: it, unit: d.unitOf(it)),
+            child: _ItemRow(item: it, unit: d.unitOf(it), imei: imeis[it.id]),
           ),
         const SizedBox(height: DdSpace.s16),
         // ---------------- totals & payments
@@ -437,17 +441,22 @@ Widget _dl(BuildContext context, String term, String desc) {
   );
 }
 
-class _ItemRow extends StatelessWidget {
-  const _ItemRow({required this.item, required this.unit});
+class _ItemRow extends ConsumerWidget {
+  const _ItemRow({required this.item, required this.unit, this.imei});
   final SaleItem item;
   final String unit;
 
+  /// The phone sold on this line (IMEI line).
+  final ImeiUnit? imei;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final DdColors c = context.dd.colors;
     final DdType t = context.dd.type;
     final l = context.l10n;
     final it = item;
+    final hooks = ref.watch(imeiHooksProvider);
+    final u = imei;
     final muted = t.bodySm.copyWith(color: c.textTertiary);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -466,6 +475,19 @@ class _ItemRow extends StatelessWidget {
                 ].join(' · '),
                 style: muted.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
               ),
+              if (u != null)
+                InkWell(
+                  key: ValueKey('sale-imei-${it.id}'),
+                  onTap: hooks == null ? null : () => hooks.openCard(context, u.id),
+                  child: Text(
+                    [l.imeiCartLine(u.serialNo), if (u.serialNo2 != null) l.imeiSecondOf(u.serialNo2!)].join(' · '),
+                    style: t.monoSm.copyWith(
+                      color: hooks == null ? c.textSecondary : c.primaryText,
+                      decoration: hooks == null ? null : TextDecoration.underline,
+                      decorationColor: c.primaryText,
+                    ),
+                  ),
+                ),
               if (it.returnedQty > 0)
                 Text(
                   l.salesReturnedQty(Qty.format(it.returnedQty, unit, l)),

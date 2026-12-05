@@ -180,5 +180,6 @@
   "coreScanUnavailableMessage": "Не удалось запустить камеру. Штрихкод можно ввести вручную.",
   "coreScanWaiting": "Отсканированные товары появятся здесь",
   "coreScanDoneCount": "Готово · {count}",
-  "coreScanWithCamera": "Сканировать камерой"
+  "coreScanWithCamera": "Сканировать камерой",
+  "corePrintImei": "IMEI: {imei}"
 }

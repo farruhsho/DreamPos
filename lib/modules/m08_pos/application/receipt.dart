@@ -4,6 +4,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../domain/sale_service.dart' show paymentMethodLabel;
+import '../../m06_stock/domain/imei/imei_lookup.dart' show ImeiLookup;
 import '../../../l10n/l10n.dart';
 import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
@@ -21,6 +22,7 @@ class ReceiptData {
     this.cashier,
     this.customer,
     this.copy = false,
+    this.imeis = const {},
   });
 
   final Sale sale;
@@ -30,6 +32,10 @@ class ReceiptData {
   final User? cashier;
   final Customer? customer;
   final bool copy;
+
+  /// The IMEI(s) of the phone sold on a line (sale line id → «IMEI 1» or
+  /// «IMEI 1 / IMEI 2»), printed under the line.
+  final Map<String, String> imeis;
 
   static Future<ReceiptData> load(AppDatabase db, String saleId, {bool copy = false}) async {
     final sale = await (db.select(db.sales)..where((s) => s.id.equals(saleId))).getSingle();
@@ -43,6 +49,7 @@ class ReceiptData {
         ? null
         : await (db.select(db.customers)..where((c) => c.id.equals(sale.customerId!)))
             .getSingleOrNull();
+    final units = await ImeiLookup(db).unitsOfSale(saleId);
     return ReceiptData(
         sale: sale,
         items: items,
@@ -50,7 +57,11 @@ class ReceiptData {
         settings: settings,
         cashier: cashier,
         customer: customer,
-        copy: copy);
+        copy: copy,
+        imeis: {
+          for (final e in units.entries)
+            e.key: e.value.serialNo2 == null ? e.value.serialNo : '${e.value.serialNo} / ${e.value.serialNo2}',
+        });
   }
 
   /// Plain-text receipt (for preview, ESC/POS printers, sharing). [width] chars.
@@ -80,6 +91,7 @@ class ReceiptData {
       b.writeln(lr('  ${Qty.format(i.qty)} x ${Money.format(i.unitPrice, withSymbol: false)}',
           Money.format((i.qty * i.unitPrice).round(), withSymbol: false)));
       if (i.discount > 0) b.writeln(lr('  ${l.commonDiscount}', '-${Money.format(i.discount, withSymbol: false)}'));
+      if (imeis[i.id] case final imei?) b.writeln('  ${l.corePrintImei(imei)}');
       if (i.warrantyUntil != null) {
         b.writeln('  ${l.corePrintWarrantyUntil(formatDateTime(i.warrantyUntil!).split(' ').first)}');
       }

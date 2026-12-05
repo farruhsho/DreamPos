@@ -4,6 +4,8 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/database.dart';
+import '../../../core/db/imei_state.dart';
 import '../../../core/providers.dart';
 import '../domain/imei/imei_lookup.dart';
 import '../domain/imei/imei_rules.dart';
@@ -57,4 +59,16 @@ final imeiCardProvider = FutureProvider.autoDispose.family<ImeiCard?, String>((r
 final imeiAvailabilityProvider = FutureProvider.autoDispose.family<ImeiAvailability, String>((ref, productId) {
   ref.watch(imeiChangesProvider);
   return ref.watch(imeiLookupProvider).availability(productId);
+});
+
+/// The phone (IMEI unit) of each IMEI line of a sale (sale line id → unit).
+final imeiOfSaleProvider = FutureProvider.autoDispose.family<Map<String, ImeiUnit>, String>((ref, saleId) {
+  ref.watch(imeiChangesProvider);
+  return ref.watch(imeiLookupProvider).unitsOfSale(saleId);
+});
+
+/// The phones of a product that are in stock (newest first).
+final imeiUnitsInStockProvider = FutureProvider.autoDispose.family<List<ImeiUnit>, String>((ref, productId) {
+  ref.watch(imeiChangesProvider);
+  return ref.watch(imeiLookupProvider).unitsOfProduct(productId, status: ImeiStatus.inStock);
 });

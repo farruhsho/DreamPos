@@ -208,6 +208,11 @@ class ImeiLookup {
               r.read<String>('matched')),
       ];
 
+  /// True when [productId] has IMEI units (IMEI-tracked: the till requires
+  /// the IMEI in a phone shop).
+  Future<bool> isTracked(String productId) async =>
+      (await ImeiLedger(db).trackedProducts([productId])).contains(productId);
+
   /// Tracked phones of [productId] against its stock.
   Future<ImeiAvailability> availability(String productId) async {
     final p = await (db.select(db.products)..where((t) => t.id.equals(productId))).getSingleOrNull();
@@ -226,6 +231,22 @@ class ImeiLookup {
             u.productId.equals(productId) & u.deletedAt.isNull() & (status == null ? const Constant(true) : u.status.equals(status)))
         ..orderBy([(u) => OrderingTerm.desc(u.createdAt), (u) => OrderingTerm.asc(u.id)]))
       .get();
+
+  /// The phone sold on each IMEI line of sale [saleId] (sale line id →
+  /// unit): the receipt, the sale detail and the return show the IMEI
+  /// under the line.
+  Future<Map<String, ImeiUnit>> unitsOfSale(String saleId) async {
+    final rows = await db.customSelect(
+        "SELECT e.doc_line_id, e.unit_id FROM imei_events e WHERE e.doc_type = 'sales' AND e.doc_id = ? "
+        "AND e.kind = 'sale' AND e.deleted_at IS NULL ORDER BY e.sort_order, e.id",
+        variables: [Variable.withString(saleId)]).get();
+    final out = <String, ImeiUnit>{};
+    for (final r in rows) {
+      final u = await ImeiLedger(db).unitById(r.read<String>('unit_id'));
+      if (u != null) out[r.read<String>('doc_line_id')] = u;
+    }
+    return out;
+  }
 
   /// The card of unit [unitId]; null when it is not here.
   Future<ImeiCard?> card(String unitId) async {

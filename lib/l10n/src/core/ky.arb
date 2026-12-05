@@ -180,5 +180,6 @@
   "coreScanUnavailableMessage": "Камераны иштетүү мүмкүн болгон жок. Штрихкодду кол менен киргизсе болот.",
   "coreScanWaiting": "Сканерленген товарлар ушул жерде көрүнөт",
   "coreScanDoneCount": "Даяр · {count}",
-  "coreScanWithCamera": "Камера менен сканерлөө"
+  "coreScanWithCamera": "Камера менен сканерлөө",
+  "corePrintImei": "IMEI: {imei}"
 }

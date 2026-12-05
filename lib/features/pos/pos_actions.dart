@@ -8,11 +8,14 @@ import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/pickers.dart';
+import '../../core/widgets/product_hooks.dart';
 import '../../core/widgets/widgets.dart';
 import '../../modules/m08_pos/domain/sale_service.dart';
 import '../../l10n/l10n.dart';
 import '../marketing/gift_sale_dialog.dart' as gift;
 import '../../modules/m08_pos/application/cart_controller.dart';
+import '../../modules/m06_stock/application/imei_providers.dart';
+import '../../modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
 import '../../modules/m08_pos/application/parked_carts.dart';
 import 'pos_providers.dart';
 import '../../app/approval_dialog.dart';
@@ -85,10 +88,66 @@ class PosActions {
   Future<bool> addProduct(Product p, {double? qty}) async =>
       await _add(p, qty: qty) == ScanOutcome.added;
 
-  Future<ScanOutcome> _add(Product p, {double? qty}) async {
+  /// What the till asks about the IMEI of [p] (phone shops; none without
+  /// the IMEI screens wired).
+  Future<ImeiPrompt> _imeiPrompt(Product p) async {
+    if (ref.read(imeiHooksProvider) == null || !ref.read(phoneShopProvider)) return ImeiPrompt.none;
+    return ImeiRules.atSale(
+      phoneShop: true,
+      tracked: await ref.read(imeiLookupProvider).isTracked(p.id),
+      looksLikePhone: ref.read(phoneNameReaderProvider)?.call(p.name) != null,
+    );
+  }
+
+  /// Phones of [p]: «Сканируйте IMEI» for each of [count] (one line per
+  /// IMEI); «Без IMEI» (when not required) puts the rest on one line.
+  Future<ScanOutcome> _addPhones(Product p, int count, ImeiPrompt prompt) async {
+    final hooks = ref.read(imeiHooksProvider)!;
+    var added = 0;
+    for (var i = 0; i < count; i++) {
+      if (!context.mounted) break;
+      final r = await hooks.askAtSale(context, ref, p,
+          mandatory: prompt == ImeiPrompt.required, taken: _state.imeis);
+      if (r == null) break;
+      final err = r.skipped
+          ? _cart.addProduct(p, qty: (count - i).toDouble(), imeiSkipped: true)
+          : _cart.addProduct(p, imei: r.imei);
+      if (err != null) {
+        _err(err);
+        break;
+      }
+      if (r.skipped) {
+        added += count - i;
+        break;
+      }
+      added++;
+    }
+    _done();
+    if (added == 0) return ScanOutcome.cancelled;
+    lastAdded = added.toDouble();
+    return ScanOutcome.added;
+  }
+
+  Future<ScanOutcome> _add(Product p, {double? qty, String? imei}) async {
     if (!p.isActive || p.deletedAt != null) {
       _err(_l.posProductInactive(p.name));
       return ScanOutcome.failed;
+    }
+    if (imei != null) {
+      final err = _cart.addProduct(p, imei: imei);
+      if (err != null) {
+        _err(err);
+        return ScanOutcome.failed;
+      }
+      lastAdded = 1;
+      _done();
+      return ScanOutcome.added;
+    }
+    final prompt = await _imeiPrompt(p);
+    if (!context.mounted) return ScanOutcome.cancelled;
+    if (prompt != ImeiPrompt.none && !Qty.isFractional(p.unit)) {
+      final n = (qty ?? 1).round();
+      return _addPhones(p, n < 1 ? 1 : (n > 50 ? 50 : n), prompt);
     }
     var q = qty;
     if (q == null && Qty.isFractional(p.unit)) {
@@ -117,10 +176,29 @@ class PosActions {
       _err(_l.posBadMultiplier);
       return ScanOutcome.failed;
     }
+    // A phone's IMEI (phone shops): that phone, on a line of its own; a
+    // phone that is not in stock here is explained (sold when, …).
+    final hooks = ref.read(imeiHooksProvider);
+    final imei = hooks != null && ref.read(phoneShopProvider) && ImeiNumber.isValid(input.code)
+        ? ImeiNumber.strip(input.code)
+        : null;
+    if (imei != null) {
+      final r = await hooks!.scanAtSale(context, ref, imei, taken: _state.imeis);
+      if (!context.mounted) return ScanOutcome.cancelled;
+      if (r.product != null) return _add(r.product!, imei: r.imei);
+      if (r.handled) {
+        _done();
+        return ScanOutcome.failed;
+      }
+    }
     final byCode = await findByCode(_db, input.code);
     if (!context.mounted) return ScanOutcome.cancelled;
     if (byCode != null) {
       return _add(byCode, qty: input.hasMultiplier ? input.qty : null);
+    }
+    if (imei != null) {
+      _err(_l.imeiSaleNotFound(imei));
+      return ScanOutcome.notFound;
     }
     if (!looksLikeBarcode(input.code)) {
       final found = await searchProducts(_db, input.code, limit: 2);
@@ -140,6 +218,10 @@ class PosActions {
   // ------------------------------------------------------------ lines
 
   Future<void> editQty(CartLine line) async {
+    if (line.qtyLocked) {
+      _err(_l.imeiQtyLocked);
+      return _done();
+    }
     final q = await askQty(context, title: line.name, unit: line.unit, initial: line.qty);
     if (q != null) {
       final err = _cart.setQty(line.key, q);

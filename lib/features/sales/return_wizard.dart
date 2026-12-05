@@ -11,6 +11,7 @@ import '../../core/providers.dart';
 import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/posting/command_context.dart';
+import '../../modules/m06_stock/application/imei_providers.dart' show imeiOfSaleProvider;
 import '../../modules/m08_pos/domain/sale_service.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m09_returns/domain/sales_logic.dart';
@@ -527,11 +528,19 @@ class _ReturnWizardState extends ConsumerState<ReturnWizard> {
     final q = err == null ? (_parse(_ctl[it.id]!.text) ?? 0) : 0.0;
     final refund = err == null ? previewLineRefund(it, q) : 0;
     const step = 1.0;
+    // The phone of an IMEI line: the return picks which phone comes back.
+    final imei = (ref.watch(imeiOfSaleProvider(it.saleId)).value ?? const {})[it.id];
 
     final info = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(it.productName, style: t.bodyStrong.copyWith(color: c.textPrimary)),
+        if (imei != null)
+          Text(
+            [l.imeiCartLine(imei.serialNo), if (imei.serialNo2 != null) l.imeiSecondOf(imei.serialNo2!)].join(' · '),
+            key: ValueKey('return-imei-${it.id}'),
+            style: t.monoSm.copyWith(color: c.textSecondary),
+          ),
         Text(
           [
             l.salesBought(Qty.format(it.qty, unit, l)),

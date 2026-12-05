@@ -654,6 +654,11 @@ class AppLocalizationsKy extends AppLocalizations {
   String get coreScanWithCamera => 'Камера менен сканерлөө';
 
   @override
+  String corePrintImei(String imei) {
+    return 'IMEI: $imei';
+  }
+
+  @override
   String get navDashboard => 'Сереп';
 
   @override
@@ -2944,6 +2949,325 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get designErrRequestWord => 'сурам';
+
+  @override
+  String get imeiStatusInStock => 'Кампада';
+
+  @override
+  String get imeiStatusSold => 'Сатылган';
+
+  @override
+  String get imeiStatusWrittenOff => 'Эсептен чыгарылган';
+
+  @override
+  String get imeiStatusReceiptReversed => 'Кириш сторнолонгон';
+
+  @override
+  String get imeiStatusUnknown => 'Белгисиз';
+
+  @override
+  String get imeiStatusMaybeSold => 'Сатылган болушу мүмкүн';
+
+  @override
+  String get imeiBlocked => 'Бөгөттөлгөн';
+
+  @override
+  String get imeiKindReceipt => 'Кириш';
+
+  @override
+  String get imeiKindReceiptReversal => 'Киришти сторнолоо';
+
+  @override
+  String get imeiKindSale => 'Сатуу';
+
+  @override
+  String get imeiKindSaleVoid => 'Сатуу жокко чыгарылды';
+
+  @override
+  String get imeiKindReturn => 'Кайтаруу';
+
+  @override
+  String get imeiKindWriteoff => 'Эсептен чыгаруу';
+
+  @override
+  String get imeiKindAdded => 'IMEI калдыкка кошулду';
+
+  @override
+  String get imeiKindInventoryOut => 'Жетишпестик';
+
+  @override
+  String get imeiImplicit => 'Кассада IMEIсиз жазылган';
+
+  @override
+  String get imeiLookupTitle => 'IMEI боюнча билүү';
+
+  @override
+  String get imeiLookupHint => 'IMEI же анын акыркы цифралары';
+
+  @override
+  String get imeiLookupStart =>
+      'Телефондун кутусундагы же жарлыгындагы IMEI сканерлеңиз же киргизиңиз. IMEI телефондун өзүндө көрүү үчүн *#06# териңиз.';
+
+  @override
+  String get imeiLookupHubHint => 'Телефон сатылганбы, качан, кимге';
+
+  @override
+  String imeiNotFoundTitle(String imei) {
+    return 'IMEI $imei табылган жок';
+  }
+
+  @override
+  String get imeiNotFoundMessage =>
+      'Мындай телефон дүкөндүн бир да киришинде же сатуусунда жок. Цифраларды текшериңиз же акыркы 4–6 цифра боюнча издеңиз. Телефон кампада IMEIсиз турса, товарды ачып, «IMEI кошуу» басыңыз.';
+
+  @override
+  String imeiFound(String n) {
+    return 'Табылды: $n';
+  }
+
+  @override
+  String get imeiMatchImei2 => 'IMEI 2 дал келди';
+
+  @override
+  String get imeiMatchPrev => 'мурунку номер дал келди';
+
+  @override
+  String get imeiCardTitle => 'IMEI боюнча телефон';
+
+  @override
+  String get imeiImei1 => 'IMEI 1';
+
+  @override
+  String get imeiImei2 => 'IMEI 2';
+
+  @override
+  String get imeiPrevNumber => 'Мурунку номер';
+
+  @override
+  String get imeiSecReceived => 'Келип түшүү';
+
+  @override
+  String get imeiSecSale => 'Сатуу';
+
+  @override
+  String get imeiSecHistory => 'Тарых';
+
+  @override
+  String get imeiSecWarranty => 'Кепилдик кайрылуулары';
+
+  @override
+  String get imeiRowReceiptNo => 'Кириш №';
+
+  @override
+  String get imeiRowSaleNo => 'Чек №';
+
+  @override
+  String get imeiRowReceivedBy => 'Кабыл алды';
+
+  @override
+  String get imeiRowCashier => 'Кассир';
+
+  @override
+  String get imeiRowCustomer => 'Сатып алуучу';
+
+  @override
+  String get imeiRowPrice => 'Сатуу баасы';
+
+  @override
+  String get imeiRowRegister => 'Касса';
+
+  @override
+  String get imeiRowWarrantyUntil => 'Кепилдик мөөнөтү';
+
+  @override
+  String get imeiOpenSale => 'Чекти ачуу';
+
+  @override
+  String get imeiOpenReceipt => 'Киришти ачуу';
+
+  @override
+  String get imeiUncertainTitle => 'Абалы так эмес';
+
+  @override
+  String imeiUncertainMessage(String tracked, String stock) {
+    return 'Бул товардын IMEI бар телефондору кампада калдыктан көп ($tracked жана $stock): айрымдары эски версиядагы кассада IMEIсиз сатылган болушу мүмкүн. Телефон текчеде барбы, текшериңиз.';
+  }
+
+  @override
+  String imeiSameElsewhere(String name) {
+    return 'Ушул эле IMEI «$name» товарында да жазылган';
+  }
+
+  @override
+  String get imeiWarrantyBySerial => 'IMEI боюнча';
+
+  @override
+  String get imeiWarrantyBySale => 'сатуу боюнча';
+
+  @override
+  String get imeiReturnToStock => 'Кампага кайтарылды';
+
+  @override
+  String get imeiReturnNotToStock => 'Кампага эмес: эсептен чыгарылды';
+
+  @override
+  String imeiDocNo(String no) {
+    return '№$no';
+  }
+
+  @override
+  String get imeiScanTitle => 'IMEI сканерлеңиз';
+
+  @override
+  String imeiScanProgress(String done, String total) {
+    return '$total ичинен $done сканерленди';
+  }
+
+  @override
+  String get imeiScanFieldLabel => 'IMEI';
+
+  @override
+  String get imeiScanFieldHint => 'Сканер же 15 цифра, андан кийин Enter';
+
+  @override
+  String imeiScanSecondHint(String n) {
+    return '$n-телефондун IMEI 2 же ансыз Enter';
+  }
+
+  @override
+  String get imeiDualSim => 'Телефондо эки IMEI (2 SIM)';
+
+  @override
+  String imeiAllScanned(String total) {
+    return 'Бардык $total сканерленди';
+  }
+
+  @override
+  String get imeiRemove => 'Алып салуу';
+
+  @override
+  String get imeiSkip => 'IMEIсиз';
+
+  @override
+  String get imeiReceiptSkipHint =>
+      'Бул саптагы телефондор IMEIсиз кириш кылынат, бул журналга жазылат. IMEI кийин кошсо болот: товардын карточкасында «IMEI кошуу».';
+
+  @override
+  String imeiAlreadyInDoc(String imei) {
+    return 'IMEI $imei бул документте мурунтан эле бар';
+  }
+
+  @override
+  String imeiInCart(String imei) {
+    return 'IMEI $imei чекте мурунтан эле бар';
+  }
+
+  @override
+  String imeiSecondOf(String imei) {
+    return 'IMEI 2: $imei';
+  }
+
+  @override
+  String imeiLineProgress(String done, String total) {
+    return 'IMEI: $total ичинен $done';
+  }
+
+  @override
+  String get imeiLineSkipped => 'IMEIсиз';
+
+  @override
+  String get imeiLineScan => 'IMEI сканерлөө';
+
+  @override
+  String get imeiPostMissingTitle => 'Бардык IMEI сканерленген жок';
+
+  @override
+  String imeiPostMissingMessage(String names) {
+    return '$names: ар бир телефондун IMEI сканерлеңиз же сап үчүн «IMEIсиз» тандаңыз.';
+  }
+
+  @override
+  String get imeiSaleRequiredHint => 'Бул телефон IMEI боюнча гана сатылат.';
+
+  @override
+  String get imeiSaleOfferHint =>
+      'Кийин сатууну ал боюнча табуу үчүн IMEI сканерлеңиз.';
+
+  @override
+  String imeiSaleSoldAt(String imei, String date, String no) {
+    return 'IMEI $imei $date сатылган, чек №$no';
+  }
+
+  @override
+  String imeiSaleNewUnit(String imei, String n) {
+    return 'IMEI $imei сатууда жазылат: бул товардын IMEIсиз телефондору кампада: $n';
+  }
+
+  @override
+  String imeiSaleNotFound(String imei) {
+    return 'IMEI $imei эч бир товарда табылган жок';
+  }
+
+  @override
+  String get imeiDetails => 'Толугураак';
+
+  @override
+  String imeiCartLine(String imei) {
+    return 'IMEI $imei';
+  }
+
+  @override
+  String get imeiCartSkipped => 'IMEIсиз';
+
+  @override
+  String get imeiQtyLocked => 'Бир телефон — бир сап';
+
+  @override
+  String get imeiSaleWarnTitle => 'Телефон кампада жок';
+
+  @override
+  String imeiStatusLine(String status) {
+    return 'Абалы: $status';
+  }
+
+  @override
+  String get imeiAddTitle => 'IMEI кошуу';
+
+  @override
+  String imeiAddCounts(String stock, String tracked, String untracked) {
+    return 'Кампада $stock: IMEI менен $tracked, IMEIсиз $untracked';
+  }
+
+  @override
+  String get imeiAddHint =>
+      'Кампада турган телефондордун IMEI сканерлеңиз. Калдык өзгөрбөйт.';
+
+  @override
+  String get imeiAddOverTitle => 'IMEIсиз телефондордон көп';
+
+  @override
+  String imeiAddOverMessage(String name, String n) {
+    return '«$name» IMEIсиз телефондору кампада: $n. Калдыктан ашык IMEI кошулсунбу? Жаңы телефонду кириш менен тариздеңиз.';
+  }
+
+  @override
+  String imeiAddDone(String n) {
+    return 'IMEI кошулду: $n';
+  }
+
+  @override
+  String get imeiSection => 'Телефондордун IMEI';
+
+  @override
+  String imeiSectionCounts(String tracked, String stock) {
+    return 'Кампада IMEI менен: $stock ичинен $tracked';
+  }
+
+  @override
+  String get imeiNoUnitsYet => 'IMEI азырынча жазыла элек';
+
+  @override
+  String get imeiNoCostRight => 'Өздүк нарк жашырылган';
 
   @override
   String get invReceipt => 'Кириш';

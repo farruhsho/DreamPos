@@ -38,3 +38,59 @@ final priceLabelsProvider = Provider<PriceLabelsHook?>((_) => null);
 typedef SpecCardHook = Future<void> Function(BuildContext context, Product product);
 
 final specCardProvider = Provider<SpecCardHook?>((_) => null);
+
+/// A phone's name as the catalog's phone chips read it (memory / RAM in any
+/// UI language, `readPhoneName`): the model and (heading, value) rows for
+/// memory, RAM and colour; null when the chips did not write the name. The
+/// till and the receipt form use it to offer «Сканируйте IMEI» for phones
+/// (`ImeiRules.looksLikePhone`), the IMEI card to show the specs; wired by
+/// lib/app (null: no phone is recognised by its name).
+typedef PhoneNameReader = ({String model, List<(String, String)> parts})? Function(String name);
+
+final phoneNameReaderProvider = Provider<PhoneNameReader?>((_) => null);
+
+/// What the till's «Сканируйте IMEI» gave: the IMEI (15 digits) of one
+/// phone, or «Без IMEI» ([skipped], audited with the sale).
+typedef ImeiAtSale = ({String? imei, bool skipped});
+
+/// What a scan of an IMEI in the till's search field found: the product to
+/// sell with that IMEI, [handled] alone when a warning was already shown
+/// (sold, written off, blocked…), or nothing (not a known IMEI: the search
+/// goes on with the barcodes).
+typedef ImeiScanAtSale = ({Product? product, String? imei, bool handled});
+
+/// The IMEI screens of phone shops (lib/features/stock/imei_*.dart) for the
+/// catalog, the till and the sales journal, which may not import the stock
+/// feature. Wired by lib/app for every signed-in user (each screen checks
+/// its own rights: cost only with «Видеть себестоимость», «Добавить IMEI»
+/// with the right to receive goods).
+class ImeiHooks {
+  const ImeiHooks({
+    required this.openCard,
+    required this.openLookup,
+    required this.addToStock,
+    required this.askAtSale,
+    required this.scanAtSale,
+  });
+
+  /// The card of the phone [unitId] (status, received, sold, history).
+  final Future<void> Function(BuildContext context, String unitId) openCard;
+
+  /// «Узнать по IMEI»: a field and the camera; [query] typed in first.
+  final Future<void> Function(BuildContext context, {String? query}) openLookup;
+
+  /// «Добавить IMEI» for phones of [product] already in stock.
+  final Future<void> Function(BuildContext context, WidgetRef ref, Product product) addToStock;
+
+  /// The till's «Сканируйте IMEI» for one phone of [product] ([mandatory]:
+  /// no «Без IMEI»); [taken] = IMEIs already in the receipt. Null when
+  /// cancelled.
+  final Future<ImeiAtSale?> Function(BuildContext context, WidgetRef ref, Product product,
+      {required bool mandatory, Set<String> taken}) askAtSale;
+
+  /// An IMEI ([digits], checked) scanned into the till's search field.
+  final Future<ImeiScanAtSale> Function(BuildContext context, WidgetRef ref, String digits, {Set<String> taken})
+      scanAtSale;
+}
+
+final imeiHooksProvider = Provider<ImeiHooks?>((_) => null);

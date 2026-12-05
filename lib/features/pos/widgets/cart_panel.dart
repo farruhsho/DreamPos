@@ -599,6 +599,9 @@ class CartLineTile extends ConsumerWidget {
       if (priced != null && priced!.orderDiscount > 0)
         (tr.posOrderDiscountLine(Money.format(priced!.orderDiscount)), c.textTertiary, false),
       if (short) (tr.posOnlyInStock(Qty.format(p.stockQty, p.unit, tr)), c.dangerText, true),
+      // the phone's IMEI (one phone per line) or «Без IMEI»
+      if (l.imei != null) (tr.imeiCartLine(l.imei!), c.textSecondary, false),
+      if (l.imeiSkipped) (tr.imeiCartSkipped, c.warningText, false),
     ];
 
     final qtyText = Qty.format(l.qty, l.unit, tr);
@@ -776,7 +779,9 @@ class _QtyStepper extends ConsumerWidget {
     final ctl = ref.read(cartProvider.notifier);
     final tr = context.l10n;
     final l = line;
-    return Container(
+    // A one-phone line (IMEI): the quantity stays 1.
+    final locked = l.qtyLocked;
+    final stepper = Container(
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: DdRadius.borderLg,
@@ -789,12 +794,12 @@ class _QtyStepper extends ConsumerWidget {
           _StepButton(
             icon: DdIcons.minus,
             tooltip: tr.posLess,
-            onPressed: l.qty > 1 ? () => ctl.changeQty(l.key, -1) : null,
+            onPressed: !locked && l.qty > 1 ? () => ctl.changeQty(l.key, -1) : null,
           ),
           Flexible(
             child: InkWell(
             canRequestFocus: false,
-            onTap: () => actions.editQty(l),
+            onTap: locked ? null : () => actions.editQty(l),
             child: Container(
               constraints: const BoxConstraints(minWidth: DdSizesTokens.controlPosLg),
               height: DdSizesTokens.touchPos,
@@ -820,10 +825,15 @@ class _QtyStepper extends ConsumerWidget {
               ),
             ),
           )),
-          _StepButton(icon: DdIcons.plus, tooltip: tr.posMore, onPressed: () => ctl.changeQty(l.key, 1)),
+          _StepButton(
+            icon: DdIcons.plus,
+            tooltip: tr.posMore,
+            onPressed: locked ? null : () => ctl.changeQty(l.key, 1),
+          ),
         ],
       ),
     );
+    return locked ? Tooltip(message: tr.imeiQtyLocked, child: stepper) : stepper;
   }
 }
 

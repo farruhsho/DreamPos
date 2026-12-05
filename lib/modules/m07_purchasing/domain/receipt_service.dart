@@ -42,6 +42,7 @@ class ReceiptLineInput {
     this.newPrice,
     this.orderItemId,
     this.imeis = const [],
+    this.imeiSkipped = false,
   });
   final String productId;
   final double qty;
@@ -51,6 +52,11 @@ class ReceiptLineInput {
   /// [qty] of them. Each becomes an IMEI unit in stock with this line's cost
   /// (`imei_postings.dart` checks them).
   final List<ImeiPair> imeis;
+
+  /// The user chose «Без IMEI» for the phones of this line in a phone shop
+  /// (the form asks for them): audited with the receipt
+  /// (`serial.status_change`, `imei_skipped`).
+  final bool imeiSkipped;
 
   /// New retail price; null = keep current.
   final int? newPrice;

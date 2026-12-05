@@ -10,9 +10,13 @@ import '../../core/design/design.dart';
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/product_hooks.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/posting/command_context.dart';
+import '../../modules/m06_stock/application/imei_providers.dart';
 import '../../modules/m06_stock/application/inventory_logic.dart';
+import '../../modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
+import 'imei_capture.dart';
 import 'receipt_document.dart';
 import 'stock_ui.dart';
 import '../../l10n/l10n.dart';
@@ -69,13 +73,28 @@ class _QuickReceiptState extends ConsumerState<_QuickReceipt> {
     if (_busy || !_key.currentState!.validate()) return;
     setState(() => _busy = true);
     final q = QtyField.parse(_qty.text)!;
+    // Phones of a phone shop: their IMEIs (or «Без IMEI», audited).
+    final imei = await _askImeis(q);
+    if (!mounted) return;
+    if (imei == null) {
+      setState(() => _busy = false);
+      return;
+    }
     PostedReceipt? posted;
     final ok = await runGuarded(
       context,
       () async => posted = await ref
           .read(inventoryRepoProvider)
           .postReceiptDoc(
-            lines: [ReceiptLine(product: widget.p, qty: q, unitCost: _cost ?? widget.p.costPrice)],
+            lines: [
+              ReceiptLine(
+                product: widget.p,
+                qty: q,
+                unitCost: _cost ?? widget.p.costPrice,
+                imeis: imei.imeis,
+                imeiSkipped: imei.skipped,
+              ),
+            ],
             userId: _uid(ref),
             ctx: CommandContext.of(_uid(ref), commandId: _commandId),
           ),
@@ -90,6 +109,35 @@ class _QuickReceiptState extends ConsumerState<_QuickReceipt> {
         showReceiptPosted(page, posted!, details: '${widget.p.name}: ${Qty.format(q, widget.p.unit)}');
       }
     }
+  }
+
+  /// The IMEIs of the [q] phones received (phone shops; nothing asked
+  /// otherwise); null when cancelled or incomplete (told).
+  Future<ImeiCaptureResult?> _askImeis(double q) async {
+    final p = widget.p;
+    final tracked = await ref.read(imeiLookupProvider).isTracked(p.id);
+    if (!mounted) return null;
+    final prompt = ImeiRules.atReceipt(
+      phoneShop: ref.read(phoneShopProvider),
+      tracked: tracked,
+      looksLikePhone: ref.read(phoneNameReaderProvider)?.call(p.name) != null,
+    );
+    if (prompt == ImeiPrompt.none || q < 1 || q != q.roundToDouble()) return const ImeiCaptureResult([]);
+    final l = context.l10n;
+    final r = await showImeiCapture(
+      context,
+      productName: p.name,
+      total: q.round(),
+      allowSkip: true,
+      skipHint: l.imeiReceiptSkipHint,
+      check: imeiStockCheck(ref, p.id),
+    );
+    if (r == null || !mounted) return null;
+    if (!r.skipped && r.imeis.length != q.round() && (tracked || r.imeis.isNotEmpty)) {
+      showError(context, l.errImeiCountMismatch(p.name, '${r.imeis.length}', Qty.format(q)));
+      return null;
+    }
+    return r;
   }
 
   @override

@@ -180,5 +180,6 @@
   "coreScanUnavailableMessage": "Could not start the camera. You can type the barcode instead.",
   "coreScanWaiting": "Scanned products appear here",
   "coreScanDoneCount": "Done · {count}",
-  "coreScanWithCamera": "Scan with camera"
+  "coreScanWithCamera": "Scan with camera",
+  "corePrintImei": "IMEI: {imei}"
 }

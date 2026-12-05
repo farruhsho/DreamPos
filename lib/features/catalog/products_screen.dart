@@ -10,8 +10,10 @@ import '../../core/design/design.dart';
 import '../../core/hardware/camera/camera_scan.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/product_hooks.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
+import '../../modules/m06_stock/application/imei_providers.dart' show ImeiNumber, imeiLookupProvider;
 import 'bulk_dialogs.dart';
 import 'categories_dialog.dart';
 import 'import_export.dart';
@@ -149,6 +151,24 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         _selectionMode = false;
       });
 
+  /// A phone's IMEI typed or scanned into the search (phone shops): the
+  /// phone's card («Узнать по IMEI») instead of «Товара нет в каталоге»; an
+  /// IMEI no phone has opens the IMEI search with what to do. False when
+  /// [code] is not an IMEI here.
+  Future<bool> _openImei(String code) async {
+    final hooks = ref.read(imeiHooksProvider);
+    if (hooks == null || !ref.read(phoneShopProvider) || !ImeiNumber.isValid(code)) return false;
+    final digits = ImeiNumber.strip(code);
+    final hits = await ref.read(imeiLookupProvider).find(digits);
+    if (!mounted) return true;
+    if (hits.length == 1) {
+      await hooks.openCard(context, hits.first.unit.id);
+    } else {
+      await hooks.openLookup(context, query: digits);
+    }
+    return true;
+  }
+
   /// Scanner-friendly: Enter in the search box with an exact barcode/SKU
   /// opens the product, or offers to create one with that barcode.
   Future<void> _onSearchSubmitted(String v) async {
@@ -161,6 +181,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       _open(p);
       return;
     }
+    if (await _openImei(code)) return;
+    if (!mounted) return;
     final canEdit = ref.read(sessionProvider)?.can(Perm.editProducts) ?? false;
     final looksLikeBarcode = RegExp(r'^\d{8,14}$').hasMatch(code);
     if (canEdit && looksLikeBarcode) {
@@ -186,6 +208,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       _showCard(p);
       return;
     }
+    if (await _openImei(code)) return;
+    if (!mounted) return;
     final l = context.l10n;
     if (!(ref.read(sessionProvider)?.can(Perm.editProducts) ?? false)) {
       showError(context, l.invLookupNotFound(code));
@@ -209,6 +233,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final canCost = session.can(Perm.viewCost);
     // «Магазин телефонов»: rows get a «⋯» menu with «Добавить вариант».
     final phoneShop = ref.watch(phoneShopProvider);
+    final imeiHooks = ref.watch(imeiHooksProvider);
     final wide = context.isWide;
     final compact = context.isCompact;
     final dd = context.dd;
@@ -247,6 +272,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             generateBarcodesAction(context, ref);
           case 'phoneNames':
             convertPhoneNamesAction(context, ref);
+          case 'imei':
+            ref.read(imeiHooksProvider)?.openLookup(context);
         }
       },
       itemBuilder: (_) => [
@@ -263,6 +290,12 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               key: const ValueKey('products-phone-names'),
               value: 'phoneNames',
               child: menuRow(DdIcons.smartphone, l.prodPhoneNamesAction, subtitle: l.prodPhoneNamesActionSub)),
+        // «Узнать по IMEI»: was a phone sold, when, to whom.
+        if (phoneShop && imeiHooks != null)
+          PopupMenuItem(
+              key: const ValueKey('products-imei-lookup'),
+              value: 'imei',
+              child: menuRow(DdIcons.smartphone, l.imeiLookupTitle, subtitle: l.imeiLookupHubHint)),
         PopupMenuItem(
             value: 'export',
             child: menuRow(DdIcons.download, l.prodExportToCsv,

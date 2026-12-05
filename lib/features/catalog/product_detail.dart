@@ -6,8 +6,11 @@ import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/design/design.dart';
+import '../../core/widgets/product_hooks.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
+import '../../modules/m06_stock/application/imei_providers.dart'
+    show imeiAvailabilityProvider, imeiTrackedProductsProvider, imeiUnitsInStockProvider;
 import 'phone_specs_ui.dart';
 import 'price_labels.dart';
 import 'product_editor.dart';
@@ -275,7 +278,12 @@ class _Detail extends ConsumerWidget {
 
     // A phone named by the chips: its memory, RAM and colour first (read
     // from the name, as the price tag and the spec card do).
-    final phoneParts = phoneSpecParts(p.name, phoneSpecLabelSets(l), l)?.parts ?? const <(String, String)>[];
+    final phoneSpec = phoneSpecParts(p.name, phoneSpecLabelSets(l), l);
+    final phoneParts = phoneSpec?.parts ?? const <(String, String)>[];
+    // «Магазин телефонов»: the IMEIs of this phone in stock, «Добавить IMEI».
+    final imeiHooks = ref.watch(imeiHooksProvider);
+    final tracked = ref.watch(imeiTrackedProductsProvider).value?.contains(p.id) ?? false;
+    final showImei = phoneShop && imeiHooks != null && (tracked || phoneSpec != null);
     final specs = PKvList([
       for (final (k, v) in phoneParts) PKv(k, v),
       PKv(l.commonBarcode, p.barcode ?? '—', selectable: true, mono: p.barcode != null),
@@ -437,6 +445,11 @@ class _Detail extends ConsumerWidget {
                 const SizedBox(height: DdSpace.s8),
                 Text(desc.notes.join('\n'), style: dd.type.body.copyWith(color: c.textSecondary)),
               ],
+              if (showImei) ...[
+                const SizedBox(height: DdSpace.s24),
+                PSecHead(l.imeiSection),
+                _ImeiSection(product: p, hooks: imeiHooks, canAdd: session.can(Perm.purchasing)),
+              ],
               const SizedBox(height: DdSpace.s24),
               PSecHead(l.prodMovements, meta: l.prodLast50),
               movements,
@@ -446,5 +459,68 @@ class _Detail extends ConsumerWidget {
         footer,
       ]),
     );
+  }
+}
+
+/// The IMEIs of a phone in stock (phone shops): the count against the stock,
+/// the numbers (a tap opens the phone's card), «Добавить IMEI» for phones
+/// already in stock without one (with the right to receive goods) and
+/// «Узнать по IMEI».
+class _ImeiSection extends ConsumerWidget {
+  const _ImeiSection({required this.product, required this.hooks, required this.canAdd});
+  final Product product;
+  final ImeiHooks hooks;
+  final bool canAdd;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
+    final p = product;
+    final a = ref.watch(imeiAvailabilityProvider(p.id)).value;
+    final units = ref.watch(imeiUnitsInStockProvider(p.id)).value ?? const [];
+    final muted = dd.type.bodySm.copyWith(color: c.textTertiary);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(
+        a == null ? '…' : l.imeiSectionCounts('${a.trackedInStock}', Qty.format(a.stock, p.unit, l)),
+        key: const ValueKey('product-imei-counts'),
+        style: dd.type.body.copyWith(color: c.textSecondary),
+      ),
+      const SizedBox(height: DdSpace.s4),
+      if (units.isEmpty)
+        Text(l.imeiNoUnitsYet, style: muted)
+      else
+        for (final u in units.take(20))
+          InkWell(
+            onTap: () => hooks.openCard(context, u.id),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: DdSpace.s6),
+              child: Row(children: [
+                Expanded(
+                  child: Text([u.serialNo, ?u.serialNo2].join(' · '),
+                      style: dd.type.mono.copyWith(color: c.textPrimary)),
+                ),
+                DdIcon(DdIcons.chevronRight, size: DdSizesTokens.iconSm, color: c.textTertiary),
+              ]),
+            ),
+          ),
+      const SizedBox(height: DdSpace.s8),
+      Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
+        if (canAdd)
+          OutlinedButton.icon(
+            key: const ValueKey('product-add-imei'),
+            onPressed: () => hooks.addToStock(context, ref, p),
+            icon: const DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm),
+            label: Text(l.imeiAddTitle),
+          ),
+        TextButton.icon(
+          key: const ValueKey('product-imei-lookup'),
+          onPressed: () => hooks.openLookup(context),
+          icon: const DdIcon(DdIcons.search, size: DdSizesTokens.iconSm),
+          label: Text(l.imeiLookupTitle),
+        ),
+      ]),
+    ]);
   }
 }

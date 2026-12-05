@@ -678,6 +678,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get coreScanWithCamera => 'Сканировать камерой';
 
   @override
+  String corePrintImei(String imei) {
+    return 'IMEI: $imei';
+  }
+
+  @override
   String get navDashboard => 'Обзор';
 
   @override
@@ -2958,6 +2963,325 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get designErrRequestWord => 'запрос';
+
+  @override
+  String get imeiStatusInStock => 'На складе';
+
+  @override
+  String get imeiStatusSold => 'Продан';
+
+  @override
+  String get imeiStatusWrittenOff => 'Списан';
+
+  @override
+  String get imeiStatusReceiptReversed => 'Приход сторнирован';
+
+  @override
+  String get imeiStatusUnknown => 'Неизвестно';
+
+  @override
+  String get imeiStatusMaybeSold => 'Возможно, продан';
+
+  @override
+  String get imeiBlocked => 'Заблокирован';
+
+  @override
+  String get imeiKindReceipt => 'Приход';
+
+  @override
+  String get imeiKindReceiptReversal => 'Сторно прихода';
+
+  @override
+  String get imeiKindSale => 'Продажа';
+
+  @override
+  String get imeiKindSaleVoid => 'Аннулирование продажи';
+
+  @override
+  String get imeiKindReturn => 'Возврат';
+
+  @override
+  String get imeiKindWriteoff => 'Списание';
+
+  @override
+  String get imeiKindAdded => 'IMEI добавлен к остатку';
+
+  @override
+  String get imeiKindInventoryOut => 'Недостача';
+
+  @override
+  String get imeiImplicit => 'Записано кассой без IMEI';
+
+  @override
+  String get imeiLookupTitle => 'Узнать по IMEI';
+
+  @override
+  String get imeiLookupHint => 'IMEI или его последние цифры';
+
+  @override
+  String get imeiLookupStart =>
+      'Отсканируйте IMEI с коробки или наклейки телефона или введите его. Чтобы увидеть IMEI на самом телефоне, наберите *#06#.';
+
+  @override
+  String get imeiLookupHubHint => 'Продан ли телефон, когда, кому';
+
+  @override
+  String imeiNotFoundTitle(String imei) {
+    return 'IMEI $imei не найден';
+  }
+
+  @override
+  String get imeiNotFoundMessage =>
+      'Такого телефона нет ни в одном приходе и ни в одной продаже магазина. Проверьте цифры или поищите по последним 4–6 цифрам. Если телефон лежит на складе без IMEI, откройте товар и нажмите «Добавить IMEI».';
+
+  @override
+  String imeiFound(String n) {
+    return 'Найдено: $n';
+  }
+
+  @override
+  String get imeiMatchImei2 => 'совпал IMEI 2';
+
+  @override
+  String get imeiMatchPrev => 'совпал прежний номер';
+
+  @override
+  String get imeiCardTitle => 'Телефон по IMEI';
+
+  @override
+  String get imeiImei1 => 'IMEI 1';
+
+  @override
+  String get imeiImei2 => 'IMEI 2';
+
+  @override
+  String get imeiPrevNumber => 'Прежний номер';
+
+  @override
+  String get imeiSecReceived => 'Поступление';
+
+  @override
+  String get imeiSecSale => 'Продажа';
+
+  @override
+  String get imeiSecHistory => 'История';
+
+  @override
+  String get imeiSecWarranty => 'Гарантийные обращения';
+
+  @override
+  String get imeiRowReceiptNo => 'Приход №';
+
+  @override
+  String get imeiRowSaleNo => 'Чек №';
+
+  @override
+  String get imeiRowReceivedBy => 'Принял';
+
+  @override
+  String get imeiRowCashier => 'Кассир';
+
+  @override
+  String get imeiRowCustomer => 'Покупатель';
+
+  @override
+  String get imeiRowPrice => 'Цена продажи';
+
+  @override
+  String get imeiRowRegister => 'Касса';
+
+  @override
+  String get imeiRowWarrantyUntil => 'Гарантия до';
+
+  @override
+  String get imeiOpenSale => 'Открыть чек';
+
+  @override
+  String get imeiOpenReceipt => 'Открыть приход';
+
+  @override
+  String get imeiUncertainTitle => 'Статус не точный';
+
+  @override
+  String imeiUncertainMessage(String tracked, String stock) {
+    return 'Телефонов этого товара с IMEI на складе больше, чем остаток ($tracked и $stock): часть могла быть продана на кассе со старой версией, без IMEI. Проверьте, есть ли телефон на полке.';
+  }
+
+  @override
+  String imeiSameElsewhere(String name) {
+    return 'Этот же IMEI записан у товара «$name»';
+  }
+
+  @override
+  String get imeiWarrantyBySerial => 'по IMEI';
+
+  @override
+  String get imeiWarrantyBySale => 'по продаже';
+
+  @override
+  String get imeiReturnToStock => 'Вернули на склад';
+
+  @override
+  String get imeiReturnNotToStock => 'Не на склад: списан';
+
+  @override
+  String imeiDocNo(String no) {
+    return '№$no';
+  }
+
+  @override
+  String get imeiScanTitle => 'Сканируйте IMEI';
+
+  @override
+  String imeiScanProgress(String done, String total) {
+    return 'Отсканировано $done из $total';
+  }
+
+  @override
+  String get imeiScanFieldLabel => 'IMEI';
+
+  @override
+  String get imeiScanFieldHint => 'Сканер или 15 цифр, затем Enter';
+
+  @override
+  String imeiScanSecondHint(String n) {
+    return 'IMEI 2 телефона $n или Enter без него';
+  }
+
+  @override
+  String get imeiDualSim => 'Два IMEI на телефон (2 SIM)';
+
+  @override
+  String imeiAllScanned(String total) {
+    return 'Все $total отсканированы';
+  }
+
+  @override
+  String get imeiRemove => 'Убрать';
+
+  @override
+  String get imeiSkip => 'Без IMEI';
+
+  @override
+  String get imeiReceiptSkipHint =>
+      'Телефоны этой строки будут оприходованы без IMEI, это попадёт в журнал. IMEI можно добавить позже: «Добавить IMEI» в карточке товара.';
+
+  @override
+  String imeiAlreadyInDoc(String imei) {
+    return 'IMEI $imei уже есть в этом документе';
+  }
+
+  @override
+  String imeiInCart(String imei) {
+    return 'IMEI $imei уже в чеке';
+  }
+
+  @override
+  String imeiSecondOf(String imei) {
+    return 'IMEI 2: $imei';
+  }
+
+  @override
+  String imeiLineProgress(String done, String total) {
+    return 'IMEI: $done из $total';
+  }
+
+  @override
+  String get imeiLineSkipped => 'Без IMEI';
+
+  @override
+  String get imeiLineScan => 'Сканировать IMEI';
+
+  @override
+  String get imeiPostMissingTitle => 'Не все IMEI отсканированы';
+
+  @override
+  String imeiPostMissingMessage(String names) {
+    return '$names: отсканируйте IMEI каждого телефона или выберите для строки «Без IMEI».';
+  }
+
+  @override
+  String get imeiSaleRequiredHint => 'Этот телефон продаётся только по IMEI.';
+
+  @override
+  String get imeiSaleOfferHint =>
+      'Отсканируйте IMEI, чтобы потом найти продажу по нему.';
+
+  @override
+  String imeiSaleSoldAt(String imei, String date, String no) {
+    return 'IMEI $imei уже продан $date, чек №$no';
+  }
+
+  @override
+  String imeiSaleNewUnit(String imei, String n) {
+    return 'IMEI $imei запишется при продаже: телефонов этого товара без IMEI на складе: $n';
+  }
+
+  @override
+  String imeiSaleNotFound(String imei) {
+    return 'IMEI $imei не найден ни у одного товара';
+  }
+
+  @override
+  String get imeiDetails => 'Подробнее';
+
+  @override
+  String imeiCartLine(String imei) {
+    return 'IMEI $imei';
+  }
+
+  @override
+  String get imeiCartSkipped => 'Без IMEI';
+
+  @override
+  String get imeiQtyLocked => 'Один телефон — одна строка';
+
+  @override
+  String get imeiSaleWarnTitle => 'Телефон не на складе';
+
+  @override
+  String imeiStatusLine(String status) {
+    return 'Статус: $status';
+  }
+
+  @override
+  String get imeiAddTitle => 'Добавить IMEI';
+
+  @override
+  String imeiAddCounts(String stock, String tracked, String untracked) {
+    return 'На складе $stock: с IMEI $tracked, без IMEI $untracked';
+  }
+
+  @override
+  String get imeiAddHint =>
+      'Отсканируйте IMEI телефонов, которые уже лежат на складе. Остаток не меняется.';
+
+  @override
+  String get imeiAddOverTitle => 'Больше, чем телефонов без IMEI';
+
+  @override
+  String imeiAddOverMessage(String name, String n) {
+    return 'Телефонов «$name» без IMEI на складе: $n. Добавить IMEI сверх остатка? Новый телефон оформите приходом.';
+  }
+
+  @override
+  String imeiAddDone(String n) {
+    return 'Добавлено IMEI: $n';
+  }
+
+  @override
+  String get imeiSection => 'IMEI телефонов';
+
+  @override
+  String imeiSectionCounts(String tracked, String stock) {
+    return 'С IMEI на складе: $tracked из $stock';
+  }
+
+  @override
+  String get imeiNoUnitsYet => 'IMEI ещё не записаны';
+
+  @override
+  String get imeiNoCostRight => 'Себестоимость скрыта';
 
   @override
   String get invReceipt => 'Приход';

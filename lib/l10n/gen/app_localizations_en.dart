@@ -663,6 +663,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coreScanWithCamera => 'Scan with camera';
 
   @override
+  String corePrintImei(String imei) {
+    return 'IMEI: $imei';
+  }
+
+  @override
   String get navDashboard => 'Overview';
 
   @override
@@ -2952,6 +2957,324 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get designErrRequestWord => 'request';
+
+  @override
+  String get imeiStatusInStock => 'In stock';
+
+  @override
+  String get imeiStatusSold => 'Sold';
+
+  @override
+  String get imeiStatusWrittenOff => 'Written off';
+
+  @override
+  String get imeiStatusReceiptReversed => 'Receipt reversed';
+
+  @override
+  String get imeiStatusUnknown => 'Unknown';
+
+  @override
+  String get imeiStatusMaybeSold => 'Possibly sold';
+
+  @override
+  String get imeiBlocked => 'Blocked';
+
+  @override
+  String get imeiKindReceipt => 'Goods receipt';
+
+  @override
+  String get imeiKindReceiptReversal => 'Receipt reversal';
+
+  @override
+  String get imeiKindSale => 'Sale';
+
+  @override
+  String get imeiKindSaleVoid => 'Sale voided';
+
+  @override
+  String get imeiKindReturn => 'Return';
+
+  @override
+  String get imeiKindWriteoff => 'Write-off';
+
+  @override
+  String get imeiKindAdded => 'IMEI added to stock';
+
+  @override
+  String get imeiKindInventoryOut => 'Shortage';
+
+  @override
+  String get imeiImplicit => 'Recorded by a register without IMEIs';
+
+  @override
+  String get imeiLookupTitle => 'Look up by IMEI';
+
+  @override
+  String get imeiLookupHint => 'IMEI or its last digits';
+
+  @override
+  String get imeiLookupStart =>
+      'Scan the IMEI on the phone’s box or sticker, or type it. To see the IMEI on the phone itself, dial *#06#.';
+
+  @override
+  String get imeiLookupHubHint => 'Was the phone sold, when, to whom';
+
+  @override
+  String imeiNotFoundTitle(String imei) {
+    return 'IMEI $imei not found';
+  }
+
+  @override
+  String get imeiNotFoundMessage =>
+      'No goods receipt or sale of this store has this phone. Check the digits or search by the last 4–6 digits. If the phone is in stock without an IMEI, open the product and tap “Add IMEI”.';
+
+  @override
+  String imeiFound(String n) {
+    return 'Found: $n';
+  }
+
+  @override
+  String get imeiMatchImei2 => 'IMEI 2 matched';
+
+  @override
+  String get imeiMatchPrev => 'former number matched';
+
+  @override
+  String get imeiCardTitle => 'Phone by IMEI';
+
+  @override
+  String get imeiImei1 => 'IMEI 1';
+
+  @override
+  String get imeiImei2 => 'IMEI 2';
+
+  @override
+  String get imeiPrevNumber => 'Former number';
+
+  @override
+  String get imeiSecReceived => 'Received';
+
+  @override
+  String get imeiSecSale => 'Sale';
+
+  @override
+  String get imeiSecHistory => 'History';
+
+  @override
+  String get imeiSecWarranty => 'Warranty claims';
+
+  @override
+  String get imeiRowReceiptNo => 'Receipt No.';
+
+  @override
+  String get imeiRowSaleNo => 'Sale No.';
+
+  @override
+  String get imeiRowReceivedBy => 'Received by';
+
+  @override
+  String get imeiRowCashier => 'Cashier';
+
+  @override
+  String get imeiRowCustomer => 'Customer';
+
+  @override
+  String get imeiRowPrice => 'Sale price';
+
+  @override
+  String get imeiRowRegister => 'Register';
+
+  @override
+  String get imeiRowWarrantyUntil => 'Warranty until';
+
+  @override
+  String get imeiOpenSale => 'Open sale';
+
+  @override
+  String get imeiOpenReceipt => 'Open receipt';
+
+  @override
+  String get imeiUncertainTitle => 'Status not certain';
+
+  @override
+  String imeiUncertainMessage(String tracked, String stock) {
+    return 'More phones of this product are in stock with an IMEI than its stock ($tracked vs $stock): some may have been sold on a register with an old version, without the IMEI. Check whether the phone is on the shelf.';
+  }
+
+  @override
+  String imeiSameElsewhere(String name) {
+    return 'The same IMEI is recorded for “$name”';
+  }
+
+  @override
+  String get imeiWarrantyBySerial => 'by IMEI';
+
+  @override
+  String get imeiWarrantyBySale => 'by sale';
+
+  @override
+  String get imeiReturnToStock => 'Back to stock';
+
+  @override
+  String get imeiReturnNotToStock => 'Not to stock: written off';
+
+  @override
+  String imeiDocNo(String no) {
+    return 'No. $no';
+  }
+
+  @override
+  String get imeiScanTitle => 'Scan the IMEI';
+
+  @override
+  String imeiScanProgress(String done, String total) {
+    return 'Scanned $done of $total';
+  }
+
+  @override
+  String get imeiScanFieldLabel => 'IMEI';
+
+  @override
+  String get imeiScanFieldHint => 'Scanner or 15 digits, then Enter';
+
+  @override
+  String imeiScanSecondHint(String n) {
+    return 'IMEI 2 of phone $n, or Enter without it';
+  }
+
+  @override
+  String get imeiDualSim => 'Two IMEIs per phone (2 SIMs)';
+
+  @override
+  String imeiAllScanned(String total) {
+    return 'All $total scanned';
+  }
+
+  @override
+  String get imeiRemove => 'Remove';
+
+  @override
+  String get imeiSkip => 'No IMEI';
+
+  @override
+  String get imeiReceiptSkipHint =>
+      'The phones of this line are received without IMEIs; this goes to the log. IMEIs can be added later: “Add IMEI” on the product card.';
+
+  @override
+  String imeiAlreadyInDoc(String imei) {
+    return 'IMEI $imei is already in this document';
+  }
+
+  @override
+  String imeiInCart(String imei) {
+    return 'IMEI $imei is already in the sale';
+  }
+
+  @override
+  String imeiSecondOf(String imei) {
+    return 'IMEI 2: $imei';
+  }
+
+  @override
+  String imeiLineProgress(String done, String total) {
+    return 'IMEI: $done of $total';
+  }
+
+  @override
+  String get imeiLineSkipped => 'No IMEI';
+
+  @override
+  String get imeiLineScan => 'Scan IMEIs';
+
+  @override
+  String get imeiPostMissingTitle => 'Not all IMEIs scanned';
+
+  @override
+  String imeiPostMissingMessage(String names) {
+    return '$names: scan the IMEI of every phone or choose “No IMEI” for the line.';
+  }
+
+  @override
+  String get imeiSaleRequiredHint => 'This phone is sold only by IMEI.';
+
+  @override
+  String get imeiSaleOfferHint => 'Scan the IMEI to find the sale by it later.';
+
+  @override
+  String imeiSaleSoldAt(String imei, String date, String no) {
+    return 'IMEI $imei was sold on $date, sale No. $no';
+  }
+
+  @override
+  String imeiSaleNewUnit(String imei, String n) {
+    return 'IMEI $imei is recorded with the sale: phones of this product without an IMEI in stock: $n';
+  }
+
+  @override
+  String imeiSaleNotFound(String imei) {
+    return 'IMEI $imei is not found for any product';
+  }
+
+  @override
+  String get imeiDetails => 'Details';
+
+  @override
+  String imeiCartLine(String imei) {
+    return 'IMEI $imei';
+  }
+
+  @override
+  String get imeiCartSkipped => 'No IMEI';
+
+  @override
+  String get imeiQtyLocked => 'One phone, one line';
+
+  @override
+  String get imeiSaleWarnTitle => 'The phone is not in stock';
+
+  @override
+  String imeiStatusLine(String status) {
+    return 'Status: $status';
+  }
+
+  @override
+  String get imeiAddTitle => 'Add IMEI';
+
+  @override
+  String imeiAddCounts(String stock, String tracked, String untracked) {
+    return 'In stock $stock: with IMEI $tracked, without $untracked';
+  }
+
+  @override
+  String get imeiAddHint =>
+      'Scan the IMEIs of phones already in stock. The stock does not change.';
+
+  @override
+  String get imeiAddOverTitle => 'More than the phones without an IMEI';
+
+  @override
+  String imeiAddOverMessage(String name, String n) {
+    return 'Phones of “$name” without an IMEI in stock: $n. Add an IMEI beyond the stock? Post a goods receipt for a new phone.';
+  }
+
+  @override
+  String imeiAddDone(String n) {
+    return 'IMEIs added: $n';
+  }
+
+  @override
+  String get imeiSection => 'Phone IMEIs';
+
+  @override
+  String imeiSectionCounts(String tracked, String stock) {
+    return 'In stock with IMEI: $tracked of $stock';
+  }
+
+  @override
+  String get imeiNoUnitsYet => 'No IMEIs recorded yet';
+
+  @override
+  String get imeiNoCostRight => 'Cost hidden';
 
   @override
   String get invReceipt => 'Goods receipt';

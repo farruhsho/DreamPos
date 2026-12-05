@@ -655,6 +655,11 @@ class AppLocalizationsUz extends AppLocalizations {
   String get coreScanWithCamera => 'Kamera bilan skanerlash';
 
   @override
+  String corePrintImei(String imei) {
+    return 'IMEI: $imei';
+  }
+
+  @override
   String get navDashboard => 'Bosh sahifa';
 
   @override
@@ -2951,6 +2956,325 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get designErrRequestWord => 'soʻrov';
+
+  @override
+  String get imeiStatusInStock => 'Omborda';
+
+  @override
+  String get imeiStatusSold => 'Sotilgan';
+
+  @override
+  String get imeiStatusWrittenOff => 'Hisobdan chiqarilgan';
+
+  @override
+  String get imeiStatusReceiptReversed => 'Kirim storno qilingan';
+
+  @override
+  String get imeiStatusUnknown => 'Nomaʼlum';
+
+  @override
+  String get imeiStatusMaybeSold => 'Sotilgan boʻlishi mumkin';
+
+  @override
+  String get imeiBlocked => 'Bloklangan';
+
+  @override
+  String get imeiKindReceipt => 'Kirim';
+
+  @override
+  String get imeiKindReceiptReversal => 'Kirim stornosi';
+
+  @override
+  String get imeiKindSale => 'Sotuv';
+
+  @override
+  String get imeiKindSaleVoid => 'Sotuv bekor qilindi';
+
+  @override
+  String get imeiKindReturn => 'Qaytarish';
+
+  @override
+  String get imeiKindWriteoff => 'Hisobdan chiqarish';
+
+  @override
+  String get imeiKindAdded => 'IMEI qoldiqqa qoʻshildi';
+
+  @override
+  String get imeiKindInventoryOut => 'Kamomad';
+
+  @override
+  String get imeiImplicit => 'IMEI siz kassada yozilgan';
+
+  @override
+  String get imeiLookupTitle => 'IMEI boʻyicha bilish';
+
+  @override
+  String get imeiLookupHint => 'IMEI yoki uning oxirgi raqamlari';
+
+  @override
+  String get imeiLookupStart =>
+      'Telefon qutisi yoki yorligʻidagi IMEI ni skanerlang yoki kiriting. IMEI ni telefonning oʻzida koʻrish uchun *#06# tering.';
+
+  @override
+  String get imeiLookupHubHint => 'Telefon sotilganmi, qachon, kimga';
+
+  @override
+  String imeiNotFoundTitle(String imei) {
+    return 'IMEI $imei topilmadi';
+  }
+
+  @override
+  String get imeiNotFoundMessage =>
+      'Bunday telefon doʻkonning birorta kirimida ham, sotuvida ham yoʻq. Raqamlarni tekshiring yoki oxirgi 4–6 raqam boʻyicha qidiring. Telefon omborda IMEI siz turgan boʻlsa, tovarni oching va “IMEI qoʻshish” ni bosing.';
+
+  @override
+  String imeiFound(String n) {
+    return 'Topildi: $n';
+  }
+
+  @override
+  String get imeiMatchImei2 => 'IMEI 2 mos keldi';
+
+  @override
+  String get imeiMatchPrev => 'oldingi raqam mos keldi';
+
+  @override
+  String get imeiCardTitle => 'IMEI boʻyicha telefon';
+
+  @override
+  String get imeiImei1 => 'IMEI 1';
+
+  @override
+  String get imeiImei2 => 'IMEI 2';
+
+  @override
+  String get imeiPrevNumber => 'Oldingi raqam';
+
+  @override
+  String get imeiSecReceived => 'Kelib tushish';
+
+  @override
+  String get imeiSecSale => 'Sotuv';
+
+  @override
+  String get imeiSecHistory => 'Tarix';
+
+  @override
+  String get imeiSecWarranty => 'Kafolat murojaatlari';
+
+  @override
+  String get imeiRowReceiptNo => 'Kirim №';
+
+  @override
+  String get imeiRowSaleNo => 'Chek №';
+
+  @override
+  String get imeiRowReceivedBy => 'Qabul qildi';
+
+  @override
+  String get imeiRowCashier => 'Kassir';
+
+  @override
+  String get imeiRowCustomer => 'Xaridor';
+
+  @override
+  String get imeiRowPrice => 'Sotuv narxi';
+
+  @override
+  String get imeiRowRegister => 'Kassa';
+
+  @override
+  String get imeiRowWarrantyUntil => 'Kafolat tugashi';
+
+  @override
+  String get imeiOpenSale => 'Chekni ochish';
+
+  @override
+  String get imeiOpenReceipt => 'Kirimni ochish';
+
+  @override
+  String get imeiUncertainTitle => 'Holat aniq emas';
+
+  @override
+  String imeiUncertainMessage(String tracked, String stock) {
+    return 'Bu tovarning IMEI li telefonlari omborda qoldiqdan koʻp ($tracked va $stock): ayrimlari eski versiyali kassada IMEI siz sotilgan boʻlishi mumkin. Telefon javonda bormi, tekshiring.';
+  }
+
+  @override
+  String imeiSameElsewhere(String name) {
+    return 'Shu IMEI “$name” tovarida ham yozilgan';
+  }
+
+  @override
+  String get imeiWarrantyBySerial => 'IMEI boʻyicha';
+
+  @override
+  String get imeiWarrantyBySale => 'sotuv boʻyicha';
+
+  @override
+  String get imeiReturnToStock => 'Omborga qaytarildi';
+
+  @override
+  String get imeiReturnNotToStock => 'Omborga emas: hisobdan chiqarildi';
+
+  @override
+  String imeiDocNo(String no) {
+    return '№$no';
+  }
+
+  @override
+  String get imeiScanTitle => 'IMEI ni skanerlang';
+
+  @override
+  String imeiScanProgress(String done, String total) {
+    return '$total tadan $done tasi skanerlandi';
+  }
+
+  @override
+  String get imeiScanFieldLabel => 'IMEI';
+
+  @override
+  String get imeiScanFieldHint => 'Skaner yoki 15 ta raqam, keyin Enter';
+
+  @override
+  String imeiScanSecondHint(String n) {
+    return '$n-telefonning IMEI 2 si yoki usiz Enter';
+  }
+
+  @override
+  String get imeiDualSim => 'Telefonda ikkita IMEI (2 SIM)';
+
+  @override
+  String imeiAllScanned(String total) {
+    return 'Barcha $total tasi skanerlandi';
+  }
+
+  @override
+  String get imeiRemove => 'Olib tashlash';
+
+  @override
+  String get imeiSkip => 'IMEI siz';
+
+  @override
+  String get imeiReceiptSkipHint =>
+      'Bu qatordagi telefonlar IMEI siz kirim qilinadi, bu jurnalga yoziladi. IMEI ni keyinroq qoʻshish mumkin: tovar kartochkasida “IMEI qoʻshish”.';
+
+  @override
+  String imeiAlreadyInDoc(String imei) {
+    return 'IMEI $imei bu hujjatda allaqachon bor';
+  }
+
+  @override
+  String imeiInCart(String imei) {
+    return 'IMEI $imei allaqachon chekda';
+  }
+
+  @override
+  String imeiSecondOf(String imei) {
+    return 'IMEI 2: $imei';
+  }
+
+  @override
+  String imeiLineProgress(String done, String total) {
+    return 'IMEI: $total tadan $done';
+  }
+
+  @override
+  String get imeiLineSkipped => 'IMEI siz';
+
+  @override
+  String get imeiLineScan => 'IMEI skanerlash';
+
+  @override
+  String get imeiPostMissingTitle => 'Hamma IMEI skanerlanmagan';
+
+  @override
+  String imeiPostMissingMessage(String names) {
+    return '$names: har bir telefonning IMEI sini skanerlang yoki qator uchun “IMEI siz” ni tanlang.';
+  }
+
+  @override
+  String get imeiSaleRequiredHint => 'Bu telefon faqat IMEI boʻyicha sotiladi.';
+
+  @override
+  String get imeiSaleOfferHint =>
+      'Keyinchalik sotuvni u boʻyicha topish uchun IMEI ni skanerlang.';
+
+  @override
+  String imeiSaleSoldAt(String imei, String date, String no) {
+    return 'IMEI $imei $date da sotilgan, chek №$no';
+  }
+
+  @override
+  String imeiSaleNewUnit(String imei, String n) {
+    return 'IMEI $imei sotuvda yoziladi: bu tovarning IMEI siz telefonlari omborda: $n';
+  }
+
+  @override
+  String imeiSaleNotFound(String imei) {
+    return 'IMEI $imei hech bir tovarda topilmadi';
+  }
+
+  @override
+  String get imeiDetails => 'Batafsil';
+
+  @override
+  String imeiCartLine(String imei) {
+    return 'IMEI $imei';
+  }
+
+  @override
+  String get imeiCartSkipped => 'IMEI siz';
+
+  @override
+  String get imeiQtyLocked => 'Bitta telefon — bitta qator';
+
+  @override
+  String get imeiSaleWarnTitle => 'Telefon omborda emas';
+
+  @override
+  String imeiStatusLine(String status) {
+    return 'Holati: $status';
+  }
+
+  @override
+  String get imeiAddTitle => 'IMEI qoʻshish';
+
+  @override
+  String imeiAddCounts(String stock, String tracked, String untracked) {
+    return 'Omborda $stock: IMEI bilan $tracked, IMEI siz $untracked';
+  }
+
+  @override
+  String get imeiAddHint =>
+      'Omborda turgan telefonlarning IMEI sini skanerlang. Qoldiq oʻzgarmaydi.';
+
+  @override
+  String get imeiAddOverTitle => 'IMEI siz telefonlardan koʻp';
+
+  @override
+  String imeiAddOverMessage(String name, String n) {
+    return '“$name” ning IMEI siz telefonlari omborda: $n. Qoldiqdan ortiq IMEI qoʻshilsinmi? Yangi telefonni kirim bilan rasmiylashtiring.';
+  }
+
+  @override
+  String imeiAddDone(String n) {
+    return 'IMEI qoʻshildi: $n';
+  }
+
+  @override
+  String get imeiSection => 'Telefonlar IMEI si';
+
+  @override
+  String imeiSectionCounts(String tracked, String stock) {
+    return 'Omborda IMEI bilan: $stock tadan $tracked';
+  }
+
+  @override
+  String get imeiNoUnitsYet => 'IMEI hali yozilmagan';
+
+  @override
+  String get imeiNoCostRight => 'Tannarx yashirin';
 
   @override
   String get invReceipt => 'Kirim';
