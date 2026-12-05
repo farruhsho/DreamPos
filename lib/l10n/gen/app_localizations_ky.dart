@@ -9416,6 +9416,153 @@ class AppLocalizationsKy extends AppLocalizations {
       'База резервдик көчүрмөдөн калыбына келтирилген жана али синхрондолгон эмес. Аны синхрондоңуз («Жөндөөлөр → Синхрондоо»), андан кийин штрихкоддорду түзүңүз — болбосо алар башка кассалардын коддору менен кайталанышы мүмкүн.';
 
   @override
+  String get prodSimilarTitle => 'Окшош товарлар бар';
+
+  @override
+  String get prodSimilarStrongTitle => 'Мындай товар бар окшойт';
+
+  @override
+  String get prodSimilarHint =>
+      'Дубль түзбөө үчүн текшериңиз. Эгер ушул болсо — аны тандаңыз.';
+
+  @override
+  String get prodSimilarUse => 'Ушул';
+
+  @override
+  String get prodSimilarUseRestore => 'Ушул, архивден кайтаруу';
+
+  @override
+  String get prodSimilarUseLink => 'Ушул, штрих-кодду байлоо';
+
+  @override
+  String get prodSimilarArchived => 'архивде';
+
+  @override
+  String get prodSimilarSameCode => 'ошол эле код';
+
+  @override
+  String get prodSimilarCreateAnyway => 'Баары бир түзүү';
+
+  @override
+  String get prodSimilarConfirmMessage =>
+      'Каталогдо окшош товар бар. Эгер ушул болсо — дубль болбосун үчүн аны тандаңыз.';
+
+  @override
+  String prodSimilarChosen(String name) {
+    return '«$name» товары тандалды';
+  }
+
+  @override
+  String prodSimilarRestored(String name) {
+    return '«$name» товары архивден кайтарылды';
+  }
+
+  @override
+  String prodSimilarLinked(String code, String name) {
+    return '$code штрих-коду «$name» товарына байланды';
+  }
+
+  @override
+  String prodImpSimilarNote(String name) {
+    return '«$name» товарына окшош';
+  }
+
+  @override
+  String prodImpSimilarCount(String count) {
+    return 'Окшоштор: $count';
+  }
+
+  @override
+  String get prodPhoneSpecs => 'Телефондун мүнөздөмөлөрү';
+
+  @override
+  String get prodPhoneSpecsHint =>
+      'Эс тутум, ОЗУ жана түс тизмеден тандалып, аталышка кошулат.';
+
+  @override
+  String get prodPhoneModel => 'Модель *';
+
+  @override
+  String get prodPhoneModelHint => 'Мисалы, iPhone 15 же Samsung Galaxy A55';
+
+  @override
+  String get prodPhoneStorage => 'Эс тутум';
+
+  @override
+  String get prodPhoneRam => 'ОЗУ';
+
+  @override
+  String get prodPhoneColor => 'Түс';
+
+  @override
+  String get prodPhoneColorOther => 'Башка түс';
+
+  @override
+  String prodPhoneNamePreview(String name) {
+    return 'Каталогдогу жана чектеги аталышы: $name';
+  }
+
+  @override
+  String prodPhoneGb(String n) {
+    return '$n ГБ';
+  }
+
+  @override
+  String prodPhoneTb(String n) {
+    return '$n ТБ';
+  }
+
+  @override
+  String prodPhoneRamPart(String size) {
+    return 'ОЗУ $size';
+  }
+
+  @override
+  String get prodColorBlack => 'Кара';
+
+  @override
+  String get prodColorWhite => 'Ак';
+
+  @override
+  String get prodColorGray => 'Боз';
+
+  @override
+  String get prodColorSilver => 'Күмүш';
+
+  @override
+  String get prodColorGold => 'Алтын';
+
+  @override
+  String get prodColorBlue => 'Көк';
+
+  @override
+  String get prodColorLightBlue => 'Ачык көк';
+
+  @override
+  String get prodColorGreen => 'Жашыл';
+
+  @override
+  String get prodColorRed => 'Кызыл';
+
+  @override
+  String get prodColorPink => 'Кызгылт';
+
+  @override
+  String get prodColorPurple => 'Күлгүн';
+
+  @override
+  String get prodColorYellow => 'Сары';
+
+  @override
+  String get prodColorOrange => 'Апельсин түстүү';
+
+  @override
+  String get prodColorTitanium => 'Титан';
+
+  @override
+  String get prodPrintSpecs => 'Телефондун мүнөздөмөлөрү (эс тутум, ОЗУ, түс)';
+
+  @override
   String get profilesSwitch => 'Дүкөндү алмаштыруу';
 
   @override
@@ -15011,6 +15158,10 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get subscriptionLicenceMsgSignInCashier =>
       'Касса дүкөндү текшере албайт: DreamPOS аккаунтуна кирүүнүн мөөнөтү бүттү. Дүкөндүн ээсине кайрылыңыз.';
+
+  @override
+  String get subscriptionLicenceSetupAllowed =>
+      'Дүкөн ырасталганга чейин товарларды, бааларды жана кабыл алууну киргизсе болот — сатуу ырасталгандан кийин ачылат. Маалыматтар, отчеттор жана сменаны жабуу жеткиликтүү.';
 
   @override
   String get syncErrNetwork =>

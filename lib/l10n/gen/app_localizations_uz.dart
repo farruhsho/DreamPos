@@ -9432,6 +9432,154 @@ class AppLocalizationsUz extends AppLocalizations {
       'Baza zaxira nusxadan tiklangan va hali sinxronlanmagan. Uni sinxronlang («Sozlamalar → Sinxronlash»), keyin shtrix-kodlar yarating — aks holda ular boshqa kassalar kodlari bilan takrorlanishi mumkin.';
 
   @override
+  String get prodSimilarTitle => 'Oʻxshash mahsulotlar allaqachon bor';
+
+  @override
+  String get prodSimilarStrongTitle =>
+      'Bunday mahsulot allaqachon bor shekilli';
+
+  @override
+  String get prodSimilarHint =>
+      'Dublikat yaratmaslik uchun tekshiring. Agar shu boʻlsa — uni tanlang.';
+
+  @override
+  String get prodSimilarUse => 'Aynan shu';
+
+  @override
+  String get prodSimilarUseRestore => 'Aynan shu, arxivdan qaytarish';
+
+  @override
+  String get prodSimilarUseLink => 'Aynan shu, shtrix-kodni biriktirish';
+
+  @override
+  String get prodSimilarArchived => 'arxivda';
+
+  @override
+  String get prodSimilarSameCode => 'xuddi shu kod';
+
+  @override
+  String get prodSimilarCreateAnyway => 'Baribir yaratish';
+
+  @override
+  String get prodSimilarConfirmMessage =>
+      'Katalogda oʻxshash mahsulot bor. Agar shu boʻlsa — dublikat boʻlmasligi uchun uni tanlang.';
+
+  @override
+  String prodSimilarChosen(String name) {
+    return '“$name” mahsuloti tanlandi';
+  }
+
+  @override
+  String prodSimilarRestored(String name) {
+    return '“$name” mahsuloti arxivdan qaytarildi';
+  }
+
+  @override
+  String prodSimilarLinked(String code, String name) {
+    return '$code shtrix-kodi “$name” mahsulotiga biriktirildi';
+  }
+
+  @override
+  String prodImpSimilarNote(String name) {
+    return '“$name” ga oʻxshaydi';
+  }
+
+  @override
+  String prodImpSimilarCount(String count) {
+    return 'Oʻxshashlar: $count';
+  }
+
+  @override
+  String get prodPhoneSpecs => 'Telefon xususiyatlari';
+
+  @override
+  String get prodPhoneSpecsHint =>
+      'Xotira, RAM va rang roʻyxatdan tanlanadi va nomga qoʻshiladi.';
+
+  @override
+  String get prodPhoneModel => 'Model *';
+
+  @override
+  String get prodPhoneModelHint => 'Masalan, iPhone 15 yoki Samsung Galaxy A55';
+
+  @override
+  String get prodPhoneStorage => 'Xotira';
+
+  @override
+  String get prodPhoneRam => 'RAM';
+
+  @override
+  String get prodPhoneColor => 'Rang';
+
+  @override
+  String get prodPhoneColorOther => 'Boshqa rang';
+
+  @override
+  String prodPhoneNamePreview(String name) {
+    return 'Katalog va chekdagi nomi: $name';
+  }
+
+  @override
+  String prodPhoneGb(String n) {
+    return '$n GB';
+  }
+
+  @override
+  String prodPhoneTb(String n) {
+    return '$n TB';
+  }
+
+  @override
+  String prodPhoneRamPart(String size) {
+    return 'RAM $size';
+  }
+
+  @override
+  String get prodColorBlack => 'Qora';
+
+  @override
+  String get prodColorWhite => 'Oq';
+
+  @override
+  String get prodColorGray => 'Kulrang';
+
+  @override
+  String get prodColorSilver => 'Kumushrang';
+
+  @override
+  String get prodColorGold => 'Oltinrang';
+
+  @override
+  String get prodColorBlue => 'Koʻk';
+
+  @override
+  String get prodColorLightBlue => 'Havorang';
+
+  @override
+  String get prodColorGreen => 'Yashil';
+
+  @override
+  String get prodColorRed => 'Qizil';
+
+  @override
+  String get prodColorPink => 'Pushti';
+
+  @override
+  String get prodColorPurple => 'Binafsha';
+
+  @override
+  String get prodColorYellow => 'Sariq';
+
+  @override
+  String get prodColorOrange => 'Apelsinrang';
+
+  @override
+  String get prodColorTitanium => 'Titan';
+
+  @override
+  String get prodPrintSpecs => 'Telefon xususiyatlari (xotira, RAM, rang)';
+
+  @override
   String get profilesSwitch => 'Do\'konni almashtirish';
 
   @override
@@ -15034,6 +15182,10 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get subscriptionLicenceMsgSignInCashier =>
       'Kassa doʻkonni tekshira olmaydi: DreamPOS akkauntiga kirish muddati tugagan. Doʻkon egasiga murojaat qiling.';
+
+  @override
+  String get subscriptionLicenceSetupAllowed =>
+      'Doʻkon tasdiqlanmaguncha tovarlar, narxlar va qabulni kiritish mumkin — savdo tasdiqlangandan keyin ochiladi. Maʼlumotlar, hisobotlar va smenani yopish mavjud.';
 
   @override
   String get syncErrNetwork =>

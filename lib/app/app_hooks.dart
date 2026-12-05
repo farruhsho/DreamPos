@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import '../core/permissions.dart';
 import '../core/providers.dart';
 import '../core/widgets/product_hooks.dart';
+import '../features/catalog/price_labels.dart' show showPriceLabelsDialog;
 import '../features/catalog/product_editor.dart' show openProductEditor;
 
 /// Composition of the cross-feature hooks (lib/core/widgets/product_hooks.dart),
@@ -12,11 +13,13 @@ final List<Override> appHookOverrides = [
   productCreatorProvider.overrideWith((ref) {
     final s = ref.watch(sessionProvider);
     if (s == null || !s.can(Perm.editProducts)) return null;
-    return (context, {barcode}) => openProductEditor(context, barcode: barcode);
+    return (context, {barcode, name}) => openProductEditor(context, barcode: barcode, name: name);
   }),
   productEditorProvider.overrideWith((ref) {
     final s = ref.watch(sessionProvider);
     if (s == null || !s.can(Perm.editProducts)) return null;
     return (context, product) => openProductEditor(context, product: product);
   }),
+  // Printing a price tag changes nothing: anyone signed in may do it.
+  priceLabelsProvider.overrideWith((ref) => ref.watch(sessionProvider) == null ? null : showPriceLabelsDialog),
 ];

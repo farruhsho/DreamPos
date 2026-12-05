@@ -69,5 +69,6 @@
   "subscriptionLicenceChecked": "Магазин проверен",
   "subscriptionLicenceTitleSignIn": "Войдите в аккаунт DreamPOS",
   "subscriptionLicenceMsgSignIn": "Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Нажмите «Подключить магазин» и войдите снова.",
-  "subscriptionLicenceMsgSignInCashier": "Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Обратитесь к владельцу магазина."
+  "subscriptionLicenceMsgSignInCashier": "Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Обратитесь к владельцу магазина.",
+  "subscriptionLicenceSetupAllowed": "Пока магазин не подтверждён, можно заводить товары, цены и приёмку — продажи откроются после подтверждения. Данные, отчёты и закрытие смены доступны."
 }

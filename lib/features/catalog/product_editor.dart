@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/barcode/scan_code.dart';
 import '../../core/db/database.dart';
@@ -13,19 +16,25 @@ import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m01_tenancy/domain/settings_logic.dart' show SettingKeys;
 import 'categories_dialog.dart';
+import 'phone_specs_ui.dart';
 import 'product_photo_field.dart';
+import '../../modules/m04_catalog/domain/phone_specs.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
 import 'product_ui.dart';
 import 'product_widgets.dart';
+import 'similar_products.dart';
 import '../../modules/m04_catalog/data/products_repo.dart';
 
 /// Opens the product editor: dialog on wide screens, full page on phones.
-/// [product] edits an existing product; [copyOf] pre-fills a new one.
-/// Returns the saved product id or null when cancelled.
+/// [product] edits an existing product; [copyOf] pre-fills a new one;
+/// [name] / [barcode] pre-fill a new one (an invoice line, a scan).
+/// Returns the saved product id or null when cancelled. For a new product
+/// the user may instead pick an existing one in the «похожий товар» warning
+/// («Это он»): its id is returned then.
 Future<String?> openProductEditor(BuildContext context,
-    {Product? product, Product? copyOf, String? categoryId, String? barcode}) {
-  final editor =
-      ProductEditor(product: product, copyOf: copyOf, categoryId: categoryId, initialBarcode: barcode);
+    {Product? product, Product? copyOf, String? categoryId, String? barcode, String? name}) {
+  final editor = ProductEditor(
+      product: product, copyOf: copyOf, categoryId: categoryId, initialBarcode: barcode, initialName: name);
   if (context.isCompact || MediaQuery.sizeOf(context).height < 560) {
     return Navigator.of(context).push<String>(
         MaterialPageRoute(fullscreenDialog: true, builder: (_) => editor));
@@ -45,12 +54,19 @@ Future<String?> openProductEditor(BuildContext context,
 }
 
 class ProductEditor extends ConsumerStatefulWidget {
-  const ProductEditor({super.key, this.product, this.copyOf, this.categoryId, this.initialBarcode});
+  const ProductEditor(
+      {super.key, this.product, this.copyOf, this.categoryId, this.initialBarcode, this.initialName});
   final Product? product;
   final Product? copyOf;
   final String? categoryId;
   /// Pre-filled barcode for a new product (e.g. scanned but not found).
   final String? initialBarcode;
+  /// Pre-filled name for a new product (e.g. the name printed on an invoice).
+  final String? initialName;
+
+  /// SharedPreferences key: the last new product was a phone (memory, RAM,
+  /// colour), so the next one opens with the phone specs on.
+  static const phoneSpecsPrefsKey = 'catalog.phone_specs';
 
   @override
   ConsumerState<ProductEditor> createState() => _ProductEditorState();
@@ -82,6 +98,24 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
   /// Photo change, stored after the product is saved.
   PhotoEdit? _photo;
 
+  /// Phone specs on: the name field is the model, memory / RAM / colour come
+  /// from chips and are added to the name ([composePhoneName]).
+  bool _phone = false;
+  final PhoneSpecs _specs = PhoneSpecs();
+  late final TextEditingController _otherColor;
+
+  /// Language the phone name is written in: the one it was read in
+  /// ([readPhoneName]), else the UI language.
+  PhoneSpecLabels? _phoneLabels;
+
+  /// «Похожий товар» (new products only): the catalogue index, the current
+  /// matches and the products the user already chose to create anyway.
+  SimilarCatalog? _similarCatalog;
+  Future<SimilarCatalog>? _similarLoad;
+  List<SimilarHit> _similar = const [];
+  Timer? _similarTimer;
+  final Set<String> _createdAnyway = {};
+
   bool get _isNew => widget.product == null;
 
   @override
@@ -97,6 +131,24 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
         ..isActive = true;
     }
     if (_isNew && widget.initialBarcode != null) d.barcode = widget.initialBarcode;
+    if (_isNew && widget.copyOf == null && (widget.initialName ?? '').trim().isNotEmpty) {
+      d.name = widget.initialName!.trim();
+    }
+    // A phone written by the specs chips (in any UI language, read back
+    // exactly) opens with its chips again; a copy of it keeps the model and
+    // the specs instead of «… (копия)». Any other name stays as typed.
+    final parsed = src == null ? null : readPhoneName(src.name, phoneSpecLabelSets(L.current));
+    if (parsed != null) {
+      _phone = true;
+      _phoneLabels = parsed.labels;
+      d.name = parsed.model;
+      _specs
+        ..storageGb = parsed.specs.storageGb
+        ..ramGb = parsed.specs.ramGb
+        ..color = parsed.specs.color
+        ..otherColor = parsed.specs.otherColor;
+    }
+    _otherColor = TextEditingController(text: _specs.otherColor ?? '');
     _name = TextEditingController(text: d.name);
     _desc = TextEditingController(text: d.description ?? '');
     _barcode = TextEditingController(text: d.barcode ?? '');
@@ -126,12 +178,148 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       ref.read(productsRepoProvider).suggestSku().then((s) {
         if (mounted) setState(() => _skuHint = s);
       }).catchError((_) {});
+      if (src == null && (widget.initialName ?? '').trim().isEmpty) {
+        // A phone shop: the next new product opens with the specs on.
+        _loadPhonePref();
+      }
+      final load = _similarLoad = SimilarCatalog.load(ref.read(productsRepoProvider).productBriefs);
+      load.then((cat) {
+        if (!mounted) return;
+        _similarCatalog = cat;
+        _runSimilar();
+      }).catchError((Object e) {
+        debugPrint('Similar products not loaded: $e');
+      });
+      for (final c in [_name, _barcode, _sku]) {
+        c.addListener(_scheduleSimilar);
+      }
     }
+    // The name preview under the chips follows the model field.
+    _name.addListener(_onNameEdited);
+  }
+
+  void _onNameEdited() {
+    if (_phone && mounted) setState(() {});
+  }
+
+  Future<void> _loadPhonePref() async {
+    try {
+      final on = (await SharedPreferences.getInstance()).getBool(ProductEditor.phoneSpecsPrefsKey) ?? false;
+      if (on && mounted && !_phone) setState(() => _phone = true);
+    } catch (_) {}
+  }
+
+  /// Turning the specs on reads a chips-written name into model + chips;
+  /// turning them off puts the whole name (with memory, RAM, colour) back
+  /// into the field, so nothing is lost.
+  void _setPhone(bool on) {
+    setState(() {
+      if (on) {
+        final parsed = readPhoneName(_name.text.trim(), phoneSpecLabelSets(context.l10n));
+        if (parsed != null) {
+          _phoneLabels = parsed.labels;
+          _specs
+            ..storageGb = parsed.specs.storageGb
+            ..ramGb = parsed.specs.ramGb
+            ..color = parsed.specs.color
+            ..otherColor = parsed.specs.otherColor;
+          _otherColor.text = parsed.specs.otherColor ?? '';
+          _name.text = parsed.model;
+        }
+      } else {
+        _name.text = _composedName();
+        _specs
+          ..storageGb = null
+          ..ramGb = null
+          ..color = null
+          ..otherColor = null;
+        _otherColor.clear();
+      }
+      _phone = on;
+      _dirty = true;
+    });
+    _scheduleSimilar();
+    if (_isNew) {
+      SharedPreferences.getInstance()
+          .then((p) => p.setBool(ProductEditor.phoneSpecsPrefsKey, on))
+          .catchError((_) => false);
+    }
+  }
+
+  /// The name that will be saved: the typed one, or the model with the
+  /// phone specs.
+  String _composedName() => _phone
+      ? composePhoneName(_name.text, _specs, _phoneLabels ?? phoneSpecLabels(context.l10n))
+      : _name.text.trim();
+
+  /// Re-checks the similar products after a short pause in typing (the
+  /// design system checks «не на каждый символ»).
+  void _scheduleSimilar() {
+    if (!_isNew) return;
+    _similarTimer?.cancel();
+    _similarTimer = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) _runSimilar();
+    });
+  }
+
+  void _runSimilar() {
+    final cat = _similarCatalog;
+    if (!_isNew || cat == null) return;
+    final hits = cat.find(_composedName(), codes: [_barcode.text, _sku.text]);
+    setState(() => _similar = hits);
+  }
+
+  /// «Это он» in the warning: no new product; the existing one is returned
+  /// (an archived one is restored, one without a barcode gets the typed
+  /// barcode).
+  Future<void> _pickExisting(SimilarHit hit) async {
+    if (_saving) return;
+    _saving = true;
+    try {
+      final done = await _useExisting(hit);
+      if (!done && mounted) setState(() => _saving = false);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _saving = false);
+        showError(_toastContext, e);
+      }
+    }
+  }
+
+  /// Returns the existing product instead of creating one; true when the
+  /// editor closed. An archived one is restored; one without a barcode gets
+  /// the barcode typed (scanned) for the new one. The opening stock typed
+  /// for the new product is not posted anywhere, so that is asked first.
+  Future<bool> _useExisting(SimilarHit hit) async {
+    final l = context.l10n;
+    if ((parseDecimal(_initStock.text) ?? 0) > 0) {
+      final ok = await confirm(context, title: l.prodCloseUnsavedQ, message: l.prodUnsavedLost, ok: l.prodSimilarUse);
+      if (!ok || !mounted) return false;
+    }
+    final repo = ref.read(productsRepoProvider);
+    final userId = ref.read(sessionProvider)?.user.id;
+    final b = hit.brief;
+    final bc = _barcode.text.trim();
+    final messages = <String>[];
+    if (!b.active) {
+      await repo.setActive([b.id], true, userId: userId);
+      messages.add(l.prodSimilarRestored(b.name));
+    }
+    if (canLinkBarcode(hit, bc, evenArchived: true)) {
+      await repo.linkBarcode(b.id, bc, userId: userId);
+      messages.add(l.prodSimilarLinked(bc, b.name));
+    }
+    if (messages.isEmpty) messages.add(l.prodSimilarChosen(b.name));
+    if (!mounted) return true;
+    showSuccess(context, messages.join('. '));
+    Navigator.of(context).pop(b.id);
+    return true;
   }
 
   @override
   void dispose() {
-    for (final c in [_name, _desc, _barcode, _sku, _minStock, _initStock, _warranty, _vatOther]) {
+    _similarTimer?.cancel();
+    for (final c in [_name, _desc, _barcode, _sku, _minStock, _initStock, _warranty, _vatOther, _otherColor]) {
       c.dispose();
     }
     super.dispose();
@@ -269,7 +457,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     if (session == null) return false;
     final repo = ref.read(productsRepoProvider);
     d
-      ..name = _name.text.trim()
+      ..name = _composedName()
       ..description = _desc.text
       ..barcode = _barcode.text.trim()
       ..sku = _sku.text.trim()
@@ -285,6 +473,34 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
         setState(() => _barcodeError = l.prodBarcodeInUseBy(owner.name));
         showError(_toastContext, l.prodBarcodeAssignedTo(bc, owner.name));
         return false;
+      }
+    }
+    if (!mounted) return false;
+    // «Похоже, такой товар уже есть»: the same code or (almost) the same
+    // name. Asked once per product; «Это он» returns the existing one.
+    if (_isNew && _similarCatalog == null && _similarLoad != null) {
+      // Saved right after opening: wait for the index instead of skipping
+      // the check.
+      try {
+        _similarCatalog = await _similarLoad;
+      } catch (_) {}
+      if (!mounted) return false;
+    }
+    if (_isNew && _similarCatalog != null) {
+      _similarTimer?.cancel();
+      _runSimilar();
+      final strong = [for (final h in _similar) if (h.strong && !_createdAnyway.contains(h.brief.id)) h];
+      if (strong.isNotEmpty) {
+        final (choice, hit) = await askSimilar(context, strong, barcode: bc);
+        if (!mounted) return false;
+        switch (choice) {
+          case SimilarChoice.cancel:
+            return false;
+          case SimilarChoice.useExisting:
+            return _useExisting(hit!);
+          case SimilarChoice.createAnyway:
+            _createdAnyway.addAll(strong.map((h) => h.brief.id));
+        }
       }
     }
     if (!mounted) return false;
@@ -455,16 +671,56 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     final cats = ref.watch(productCategoriesProvider).value ?? const <Category>[];
     final hasCat = d.categoryId == null || cats.any((c) => c.id == d.categoryId);
     final l = context.l10n;
+    final dd = context.dd;
+    final c = dd.colors;
     return FormSection(title: l.prodSectionBasic, children: [
       DdTextField(
-        label: l.prodNameRequired,
+        key: const ValueKey('product-name'),
+        label: _phone ? l.prodPhoneModel : l.prodNameRequired,
+        hint: _phone ? l.prodPhoneModelHint : null,
         controller: _name,
         autofocus: true,
         maxLength: 200,
         textCapitalization: TextCapitalization.sentences,
         validator: (v) => (v ?? '').trim().isEmpty ? l.prodErrEnterName : null,
-        onSubmitted: (_) => _save(),
+        // A phone's model is followed by its chips: Enter does not save yet.
+        onSubmitted: _phone ? null : (_) => _save(),
       ),
+      // Right under the name, above the chips: in view while typing.
+      if (_isNew && _similar.isNotEmpty)
+        SimilarProductsPanel(
+          hits: _similar,
+          onUse: _pickExisting,
+          barcode: _barcode.text.trim(),
+          enabled: !_saving,
+        ),
+      MergeSemantics(
+        child: InkWell(
+          borderRadius: DdRadius.borderMd,
+          onTap: () => _setPhone(!_phone),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            DdSwitch(key: const ValueKey('phone-specs-switch'), value: _phone, onChanged: _setPhone),
+            const SizedBox(width: DdSpace.s12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l.prodPhoneSpecs, style: dd.type.bodyStrong.copyWith(color: c.textPrimary)),
+                Text(l.prodPhoneSpecsHint, style: dd.type.bodySm.copyWith(color: c.textTertiary)),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+      if (_phone)
+        PhoneSpecsFields(
+          specs: _specs,
+          labels: _phoneLabels ?? phoneSpecLabels(l),
+          otherColor: _otherColor,
+          preview: _composedName(),
+          onChanged: () {
+            setState(() => _dirty = true);
+            _scheduleSimilar();
+          },
+        ),
       FieldRow(children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(

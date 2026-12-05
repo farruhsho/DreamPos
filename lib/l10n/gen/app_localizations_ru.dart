@@ -9442,6 +9442,153 @@ class AppLocalizationsRu extends AppLocalizations {
       'База восстановлена из резервной копии и ещё не синхронизирована. Синхронизируйте её («Настройки → Синхронизация»), затем создавайте штрихкоды — иначе они могут повториться с кодами других касс.';
 
   @override
+  String get prodSimilarTitle => 'Похожие товары уже есть';
+
+  @override
+  String get prodSimilarStrongTitle => 'Похоже, такой товар уже есть';
+
+  @override
+  String get prodSimilarHint =>
+      'Проверьте, чтобы не завести дубль. Если это он — выберите его.';
+
+  @override
+  String get prodSimilarUse => 'Это он';
+
+  @override
+  String get prodSimilarUseRestore => 'Это он, вернуть из архива';
+
+  @override
+  String get prodSimilarUseLink => 'Это он, привязать штрихкод';
+
+  @override
+  String get prodSimilarArchived => 'в архиве';
+
+  @override
+  String get prodSimilarSameCode => 'тот же код';
+
+  @override
+  String get prodSimilarCreateAnyway => 'Всё равно создать';
+
+  @override
+  String get prodSimilarConfirmMessage =>
+      'В каталоге уже есть похожий товар. Если это он — выберите его, чтобы не было дубля.';
+
+  @override
+  String prodSimilarChosen(String name) {
+    return 'Выбран товар «$name»';
+  }
+
+  @override
+  String prodSimilarRestored(String name) {
+    return 'Товар «$name» возвращён из архива';
+  }
+
+  @override
+  String prodSimilarLinked(String code, String name) {
+    return 'Штрихкод $code привязан к товару «$name»';
+  }
+
+  @override
+  String prodImpSimilarNote(String name) {
+    return 'Похож на «$name»';
+  }
+
+  @override
+  String prodImpSimilarCount(String count) {
+    return 'Похожих: $count';
+  }
+
+  @override
+  String get prodPhoneSpecs => 'Характеристики телефона';
+
+  @override
+  String get prodPhoneSpecsHint =>
+      'Память, ОЗУ и цвет выбираются из списков и добавляются к названию.';
+
+  @override
+  String get prodPhoneModel => 'Модель *';
+
+  @override
+  String get prodPhoneModelHint => 'Например, iPhone 15 или Samsung Galaxy A55';
+
+  @override
+  String get prodPhoneStorage => 'Память';
+
+  @override
+  String get prodPhoneRam => 'ОЗУ';
+
+  @override
+  String get prodPhoneColor => 'Цвет';
+
+  @override
+  String get prodPhoneColorOther => 'Другой цвет';
+
+  @override
+  String prodPhoneNamePreview(String name) {
+    return 'Название в каталоге и чеке: $name';
+  }
+
+  @override
+  String prodPhoneGb(String n) {
+    return '$n ГБ';
+  }
+
+  @override
+  String prodPhoneTb(String n) {
+    return '$n ТБ';
+  }
+
+  @override
+  String prodPhoneRamPart(String size) {
+    return 'ОЗУ $size';
+  }
+
+  @override
+  String get prodColorBlack => 'Чёрный';
+
+  @override
+  String get prodColorWhite => 'Белый';
+
+  @override
+  String get prodColorGray => 'Серый';
+
+  @override
+  String get prodColorSilver => 'Серебристый';
+
+  @override
+  String get prodColorGold => 'Золотой';
+
+  @override
+  String get prodColorBlue => 'Синий';
+
+  @override
+  String get prodColorLightBlue => 'Голубой';
+
+  @override
+  String get prodColorGreen => 'Зелёный';
+
+  @override
+  String get prodColorRed => 'Красный';
+
+  @override
+  String get prodColorPink => 'Розовый';
+
+  @override
+  String get prodColorPurple => 'Фиолетовый';
+
+  @override
+  String get prodColorYellow => 'Жёлтый';
+
+  @override
+  String get prodColorOrange => 'Оранжевый';
+
+  @override
+  String get prodColorTitanium => 'Титановый';
+
+  @override
+  String get prodPrintSpecs => 'Характеристики телефона (память, ОЗУ, цвет)';
+
+  @override
   String get profilesSwitch => 'Сменить магазин';
 
   @override
@@ -15025,6 +15172,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get subscriptionLicenceMsgSignInCashier =>
       'Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Обратитесь к владельцу магазина.';
+
+  @override
+  String get subscriptionLicenceSetupAllowed =>
+      'Пока магазин не подтверждён, можно заводить товары, цены и приёмку — продажи откроются после подтверждения. Данные, отчёты и закрытие смены доступны.';
 
   @override
   String get syncErrNetwork =>

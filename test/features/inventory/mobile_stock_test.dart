@@ -24,6 +24,7 @@ import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:dreampos/features/catalog/price_labels.dart' show showPriceLabelsDialog;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers.dart';
@@ -209,7 +210,7 @@ void main() {
     await _pump(tester, f, const InventoryScreen(), overrides: [
       cameraScanSupportProvider.overrideWithValue(true),
       cameraScannerProvider.overrideWithValue(scanner),
-      productCreatorProvider.overrideWithValue((context, {barcode}) async {
+      productCreatorProvider.overrideWithValue((context, {barcode, name}) async {
         asked = barcode;
         final p = await f.product('Новый товар', price: 5000, cost: 3000, stock: 0);
         await (f.db.update(f.db.products)..where((t) => t.id.equals(p.id)))
@@ -305,6 +306,7 @@ void main() {
     await _pump(tester, f, const ProductLookupPage(), overrides: [
       cameraScanSupportProvider.overrideWithValue(true),
       cameraScannerProvider.overrideWithValue(scanner),
+      priceLabelsProvider.overrideWithValue(showPriceLabelsDialog),
     ]);
     await tester.tap(find.byKey(const ValueKey('camera-scan')));
     await _settle(tester);
@@ -312,6 +314,15 @@ void main() {
     expect(find.text('Себестоимость'), findsOneWidget);
     expect(find.byKey(const ValueKey('lookup-to-receipt')), findsOneWidget);
     expect(find.byKey(const ValueKey('lookup-edit')), findsNothing, reason: 'no editor hook in this scope');
+
+    // The price tag (and a phone's specs) prints from the phone too.
+    await tester.tap(find.byKey(const ValueKey('lookup-print')));
+    await _settle(tester);
+    expect(find.text('Печать ценников'), findsOneWidget);
+    expect(find.byKey(const ValueKey('labels-specs')), findsOneWidget);
+    expect(find.text('Характеристики телефона (память, ОЗУ, цвет)'), findsOneWidget);
+    await tester.tap(find.text('Отмена'));
+    await _settle(tester);
 
     scanner.one = '111222333';
     await tester.tap(find.byKey(const ValueKey('camera-scan')));

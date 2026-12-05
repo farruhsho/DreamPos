@@ -112,7 +112,9 @@ class _InvoiceReviewPageState extends ConsumerState<InvoiceReviewPage> {
   }
 
   Future<void> _create(ProductCreator creator, ReviewLine line) async {
-    final id = await creator(context, barcode: line.barcode);
+    // The printed name goes into the editor: its «похожий товар» warning
+    // then shows the catalogue's look-alikes before a duplicate is made.
+    final id = await creator(context, barcode: line.barcode, name: line.rawName.trim().isEmpty ? null : line.rawName);
     if (id == null || !mounted) return;
     final p = await productById(ref.read(databaseProvider), id);
     if (p == null || !mounted) return;

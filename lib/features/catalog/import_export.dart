@@ -18,6 +18,7 @@ import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
 import 'product_ui.dart';
+import 'similar_products.dart';
 import '../../modules/m04_catalog/data/products_repo.dart';
 
 // ------------------------------------------------------------------ decoding
@@ -76,6 +77,10 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
   bool _busy = false;
   ImportParseResult? _parsed;
   List<PlannedImport>? _plan;
+
+  /// Plan index → the existing product a new row strongly resembles
+  /// («Похож на «…»», owner 2026-12-05; OP-M04-14: only a warning).
+  Map<int, String> _similar = const {};
 
   @override
   void dispose() {
@@ -138,11 +143,23 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
       final parsed = parseImport(_text.text, currency: Money.currency);
       if (parsed.rows.isEmpty) throw Exception(l.prodImpNoRows);
       if (parsed.rows.length > 20000) throw Exception(l.prodImpTooManyRows('${parsed.rows.length}'));
-      final plan = await ref.read(productsRepoProvider).planImport(parsed.rows, updateExisting: _update);
+      final repo = ref.read(productsRepoProvider);
+      final plan = await repo.planImport(parsed.rows, updateExisting: _update);
+      var similar = const <int, String>{};
+      try {
+        similar = await findSimilarBatch(repo.productBriefs, [
+          for (var i = 0; i < plan.length; i++)
+            if (plan[i].action == ImportAction.create) (i, plan[i].row.name, [?plan[i].row.barcode, ?plan[i].row.sku]),
+        ]);
+      } catch (e) {
+        // Only a warning: the preview works without it.
+        debugPrint('Import similar check failed: $e');
+      }
       if (!mounted) return;
       setState(() {
         _parsed = parsed;
         _plan = plan;
+        _similar = similar;
       });
     } catch (e) {
       if (mounted) showError(context, e);
@@ -358,6 +375,11 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
         DdBadge(label: l.prodImpUpdateCount('$update'), tone: DdTone.info),
         if (skip > 0) DdBadge(label: l.prodImpSkipErrors('$skip'), tone: DdTone.danger),
         if (newCats.isNotEmpty) DdBadge(label: l.prodImpNewCategories('${newCats.length}'), tone: DdTone.warning),
+        if (_similar.isNotEmpty)
+          DdBadge(
+              key: const ValueKey('import-similar-count'),
+              label: l.prodImpSimilarCount('${_similar.length}'),
+              tone: DdTone.warning),
         DdBadge(
             label: parsed.hasHeader
                 ? l.prodImpDelimiterWithHeader(parsed.delimiterLabel)
@@ -389,7 +411,7 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
             rowColor: (i) {
               final x = plan[i];
               if (x.action == ImportAction.skip) return x.row.isValid ? c.warningSubtle : c.dangerSubtle;
-              return x.row.warnings.isNotEmpty || x.note != null ? c.warningSubtle : null;
+              return x.row.warnings.isNotEmpty || x.note != null || _similar.containsKey(i) ? c.warningSubtle : null;
             },
             cellsBuilder: (i) {
               final x = plan[i];
@@ -406,7 +428,8 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
                 if (r.price != null) Money.format(r.price!),
                 if (r.stock != null) l.prodStockAfterShort(Qty.format(r.stock!, r.unit, l)),
               ].join(' · ');
-              final notes = [...r.warnings, ?x.note];
+              final similarTo = _similar[i];
+              final notes = [...r.warnings, ?x.note, if (similarTo != null) l.prodImpSimilarNote(similarTo)];
               final error = x.action == ImportAction.skip && !r.isValid;
               final noteColor = error ? c.dangerText : c.warningText;
               return [
@@ -444,7 +467,12 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
         PBtn(
           variant: DdButtonVariant.ghost,
           icon: DdIcons.arrowLeft,
-          onPressed: _busy ? null : () => setState(() => _plan = null),
+          onPressed: _busy
+              ? null
+              : () => setState(() {
+                    _plan = null;
+                    _similar = const {};
+                  }),
           label: l.prodImpBackToData,
         ),
         PBtn(

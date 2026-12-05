@@ -7,6 +7,10 @@
 //   tokens count twice) + 0.10·common prefix, ×0.4 on a size conflict
 //   (1.5l vs 0.5l), +0.05 for a product of this supplier.
 // Cyrillic and Latin spellings meet in an Uzbek-scheme transliteration.
+//
+// [ProductMatcher.similar] reuses the same scoring for the catalog's
+// «похожий товар» warning (product editor, import preview): every product
+// that shares a code or the normalized name, plus the fuzzy neighbours.
 import 'dart:math' as math;
 
 import '../../../../core/barcode/scan_code.dart';
@@ -21,6 +25,7 @@ class CatalogEntry {
     this.barcode,
     this.unit = 'pcs',
     this.supplierIds = const {},
+    this.active = true,
   });
   final String id;
   final String name;
@@ -30,6 +35,10 @@ class CatalogEntry {
 
   /// Suppliers this product came from (receipts) or is assigned to.
   final Set<String> supplierIds;
+
+  /// False for an archived product (still matched: people re-create
+  /// archived products by mistake).
+  final bool active;
 }
 
 /// Confidence band of a match.
@@ -71,10 +80,17 @@ class ProductMatcher {
       final e = catalog[i];
       final n = normalizeName(e.name);
       _norm.add(n);
+      final cn = _canonColors(n);
+      _canon.add(cn);
       _skel.add(_skeleton(n));
-      if (e.barcode != null && e.barcode!.trim().isNotEmpty) _byCode.putIfAbsent(e.barcode!.trim(), () => i);
-      if (e.sku != null && e.sku!.trim().isNotEmpty) _byCode.putIfAbsent(e.sku!.trim(), () => i);
+      for (final code in [e.barcode, e.sku]) {
+        final c = code?.trim() ?? '';
+        if (c.isEmpty) continue;
+        _byCode.putIfAbsent(c, () => i);
+        (_allByCode[c] ??= <int>[]).add(i);
+      }
       _byNorm.putIfAbsent(n, () => i);
+      (_allByCanon[cn] ??= <int>[]).add(i);
       for (final g in _trigrams(_skel[i])) {
         (_index[g] ??= <int>[]).add(i);
       }
@@ -87,9 +103,20 @@ class ProductMatcher {
   final Map<String, String> _aliases;
   final String? supplierId;
   final _norm = <String>[];
+
+  /// [_norm] with every colour word as its colour token ([_canonColors]):
+  /// «qora» and «чёрный» are the same word for the token overlap, the
+  /// colour conflict and [similar]'s name hits. The trigram score keeps the
+  /// spelled name, so invoice matching scores as before.
+  final _canon = <String>[];
   final _skel = <String>[];
   final _byCode = <String, int>{};
   final _byNorm = <String, int>{};
+
+  /// Every product per code / colour-canonical name ([similar] lists them
+  /// all; [match] takes the first of [_byCode] / [_byNorm]).
+  final _allByCode = <String, List<int>>{};
+  final _allByCanon = <String, List<int>>{};
   final _index = <String, List<int>>{};
 
   /// The best [top] candidates for one line, best first. [codes]: barcodes
@@ -110,7 +137,12 @@ class ProductMatcher {
     }
     final exact = _byNorm[n];
     if (exact != null) return [ProductMatch(_catalog[exact], 0.97, MatchKind.name)];
+    return _fuzzyCandidates(n).take(top).toList();
+  }
 
+  /// The fuzzy candidates of a normalized name (score > 0.2), best first:
+  /// the 60 products sharing the most trigrams, scored.
+  List<ProductMatch> _fuzzyCandidates(String n) {
     final skel = _skeleton(n);
     final grams = _trigrams(skel);
     final hits = <int, int>{};
@@ -126,14 +158,58 @@ class ProductMatcher {
       if (s > 0.2) scored.add(ProductMatch(_catalog[e.key], s, MatchKind.fuzzy));
     }
     scored.sort((a, b) => b.score.compareTo(a.score));
-    return scored.take(top).toList();
+    return scored;
+  }
+
+  /// Products that look like a product being created (the «похожий товар»
+  /// warning), best first, at most [top]:
+  /// * every product owning one of [codes] (barcode or SKU, each tried in
+  ///   its scan spellings), 1.0;
+  /// * every product with the same [normalizeName] (a colour in any
+  ///   language counts as the same word), 0.97;
+  /// * the fuzzy neighbours scoring at least [minScore].
+  /// A product appears once, with its best score; [exclude] ids (the product
+  /// itself, the source of a copy) never appear. Unlike [match] it does not
+  /// stop at the first exact hit, and it uses no aliases or supplier bonus.
+  List<ProductMatch> similar(String name,
+      {List<String> codes = const [], int top = 5, double minScore = 0.60, Set<String> exclude = const {}}) {
+    final best = <String, ProductMatch>{};
+    void add(ProductMatch m) {
+      final id = m.entry.id;
+      if (exclude.contains(id)) return;
+      final cur = best[id];
+      if (cur == null || m.score > cur.score) best[id] = m;
+    }
+
+    for (final c in codes) {
+      for (final v in scanCodeCandidates(c)) {
+        for (final i in _allByCode[v] ?? const <int>[]) {
+          add(ProductMatch(_catalog[i], 1.0, MatchKind.code));
+        }
+      }
+    }
+    final n = normalizeName(name);
+    if (n.isNotEmpty) {
+      for (final i in _allByCanon[_canonColors(n)] ?? const <int>[]) {
+        add(ProductMatch(_catalog[i], 0.97, MatchKind.name));
+      }
+      for (final m in _fuzzyCandidates(n)) {
+        if (m.score >= minScore) add(m);
+      }
+    }
+    final out = best.values.toList()
+      ..sort((a, b) {
+        final byScore = b.score.compareTo(a.score);
+        return byScore != 0 ? byScore : a.entry.name.compareTo(b.entry.name);
+      });
+    return out.take(top).toList();
   }
 
   double _fuzzy(String n, String skel, Set<String> grams, int i) {
     final other = _trigrams(_skel[i]);
     final inter = grams.intersection(other).length;
     final dice = grams.isEmpty || other.isEmpty ? 0.0 : 2 * inter / (grams.length + other.length);
-    final ta = _tokensOf(n), tb = _tokensOf(_norm[i]);
+    final ta = _tokensOf(_canonColors(n)), tb = _tokensOf(_canon[i]);
     double weight(String t) => _isSize(t) ? 2 : 1;
     var common = 0.0, all = 0.0;
     for (final t in {...ta, ...tb}) {
@@ -150,7 +226,7 @@ class ProductMatcher {
     }
     final pre = math.min(1.0, prefix / math.max(1, math.min(6, math.min(skel.length, sb.length))));
     var s = 0.55 * dice + 0.35 * overlap + 0.10 * pre;
-    if (_sizeConflict(ta, tb)) s *= 0.4;
+    if (_sizeConflict(ta, tb) || _colorConflict(ta, tb)) s *= 0.4;
     final sid = supplierId;
     if (sid != null && _catalog[i].supplierIds.contains(sid)) s += 0.05;
     return math.min(s, 0.96);
@@ -170,7 +246,104 @@ class ProductMatcher {
   }
 }
 
-final RegExp _size = RegExp(r'^\d+(?:\.\d+)?(?:l|kg|%|m)$');
+final RegExp _size = RegExp(r'^\d+(?:\.\d+)?(?:l|kg|%|m|gb)$');
+
+/// Both names name colours and not the same ones («iPhone 15 128 ГБ
+/// чёрный» is not the blue one; «Titanium Gray» is not «Titanium Black»;
+/// «чай зелёный» is not «чай чёрный»). Tokens of a colour-canonical name
+/// ([_canonColors]).
+bool _colorConflict(Set<String> a, Set<String> b) {
+  Set<String> colors(Set<String> t) => t.where((x) => x.startsWith(_colorTag)).toSet();
+  final ca = colors(a);
+  if (ca.isEmpty) return false;
+  final cb = colors(b);
+  return cb.isNotEmpty && (ca.length != cb.length || !ca.containsAll(cb));
+}
+
+/// «Light» / «dark» before a colour word make another colour: «light blue»,
+/// «ачык көк», «svetlo zelyoniy» (светло-зелёный), «toq kok» (тёмно-синий).
+/// Normalized forms.
+const Set<String> _lightWords = {'light', 'svetlo', 'achik', 'ochiq', 'och', 'pale'};
+const Set<String> _darkWords = {'dark', 'temno', 'tyomno', 'toq', 'tuq', 'kochkul', 'deep'};
+
+/// Index of «light blue» in the colour table (голубой): light + blue is it.
+const int _blue = 5, _lightBlue = 6;
+
+/// Prefix of a colour token. No [normalizeName] token can start with it
+/// (normalized names are `[a-z0-9.% ]`).
+const String _colorTag = '#c';
+
+/// A normalized name with each colour word replaced by its colour token
+/// (`#c0` black, `#c1` white…); a light / dark word before a colour joins
+/// it (`#c7l` light green, `#c5d` dark blue; light blue is `#c6`).
+String _canonColors(String n) {
+  if (n.isEmpty) return n;
+  final t = n.split(' ');
+  final out = <String>[];
+  for (var i = 0; i < t.length; i++) {
+    final c = _colorOf[t[i]];
+    if (c != null) {
+      out.add('$_colorTag$c');
+      continue;
+    }
+    final next = i + 1 < t.length ? _colorOf[t[i + 1]] : null;
+    final light = _lightWords.contains(t[i]), dark = _darkWords.contains(t[i]);
+    if (next != null && (light || dark)) {
+      out.add(light && next == _blue ? '$_colorTag$_lightBlue' : '$_colorTag$next${light ? 'l' : 'd'}');
+      i++;
+      continue;
+    }
+    out.add(t[i]);
+  }
+  return out.join(' ');
+}
+
+/// Colour words (ru / uz / ky / en) → colour index, keyed by the
+/// [normalizeName] token. Russian stems get every adjective ending.
+final Map<String, int> _colorOf = () {
+  const ruEnds = ['ый', 'ий', 'ой', 'ая', 'яя', 'ое', 'ее', 'ые', 'ие'];
+  const groups = <List<String>>[
+    // black
+    ['черн*', 'чёрн*', 'qora', 'кара', 'black'],
+    // white
+    ['бел*', 'oq', 'ак', 'white'],
+    // grey
+    ['сер*', 'kulrang', 'боз', 'gray', 'grey'],
+    // silver
+    ['серебрист*', 'серебрян*', 'kumushrang', 'kumush', 'күмүш', 'silver'],
+    // gold
+    ['золот*', 'золотист*', 'oltinrang', 'oltin', 'алтын', 'gold'],
+    // blue
+    ['син*', "koʻk", "ko'k", 'көк', 'blue'],
+    // light blue
+    ['голуб*', 'havorang'],
+    // green
+    ['зелен*', 'зелён*', 'yashil', 'жашыл', 'green'],
+    // red
+    ['красн*', 'qizil', 'кызыл', 'red'],
+    // pink
+    ['розов*', 'pushti', 'кызгылт', 'pink', 'rose'],
+    // purple
+    ['фиолетов*', 'сиренев*', 'лилов*', 'binafsha', 'күлгүн', 'purple', 'violet'],
+    // yellow
+    ['желт*', 'жёлт*', 'sariq', 'сары', 'yellow'],
+    // orange
+    ['оранжев*', 'apelsinrang', 'апельсин', 'orange'],
+    // titanium
+    ['титан', 'титанов*', 'titan', 'titanium'],
+  ];
+  final out = <String, int>{};
+  for (var i = 0; i < groups.length; i++) {
+    for (final w in groups[i]) {
+      final forms = w.endsWith('*') ? [for (final e in ruEnds) w.substring(0, w.length - 1) + e] : [w];
+      for (final f in forms) {
+        final n = normalizeName(f);
+        if (n.isNotEmpty && !n.contains(' ')) out.putIfAbsent(n, () => i);
+      }
+    }
+  }
+  return out;
+}();
 bool _isSize(String t) => _size.hasMatch(t);
 String _sizeUnit(String t) => t.replaceAll(RegExp(r'[\d.]'), '');
 
@@ -215,14 +388,17 @@ const Map<String, String> _translit = {
 
 /// Lower case, Cyrillic → Latin (Uzbek scheme), apostrophes and quotes
 /// removed, sizes canonical (`1,5 л` / `1.5L` / `1500 мл` → `1.5l`,
-/// `500 гр` → `0.5kg`), stopwords dropped, single spaces.
+/// `500 гр` → `0.5kg`, phone memory `128 ГБ` → `128gb`, `1 ТБ` → `1024gb`),
+/// stopwords dropped, single spaces.
 String normalizeName(String name) {
   var s = vocabLower(name);
   s = s.split('').map((c) => _translit[c] ?? c).join();
   s = s.replaceAll("'", '');
+  // Phone «RAM/memory»: «8/256 ГБ» = «8 ГБ 256 ГБ».
+  s = s.replaceAllMapped(RegExp(r'(\d+)\s*/\s*(\d+)\s*(gb|tb)(?![a-z])'), (m) => '${m[1]} gb ${m[2]} ${m[3]}');
   // Sizes: number + unit word.
   s = s.replaceAllMapped(
-      RegExp(r'(\d+(?:[.,]\d+)?)\s*(ml|l|lt|litr|kg|gr|g|gramm|m|%)(?![a-z])'), (m) {
+      RegExp(r'(\d+(?:[.,]\d+)?)\s*(ml|l|lt|litr|kg|gb|tb|gr|g|gramm|m|%)(?![a-z])'), (m) {
     var v = double.parse(m[1]!.replaceAll(',', '.'));
     var u = m[2]!;
     switch (u) {
@@ -234,6 +410,9 @@ String normalizeName(String name) {
       case 'gr' || 'g' || 'gramm':
         v /= 1000;
         u = 'kg';
+      case 'tb':
+        v *= 1024;
+        u = 'gb';
     }
     return ' ${_num(v)}$u ';
   });
