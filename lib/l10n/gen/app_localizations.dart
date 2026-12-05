@@ -10919,6 +10919,192 @@ abstract class AppLocalizations {
   /// **'{n} дн. назад'**
   String platformAgoDays(String n);
 
+  /// No description provided for @platformOverviewStores.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} магазин} few{{count} магазина} many{{count} магазинов} other{{count} магазина}}'**
+  String platformOverviewStores(int count);
+
+  /// No description provided for @platformOverviewPendingHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'их кассы не продают'**
+  String get platformOverviewPendingHint;
+
+  /// No description provided for @platformOverviewNeedPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуют оплаты'**
+  String get platformOverviewNeedPayment;
+
+  /// No description provided for @platformOverviewNeedPaymentHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'льготный период: {grace} · истекли: {expired}'**
+  String platformOverviewNeedPaymentHint(String grace, String expired);
+
+  /// No description provided for @platformOverviewEnding.
+  ///
+  /// In ru, this message translates to:
+  /// **'Истекают за 7 дней'**
+  String get platformOverviewEnding;
+
+  /// No description provided for @platformOverviewEndingHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'пробные и оплаченные сроки'**
+  String get platformOverviewEndingHint;
+
+  /// No description provided for @platformOverviewThisMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поступило в этом месяце'**
+  String get platformOverviewThisMonth;
+
+  /// No description provided for @platformOverviewLastMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'в прошлом месяце {amount}'**
+  String platformOverviewLastMonth(String amount);
+
+  /// No description provided for @platformOverviewDelta.
+  ///
+  /// In ru, this message translates to:
+  /// **'{value} %'**
+  String platformOverviewDelta(String value);
+
+  /// No description provided for @platformOverviewMonthly.
+  ///
+  /// In ru, this message translates to:
+  /// **'≈ в месяц по последним оплатам'**
+  String get platformOverviewMonthly;
+
+  /// No description provided for @platformOverviewTrials.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробные'**
+  String get platformOverviewTrials;
+
+  /// No description provided for @platformOverviewActivePilot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активные и пилот'**
+  String get platformOverviewActivePilot;
+
+  /// No description provided for @platformOverviewPilotCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'из них пилот: {count}'**
+  String platformOverviewPilotCount(String count);
+
+  /// No description provided for @platformOverviewEndingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заканчивается в ближайшие 7 дней'**
+  String get platformOverviewEndingTitle;
+
+  /// No description provided for @platformOverviewEndingEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'В ближайшие 7 дней ни один срок не заканчивается'**
+  String get platformOverviewEndingEmpty;
+
+  /// No description provided for @platformOverviewNeedPaymentEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просроченных оплат нет'**
+  String get platformOverviewNeedPaymentEmpty;
+
+  /// No description provided for @platformOverviewColEnds.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заканчивается'**
+  String get platformOverviewColEnds;
+
+  /// No description provided for @platformOverviewColLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось'**
+  String get platformOverviewColLeft;
+
+  /// No description provided for @platformOverviewColLastPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя оплата'**
+  String get platformOverviewColLastPayment;
+
+  /// No description provided for @platformOverviewOverdueDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'день {days} просрочки'**
+  String platformOverviewOverdueDay(String days);
+
+  /// No description provided for @platformOverviewNoPayments.
+  ///
+  /// In ru, this message translates to:
+  /// **'оплат не было'**
+  String get platformOverviewNoPayments;
+
+  /// No description provided for @platformOverviewLastPaymentLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'последняя оплата: {date} · {amount}'**
+  String platformOverviewLastPaymentLine(String date, String amount);
+
+  /// No description provided for @platformOverviewCreatedAgo.
+  ///
+  /// In ru, this message translates to:
+  /// **'создан {ago}'**
+  String platformOverviewCreatedAgo(String ago);
+
+  /// No description provided for @platformOverviewTills.
+  ///
+  /// In ru, this message translates to:
+  /// **'касс: {count}'**
+  String platformOverviewTills(String count);
+
+  /// No description provided for @platformOverviewIncomeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поступления за 6 месяцев'**
+  String get platformOverviewIncomeTitle;
+
+  /// No description provided for @platformOverviewIncomeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'По записанным оплатам · всего {amount}'**
+  String platformOverviewIncomeHint(String amount);
+
+  /// No description provided for @platformOverviewMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'{month, select, m1{янв} m2{фев} m3{мар} m4{апр} m5{май} m6{июн} m7{июл} m8{авг} m9{сен} m10{окт} m11{ноя} m12{дек} other{—}}'**
+  String platformOverviewMonth(String month);
+
+  /// No description provided for @platformOverviewShowAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать все ({count})'**
+  String platformOverviewShowAll(String count);
+
+  /// No description provided for @platformOverviewDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'{days} дн.'**
+  String platformOverviewDays(String days);
+
+  /// No description provided for @platformOverviewLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'осталось {days} дн.'**
+  String platformOverviewLeft(String days);
+
+  /// No description provided for @platformOverviewWaits.
+  ///
+  /// In ru, this message translates to:
+  /// **'ждёт {days} дн.'**
+  String platformOverviewWaits(String days);
+
   /// No description provided for @platformRegistryStoresCount.
   ///
   /// In ru, this message translates to:

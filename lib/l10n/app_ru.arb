@@ -5213,6 +5213,148 @@
       }
     }
   },
+  "platformOverviewStores": "{count, plural, one{{count} магазин} few{{count} магазина} many{{count} магазинов} other{{count} магазина}}",
+  "@platformOverviewStores": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "platformOverviewPendingHint": "их кассы не продают",
+  "platformOverviewNeedPayment": "Требуют оплаты",
+  "platformOverviewNeedPaymentHint": "льготный период: {grace} · истекли: {expired}",
+  "@platformOverviewNeedPaymentHint": {
+    "placeholders": {
+      "grace": {
+        "type": "String"
+      },
+      "expired": {
+        "type": "String"
+      }
+    }
+  },
+  "platformOverviewEnding": "Истекают за 7 дней",
+  "platformOverviewEndingHint": "пробные и оплаченные сроки",
+  "platformOverviewThisMonth": "Поступило в этом месяце",
+  "platformOverviewLastMonth": "в прошлом месяце {amount}",
+  "@platformOverviewLastMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "platformOverviewDelta": "{value} %",
+  "@platformOverviewDelta": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "platformOverviewMonthly": "≈ в месяц по последним оплатам",
+  "platformOverviewTrials": "Пробные",
+  "platformOverviewActivePilot": "Активные и пилот",
+  "platformOverviewPilotCount": "из них пилот: {count}",
+  "@platformOverviewPilotCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "platformOverviewEndingTitle": "Заканчивается в ближайшие 7 дней",
+  "platformOverviewEndingEmpty": "В ближайшие 7 дней ни один срок не заканчивается",
+  "platformOverviewNeedPaymentEmpty": "Просроченных оплат нет",
+  "platformOverviewColEnds": "Заканчивается",
+  "platformOverviewColLeft": "Осталось",
+  "platformOverviewColLastPayment": "Последняя оплата",
+  "platformOverviewOverdueDay": "день {days} просрочки",
+  "@platformOverviewOverdueDay": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "platformOverviewNoPayments": "оплат не было",
+  "platformOverviewLastPaymentLine": "последняя оплата: {date} · {amount}",
+  "@platformOverviewLastPaymentLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "platformOverviewCreatedAgo": "создан {ago}",
+  "@platformOverviewCreatedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "platformOverviewTills": "касс: {count}",
+  "@platformOverviewTills": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "platformOverviewIncomeTitle": "Поступления за 6 месяцев",
+  "platformOverviewIncomeHint": "По записанным оплатам · всего {amount}",
+  "@platformOverviewIncomeHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "platformOverviewMonth": "{month, select, m1{янв} m2{фев} m3{мар} m4{апр} m5{май} m6{июн} m7{июл} m8{авг} m9{сен} m10{окт} m11{ноя} m12{дек} other{—}}",
+  "@platformOverviewMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "platformOverviewShowAll": "Показать все ({count})",
+  "@platformOverviewShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "platformOverviewDays": "{days} дн.",
+  "@platformOverviewDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "platformOverviewLeft": "осталось {days} дн.",
+  "@platformOverviewLeft": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "platformOverviewWaits": "ждёт {days} дн.",
+  "@platformOverviewWaits": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "platformRegistryStoresCount": "{count, plural, one{{count} магазин} few{{count} магазина} many{{count} магазинов} other{{count} магазина}}",
   "@platformRegistryStoresCount": {
     "placeholders": {

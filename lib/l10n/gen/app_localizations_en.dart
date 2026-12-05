@@ -6509,6 +6509,150 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String platformOverviewStores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stores',
+      one: '$count store',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get platformOverviewPendingHint => 'their tills do not sell';
+
+  @override
+  String get platformOverviewNeedPayment => 'Need payment';
+
+  @override
+  String platformOverviewNeedPaymentHint(String grace, String expired) {
+    return 'grace: $grace · expired: $expired';
+  }
+
+  @override
+  String get platformOverviewEnding => 'Ending within 7 days';
+
+  @override
+  String get platformOverviewEndingHint => 'trial and paid terms';
+
+  @override
+  String get platformOverviewThisMonth => 'Received this month';
+
+  @override
+  String platformOverviewLastMonth(String amount) {
+    return 'last month $amount';
+  }
+
+  @override
+  String platformOverviewDelta(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get platformOverviewMonthly => '≈ per month from the latest payments';
+
+  @override
+  String get platformOverviewTrials => 'Trials';
+
+  @override
+  String get platformOverviewActivePilot => 'Active and pilot';
+
+  @override
+  String platformOverviewPilotCount(String count) {
+    return 'pilot: $count';
+  }
+
+  @override
+  String get platformOverviewEndingTitle => 'Ending in the next 7 days';
+
+  @override
+  String get platformOverviewEndingEmpty => 'No term ends in the next 7 days';
+
+  @override
+  String get platformOverviewNeedPaymentEmpty => 'No overdue payments';
+
+  @override
+  String get platformOverviewColEnds => 'Ends on';
+
+  @override
+  String get platformOverviewColLeft => 'Left';
+
+  @override
+  String get platformOverviewColLastPayment => 'Last payment';
+
+  @override
+  String platformOverviewOverdueDay(String days) {
+    return 'day $days overdue';
+  }
+
+  @override
+  String get platformOverviewNoPayments => 'no payments';
+
+  @override
+  String platformOverviewLastPaymentLine(String date, String amount) {
+    return 'last payment: $date · $amount';
+  }
+
+  @override
+  String platformOverviewCreatedAgo(String ago) {
+    return 'created $ago';
+  }
+
+  @override
+  String platformOverviewTills(String count) {
+    return 'registers: $count';
+  }
+
+  @override
+  String get platformOverviewIncomeTitle => 'Income over 6 months';
+
+  @override
+  String platformOverviewIncomeHint(String amount) {
+    return 'From recorded payments · total $amount';
+  }
+
+  @override
+  String platformOverviewMonth(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'Jan',
+      'm2': 'Feb',
+      'm3': 'Mar',
+      'm4': 'Apr',
+      'm5': 'May',
+      'm6': 'Jun',
+      'm7': 'Jul',
+      'm8': 'Aug',
+      'm9': 'Sep',
+      'm10': 'Oct',
+      'm11': 'Nov',
+      'm12': 'Dec',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String platformOverviewShowAll(String count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String platformOverviewDays(String days) {
+    return '$days d';
+  }
+
+  @override
+  String platformOverviewLeft(String days) {
+    return '$days d left';
+  }
+
+  @override
+  String platformOverviewWaits(String days) {
+    return 'waiting $days d';
+  }
+
+  @override
   String platformRegistryStoresCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -6516,6 +6516,151 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String platformOverviewStores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ta doʻkon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get platformOverviewPendingHint => 'kassalari savdo qilmaydi';
+
+  @override
+  String get platformOverviewNeedPayment => 'Toʻlov kutilmoqda';
+
+  @override
+  String platformOverviewNeedPaymentHint(String grace, String expired) {
+    return 'imtiyozli: $grace · tugagan: $expired';
+  }
+
+  @override
+  String get platformOverviewEnding => '7 kunda tugaydi';
+
+  @override
+  String get platformOverviewEndingHint => 'sinov va toʻlangan muddatlar';
+
+  @override
+  String get platformOverviewThisMonth => 'Shu oyda tushgan';
+
+  @override
+  String platformOverviewLastMonth(String amount) {
+    return 'oʻtgan oyda $amount';
+  }
+
+  @override
+  String platformOverviewDelta(String value) {
+    return '$value %';
+  }
+
+  @override
+  String get platformOverviewMonthly => 'Oxirgi toʻlovlar boʻyicha ≈ oyiga';
+
+  @override
+  String get platformOverviewTrials => 'Sinovdagilar';
+
+  @override
+  String get platformOverviewActivePilot => 'Faol va pilot';
+
+  @override
+  String platformOverviewPilotCount(String count) {
+    return 'shundan pilot: $count';
+  }
+
+  @override
+  String get platformOverviewEndingTitle => 'Yaqin 7 kunda tugaydi';
+
+  @override
+  String get platformOverviewEndingEmpty =>
+      'Yaqin 7 kunda hech bir muddat tugamaydi';
+
+  @override
+  String get platformOverviewNeedPaymentEmpty =>
+      'Muddati oʻtgan toʻlovlar yoʻq';
+
+  @override
+  String get platformOverviewColEnds => 'Tugash sanasi';
+
+  @override
+  String get platformOverviewColLeft => 'Qoldi';
+
+  @override
+  String get platformOverviewColLastPayment => 'Oxirgi toʻlov';
+
+  @override
+  String platformOverviewOverdueDay(String days) {
+    return 'kechikishning $days-kuni';
+  }
+
+  @override
+  String get platformOverviewNoPayments => 'toʻlovlar boʻlmagan';
+
+  @override
+  String platformOverviewLastPaymentLine(String date, String amount) {
+    return 'oxirgi toʻlov: $date · $amount';
+  }
+
+  @override
+  String platformOverviewCreatedAgo(String ago) {
+    return 'yaratilgan: $ago';
+  }
+
+  @override
+  String platformOverviewTills(String count) {
+    return 'kassalar: $count';
+  }
+
+  @override
+  String get platformOverviewIncomeTitle => '6 oylik tushumlar';
+
+  @override
+  String platformOverviewIncomeHint(String amount) {
+    return 'Yozilgan toʻlovlar boʻyicha · jami $amount';
+  }
+
+  @override
+  String platformOverviewMonth(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'yan',
+      'm2': 'fev',
+      'm3': 'mar',
+      'm4': 'apr',
+      'm5': 'may',
+      'm6': 'iyun',
+      'm7': 'iyul',
+      'm8': 'avg',
+      'm9': 'sen',
+      'm10': 'okt',
+      'm11': 'noy',
+      'm12': 'dek',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String platformOverviewShowAll(String count) {
+    return 'Hammasini koʻrsatish ($count)';
+  }
+
+  @override
+  String platformOverviewDays(String days) {
+    return '$days kun';
+  }
+
+  @override
+  String platformOverviewLeft(String days) {
+    return '$days kun qoldi';
+  }
+
+  @override
+  String platformOverviewWaits(String days) {
+    return '$days kun kutmoqda';
+  }
+
+  @override
   String platformRegistryStoresCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

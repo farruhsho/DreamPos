@@ -6517,6 +6517,153 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String platformOverviewStores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count магазина',
+      many: '$count магазинов',
+      few: '$count магазина',
+      one: '$count магазин',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get platformOverviewPendingHint => 'их кассы не продают';
+
+  @override
+  String get platformOverviewNeedPayment => 'Требуют оплаты';
+
+  @override
+  String platformOverviewNeedPaymentHint(String grace, String expired) {
+    return 'льготный период: $grace · истекли: $expired';
+  }
+
+  @override
+  String get platformOverviewEnding => 'Истекают за 7 дней';
+
+  @override
+  String get platformOverviewEndingHint => 'пробные и оплаченные сроки';
+
+  @override
+  String get platformOverviewThisMonth => 'Поступило в этом месяце';
+
+  @override
+  String platformOverviewLastMonth(String amount) {
+    return 'в прошлом месяце $amount';
+  }
+
+  @override
+  String platformOverviewDelta(String value) {
+    return '$value %';
+  }
+
+  @override
+  String get platformOverviewMonthly => '≈ в месяц по последним оплатам';
+
+  @override
+  String get platformOverviewTrials => 'Пробные';
+
+  @override
+  String get platformOverviewActivePilot => 'Активные и пилот';
+
+  @override
+  String platformOverviewPilotCount(String count) {
+    return 'из них пилот: $count';
+  }
+
+  @override
+  String get platformOverviewEndingTitle => 'Заканчивается в ближайшие 7 дней';
+
+  @override
+  String get platformOverviewEndingEmpty =>
+      'В ближайшие 7 дней ни один срок не заканчивается';
+
+  @override
+  String get platformOverviewNeedPaymentEmpty => 'Просроченных оплат нет';
+
+  @override
+  String get platformOverviewColEnds => 'Заканчивается';
+
+  @override
+  String get platformOverviewColLeft => 'Осталось';
+
+  @override
+  String get platformOverviewColLastPayment => 'Последняя оплата';
+
+  @override
+  String platformOverviewOverdueDay(String days) {
+    return 'день $days просрочки';
+  }
+
+  @override
+  String get platformOverviewNoPayments => 'оплат не было';
+
+  @override
+  String platformOverviewLastPaymentLine(String date, String amount) {
+    return 'последняя оплата: $date · $amount';
+  }
+
+  @override
+  String platformOverviewCreatedAgo(String ago) {
+    return 'создан $ago';
+  }
+
+  @override
+  String platformOverviewTills(String count) {
+    return 'касс: $count';
+  }
+
+  @override
+  String get platformOverviewIncomeTitle => 'Поступления за 6 месяцев';
+
+  @override
+  String platformOverviewIncomeHint(String amount) {
+    return 'По записанным оплатам · всего $amount';
+  }
+
+  @override
+  String platformOverviewMonth(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      'm1': 'янв',
+      'm2': 'фев',
+      'm3': 'мар',
+      'm4': 'апр',
+      'm5': 'май',
+      'm6': 'июн',
+      'm7': 'июл',
+      'm8': 'авг',
+      'm9': 'сен',
+      'm10': 'окт',
+      'm11': 'ноя',
+      'm12': 'дек',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String platformOverviewShowAll(String count) {
+    return 'Показать все ($count)';
+  }
+
+  @override
+  String platformOverviewDays(String days) {
+    return '$days дн.';
+  }
+
+  @override
+  String platformOverviewLeft(String days) {
+    return 'осталось $days дн.';
+  }
+
+  @override
+  String platformOverviewWaits(String days) {
+    return 'ждёт $days дн.';
+  }
+
+  @override
   String platformRegistryStoresCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
