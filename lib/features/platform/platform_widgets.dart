@@ -1128,10 +1128,58 @@ class PlatformItemText extends StatelessWidget {
 
 // ------------------------------------------------------------------ app bar
 
-/// Console topbar (`_shell/shell-console`): the DREAM DEV Console brand and
-/// the current place, the [actions] (refresh), the signed-in account and
-/// sign out; [bottom] holds the second-level `dd-tabs`. Without [leading]
-/// a pushed page keeps its implied BackButton.
+/// What the console's pages need from the shell (lib/features/platform/
+/// platform_shell.dart): the signed-in account, sign out / leave, the phone
+/// menu, and where the page is (for the crumbs of the top bar).
+class PlatformShellScope extends InheritedWidget {
+  const PlatformShellScope({
+    super.key,
+    required this.group,
+    required this.section,
+    required this.email,
+    required this.isOwner,
+    required this.onSignOut,
+    required this.onLeave,
+    required this.openMenu,
+    required this.menuVisible,
+    required super.child,
+  });
+
+  /// Menu group of the open section (null: «Обзор»).
+  final String? group;
+
+  /// Label of the open section.
+  final String section;
+  final String email;
+  final bool isOwner;
+  final VoidCallback onSignOut;
+  final VoidCallback onLeave;
+
+  /// Opens the menu drawer (phone, and the rail's «Развернуть меню»).
+  final VoidCallback openMenu;
+
+  /// The sidebar or the rail is on screen (tablet / desktop).
+  final bool menuVisible;
+
+  static PlatformShellScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PlatformShellScope>();
+
+  @override
+  bool updateShouldNotify(PlatformShellScope old) =>
+      group != old.group ||
+      section != old.section ||
+      email != old.email ||
+      isOwner != old.isOwner ||
+      menuVisible != old.menuVisible;
+}
+
+/// Console topbar (`_shell/shell-console`). Inside the console shell
+/// ([PlatformShellScope]): the menu button on a phone (a page opened from a
+/// list gets the back arrow instead), the crumbs «Группа › Раздел › Магазин»,
+/// the [actions], the cloud status and the signed-in account with «Выйти».
+/// Outside it (sign-in, claim, no access): the DREAM DEV Console brand and
+/// [crumb]; [bottom] holds second-level tabs. Without [leading] a pushed
+/// page keeps its implied BackButton.
 PreferredSizeWidget platformAppBar(
   BuildContext context, {
   Widget? leading,
@@ -1146,12 +1194,32 @@ PreferredSizeWidget platformAppBar(
   final c = dd.colors;
   final phone = DdLayout.of(context).isPhone;
   final l = context.l10n;
+  final scope = PlatformShellScope.maybeOf(context);
+  final route = ModalRoute.of(context);
+  final pushed = scope != null && route != null && !route.isFirst;
+  if (scope != null) {
+    email = scope.email;
+    signedIn = true;
+    onSignOut = scope.onSignOut;
+    if (leading == null && !pushed && phone) {
+      leading = IconButton(
+        key: const ValueKey('platform-menu'),
+        tooltip: l.platformMenuOpen,
+        icon: const DdIcon(DdIcons.menu),
+        onPressed: scope.openMenu,
+      );
+    }
+  }
   Widget vsep() => Container(
     width: 1,
     height: DdSizesTokens.iconLg,
     margin: const EdgeInsets.symmetric(horizontal: DdSpace.s8),
     color: c.borderDefault,
   );
+  final crumbStyle = dd.type.bodySm.copyWith(color: c.textTertiary);
+  final parents = scope == null || phone
+      ? const <String>[]
+      : [?scope.group, if (pushed) scope.section];
   return AppBar(
     toolbarHeight: DdSizesTokens.topbarHeight,
     backgroundColor: c.surface,
@@ -1160,10 +1228,11 @@ PreferredSizeWidget platformAppBar(
     scrolledUnderElevation: 0,
     shape: Border(bottom: BorderSide(color: c.borderDefault)),
     leading: leading,
-    titleSpacing: DdSpace.s4,
+    automaticallyImplyLeading: scope == null || pushed,
+    titleSpacing: scope != null && leading == null && !pushed ? DdSpace.s24 : DdSpace.s4,
     title: Row(
       children: [
-        if (!phone) ...[
+        if (!phone && scope == null) ...[
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1177,9 +1246,21 @@ PreferredSizeWidget platformAppBar(
           ),
           vsep(),
         ],
+        // dd-breadcrumbs: the parents, then the current place.
+        for (final p in parents) ...[
+          Flexible(
+            flex: 0,
+            child: Text(p, maxLines: 1, overflow: TextOverflow.ellipsis, style: crumbStyle),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s6),
+            child: DdIcon(DdIcons.chevronRight, size: DdSizesTokens.iconXs, color: c.textTertiary),
+          ),
+        ],
         Flexible(
           child: Text(
             crumb,
+            key: const ValueKey('platform-crumb'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: dd.type.bodyStrong.copyWith(color: c.textPrimary),
@@ -1188,24 +1269,29 @@ PreferredSizeWidget platformAppBar(
       ],
     ),
     actions: [
+      if (scope != null && !phone) ...[
+        const Flexible(child: PlatformCloudStatus()),
+        const SizedBox(width: DdSpace.s8),
+      ],
       ...actions,
       if (signedIn) ...[
         if (actions.isNotEmpty) vsep(),
         if (email != null && !phone) ...[
           PlatformAvatar(label: platformInitials(email)),
           const SizedBox(width: DdSpace.s8),
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 260),
-              child: Text(
-                email,
-                key: const ValueKey('platform-account'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: dd.type.bodySm.copyWith(color: c.textSecondary),
+          if (scope == null || !DdLayout.of(context).atLeast(DdLayout.desktop))
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 260),
+                child: Text(
+                  email,
+                  key: const ValueKey('platform-account'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: dd.type.bodySm.copyWith(color: c.textSecondary),
+                ),
               ),
             ),
-          ),
           const SizedBox(width: DdSpace.s4),
         ],
         IconButton(
@@ -1220,3 +1306,58 @@ PreferredSizeWidget platformAppBar(
     bottom: bottom,
   );
 }
+
+// ---------------------------------------------------------------- top bar
+
+/// «Облако на связи · 14:32» / «Обновление…» / «Нет связи с облаком»: how
+/// the last read of the console went (not a server probe: there is none on
+/// the Spark plan).
+class PlatformCloudStatus extends ConsumerWidget {
+  const PlatformCloudStatus({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final snap = ref.watch(platformSnapshotProvider);
+    final at = snap.value?.fetchedAt;
+    final (icon, tone, text) = switch (snap) {
+      AsyncValue(isLoading: true) => (DdIcons.refresh, DdTone.neutral, l.platformCloudLoading),
+      AsyncError(:final error) when platformIsOffline(error) =>
+        (DdIcons.cloudOff, DdTone.warning, at == null ? l.platformCloudOffline : l.platformCloudOfflineAt(platformTime(at))),
+      AsyncError() => (DdIcons.cloudAlert, DdTone.danger, l.platformCloudError),
+      _ => (DdIcons.cloudCheck, DdTone.success, l.platformCloudOnline(platformTime(at ?? DateTime.now()))),
+    };
+    final tc = tone.colors(c);
+    return Semantics(
+      liveRegion: true,
+      child: Row(
+        key: const ValueKey('platform-cloud-status'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DdIcon(icon, size: DdSizesTokens.iconSm, color: tone == DdTone.neutral ? c.textTertiary : tc.text),
+          const SizedBox(width: DdSpace.s6),
+          Flexible(
+            child: Text(text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.dd.type.bodySm.copyWith(color: c.textSecondary)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The time of a read: «14:32» today, else «04.12.2026 14:32».
+String platformTime(DateTime t) {
+  final now = DateTime.now();
+  final local = t.toLocal();
+  if (local.year == now.year && local.month == now.month && local.day == now.day) {
+    return formatDateTime(local).split(' ').last;
+  }
+  return formatDateTime(local);
+}
+
+/// «данные на 14:32» of the last read (the end of a page head's facts).
+String platformDataAt(AppLocalizations l, DateTime fetchedAt) => l.platformDataAt(platformTime(fetchedAt));

@@ -48,7 +48,10 @@ class _App {
     await settle(n);
   }
 
-  Future<void> tapKey(String key, [int n = 10]) => tap(find.byKey(ValueKey(key)), n);
+  Future<void> tapKey(String key, [int n = 10]) async {
+    await platformOpenMenuFor(tester, key);
+    await tap(find.byKey(ValueKey(key)), n);
+  }
 
   Future<void> signIn(String email) async {
     await tester.enterText(find.byKey(const ValueKey('sync-email')), email);
@@ -174,7 +177,7 @@ void main() {
     await app.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Стать владельцем')), 16);
     expect(w.emu.exists('platform/config'), isTrue);
     expect(w.emu.fields('platform/config')['ownerUid'], w.uid(platformOwnerEmail));
-    expect(find.byKey(const ValueKey('platform-tabs')), findsOneWidget);
+    expect(find.byKey(const ValueKey('platform-console')), findsOneWidget);
     for (final t in ['overview', 'stores', 'users', 'admins']) {
       expect(find.byKey(ValueKey('platform-tab-$t')), findsOneWidget);
     }
@@ -208,7 +211,7 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
     expect(w.emu.fields('platform/config')['code'], plain);
     expect(commits() - before, 2, reason: 'grouped form refused, plain form accepted; no third attempt');
-    expect(find.byKey(const ValueKey('platform-tabs')), findsOneWidget);
+    expect(find.byKey(const ValueKey('platform-console')), findsOneWidget);
     await app.dispose();
   });
 
@@ -217,7 +220,7 @@ void main() {
     final app = await _console(tester, w, platformStrangerEmail);
     expect(find.byKey(const ValueKey('platform-no-access')), findsOneWidget);
     expect(find.textContaining('не администратор платформы'), findsOneWidget);
-    expect(find.byKey(const ValueKey('platform-tabs')), findsNothing);
+    expect(find.byKey(const ValueKey('platform-console')), findsNothing);
     // Its e-mail is not verified: it can send itself the letter here.
     expect(find.byKey(const ValueKey('platform-verify-banner')), findsOneWidget);
     await app.tapKey('platform-verify-send', 14);
@@ -244,7 +247,7 @@ void main() {
       await owner.setAdminActive(w.uid(platformAdminEmail), true);
     });
     await app.tapKey('platform-no-access-retry', 14);
-    expect(find.byKey(const ValueKey('platform-tabs')), findsOneWidget);
+    expect(find.byKey(const ValueKey('platform-console')), findsOneWidget);
     expect(find.byKey(const ValueKey('platform-tab-admins')), findsNothing);
     await app.dispose();
   });

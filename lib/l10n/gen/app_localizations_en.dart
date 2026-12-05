@@ -6298,6 +6298,217 @@ class AppLocalizationsEn extends AppLocalizations {
       'The store is already confirmed (in another tab or by another admin). The card is refreshed.';
 
   @override
+  String get platformNavClients => 'Clients';
+
+  @override
+  String get platformNavMoney => 'Money';
+
+  @override
+  String get platformNavPlatform => 'Platform';
+
+  @override
+  String get platformNavSubscriptions => 'Subscriptions';
+
+  @override
+  String get platformNavPayments => 'Payments';
+
+  @override
+  String get platformNavIncome => 'Income';
+
+  @override
+  String get platformNavUpdates => 'Updates';
+
+  @override
+  String platformMenuCountPending(String count) {
+    return '$count awaiting confirmation';
+  }
+
+  @override
+  String platformMenuCountNeedPayment(String count) {
+    return '$count need payment';
+  }
+
+  @override
+  String get platformMenuOpen => 'Open menu';
+
+  @override
+  String get platformMenuClose => 'Close menu';
+
+  @override
+  String get platformRoleOwner => 'Platform owner';
+
+  @override
+  String get platformRoleSuperAdmin => 'Super admin';
+
+  @override
+  String get platformEnvProdHint => 'Production: changes affect the stores';
+
+  @override
+  String get platformEnvTestHint => 'Test: production stores are not affected';
+
+  @override
+  String get platformEnvDevHint => 'Developer build';
+
+  @override
+  String platformCloudOnline(String time) {
+    return 'Cloud connected · $time';
+  }
+
+  @override
+  String get platformCloudLoading => 'Refreshing…';
+
+  @override
+  String get platformCloudOffline => 'No connection to the cloud';
+
+  @override
+  String platformCloudOfflineAt(String time) {
+    return 'Offline · data as of $time';
+  }
+
+  @override
+  String get platformCloudError => 'The cloud returned an error';
+
+  @override
+  String platformDataAt(String time) {
+    return 'data as of $time';
+  }
+
+  @override
+  String get platformUpdatesPageHint =>
+      'This device\'s update channel: try a new version yourself before the stores get it.';
+
+  @override
+  String get platformOpRetry => 'Send again';
+
+  @override
+  String get platformPayMethodCash => 'Cash';
+
+  @override
+  String get platformPayMethodTransfer => 'Bank transfer';
+
+  @override
+  String get platformPayMethodCard => 'Card';
+
+  @override
+  String platformPayFor(String store) {
+    return 'Store: $store';
+  }
+
+  @override
+  String get platformPayTermUnchanged => 'The term does not change';
+
+  @override
+  String platformPayTermUntil(String date) {
+    return 'Paid until will become $date';
+  }
+
+  @override
+  String get platformBucketAll => 'All';
+
+  @override
+  String get platformBucketPending => 'Awaiting confirmation';
+
+  @override
+  String get platformBucketTrial => 'Trial';
+
+  @override
+  String get platformBucketActive => 'Active';
+
+  @override
+  String get platformBucketPilot => 'Pilot';
+
+  @override
+  String get platformBucketGrace => 'Grace period';
+
+  @override
+  String get platformBucketExpired => 'Expired';
+
+  @override
+  String get platformBucketBlocked => 'Blocked';
+
+  @override
+  String get platformHealthOk => 'OK';
+
+  @override
+  String get platformHealthWarn => 'Attention';
+
+  @override
+  String get platformHealthBad => 'Problem';
+
+  @override
+  String get platformHealthBlocked => 'store blocked';
+
+  @override
+  String get platformHealthExpired => 'subscription expired';
+
+  @override
+  String get platformHealthOwnerBlocked => 'owner\'s account blocked';
+
+  @override
+  String get platformHealthPendingLong =>
+      'awaiting confirmation for over 3 days';
+
+  @override
+  String get platformHealthPending => 'awaiting confirmation';
+
+  @override
+  String get platformHealthGrace => 'grace period, payment overdue';
+
+  @override
+  String get platformHealthEndingSoon => 'term ends soon';
+
+  @override
+  String get platformHealthNoUpload => 'no upload for over 3 days';
+
+  @override
+  String get platformHealthTillsOverLimit =>
+      'more registers than the tariff allows';
+
+  @override
+  String get platformHealthOwnerUnverified => 'owner\'s e-mail not verified';
+
+  @override
+  String get platformExport => 'Export';
+
+  @override
+  String platformExportSaved(String count, String path) {
+    return 'Rows exported: $count. File: $path';
+  }
+
+  @override
+  String platformExportCopied(String count, String path) {
+    return 'Rows exported: $count. File: $path. The table is also on the clipboard.';
+  }
+
+  @override
+  String get platformExportEmpty => 'Nothing to export';
+
+  @override
+  String get platformLastUpload => 'Last upload';
+
+  @override
+  String get platformLastUploadHint =>
+      'When a register last sent changes to the cloud (by its own clock). A register without sales does not update it.';
+
+  @override
+  String get platformAgoJustNow => 'just now';
+
+  @override
+  String platformAgoMinutes(String n) {
+    return '$n min ago';
+  }
+
+  @override
+  String platformAgoHours(String n) {
+    return '$n h ago';
+  }
+
+  @override
+  String platformAgoDays(String n) {
+    return '$n d ago';
+  }
+
+  @override
   String posNotFound(String code) {
     return 'Not found: $code';
   }

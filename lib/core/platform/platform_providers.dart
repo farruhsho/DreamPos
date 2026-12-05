@@ -100,6 +100,13 @@ Duration? _noRetry(int retryCount, Object error) => null;
 PlatformApi _api(Ref ref) =>
     ref.watch(platformSessionProvider).api ?? (throw SyncException(SyncErrorKind.notSignedIn));
 
+/// Everything the console's lists show ([PlatformApi.snapshot]): read once
+/// when the console opens, again on «Обновить» and after a change. While a
+/// new read runs or after it failed, the last one stays available
+/// (`value`), with its [PlatformSnapshot.fetchedAt] («данные на 14:32»).
+final platformSnapshotProvider =
+    FutureProvider.autoDispose<PlatformSnapshot>((ref) => _api(ref).snapshot(), retry: _noRetry);
+
 /// «Обзор»: counts. Refresh with `ref.invalidate(platformOverviewProvider)`.
 final platformOverviewProvider = FutureProvider.autoDispose<PlatformOverview>((ref) => _api(ref).overview(), retry: _noRetry);
 

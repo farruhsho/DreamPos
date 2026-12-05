@@ -27,9 +27,11 @@ void platformStoreChanged(WidgetRef ref, String storeId) {
   ref.invalidate(platformStoresPageProvider);
   ref.invalidate(platformOverviewProvider);
   ref.invalidate(platformProfileStoresProvider);
+  ref.invalidate(platformSnapshotProvider);
 }
 
-/// Opens the store detail page.
+/// Opens the store detail page (inside the console section it was opened
+/// from: the menu stays).
 Future<void> openPlatformStore(BuildContext context, String storeId) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PlatformStoreDetailPage(storeId: storeId)));
 

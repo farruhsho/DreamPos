@@ -6298,6 +6298,218 @@ class AppLocalizationsKy extends AppLocalizations {
       'Дүкөн мурунтан эле ырасталган (башка өтмөктө же башка администратор тарабынан). Карточка жаңыртылды.';
 
   @override
+  String get platformNavClients => 'Кардарлар';
+
+  @override
+  String get platformNavMoney => 'Акча';
+
+  @override
+  String get platformNavPlatform => 'Платформа';
+
+  @override
+  String get platformNavSubscriptions => 'Жазылуулар';
+
+  @override
+  String get platformNavPayments => 'Төлөмдөр';
+
+  @override
+  String get platformNavIncome => 'Түшүүлөр';
+
+  @override
+  String get platformNavUpdates => 'Жаңыртуулар';
+
+  @override
+  String platformMenuCountPending(String count) {
+    return '$count ырастоону күтүүдө';
+  }
+
+  @override
+  String platformMenuCountNeedPayment(String count) {
+    return '$count төлөм күтүүдө';
+  }
+
+  @override
+  String get platformMenuOpen => 'Менюну ачуу';
+
+  @override
+  String get platformMenuClose => 'Менюну жабуу';
+
+  @override
+  String get platformRoleOwner => 'Платформанын ээси';
+
+  @override
+  String get platformRoleSuperAdmin => 'Супер-администратор';
+
+  @override
+  String get platformEnvProdHint =>
+      'Иштөөчү чөйрө: өзгөртүүлөр дүкөндөргө таасир этет';
+
+  @override
+  String get platformEnvTestHint =>
+      'Тест чөйрөсү: иштеп жаткан дүкөндөргө таасир этпейт';
+
+  @override
+  String get platformEnvDevHint => 'Иштеп чыгуучунун жыйнагы';
+
+  @override
+  String platformCloudOnline(String time) {
+    return 'Булут байланышта · $time';
+  }
+
+  @override
+  String get platformCloudLoading => 'Жаңыртылууда…';
+
+  @override
+  String get platformCloudOffline => 'Булут менен байланыш жок';
+
+  @override
+  String platformCloudOfflineAt(String time) {
+    return 'Байланыш жок · $time абалындагы маалымат';
+  }
+
+  @override
+  String get platformCloudError => 'Булут ката кайтарды';
+
+  @override
+  String platformDataAt(String time) {
+    return '$time абалына';
+  }
+
+  @override
+  String get platformUpdatesPageHint =>
+      'Бул түзмөктүн жаңыртуу каналы: жаңы версияны дүкөндөрдөн мурун өзүңүз текшериңиз.';
+
+  @override
+  String get platformOpRetry => 'Кайра жөнөтүү';
+
+  @override
+  String get platformPayMethodCash => 'Накталай';
+
+  @override
+  String get platformPayMethodTransfer => 'Которуу';
+
+  @override
+  String get platformPayMethodCard => 'Карта';
+
+  @override
+  String platformPayFor(String store) {
+    return 'Дүкөн: $store';
+  }
+
+  @override
+  String get platformPayTermUnchanged => 'Мөөнөт өзгөрбөйт';
+
+  @override
+  String platformPayTermUntil(String date) {
+    return 'Төлөнгөн мөөнөт $date чейин болот';
+  }
+
+  @override
+  String get platformBucketAll => 'Баары';
+
+  @override
+  String get platformBucketPending => 'Ырастоону күтүүдө';
+
+  @override
+  String get platformBucketTrial => 'Сынак мөөнөтү';
+
+  @override
+  String get platformBucketActive => 'Активдүү';
+
+  @override
+  String get platformBucketPilot => 'Пилот';
+
+  @override
+  String get platformBucketGrace => 'Жеңилдик мөөнөтү';
+
+  @override
+  String get platformBucketExpired => 'Мөөнөтү бүткөн';
+
+  @override
+  String get platformBucketBlocked => 'Бөгөттөлгөн';
+
+  @override
+  String get platformHealthOk => 'Тартипте';
+
+  @override
+  String get platformHealthWarn => 'Көңүл буруңуз';
+
+  @override
+  String get platformHealthBad => 'Көйгөй';
+
+  @override
+  String get platformHealthBlocked => 'дүкөн бөгөттөлгөн';
+
+  @override
+  String get platformHealthExpired => 'жазылуунун мөөнөтү бүткөн';
+
+  @override
+  String get platformHealthOwnerBlocked => 'ээсинин аккаунту бөгөттөлгөн';
+
+  @override
+  String get platformHealthPendingLong => '3 күндөн ашык ырастоону күтүүдө';
+
+  @override
+  String get platformHealthPending => 'ырастоону күтүүдө';
+
+  @override
+  String get platformHealthGrace => 'жеңилдик мөөнөтү, төлөм кечиккен';
+
+  @override
+  String get platformHealthEndingSoon => 'мөөнөт жакында бүтөт';
+
+  @override
+  String get platformHealthNoUpload => '3 күндөн ашык маалымат жөнөтүлгөн жок';
+
+  @override
+  String get platformHealthTillsOverLimit => 'кассалар тарифтегиден көп';
+
+  @override
+  String get platformHealthOwnerUnverified =>
+      'ээсинин e-mail дареги ырасталган эмес';
+
+  @override
+  String get platformExport => 'Экспорт';
+
+  @override
+  String platformExportSaved(String count, String path) {
+    return 'Чыгарылган саптар: $count. Файл: $path';
+  }
+
+  @override
+  String platformExportCopied(String count, String path) {
+    return 'Чыгарылган саптар: $count. Файл: $path. Таблица алмашуу буферине да көчүрүлдү.';
+  }
+
+  @override
+  String get platformExportEmpty => 'Чыгара турган эч нерсе жок';
+
+  @override
+  String get platformLastUpload => 'Акыркы жөнөтүү';
+
+  @override
+  String get platformLastUploadHint =>
+      'Касса булутка өзгөртүүлөрдү акыркы жолу качан жөнөткөнү (кассанын сааты боюнча). Сатуусу жок касса бул убакытты жаңыртпайт.';
+
+  @override
+  String get platformAgoJustNow => 'жаңы эле';
+
+  @override
+  String platformAgoMinutes(String n) {
+    return '$n мүн. мурун';
+  }
+
+  @override
+  String platformAgoHours(String n) {
+    return '$n саат мурун';
+  }
+
+  @override
+  String platformAgoDays(String n) {
+    return '$n күн мурун';
+  }
+
+  @override
   String posNotFound(String code) {
     return 'Табылган жок: $code';
   }

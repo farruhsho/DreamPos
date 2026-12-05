@@ -5,8 +5,8 @@
 // существующему магазину», or in Settings → Синхронизация of a till that is
 // not connected yet), then by the account's access: «Регистрация владельца платформы» when the
 // platform is unclaimed, «нет доступа» for an account that is not a platform
-// admin, otherwise the console (Обзор / Магазины / Пользователи /
-// Администраторы).
+// admin, otherwise the console (platform_shell.dart: Обзор · Клиенты ·
+// Деньги · Платформа).
 //
 // The console session lives in memory only (platformSessionProvider) and is
 // dropped when the screen is left, so a register left on the login screen
@@ -24,7 +24,7 @@ import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../settings/sync_widgets.dart';
 import 'platform_claim.dart';
-import 'platform_console.dart';
+import 'platform_shell.dart';
 import 'platform_widgets.dart';
 import '../../app/routes.dart' show AppRoutes;
 
@@ -37,6 +37,7 @@ class PlatformScreen extends ConsumerStatefulWidget {
 
 class _PlatformScreenState extends ConsumerState<PlatformScreen> {
   late final PlatformSessionNotifier _session;
+  final _console = GlobalKey<PlatformConsoleState>();
 
   @override
   void initState() {
@@ -84,19 +85,19 @@ class _PlatformScreenState extends ConsumerState<PlatformScreen> {
     final st = ref.watch(platformSessionProvider);
     final access = st.access;
     // Android back (and Esc-free desktop back gestures) = «Выйти из
-    // консоли»: never closes the app from the console (R4 exit paths).
+    // консоли»: never closes the app from the console (R4 exit paths). In
+    // the console it first closes the menu or what was opened in a section.
     Widget guard(Widget child) => PopScope(
           canPop: false,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) _leave();
+            if (didPop) return;
+            if (_console.currentState?.handleBack() ?? false) return;
+            _leave();
           },
           child: child,
         );
     if (st.signedIn && access != null && access.claimed && access.isAdmin) {
-      return guard(PlatformConsole(
-        access: access,
-        appBar: (bottom, actions) => _appBar(st, bottom: bottom, actions: actions),
-      ));
+      return guard(PlatformConsole(key: _console, access: access, onSignOut: _signOut, onLeave: _leave));
     }
     final Widget body;
     if (!st.signedIn) {

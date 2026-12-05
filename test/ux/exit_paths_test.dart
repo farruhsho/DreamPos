@@ -232,13 +232,13 @@ void main() {
         app.container.read(routerProvider).go('/platform');
         await app.settle();
         await _signIn(app, platformOwnerEmail);
-        expect(find.byKey(const ValueKey('platform-tabs')), findsOneWidget);
+        expect(find.byKey(const ValueKey('platform-console')), findsOneWidget);
 
         await app.tapKey('platform-sign-out');
         expect(find.text('Вход в консоль платформы'), findsOneWidget);
         expect(find.byKey(const ValueKey('platform-back-to-shop')), findsOneWidget);
         await _signIn(app, platformOwnerEmail);
-        expect(find.byKey(const ValueKey('platform-tabs')), findsOneWidget);
+        expect(find.byKey(const ValueKey('platform-console')), findsOneWidget);
 
         await app.back();
         _expectLogin(app);
@@ -309,7 +309,7 @@ void main() {
         expect(find.text('Вход в консоль платформы'), findsOneWidget);
         expect(find.text('Вернуться к настройке магазина'), findsOneWidget);
         await _signIn(app, platformOwnerEmail);
-        expect(find.byKey(const ValueKey('platform-tabs')), findsOneWidget,
+        expect(find.byKey(const ValueKey('platform-console')), findsOneWidget,
             reason: 'the platform owner manages stores without a store on this laptop');
         await app.back();
         expect(find.byType(SetupScreen), findsOneWidget);

@@ -13,22 +13,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/design/design.dart';
-import '../../core/money.dart';
 import '../../core/platform/platform_providers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../domain/errors.dart' show BusinessException;
 import '../../l10n/l10n.dart';
-import 'platform_approve.dart';
+import 'platform_flows.dart';
 import '../../l10n/subscription_labels.dart';
 import 'platform_widgets.dart';
 
-/// After a change: the store's subscription, journal, history and the list.
-void platformSubscriptionChanged(WidgetRef ref, String storeId) {
-  ref.invalidate(platformSubscriptionProvider(storeId));
-  ref.invalidate(platformPaymentsProvider(storeId));
-  ref.invalidate(platformSubscriptionLogProvider(storeId));
-  ref.invalidate(platformPageSubscriptionsProvider);
-}
+export 'platform_flows.dart';
 
 /// Tone of a status pill.
 DdTone subscriptionTone(SubStatus s) => switch (s) {
@@ -38,22 +31,6 @@ DdTone subscriptionTone(SubStatus s) => switch (s) {
       SubStatus.grace => DdTone.warning,
       SubStatus.expired || SubStatus.blocked => DdTone.danger,
     };
-
-/// «Бизнес · Активна · Осталось 23 дн.» of [sub] for a store that is
-/// [blocked] or not, at [now]. A store without a subscription document is
-/// «Ожидает подтверждения» (the platform owner's control: its tills do not
-/// sell until he confirms it).
-String subscriptionSummary(AppLocalizations l, StoreSubscription? sub, {required bool blocked, required DateTime now}) {
-  if (sub == null && !blocked) return l.platformSubPending;
-  final s = sub ?? StoreSubscription.pilot;
-  final status = s.statusAt(now, blocked: blocked);
-  final days = s.daysLeftAt(now);
-  return [
-    tariffLabel(l, s.tariff),
-    if (status != SubStatus.pilot) subStatusLabel(l, status),
-    if (days != null && !blocked) l.subscriptionDaysLeft('$days'),
-  ].join(' · ');
-}
 
 /// The status pill of a store's subscription (list rows, store head).
 class PlatformSubscriptionPill extends StatelessWidget {
@@ -86,8 +63,6 @@ bool subscriptionNeedsAttention(StoreSubscription? sub, DateTime now) {
       days != null &&
       days <= SubscriptionState.warnDays;
 }
-
-String _money(int amount, String currency) => '${Money.format(amount, withSymbol: false, c: const CurrencyConfig())} $currency';
 
 int? _parseInt(String v, int min, int max) {
   final n = int.tryParse(v.trim());
@@ -163,22 +138,7 @@ class _PlatformSubscriptionSectionState extends ConsumerState<PlatformSubscripti
 
   Future<void> _extend(StoreSubscription s) async {
     if (busy) return;
-    final l = context.l10n;
-    final v = await askPlatformText(context,
-        title: l.platformSubExtendTitle, label: l.platformSubMonths, initial: '1', maxLength: 2);
-    if (v == null || !mounted) return;
-    final months = _parseInt(v, 1, PlatformApi.maxExtendMonths);
-    if (months == null) return _bad(1, PlatformApi.maxExtendMonths);
-    final until = _extended(s, months);
-    await _change('extend', l.platformSubLogExtend('$months', formatDate(until.toLocal())),
-        (c) => c.copyWith(paidUntil: _extended(c, months)));
-  }
-
-  /// [months] after today, or after the current paid term when it is later.
-  static DateTime _extended(StoreSubscription s, int months) {
-    final now = DateTime.now().toUtc();
-    final p = s.paidUntil;
-    return addMonths(p != null && p.isAfter(now) ? p : now, months);
+    await showExtendSubscription(context, ref, widget.store, s);
   }
 
   Future<void> _trial(StoreSubscription s) async {
@@ -269,20 +229,7 @@ class _PlatformSubscriptionSectionState extends ConsumerState<PlatformSubscripti
 
   Future<void> _payment(StoreSubscription s) async {
     if (busy) return;
-    final draft = await showDialog<PlatformPaymentDraft>(context: context, builder: (_) => const _PaymentDialog());
-    if (draft == null || !mounted) return;
-    final l = context.l10n;
-    final summary = [
-      l.platformSubLogPayment(_money(draft.amount, draft.currency), draft.method),
-      if (draft.months > 0) l.platformSubLogExtend('${draft.months}', formatDate(_extended(s, draft.months).toLocal())),
-    ].join('; ');
-    await _change(
-      'payment',
-      summary,
-      (c) => draft.months == 0 ? c : c.copyWith(paidUntil: _extended(c, draft.months)),
-      payment: draft,
-      success: l.platformSubPaymentSaved,
-    );
+    await showRecordPayment(context, ref, widget.store, s);
   }
 
   @override
@@ -309,16 +256,7 @@ class _PlatformSubscriptionSectionState extends ConsumerState<PlatformSubscripti
   /// the grace days of an ended term (`sellWhenExpired` off).
   Future<void> _approve() async {
     if (busy) return;
-    final l = context.l10n;
-    final a = await showDialog<PlatformApproval>(
-      context: context,
-      builder: (_) => PlatformApproveDialog(storeName: widget.store.name),
-    );
-    if (a == null || !mounted) return;
-    final next = a.subscription(DateTime.now().toUtc());
-    final summary = subscriptionSummary(l, next, blocked: false, now: DateTime.now());
-    await _change('create', l.platformApproveLog(summary), (_) => next,
-        success: l.platformApproveSaved, createOnly: true);
+    await showConfirmStore(context, ref, widget.store);
   }
 
   Widget _pending(BuildContext context) {
@@ -526,7 +464,7 @@ class _PaymentsList extends ConsumerWidget {
                   l.platformSubPaymentLine(formatDate((p.paidAt ?? p.createdAt ?? DateTime.now()).toLocal()), p.method),
                   if (p.comment.isNotEmpty) p.comment,
                 ].join(' — '),
-                [_money(p.amount, p.currency), if (p.months > 0) l.platformSubPaymentExtended('${p.months}')].join(' '),
+                [platformMoney(p.amount, p.currency), if (p.months > 0) l.platformSubPaymentExtended('${p.months}')].join(' '),
               ),
           ],
         ),
@@ -559,133 +497,5 @@ class _HistoryList extends ConsumerWidget {
         PlatformErrorBox(error, onRetry: () => ref.invalidate(platformSubscriptionLogProvider(storeId))),
       _ => const PlatformLoadingRows(rows: 2),
     };
-  }
-}
-
-/// «Записать оплату»: amount, date, method, comment, months to extend by.
-class _PaymentDialog extends StatefulWidget {
-  const _PaymentDialog();
-
-  @override
-  State<_PaymentDialog> createState() => _PaymentDialogState();
-}
-
-class _PaymentDialogState extends State<_PaymentDialog> {
-  final _amount = TextEditingController();
-  final _method = TextEditingController();
-  final _comment = TextEditingController();
-  final _months = TextEditingController(text: '1');
-  DateTime _paidAt = DateTime.now();
-  String? _error;
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    _method.dispose();
-    _comment.dispose();
-    _months.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final d = await showDatePicker(
-      context: context,
-      initialDate: _paidAt,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now().add(const Duration(days: 1)),
-    );
-    if (d != null && mounted) setState(() => _paidAt = d);
-  }
-
-  void _submit() {
-    final l = context.l10n;
-    final amount = Money.parse(_amount.text, c: const CurrencyConfig());
-    final months = _parseInt(_months.text.isEmpty ? '0' : _months.text, 0, PlatformApi.maxExtendMonths);
-    if (amount == null || amount < 0) return setState(() => _error = l.platformSubAmount);
-    if (_method.text.trim().isEmpty) return setState(() => _error = l.platformSubMethod);
-    if (months == null) {
-      return setState(() => _error = l.platformSubInvalidNumber('0', '${PlatformApi.maxExtendMonths}'));
-    }
-    Navigator.pop(
-      context,
-      PlatformPaymentDraft(
-        amount: amount,
-        paidAt: DateTime(_paidAt.year, _paidAt.month, _paidAt.day, 12),
-        method: _method.text,
-        comment: _comment.text,
-        months: months,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final dd = context.dd;
-    return AlertDialog(
-      key: const ValueKey('platform-sub-payment-dialog'),
-      titlePadding: platformDialogTitlePadding,
-      contentPadding: platformDialogContentPadding,
-      actionsPadding: platformDialogActionsPadding,
-      title: PlatformDialogTitle(l.platformSubRecordPayment, icon: DdIcons.wallet),
-      scrollable: true,
-      content: SizedBox(
-        width: platformDialogWidth(context, DdSizesTokens.dialogSm + DdSpace.s64),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PlatformDialogLead(l.platformSubPaymentHint),
-            const SizedBox(height: DdSpace.s12),
-            DdTextField(
-              fieldKey: const ValueKey('platform-sub-amount'),
-              controller: _amount,
-              autofocus: true,
-              keyboardType: TextInputType.number,
-              label: l.platformSubAmount,
-              suffixText: const CurrencyConfig().code,
-            ),
-            const SizedBox(height: DdSpace.s12),
-            OutlinedButton.icon(
-              key: const ValueKey('platform-sub-paid-at'),
-              onPressed: _pickDate,
-              icon: const DdIcon(DdIcons.calendar, size: DdSizesTokens.iconSm),
-              label: Text('${l.platformSubPaidAt}: ${formatDate(_paidAt)}'),
-            ),
-            const SizedBox(height: DdSpace.s12),
-            DdTextField(
-              fieldKey: const ValueKey('platform-sub-method'),
-              controller: _method,
-              maxLength: PlatformApi.maxMethodLength,
-              label: l.platformSubMethod,
-              hint: l.platformSubMethodHint,
-            ),
-            const SizedBox(height: DdSpace.s12),
-            DdTextField(
-              fieldKey: const ValueKey('platform-sub-comment'),
-              controller: _comment,
-              maxLength: PlatformApi.maxCommentLength,
-              label: l.platformSubComment,
-            ),
-            const SizedBox(height: DdSpace.s12),
-            DdTextField(
-              fieldKey: const ValueKey('platform-sub-months'),
-              controller: _months,
-              keyboardType: TextInputType.number,
-              maxLength: 2,
-              label: l.platformSubPaymentMonths,
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: DdSpace.s8),
-              Text(_error!, key: const ValueKey('platform-sub-payment-error'), style: dd.type.bodySm.copyWith(color: dd.colors.dangerText)),
-            ],
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
-        FilledButton(key: const ValueKey('platform-sub-payment-ok'), onPressed: _submit, child: Text(l.commonSave)),
-      ],
-    );
   }
 }

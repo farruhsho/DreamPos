@@ -140,7 +140,10 @@ class _Ux {
     await settle(rounds);
   }
 
-  Future<void> tapKey(String k, [int rounds = 8]) => tap(find.byKey(ValueKey(k)), rounds);
+  Future<void> tapKey(String k, [int rounds = 8]) async {
+    await platformOpenMenuFor(tester, k);
+    await tap(find.byKey(ValueKey(k)), rounds);
+  }
 
   Future<void> closeDialogs() async {
     while (find.byType(Dialog).evaluate().isNotEmpty) {

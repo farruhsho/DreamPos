@@ -41,7 +41,10 @@ class _App {
     await settle(n);
   }
 
-  Future<void> tapKey(String key, [int n = 10]) => tap(find.byKey(ValueKey(key)), n);
+  Future<void> tapKey(String key, [int n = 10]) async {
+    await platformOpenMenuFor(tester, key);
+    await tap(find.byKey(ValueKey(key)), n);
+  }
 
   Future<void> text(String value) async {
     await tester.enterText(find.byKey(const ValueKey('platform-text')), value);
@@ -165,21 +168,23 @@ void main() {
       expect(w.emu.fields(sub)['tariff'], 'start');
       expect(w.emu.fields(sub)['rev'], 2);
 
-      // Extend by 2 months.
+      // Extend by 2 months: the dialog shows the resulting date first.
       await app.tapKey('platform-sub-extend');
-      await app.text('2');
+      await app.tapKey('platform-op-months-plus', 2);
+      expect(find.text('2'), findsWidgets);
+      expect(find.byKey(const ValueKey('platform-op-preview')), findsOneWidget);
+      await app.tapKey('platform-sub-extend-ok', 14);
       final paid = DateTime.parse(w.emu.fields(sub)['paidUntil']! as String);
       expect(paid.difference(DateTime.now()).inDays, inInclusiveRange(55, 62));
-      // A bad number writes nothing.
+      // Cancelled: nothing is written.
       await app.tapKey('platform-sub-extend');
-      await app.text('99');
+      await app.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Отмена')));
       expect(w.emu.fields(sub)['rev'], 3);
 
       // Record a payment with one more month.
       await app.tapKey('platform-sub-payment');
       await tester.enterText(find.byKey(const ValueKey('platform-sub-amount')), '300000');
       await tester.enterText(find.byKey(const ValueKey('platform-sub-method')), 'Наличные');
-      await tester.enterText(find.byKey(const ValueKey('platform-sub-months')), '1');
       await app.tapKey('platform-sub-payment-ok', 14);
       expect(w.emu.docIds('stores/$id/payments'), hasLength(1));
       final pay = w.emu.fields('stores/$id/payments/${w.emu.docIds('stores/$id/payments').single}');

@@ -5062,6 +5062,157 @@
   "platformApproveSaved": "Магазин подтверждён: кассы начнут продавать в течение нескольких минут",
   "platformSubOnlyPending": "Ожидают подтверждения",
   "platformApproveAlready": "Магазин уже подтверждён (в другой вкладке или другим администратором). Карточка обновлена.",
+  "platformNavClients": "Клиенты",
+  "platformNavMoney": "Деньги",
+  "platformNavPlatform": "Платформа",
+  "platformNavSubscriptions": "Подписки",
+  "platformNavPayments": "Оплаты",
+  "platformNavIncome": "Поступления",
+  "platformNavUpdates": "Обновления",
+  "platformMenuCountPending": "{count} ждут подтверждения",
+  "@platformMenuCountPending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "platformMenuCountNeedPayment": "{count} требуют оплаты",
+  "@platformMenuCountNeedPayment": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "platformMenuOpen": "Открыть меню",
+  "platformMenuClose": "Закрыть меню",
+  "platformRoleOwner": "Владелец платформы",
+  "platformRoleSuperAdmin": "Супер-администратор",
+  "platformEnvProdHint": "Рабочее окружение: изменения затрагивают магазины",
+  "platformEnvTestHint": "Тестовое окружение: рабочие магазины не затронуты",
+  "platformEnvDevHint": "Сборка разработчика",
+  "platformCloudOnline": "Облако на связи · {time}",
+  "@platformCloudOnline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "platformCloudLoading": "Обновление…",
+  "platformCloudOffline": "Нет связи с облаком",
+  "platformCloudOfflineAt": "Нет связи · данные на {time}",
+  "@platformCloudOfflineAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "platformCloudError": "Облако ответило ошибкой",
+  "platformDataAt": "данные на {time}",
+  "@platformDataAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "platformUpdatesPageHint": "Канал обновлений этого устройства: проверьте новую версию сами раньше магазинов.",
+  "platformOpRetry": "Отправить ещё раз",
+  "platformPayMethodCash": "Наличные",
+  "platformPayMethodTransfer": "Перевод",
+  "platformPayMethodCard": "Карта",
+  "platformPayFor": "Магазин: {store}",
+  "@platformPayFor": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "platformPayTermUnchanged": "Срок не меняется",
+  "platformPayTermUntil": "Оплачено до станет {date}",
+  "@platformPayTermUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformBucketAll": "Все",
+  "platformBucketPending": "Ожидают подтверждения",
+  "platformBucketTrial": "Пробный период",
+  "platformBucketActive": "Активные",
+  "platformBucketPilot": "Пилот",
+  "platformBucketGrace": "Льготный период",
+  "platformBucketExpired": "Истекли",
+  "platformBucketBlocked": "Заблокированы",
+  "platformHealthOk": "В порядке",
+  "platformHealthWarn": "Внимание",
+  "platformHealthBad": "Проблема",
+  "platformHealthBlocked": "магазин заблокирован",
+  "platformHealthExpired": "подписка истекла",
+  "platformHealthOwnerBlocked": "аккаунт владельца заблокирован",
+  "platformHealthPendingLong": "ждёт подтверждения больше 3 дн.",
+  "platformHealthPending": "ждёт подтверждения",
+  "platformHealthGrace": "льготный период, оплата просрочена",
+  "platformHealthEndingSoon": "срок скоро закончится",
+  "platformHealthNoUpload": "нет выгрузки больше 3 дн.",
+  "platformHealthTillsOverLimit": "касс больше, чем в тарифе",
+  "platformHealthOwnerUnverified": "e-mail владельца не подтверждён",
+  "platformExport": "Экспорт",
+  "platformExportSaved": "Выгружено строк: {count}. Файл: {path}",
+  "@platformExportSaved": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "platformExportCopied": "Выгружено строк: {count}. Файл: {path}. Таблица также скопирована в буфер обмена.",
+  "@platformExportCopied": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "platformExportEmpty": "Нечего выгружать",
+  "platformLastUpload": "Последняя выгрузка",
+  "platformLastUploadHint": "Когда касса в последний раз отправила изменения в облако (по часам кассы). Касса без продаж это время не обновляет.",
+  "platformAgoJustNow": "только что",
+  "platformAgoMinutes": "{n} мин назад",
+  "@platformAgoMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "platformAgoHours": "{n} ч назад",
+  "@platformAgoHours": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "platformAgoDays": "{n} дн. назад",
+  "@platformAgoDays": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "posNotFound": "Не найдено: {code}",
   "@posNotFound": {
     "placeholders": {

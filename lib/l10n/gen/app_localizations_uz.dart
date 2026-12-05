@@ -6303,6 +6303,219 @@ class AppLocalizationsUz extends AppLocalizations {
       'Doʻkon allaqachon tasdiqlangan (boshqa oynada yoki boshqa administrator tomonidan). Karta yangilandi.';
 
   @override
+  String get platformNavClients => 'Mijozlar';
+
+  @override
+  String get platformNavMoney => 'Pul';
+
+  @override
+  String get platformNavPlatform => 'Platforma';
+
+  @override
+  String get platformNavSubscriptions => 'Obunalar';
+
+  @override
+  String get platformNavPayments => 'Toʻlovlar';
+
+  @override
+  String get platformNavIncome => 'Tushumlar';
+
+  @override
+  String get platformNavUpdates => 'Yangilanishlar';
+
+  @override
+  String platformMenuCountPending(String count) {
+    return '$count ta tasdiqlashni kutmoqda';
+  }
+
+  @override
+  String platformMenuCountNeedPayment(String count) {
+    return '$count ta toʻlov kutmoqda';
+  }
+
+  @override
+  String get platformMenuOpen => 'Menyuni ochish';
+
+  @override
+  String get platformMenuClose => 'Menyuni yopish';
+
+  @override
+  String get platformRoleOwner => 'Platforma egasi';
+
+  @override
+  String get platformRoleSuperAdmin => 'Super-administrator';
+
+  @override
+  String get platformEnvProdHint =>
+      'Ishchi muhit: oʻzgarishlar doʻkonlarga taʼsir qiladi';
+
+  @override
+  String get platformEnvTestHint =>
+      'Test muhiti: ishlayotgan doʻkonlarga taʼsir qilmaydi';
+
+  @override
+  String get platformEnvDevHint => 'Dasturchi yigʻmasi';
+
+  @override
+  String platformCloudOnline(String time) {
+    return 'Bulut aloqada · $time';
+  }
+
+  @override
+  String get platformCloudLoading => 'Yangilanmoqda…';
+
+  @override
+  String get platformCloudOffline => 'Bulut bilan aloqa yoʻq';
+
+  @override
+  String platformCloudOfflineAt(String time) {
+    return 'Aloqa yoʻq · $time holatidagi maʼlumot';
+  }
+
+  @override
+  String get platformCloudError => 'Bulut xato qaytardi';
+
+  @override
+  String platformDataAt(String time) {
+    return '$time holatiga';
+  }
+
+  @override
+  String get platformUpdatesPageHint =>
+      'Ushbu qurilmaning yangilanish kanali: yangi versiyani doʻkonlardan oldin oʻzingiz tekshiring.';
+
+  @override
+  String get platformOpRetry => 'Qayta yuborish';
+
+  @override
+  String get platformPayMethodCash => 'Naqd pul';
+
+  @override
+  String get platformPayMethodTransfer => 'Oʻtkazma';
+
+  @override
+  String get platformPayMethodCard => 'Karta';
+
+  @override
+  String platformPayFor(String store) {
+    return 'Doʻkon: $store';
+  }
+
+  @override
+  String get platformPayTermUnchanged => 'Muddat oʻzgarmaydi';
+
+  @override
+  String platformPayTermUntil(String date) {
+    return 'Toʻlangan muddat $date gacha boʻladi';
+  }
+
+  @override
+  String get platformBucketAll => 'Barchasi';
+
+  @override
+  String get platformBucketPending => 'Tasdiqlashni kutmoqda';
+
+  @override
+  String get platformBucketTrial => 'Sinov muddati';
+
+  @override
+  String get platformBucketActive => 'Faol';
+
+  @override
+  String get platformBucketPilot => 'Pilot';
+
+  @override
+  String get platformBucketGrace => 'Imtiyozli muddat';
+
+  @override
+  String get platformBucketExpired => 'Muddati tugagan';
+
+  @override
+  String get platformBucketBlocked => 'Bloklangan';
+
+  @override
+  String get platformHealthOk => 'Joyida';
+
+  @override
+  String get platformHealthWarn => 'Diqqat';
+
+  @override
+  String get platformHealthBad => 'Muammo';
+
+  @override
+  String get platformHealthBlocked => 'doʻkon bloklangan';
+
+  @override
+  String get platformHealthExpired => 'obuna muddati tugagan';
+
+  @override
+  String get platformHealthOwnerBlocked => 'egasining akkaunti bloklangan';
+
+  @override
+  String get platformHealthPendingLong =>
+      '3 kundan ortiq tasdiqlashni kutmoqda';
+
+  @override
+  String get platformHealthPending => 'tasdiqlashni kutmoqda';
+
+  @override
+  String get platformHealthGrace => 'imtiyozli muddat, toʻlov kechikkan';
+
+  @override
+  String get platformHealthEndingSoon => 'muddat tez orada tugaydi';
+
+  @override
+  String get platformHealthNoUpload => '3 kundan ortiq maʼlumot yuborilmagan';
+
+  @override
+  String get platformHealthTillsOverLimit => 'kassalar tarifdagidan koʻp';
+
+  @override
+  String get platformHealthOwnerUnverified =>
+      'egasining e-maili tasdiqlanmagan';
+
+  @override
+  String get platformExport => 'Eksport';
+
+  @override
+  String platformExportSaved(String count, String path) {
+    return 'Eksport qilingan qatorlar: $count. Fayl: $path';
+  }
+
+  @override
+  String platformExportCopied(String count, String path) {
+    return 'Eksport qilingan qatorlar: $count. Fayl: $path. Jadval almashish buferiga ham nusxalandi.';
+  }
+
+  @override
+  String get platformExportEmpty => 'Eksport uchun hech narsa yoʻq';
+
+  @override
+  String get platformLastUpload => 'Oxirgi yuborish';
+
+  @override
+  String get platformLastUploadHint =>
+      'Kassa bulutga oxirgi marta oʻzgarishlarni qachon yuborgani (kassa soati boʻyicha). Savdosiz kassa bu vaqtni yangilamaydi.';
+
+  @override
+  String get platformAgoJustNow => 'hozirgina';
+
+  @override
+  String platformAgoMinutes(String n) {
+    return '$n daqiqa oldin';
+  }
+
+  @override
+  String platformAgoHours(String n) {
+    return '$n soat oldin';
+  }
+
+  @override
+  String platformAgoDays(String n) {
+    return '$n kun oldin';
+  }
+
+  @override
   String posNotFound(String code) {
     return 'Topilmadi: $code';
   }

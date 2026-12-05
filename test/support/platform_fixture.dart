@@ -5,6 +5,8 @@
 // mirror; no real server is ever contacted. The real owner code is never
 // known here: [platformTestCode] is a test-only code whose hash replaces the
 // rules hash in the emulator.
+import 'package:flutter/widgets.dart' show ValueKey;
+import 'package:flutter_test/flutter_test.dart';
 import 'package:dreampos/core/platform/platform_providers.dart';
 import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:dreampos/features/settings/sync_widgets.dart' show syncPrefillProvider;
@@ -104,4 +106,18 @@ Future<PlatformWorld> seedPlatform({bool claim = true, bool admin = true, bool s
   await owner.setStoreBlocked(blocked.id, blocked: true, reason: 'Неоплата за октябрь');
   await owner.setProfileBlocked(w.uid(platformStrangerEmail), blocked: true, reason: 'Подозрительная активность');
   return w;
+}
+
+/// Before tapping a console menu item ([key] `platform-tab-…`): on a phone
+/// the menu is a drawer, opened here with «Меню» when the item is not on
+/// screen.
+Future<void> platformOpenMenuFor(WidgetTester tester, String key) async {
+  if (!key.startsWith('platform-tab-')) return;
+  if (find.byKey(ValueKey(key)).hitTestable().evaluate().isNotEmpty) return;
+  final menu = find.byKey(const ValueKey('platform-menu'));
+  if (menu.evaluate().isEmpty) return;
+  await tester.tap(menu.first);
+  for (var i = 0; i < 6; i++) {
+    await tester.pump(const Duration(milliseconds: 120));
+  }
 }

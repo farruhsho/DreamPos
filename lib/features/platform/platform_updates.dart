@@ -93,3 +93,18 @@ class PlatformUpdateChannelCard extends ConsumerWidget {
     );
   }
 }
+
+/// «Обновления» of the console menu: this device's update channel (it used
+/// to sit under «Обзор»).
+class PlatformUpdatesPage extends StatelessWidget {
+  const PlatformUpdatesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => PlatformScrollPage(
+        key: const ValueKey('platform-updates'),
+        children: [
+          PlatformHead(title: context.l10n.platformNavUpdates, subtitle: context.l10n.platformUpdatesPageHint),
+          const PlatformUpdateChannelCard(),
+        ],
+      );
+}

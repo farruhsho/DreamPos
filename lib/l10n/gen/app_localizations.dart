@@ -10553,6 +10553,372 @@ abstract class AppLocalizations {
   /// **'Магазин уже подтверждён (в другой вкладке или другим администратором). Карточка обновлена.'**
   String get platformApproveAlready;
 
+  /// No description provided for @platformNavClients.
+  ///
+  /// In ru, this message translates to:
+  /// **'Клиенты'**
+  String get platformNavClients;
+
+  /// No description provided for @platformNavMoney.
+  ///
+  /// In ru, this message translates to:
+  /// **'Деньги'**
+  String get platformNavMoney;
+
+  /// No description provided for @platformNavPlatform.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платформа'**
+  String get platformNavPlatform;
+
+  /// No description provided for @platformNavSubscriptions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписки'**
+  String get platformNavSubscriptions;
+
+  /// No description provided for @platformNavPayments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплаты'**
+  String get platformNavPayments;
+
+  /// No description provided for @platformNavIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поступления'**
+  String get platformNavIncome;
+
+  /// No description provided for @platformNavUpdates.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновления'**
+  String get platformNavUpdates;
+
+  /// No description provided for @platformMenuCountPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} ждут подтверждения'**
+  String platformMenuCountPending(String count);
+
+  /// No description provided for @platformMenuCountNeedPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} требуют оплаты'**
+  String platformMenuCountNeedPayment(String count);
+
+  /// No description provided for @platformMenuOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть меню'**
+  String get platformMenuOpen;
+
+  /// No description provided for @platformMenuClose.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть меню'**
+  String get platformMenuClose;
+
+  /// No description provided for @platformRoleOwner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Владелец платформы'**
+  String get platformRoleOwner;
+
+  /// No description provided for @platformRoleSuperAdmin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Супер-администратор'**
+  String get platformRoleSuperAdmin;
+
+  /// No description provided for @platformEnvProdHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рабочее окружение: изменения затрагивают магазины'**
+  String get platformEnvProdHint;
+
+  /// No description provided for @platformEnvTestHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тестовое окружение: рабочие магазины не затронуты'**
+  String get platformEnvTestHint;
+
+  /// No description provided for @platformEnvDevHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сборка разработчика'**
+  String get platformEnvDevHint;
+
+  /// No description provided for @platformCloudOnline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Облако на связи · {time}'**
+  String platformCloudOnline(String time);
+
+  /// No description provided for @platformCloudLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновление…'**
+  String get platformCloudLoading;
+
+  /// No description provided for @platformCloudOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи с облаком'**
+  String get platformCloudOffline;
+
+  /// No description provided for @platformCloudOfflineAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи · данные на {time}'**
+  String platformCloudOfflineAt(String time);
+
+  /// No description provided for @platformCloudError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Облако ответило ошибкой'**
+  String get platformCloudError;
+
+  /// No description provided for @platformDataAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'данные на {time}'**
+  String platformDataAt(String time);
+
+  /// No description provided for @platformUpdatesPageHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Канал обновлений этого устройства: проверьте новую версию сами раньше магазинов.'**
+  String get platformUpdatesPageHint;
+
+  /// No description provided for @platformOpRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить ещё раз'**
+  String get platformOpRetry;
+
+  /// No description provided for @platformPayMethodCash.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наличные'**
+  String get platformPayMethodCash;
+
+  /// No description provided for @platformPayMethodTransfer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перевод'**
+  String get platformPayMethodTransfer;
+
+  /// No description provided for @platformPayMethodCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта'**
+  String get platformPayMethodCard;
+
+  /// No description provided for @platformPayFor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин: {store}'**
+  String platformPayFor(String store);
+
+  /// No description provided for @platformPayTermUnchanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок не меняется'**
+  String get platformPayTermUnchanged;
+
+  /// No description provided for @platformPayTermUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплачено до станет {date}'**
+  String platformPayTermUntil(String date);
+
+  /// No description provided for @platformBucketAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get platformBucketAll;
+
+  /// No description provided for @platformBucketPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидают подтверждения'**
+  String get platformBucketPending;
+
+  /// No description provided for @platformBucketTrial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный период'**
+  String get platformBucketTrial;
+
+  /// No description provided for @platformBucketActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активные'**
+  String get platformBucketActive;
+
+  /// No description provided for @platformBucketPilot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пилот'**
+  String get platformBucketPilot;
+
+  /// No description provided for @platformBucketGrace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Льготный период'**
+  String get platformBucketGrace;
+
+  /// No description provided for @platformBucketExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Истекли'**
+  String get platformBucketExpired;
+
+  /// No description provided for @platformBucketBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокированы'**
+  String get platformBucketBlocked;
+
+  /// No description provided for @platformHealthOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'В порядке'**
+  String get platformHealthOk;
+
+  /// No description provided for @platformHealthWarn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внимание'**
+  String get platformHealthWarn;
+
+  /// No description provided for @platformHealthBad.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проблема'**
+  String get platformHealthBad;
+
+  /// No description provided for @platformHealthBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'магазин заблокирован'**
+  String get platformHealthBlocked;
+
+  /// No description provided for @platformHealthExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'подписка истекла'**
+  String get platformHealthExpired;
+
+  /// No description provided for @platformHealthOwnerBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'аккаунт владельца заблокирован'**
+  String get platformHealthOwnerBlocked;
+
+  /// No description provided for @platformHealthPendingLong.
+  ///
+  /// In ru, this message translates to:
+  /// **'ждёт подтверждения больше 3 дн.'**
+  String get platformHealthPendingLong;
+
+  /// No description provided for @platformHealthPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'ждёт подтверждения'**
+  String get platformHealthPending;
+
+  /// No description provided for @platformHealthGrace.
+  ///
+  /// In ru, this message translates to:
+  /// **'льготный период, оплата просрочена'**
+  String get platformHealthGrace;
+
+  /// No description provided for @platformHealthEndingSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'срок скоро закончится'**
+  String get platformHealthEndingSoon;
+
+  /// No description provided for @platformHealthNoUpload.
+  ///
+  /// In ru, this message translates to:
+  /// **'нет выгрузки больше 3 дн.'**
+  String get platformHealthNoUpload;
+
+  /// No description provided for @platformHealthTillsOverLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'касс больше, чем в тарифе'**
+  String get platformHealthTillsOverLimit;
+
+  /// No description provided for @platformHealthOwnerUnverified.
+  ///
+  /// In ru, this message translates to:
+  /// **'e-mail владельца не подтверждён'**
+  String get platformHealthOwnerUnverified;
+
+  /// No description provided for @platformExport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт'**
+  String get platformExport;
+
+  /// No description provided for @platformExportSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выгружено строк: {count}. Файл: {path}'**
+  String platformExportSaved(String count, String path);
+
+  /// No description provided for @platformExportCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выгружено строк: {count}. Файл: {path}. Таблица также скопирована в буфер обмена.'**
+  String platformExportCopied(String count, String path);
+
+  /// No description provided for @platformExportEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нечего выгружать'**
+  String get platformExportEmpty;
+
+  /// No description provided for @platformLastUpload.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя выгрузка'**
+  String get platformLastUpload;
+
+  /// No description provided for @platformLastUploadHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда касса в последний раз отправила изменения в облако (по часам кассы). Касса без продаж это время не обновляет.'**
+  String get platformLastUploadHint;
+
+  /// No description provided for @platformAgoJustNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'только что'**
+  String get platformAgoJustNow;
+
+  /// No description provided for @platformAgoMinutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} мин назад'**
+  String platformAgoMinutes(String n);
+
+  /// No description provided for @platformAgoHours.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} ч назад'**
+  String platformAgoHours(String n);
+
+  /// No description provided for @platformAgoDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} дн. назад'**
+  String platformAgoDays(String n);
+
   /// No description provided for @posNotFound.
   ///
   /// In ru, this message translates to:

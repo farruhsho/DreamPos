@@ -1,0 +1,314 @@
+// The console's list kit (SHELL §2.6 list page, shell-console): status tabs
+// with counts (`dd-tabs` + `dd-tab__count`), the health dot with its reason,
+// labels and tones of the store buckets, relative times («5 мин назад») and
+// «Экспорт» (CSV of what the list shows). Shared by every console page.
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:file_selector/file_selector.dart' show XTypeGroup, getSaveLocation;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import '../../core/csv_writer.dart';
+import '../../core/design/design.dart';
+import '../../core/platform/downloads.dart';
+import '../../core/platform/platform_providers.dart';
+import '../../core/widgets/widgets.dart';
+import '../../l10n/l10n.dart';
+
+// ---------------------------------------------------------------- buckets
+
+String platformBucketLabel(AppLocalizations l, StoreBucket? b) => switch (b) {
+      null => l.platformBucketAll,
+      StoreBucket.pending => l.platformBucketPending,
+      StoreBucket.trial => l.platformBucketTrial,
+      StoreBucket.active => l.platformBucketActive,
+      StoreBucket.pilot => l.platformBucketPilot,
+      StoreBucket.grace => l.platformBucketGrace,
+      StoreBucket.expired => l.platformBucketExpired,
+      StoreBucket.blocked => l.platformBucketBlocked,
+    };
+
+DdTone platformBucketTone(StoreBucket b) => switch (b) {
+      StoreBucket.pending => DdTone.warning,
+      StoreBucket.trial => DdTone.info,
+      StoreBucket.active => DdTone.success,
+      StoreBucket.pilot => DdTone.neutral,
+      StoreBucket.grace => DdTone.warning,
+      StoreBucket.expired || StoreBucket.blocked => DdTone.danger,
+    };
+
+// ----------------------------------------------------------------- health
+
+String platformHealthLabel(AppLocalizations l, StoreHealthLevel h) => switch (h) {
+      StoreHealthLevel.ok => l.platformHealthOk,
+      StoreHealthLevel.warn => l.platformHealthWarn,
+      StoreHealthLevel.bad => l.platformHealthBad,
+    };
+
+String platformHealthReasonLabel(AppLocalizations l, StoreHealthReason r) => switch (r) {
+      StoreHealthReason.blocked => l.platformHealthBlocked,
+      StoreHealthReason.expired => l.platformHealthExpired,
+      StoreHealthReason.ownerBlocked => l.platformHealthOwnerBlocked,
+      StoreHealthReason.pendingLong => l.platformHealthPendingLong,
+      StoreHealthReason.grace => l.platformHealthGrace,
+      StoreHealthReason.pending => l.platformHealthPending,
+      StoreHealthReason.endingSoon => l.platformHealthEndingSoon,
+      StoreHealthReason.noUpload => l.platformHealthNoUpload,
+      StoreHealthReason.tillsOverLimit => l.platformHealthTillsOverLimit,
+      StoreHealthReason.ownerUnverified => l.platformHealthOwnerUnverified,
+    };
+
+DdTone platformHealthTone(StoreHealthLevel h) => switch (h) {
+      StoreHealthLevel.ok => DdTone.success,
+      StoreHealthLevel.warn => DdTone.warning,
+      StoreHealthLevel.bad => DdTone.danger,
+    };
+
+/// The health dot and the first reason («● касс больше, чем в тарифе»);
+/// every reason in the tooltip. [compact]: the dot alone.
+class PlatformHealthDot extends StatelessWidget {
+  const PlatformHealthDot(this.health, {super.key, this.compact = false});
+  final StoreHealth health;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final dd = context.dd;
+    final tc = platformHealthTone(health.level).colors(dd.colors);
+    final word = health.reasons.isEmpty
+        ? platformHealthLabel(l, health.level)
+        : platformHealthReasonLabel(l, health.reasons.first);
+    final all = [
+      platformHealthLabel(l, health.level),
+      for (final r in health.reasons) '• ${platformHealthReasonLabel(l, r)}',
+    ].join('\n');
+    return Tooltip(
+      message: all,
+      child: Semantics(
+        label: all,
+        excludeSemantics: true,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: DdSpace.s8,
+              height: DdSpace.s8,
+              decoration: BoxDecoration(color: tc.fill, shape: BoxShape.circle),
+            ),
+            if (!compact) ...[
+              const SizedBox(width: DdSpace.s6),
+              Flexible(
+                child: Text(word,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: dd.type.bodySm.copyWith(color: dd.colors.textSecondary)),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------------------------- time
+
+/// «только что» / «5 мин назад» / «3 ч назад» / «2 дн. назад»; older than a
+/// week: the date. Null: «—».
+String platformAgo(AppLocalizations l, DateTime? t, {DateTime? now}) {
+  if (t == null) return '—';
+  final d = (now ?? DateTime.now()).difference(t);
+  if (d.inMinutes < 1) return l.platformAgoJustNow;
+  if (d.inHours < 1) return l.platformAgoMinutes('${d.inMinutes}');
+  if (d.inDays < 1) return l.platformAgoHours('${d.inHours}');
+  if (d.inDays <= 7) return l.platformAgoDays('${d.inDays}');
+  return formatDate(t.toLocal());
+}
+
+// ------------------------------------------------------------- status tabs
+
+/// One tab of [PlatformStatusTabs].
+class PlatformStatusTab<T> {
+  const PlatformStatusTab(this.value, this.label, {this.count, this.tone});
+  final T value;
+  final String label;
+
+  /// Shown after the label; null = no counter.
+  final int? count;
+
+  /// Tone of a non-zero counter (neutral when null).
+  final DdTone? tone;
+}
+
+/// `dd-tabs` with `dd-tab__count`: a scrolling row of tabs, the selected
+/// one underlined in primary. Keys: `[keyPrefix]-<index>`.
+class PlatformStatusTabs<T> extends StatelessWidget {
+  const PlatformStatusTabs({
+    super.key,
+    required this.tabs,
+    required this.selected,
+    required this.onSelected,
+    required this.keyPrefix,
+    this.semanticLabel,
+  });
+  final List<PlatformStatusTab<T>> tabs;
+  final T selected;
+  final ValueChanged<T> onSelected;
+  final String keyPrefix;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    final c = dd.colors;
+    final touch = DdLayout.of(context).isPhone;
+    return Semantics(
+      label: semanticLabel,
+      container: true,
+      child: Container(
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderDefault))),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (var i = 0; i < tabs.length; i++)
+                () {
+                  final t = tabs[i];
+                  final active = t.value == selected;
+                  final n = t.count;
+                  final tone = (n ?? 0) > 0 ? (t.tone ?? DdTone.neutral) : DdTone.neutral;
+                  final tc = tone.colors(c);
+                  return Semantics(
+                    selected: active,
+                    button: true,
+                    child: InkWell(
+                      key: ValueKey('$keyPrefix-$i'),
+                      onTap: () => onSelected(t.value),
+                      child: Container(
+                        height: touch ? DdSizesTokens.touchMin : DdSizesTokens.controlLg,
+                        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s12),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(color: active ? c.primary : Colors.transparent, width: 2),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(t.label,
+                                style: dd.type.body.copyWith(
+                                    color: active ? c.textPrimary : c.textSecondary, fontWeight: FontWeight.w500)),
+                            if (n != null) ...[
+                              const SizedBox(width: DdSpace.s6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: DdSpace.s6),
+                                decoration: BoxDecoration(
+                                  color: tone == DdTone.neutral ? c.surface3 : tc.subtle,
+                                  borderRadius: DdRadius.borderFull,
+                                ),
+                                child: Text('$n',
+                                    style: dd.type.caption.copyWith(
+                                      color: tone == DdTone.neutral ? c.textSecondary : tc.text,
+                                      fontWeight: FontWeight.w600,
+                                      fontFeatures: const [FontFeature.tabularFigures()],
+                                    )),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ----------------------------------------------------------------- export
+
+/// Saves an export: a download in the browser, a save dialog on a desktop
+/// (null = cancelled), the app's documents folder on a phone. Returns where
+/// it went. Overridden in tests.
+typedef PlatformFileSaver = Future<String?> Function(String fileName, List<int> bytes);
+
+final platformFileSaverProvider = Provider<PlatformFileSaver>((ref) => _saveFile);
+
+Future<String?> _saveFile(String name, List<int> bytes) async {
+  if (kIsWeb) {
+    downloadBytes(name, Uint8List.fromList(bytes), mime: 'text/csv');
+    return name;
+  }
+  final desktop = defaultTargetPlatform == TargetPlatform.windows ||
+      defaultTargetPlatform == TargetPlatform.linux ||
+      defaultTargetPlatform == TargetPlatform.macOS;
+  if (desktop) {
+    final loc = await getSaveLocation(
+      suggestedName: name,
+      acceptedTypeGroups: const [
+        XTypeGroup(label: 'CSV', extensions: ['csv']),
+      ],
+    );
+    if (loc == null) return null;
+    await File(loc.path).writeAsBytes(bytes, flush: true);
+    return loc.path;
+  }
+  final dir = await getApplicationDocumentsDirectory();
+  final path = p.join(dir.path, name);
+  await File(path).writeAsBytes(bytes, flush: true);
+  return path;
+}
+
+/// «dreampos_stores_20261205_1432.csv» for the stem `stores`.
+String platformExportName(String stem, DateTime now) {
+  String two(int v) => v.toString().padLeft(2, '0');
+  return 'dreampos_${stem}_${now.year}${two(now.month)}${two(now.day)}_${two(now.hour)}${two(now.minute)}.csv';
+}
+
+/// «Экспорт»: [rows] (header first) as CSV under [stem]; a phone also gets
+/// the table on the clipboard (its documents folder is not visible to the
+/// person). Says how many rows went where.
+Future<void> exportPlatformCsv(BuildContext context, WidgetRef ref,
+    {required String stem, required List<List<Object?>> rows}) async {
+  final l = context.l10n;
+  if (rows.length <= 1) {
+    showError(context, l.platformExportEmpty);
+    return;
+  }
+  final csv = csvTable(rows);
+  final phone = !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+  try {
+    final path = await ref.read(platformFileSaverProvider)(platformExportName(stem, DateTime.now()), csvBytes(csv));
+    if (path == null || !context.mounted) return;
+    if (phone) await Clipboard.setData(ClipboardData(text: csv));
+    if (!context.mounted) return;
+    final n = '${rows.length - 1}';
+    showSuccess(context, phone ? l.platformExportCopied(n, path) : l.platformExportSaved(n, path));
+  } catch (e) {
+    if (context.mounted) showError(context, e);
+  }
+}
+
+/// The «Экспорт» button of a page head.
+class PlatformExportButton extends StatelessWidget {
+  const PlatformExportButton({super.key, required this.onPressed});
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+        key: key ?? const ValueKey('platform-export'),
+        onPressed: onPressed,
+        icon: const DdIcon(DdIcons.download, size: DdSizesTokens.iconSm),
+        label: Text(context.l10n.platformExport),
+      );
+}

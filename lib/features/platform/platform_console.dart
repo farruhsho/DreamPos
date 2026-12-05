@@ -1,10 +1,9 @@
-// Platform console tabs (D-027): «Обзор» (counts), «Магазины», «Пользователи»
-// and, for the platform owner only, «Администраторы» (appoint a super admin
-// by e-mail, deactivate / reactivate).
+// «Администраторы» of the platform console (D-027, platform owner only):
+// appoint a super admin by e-mail, deactivate / reactivate; and
+// [refreshPlatform] («Обновить»). The shell is platform_shell.dart.
 //
-// Look: DREAM DEV Console (_shell/shell-console, SHELL §4): the console
-// topbar with second-level `dd-tabs`; Overview = ADM-02 (page head and
-// `dd-stat` grid), Admins = ADM-B-31 (staff table).
+// Look: DREAM DEV Console (_shell/shell-console, SHELL §4), Admins =
+// ADM-B-31 (staff table).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,15 +12,11 @@ import '../../core/platform/platform_providers.dart';
 import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../settings/sync_widgets.dart' show validateSyncEmail;
-import 'platform_stores.dart';
-import 'platform_updates.dart';
-import 'platform_users.dart';
 import 'platform_widgets.dart';
-
-typedef PlatformAppBarBuilder = PreferredSizeWidget Function(PreferredSizeWidget? bottom, List<Widget> actions);
 
 /// Re-reads everything the console shows.
 void refreshPlatform(WidgetRef ref) {
+  ref.invalidate(platformSnapshotProvider);
   ref.invalidate(platformOverviewProvider);
   ref.invalidate(platformAdminsProvider);
   ref.invalidate(platformStoresPageProvider);
@@ -30,261 +25,16 @@ void refreshPlatform(WidgetRef ref) {
   ref.invalidate(platformProfileStoresProvider);
 }
 
-class PlatformConsole extends ConsumerWidget {
-  const PlatformConsole({super.key, required this.access, required this.appBar});
-  final PlatformAccess access;
-  final PlatformAppBarBuilder appBar;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final dd = context.dd;
-    final c = dd.colors;
-    final owner = access.isOwner;
-    final tabs = [
-      (key: 'overview', icon: DdIcons.dashboard, label: l.platformTabOverview),
-      (key: 'stores', icon: DdIcons.building, label: l.platformTabStores),
-      (key: 'users', icon: DdIcons.users, label: l.platformTabUsers),
-      if (owner) (key: 'admins', icon: DdIcons.idCard, label: l.platformTabAdmins),
-    ];
-    final phone = DdLayout.of(context).isPhone;
-    return DefaultTabController(
-      length: tabs.length,
-      child: Scaffold(
-        backgroundColor: c.canvas,
-        appBar: appBar(
-          // `dd-tabs`. Phone: every tab visible at once (icon over a caption),
-          // so the owner-only «Администраторы» is never off-screen. Wider:
-          // left-aligned, icon and label side by side.
-          PreferredSize(
-            preferredSize: Size.fromHeight(phone ? DdSizesTokens.controlPos : DdSizesTokens.controlLg),
-            child: Container(
-              color: c.surface,
-              alignment: AlignmentDirectional.centerStart,
-              child: TabBar(
-                key: const ValueKey('platform-tabs'),
-                isScrollable: !phone,
-                tabAlignment: phone ? TabAlignment.fill : TabAlignment.start,
-                padding: phone ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: DdSpace.s16),
-                labelPadding: phone
-                    ? const EdgeInsets.symmetric(horizontal: DdSpace.s4)
-                    : const EdgeInsets.symmetric(horizontal: DdSpace.s12),
-                labelColor: c.textPrimary,
-                unselectedLabelColor: c.textSecondary,
-                labelStyle: (phone ? dd.type.caption : dd.type.body).copyWith(fontWeight: FontWeight.w500),
-                unselectedLabelStyle: (phone ? dd.type.caption : dd.type.body).copyWith(fontWeight: FontWeight.w500),
-                indicator: UnderlineTabIndicator(borderSide: BorderSide(color: c.primary, width: 2)),
-                indicatorSize: TabBarIndicatorSize.tab,
-                dividerColor: Colors.transparent,
-                tabs: [
-                  for (final t in tabs)
-                    phone
-                        ? Tab(
-                            key: ValueKey('platform-tab-${t.key}'),
-                            height: DdSizesTokens.controlPos,
-                            icon: DdIcon(t.icon, size: DdSizesTokens.iconMd),
-                            iconMargin: const EdgeInsets.only(bottom: DdSpace.s2),
-                            child: Text(t.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          )
-                        : Tab(
-                            key: ValueKey('platform-tab-${t.key}'),
-                            height: DdSizesTokens.controlLg,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                DdIcon(t.icon, size: DdSizesTokens.iconSm),
-                                const SizedBox(width: DdSpace.s8),
-                                Flexible(child: Text(t.label, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                              ],
-                            ),
-                          ),
-                ],
-              ),
-            ),
-          ),
-          [
-            IconButton(
-              key: const ValueKey('platform-refresh'),
-              tooltip: l.platformRefresh,
-              icon: const DdIcon(DdIcons.refresh),
-              onPressed: () => refreshPlatform(ref),
-            ),
-          ],
-        ),
-        body: TabBarView(
-          children: [
-            _OverviewTab(access: access),
-            const PlatformStoresTab(),
-            const PlatformUsersTab(),
-            if (owner) const _AdminsTab(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ---------------------------------------------------------------- overview
-
-class _OverviewTab extends ConsumerWidget {
-  const _OverviewTab({required this.access});
-  final PlatformAccess access;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final dd = context.dd;
-    final email = ref.watch(platformSessionProvider).session?.email ?? '';
-    final overview = ref.watch(platformOverviewProvider);
-    void goTab(int i) => DefaultTabController.of(context).animateTo(i);
-    Widget grid(List<Widget> Function(double width) cards) => LayoutBuilder(
-      builder: (context, box) {
-        final cols = box.maxWidth >= 1000 ? 5 : (box.maxWidth >= 700 ? 3 : 2);
-        final w = (box.maxWidth - DdSpace.s12 * (cols - 1)) / cols;
-        return Wrap(spacing: DdSpace.s12, runSpacing: DdSpace.s12, children: cards(w));
-      },
-    );
-    return PlatformScrollPage(
-      key: const ValueKey('platform-overview'),
-      children: [
-        PlatformHead(
-          title: l.platformTabOverview,
-          subtitle: access.isOwner ? l.platformSignedInAsOwner(email) : l.platformSignedInAsAdmin(email),
-        ),
-        switch (overview) {
-          AsyncData(:final value) => grid((w) {
-            Widget card(String key, String label, int n, DdIconData icon, DdTone tone, int tab) => SizedBox(
-              width: w,
-              child: _StatTile(
-                key: ValueKey('platform-stat-$key'),
-                label: label,
-                value: '$n',
-                icon: icon,
-                tone: tone,
-                onTap: () => goTab(tab),
-              ),
-            );
-            return [
-              card('stores', l.platformStatStores, value.stores, DdIcons.building, DdTone.neutral, 1),
-              card(
-                'blocked-stores',
-                l.platformStatBlockedStores,
-                value.blockedStores,
-                DdIcons.ban,
-                value.blockedStores > 0 ? DdTone.danger : DdTone.neutral,
-                1,
-              ),
-              card('profiles', l.platformStatProfiles, value.profiles, DdIcons.users, DdTone.neutral, 2),
-              card(
-                'blocked-profiles',
-                l.platformStatBlockedProfiles,
-                value.blockedProfiles,
-                DdIcons.userX,
-                value.blockedProfiles > 0 ? DdTone.danger : DdTone.neutral,
-                2,
-              ),
-              card(
-                'admins',
-                l.platformStatAdmins,
-                value.activeAdmins,
-                DdIcons.idCard,
-                DdTone.neutral,
-                access.isOwner ? 3 : 0,
-              ),
-            ];
-          }),
-          AsyncError(:final error) => PlatformErrorBox(error, onRetry: () => ref.invalidate(platformOverviewProvider)),
-          _ => grid((w) => [for (var i = 0; i < 5; i++) SizedBox(width: w, child: const _StatTile.loading())]),
-        },
-        const SizedBox(height: DdSpace.s16),
-        Text(l.platformOverviewHint, style: dd.type.bodySm.copyWith(color: dd.colors.textTertiary)),
-        const SizedBox(height: DdSpace.s16),
-        // Platform-plus R2: this device's update channel (pilot / test).
-        const PlatformUpdateChannelCard(),
-      ],
-    );
-  }
-}
-
-/// `dd-stat`: the label with an icon, then the value (the label is the
-/// first Text, the value the second).
-class _StatTile extends StatelessWidget {
-  const _StatTile({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.icon,
-    this.tone = DdTone.neutral,
-    this.onTap,
-  }) : loading = false;
-
-  const _StatTile.loading() : label = '', value = '', icon = null, tone = DdTone.neutral, onTap = null, loading = true;
-
-  final String label;
-  final String value;
-  final DdIconData? icon;
-  final DdTone tone;
-  final VoidCallback? onTap;
-  final bool loading;
-
-  @override
-  Widget build(BuildContext context) {
-    final dd = context.dd;
-    final c = dd.colors;
-    final phone = DdLayout.of(context).isPhone;
-    final accent = tone == DdTone.neutral ? null : tone.colors(c).text;
-    final labelStyle = dd.type.label.copyWith(color: c.textSecondary);
-    final labelBox =
-        MediaQuery.textScalerOf(context).scale(labelStyle.fontSize ?? DdSpace.s12) * (labelStyle.height ?? 1.3) * 2;
-    return DdCard(
-      onTap: onTap,
-      semanticLabel: onTap == null ? null : label,
-      padding: EdgeInsets.all(phone ? DdSpace.s12 : DdSpace.s16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: loading
-            ? const [
-                DdSkeleton.text(width: 120),
-                SizedBox(height: DdSpace.s12),
-                DdSkeleton.block(width: 64, height: 28),
-              ]
-            : [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // The label box always takes two lines, so every tile
-                    // has the same height and the figures line up.
-                    Expanded(
-                      child: SizedBox(
-                        height: labelBox,
-                        child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: labelStyle),
-                      ),
-                    ),
-                    if (icon != null) ...[
-                      const SizedBox(width: DdSpace.s8),
-                      DdIcon(icon!, size: DdSizesTokens.iconSm, color: accent ?? c.textTertiary),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: DdSpace.s8),
-                Text(value, style: (phone ? dd.type.kpiSm : dd.type.kpi).copyWith(color: accent ?? c.textPrimary)),
-              ],
-      ),
-    );
-  }
-}
-
 // ------------------------------------------------------------------ admins
 
-class _AdminsTab extends ConsumerStatefulWidget {
-  const _AdminsTab();
+class PlatformAdminsPage extends ConsumerStatefulWidget {
+  const PlatformAdminsPage({super.key});
 
   @override
-  ConsumerState<_AdminsTab> createState() => _AdminsTabState();
+  ConsumerState<PlatformAdminsPage> createState() => _AdminsTabState();
 }
 
-class _AdminsTabState extends ConsumerState<_AdminsTab> with PlatformBusy {
+class _AdminsTabState extends ConsumerState<PlatformAdminsPage> with PlatformBusy {
   void _changed() {
     ref.invalidate(platformAdminsProvider);
     ref.invalidate(platformOverviewProvider);

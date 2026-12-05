@@ -21,8 +21,18 @@ import 'package:uuid/uuid.dart';
 import '../../modules/m22_data/data/firebase_rest.dart';
 import '../../modules/m22_data/data/transport.dart';
 import 'platform_models.dart';
+import 'platform_snapshot.dart';
 
 export 'platform_models.dart';
+export 'platform_snapshot.dart';
+
+/// A new id for one console operation ([PlatformApi.changeSubscription]
+/// `opId`): made once when a dialog opens and kept for every retry of it.
+String newPlatformOpId() => _uuid.v4();
+
+/// The console could not reach the cloud (no connection, timeout): what
+/// it shows stays, with «Нет связи с облаком».
+bool platformIsOffline(Object error) => error is SyncException && error.kind == SyncErrorKind.network;
 
 /// [PlatformApi.changeSubscription] with `createOnly`: the store already has
 /// a subscription document (confirmed meanwhile).
@@ -639,6 +649,13 @@ class PlatformApi extends FirebaseRestClient {
   /// [createOnly] («Подтвердить магазин»): refused with
   /// [PlatformSubscriptionExists] when the store already has a document (a
   /// confirmation from another tab or admin is never overwritten).
+  ///
+  /// [opId] names this change once per dialog (see [newPlatformOpId]): it is
+  /// the id of the history entry and of the [payment]'s journal entry. If
+  /// that entry already exists, an earlier attempt of the same dialog was
+  /// written (its answer was lost): nothing is written again and the current
+  /// subscription is returned, so a retry never records a payment or an
+  /// extension twice.
   Future<StoreSubscription> changeSubscription(
     String storeId, {
     required String action,
@@ -646,20 +663,28 @@ class PlatformApi extends FirebaseRestClient {
     required StoreSubscription Function(StoreSubscription current) change,
     PlatformPaymentDraft? payment,
     bool createOnly = false,
+    String? opId,
   }) =>
       _op('change_subscription', () async {
         final me = requireSession();
         final sid = _id(storeId);
         final text = _summary(summary);
+        final op = opId == null ? null : _id(opId);
         final subDoc = doc('stores/$sid/subscription/current');
         final storeDoc = doc('stores/$sid');
+        final logDoc = op == null ? null : doc('stores/$sid/subscriptionLog/$op');
+        final payDoc = op == null || payment == null ? null : doc('stores/$sid/payments/$op');
         return transaction('change_subscription', (tx) async {
-          final docs = await batchGet([storeDoc, subDoc]);
+          final docs = await batchGet([storeDoc, subDoc, ?logDoc, ?payDoc]);
           if (docs[storeDoc] == null) throw SyncException(SyncErrorKind.storeNotFound);
           final cur = docs[subDoc] == null ? null : StoreSubscription.fromFields(_fields(docs[subDoc]));
+          // Already written by an earlier attempt of the same operation.
+          if ((logDoc != null && docs[logDoc] != null) || (payDoc != null && docs[payDoc] != null)) {
+            return (cur ?? StoreSubscription.pilot, null);
+          }
           if (createOnly && docs[subDoc] != null) throw const PlatformSubscriptionExists();
           final next = change(cur ?? StoreSubscription.pilot);
-          final logId = _uuid.v4();
+          final logId = op ?? _uuid.v4();
           final rev = (cur?.rev ?? 0) + 1;
           final fields = _subFields(next, rev: rev, logId: logId, by: me);
           final writes = <Map<String, Object?>>[
@@ -677,7 +702,7 @@ class PlatformApi extends FirebaseRestClient {
                 {'action': action, 'summary': text, 'createdBy': me},
                 timeFields: ['createdAt']),
             if (payment != null)
-              FirebaseRestClient.createWrite(doc('stores/$sid/payments/${_uuid.v4()}'), payment.fields(me),
+              FirebaseRestClient.createWrite(doc('stores/$sid/payments/${op ?? _uuid.v4()}'), payment.fields(me),
                   timeFields: ['createdAt']),
           ];
           return (next, writes);
@@ -701,6 +726,88 @@ class PlatformApi extends FirebaseRestClient {
         return [for (final d in docs) SubscriptionLogEntry.fromFields(_idOf(d['name'] as String), _fields(d))]
           ..sort((a, b) => key(b).compareTo(key(a)));
       });
+
+  // ----------------------------------------------------------- snapshot
+
+  /// Documents per batchGet of [snapshot].
+  static const _batch = 100;
+
+  /// Everything the console's lists show ([PlatformSnapshot]): every store,
+  /// its subscription, its owner's profile, its registers and its payments.
+  /// Requests: the store pages, one batchGet per 100 subscriptions and per
+  /// 100 owners, then one list of registers and one of payments per store,
+  /// [parallel] stores at a time. Metadata only (never the change log).
+  Future<PlatformSnapshot> snapshot({int parallel = 6}) => _op('snapshot', () async {
+        requireSession();
+        final docs = await listAll('stores');
+        final stores = [for (final d in docs) PlatformStore.fromFields(_idOf(d['name'] as String), _fields(d))];
+        final ids = [for (final s in stores) s.id];
+
+        final subs = <String, StoreSubscription?>{};
+        for (var i = 0; i < ids.length; i += _batch) {
+          final names = {
+            for (final id in ids.skip(i).take(_batch)) id: doc('stores/${_id(id)}/subscription/current'),
+          };
+          final got = await batchGet(names.values.toList());
+          for (final e in names.entries) {
+            subs[e.key] = got[e.value] == null ? null : StoreSubscription.fromFields(_fields(got[e.value]));
+          }
+        }
+
+        final uids = {for (final s in stores) ?s.createdBy}.toList();
+        final owners = <String, PlatformProfile>{};
+        for (var i = 0; i < uids.length; i += _batch) {
+          final got = await _profiles(uids.skip(i).take(_batch).toList());
+          for (final e in got.entries) {
+            owners[e.key] = PlatformProfile.fromFields(e.key, e.value);
+          }
+        }
+
+        final devices = <String, List<PlatformDevice>>{};
+        final payments = <String, List<PlatformPayment>>{};
+        DateTime key(PlatformPayment p) => p.paidAt ?? p.createdAt ?? DateTime(0);
+        await _forEach(ids, parallel, (id) async {
+          final sid = _id(id);
+          final lists = await Future.wait([listAll('stores/$sid/devices'), listAll('stores/$sid/payments')]);
+          devices[id] = [for (final d in lists[0]) PlatformDevice.fromFields(_idOf(d['name'] as String), _fields(d))]
+            ..sort((a, b) => a.code.length != b.code.length ? a.code.length - b.code.length : a.code.compareTo(b.code));
+          payments[id] = [for (final d in lists[1]) PlatformPayment.fromFields(_idOf(d['name'] as String), _fields(d))]
+            ..sort((a, b) => key(b).compareTo(key(a)));
+        });
+
+        String sortKey(PlatformStore s) => s.name.trim().toLowerCase();
+        stores.sort((a, b) {
+          final c = sortKey(a).compareTo(sortKey(b));
+          return c != 0 ? c : a.id.compareTo(b.id);
+        });
+        return PlatformSnapshot(
+          fetchedAt: DateTime.now(),
+          rows: [
+            for (final s in stores)
+              PlatformStoreRow(
+                store: s,
+                subscription: subs[s.id],
+                owner: s.createdBy == null ? null : owners[s.createdBy],
+                devices: devices[s.id] ?? const [],
+                payments: payments[s.id] ?? const [],
+              ),
+          ],
+        );
+      });
+
+  /// Runs [f] for every item, at most [parallel] at a time; the first
+  /// failure is thrown once every started call has ended.
+  static Future<void> _forEach<T>(List<T> items, int parallel, Future<void> Function(T item) f) async {
+    var next = 0;
+    Future<void> worker() async {
+      while (next < items.length) {
+        await f(items[next++]);
+      }
+    }
+
+    final n = parallel < 1 ? 1 : (parallel > items.length ? items.length : parallel);
+    await Future.wait([for (var k = 0; k < n; k++) worker()]);
+  }
 
   // ----------------------------------------------------------- overview
 

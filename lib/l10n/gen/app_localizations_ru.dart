@@ -6306,6 +6306,217 @@ class AppLocalizationsRu extends AppLocalizations {
       'Магазин уже подтверждён (в другой вкладке или другим администратором). Карточка обновлена.';
 
   @override
+  String get platformNavClients => 'Клиенты';
+
+  @override
+  String get platformNavMoney => 'Деньги';
+
+  @override
+  String get platformNavPlatform => 'Платформа';
+
+  @override
+  String get platformNavSubscriptions => 'Подписки';
+
+  @override
+  String get platformNavPayments => 'Оплаты';
+
+  @override
+  String get platformNavIncome => 'Поступления';
+
+  @override
+  String get platformNavUpdates => 'Обновления';
+
+  @override
+  String platformMenuCountPending(String count) {
+    return '$count ждут подтверждения';
+  }
+
+  @override
+  String platformMenuCountNeedPayment(String count) {
+    return '$count требуют оплаты';
+  }
+
+  @override
+  String get platformMenuOpen => 'Открыть меню';
+
+  @override
+  String get platformMenuClose => 'Закрыть меню';
+
+  @override
+  String get platformRoleOwner => 'Владелец платформы';
+
+  @override
+  String get platformRoleSuperAdmin => 'Супер-администратор';
+
+  @override
+  String get platformEnvProdHint =>
+      'Рабочее окружение: изменения затрагивают магазины';
+
+  @override
+  String get platformEnvTestHint =>
+      'Тестовое окружение: рабочие магазины не затронуты';
+
+  @override
+  String get platformEnvDevHint => 'Сборка разработчика';
+
+  @override
+  String platformCloudOnline(String time) {
+    return 'Облако на связи · $time';
+  }
+
+  @override
+  String get platformCloudLoading => 'Обновление…';
+
+  @override
+  String get platformCloudOffline => 'Нет связи с облаком';
+
+  @override
+  String platformCloudOfflineAt(String time) {
+    return 'Нет связи · данные на $time';
+  }
+
+  @override
+  String get platformCloudError => 'Облако ответило ошибкой';
+
+  @override
+  String platformDataAt(String time) {
+    return 'данные на $time';
+  }
+
+  @override
+  String get platformUpdatesPageHint =>
+      'Канал обновлений этого устройства: проверьте новую версию сами раньше магазинов.';
+
+  @override
+  String get platformOpRetry => 'Отправить ещё раз';
+
+  @override
+  String get platformPayMethodCash => 'Наличные';
+
+  @override
+  String get platformPayMethodTransfer => 'Перевод';
+
+  @override
+  String get platformPayMethodCard => 'Карта';
+
+  @override
+  String platformPayFor(String store) {
+    return 'Магазин: $store';
+  }
+
+  @override
+  String get platformPayTermUnchanged => 'Срок не меняется';
+
+  @override
+  String platformPayTermUntil(String date) {
+    return 'Оплачено до станет $date';
+  }
+
+  @override
+  String get platformBucketAll => 'Все';
+
+  @override
+  String get platformBucketPending => 'Ожидают подтверждения';
+
+  @override
+  String get platformBucketTrial => 'Пробный период';
+
+  @override
+  String get platformBucketActive => 'Активные';
+
+  @override
+  String get platformBucketPilot => 'Пилот';
+
+  @override
+  String get platformBucketGrace => 'Льготный период';
+
+  @override
+  String get platformBucketExpired => 'Истекли';
+
+  @override
+  String get platformBucketBlocked => 'Заблокированы';
+
+  @override
+  String get platformHealthOk => 'В порядке';
+
+  @override
+  String get platformHealthWarn => 'Внимание';
+
+  @override
+  String get platformHealthBad => 'Проблема';
+
+  @override
+  String get platformHealthBlocked => 'магазин заблокирован';
+
+  @override
+  String get platformHealthExpired => 'подписка истекла';
+
+  @override
+  String get platformHealthOwnerBlocked => 'аккаунт владельца заблокирован';
+
+  @override
+  String get platformHealthPendingLong => 'ждёт подтверждения больше 3 дн.';
+
+  @override
+  String get platformHealthPending => 'ждёт подтверждения';
+
+  @override
+  String get platformHealthGrace => 'льготный период, оплата просрочена';
+
+  @override
+  String get platformHealthEndingSoon => 'срок скоро закончится';
+
+  @override
+  String get platformHealthNoUpload => 'нет выгрузки больше 3 дн.';
+
+  @override
+  String get platformHealthTillsOverLimit => 'касс больше, чем в тарифе';
+
+  @override
+  String get platformHealthOwnerUnverified => 'e-mail владельца не подтверждён';
+
+  @override
+  String get platformExport => 'Экспорт';
+
+  @override
+  String platformExportSaved(String count, String path) {
+    return 'Выгружено строк: $count. Файл: $path';
+  }
+
+  @override
+  String platformExportCopied(String count, String path) {
+    return 'Выгружено строк: $count. Файл: $path. Таблица также скопирована в буфер обмена.';
+  }
+
+  @override
+  String get platformExportEmpty => 'Нечего выгружать';
+
+  @override
+  String get platformLastUpload => 'Последняя выгрузка';
+
+  @override
+  String get platformLastUploadHint =>
+      'Когда касса в последний раз отправила изменения в облако (по часам кассы). Касса без продаж это время не обновляет.';
+
+  @override
+  String get platformAgoJustNow => 'только что';
+
+  @override
+  String platformAgoMinutes(String n) {
+    return '$n мин назад';
+  }
+
+  @override
+  String platformAgoHours(String n) {
+    return '$n ч назад';
+  }
+
+  @override
+  String platformAgoDays(String n) {
+    return '$n дн. назад';
+  }
+
+  @override
   String posNotFound(String code) {
     return 'Не найдено: $code';
   }
