@@ -9851,6 +9851,86 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get prodSortCreated => 'Qoʻshilgan sana';
+
+  @override
+  String get prodAddedChip => 'Yangilar';
+
+  @override
+  String get prodAddedAny => 'Qoʻshilgan: istalgan sana';
+
+  @override
+  String get prodAddedToday => 'Bugun qoʻshilgan';
+
+  @override
+  String get prodAdded3 => '3 kunda';
+
+  @override
+  String get prodAdded7 => 'Bir haftada';
+
+  @override
+  String get prodAdded30 => 'Bir oyda';
+
+  @override
+  String get prodSelectAll => 'Barchasini tanlash';
+
+  @override
+  String get prodLabelSheetA4 => 'A4 varaq';
+
+  @override
+  String get prodLabelRoll => 'Yorliq printeri';
+
+  @override
+  String get prodLabelRollSize => 'Yorliq oʻlchami';
+
+  @override
+  String prodLabelMm(String size) {
+    return '$size mm';
+  }
+
+  @override
+  String get prodLabelCustom => 'Boshqa oʻlcham';
+
+  @override
+  String get prodLabelWidthMm => 'Kengligi, mm';
+
+  @override
+  String get prodLabelHeightMm => 'Balandligi, mm';
+
+  @override
+  String prodLabelSizeRange(String min, String max) {
+    return 'Yorliq oʻlchami $min dan $max mm gacha';
+  }
+
+  @override
+  String get prodLabelPrinterNone =>
+      'Yorliq printeri tanlanmagan — chop etish oynasi ochiladi';
+
+  @override
+  String prodLabelPrinterIs(String printer) {
+    return 'Darhol chop etiladi: $printer';
+  }
+
+  @override
+  String get prodLabelPrinterPick => 'Printerni tanlash';
+
+  @override
+  String get prodLabelPrinterChange => 'Oʻzgartirish';
+
+  @override
+  String get prodLabelRollHint =>
+      'Har bir yorliq shu oʻlchamdagi alohida sahifa boʻlib chop etiladi. Yorliqlar siljisa, printer xususiyatlarida (Xprinter va b.) xuddi shunday qogʻoz oʻlchamini tanlang.';
+
+  @override
+  String get prodLabelRollHintPhone =>
+      'Har bir yorliq shu oʻlchamdagi alohida sahifa boʻlib chop etiladi. Telefonda yorliq printeri faqat unga Android chop etish xizmati oʻrnatilgan boʻlsa koʻrinadi; printer drayveri oʻrnatilgan kompyuterdan chop etish osonroq.';
+
+  @override
+  String prodLabelsTotalRoll(String count) {
+    return 'Yorliqlar: $count';
+  }
+
+  @override
   String get profilesSwitch => 'Do\'konni almashtirish';
 
   @override

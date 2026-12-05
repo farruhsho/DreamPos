@@ -144,6 +144,8 @@ class ProductsRepo {
       w = w & p.categoryId.equals(q.categoryId!);
     }
     if (q.favoritesOnly) w = w & p.isFavorite.equals(true);
+    final added = q.addedDays;
+    if (added != null) w = w & p.createdAt.isBiggerOrEqualValue(addedSince(added, DateTime.now()));
     switch (q.stock) {
       case StockFilter.all:
         break;
@@ -204,6 +206,7 @@ class ProductsRepo {
                     'CASE WHEN price > 0 THEN (price - cost_price) * 1.0 / price ELSE -1 END'),
                 mode: mode),
             ProductSort.updated => OrderingTerm(expression: p.updatedAt, mode: mode),
+            ProductSort.created => OrderingTerm(expression: p.createdAt, mode: mode),
           },
       (p) => OrderingTerm.asc(p.name),
       (p) => OrderingTerm.asc(p.id),

@@ -1,0 +1,204 @@
+// Stickers of a label printer (owner, 2026-12-05: «цены выходят в размере
+// A4, нужно в размере наклейки», Xprinter): one label per page of the
+// sticker's size, the chosen size / printer remembered on the device, and a
+// chosen printer printed to directly (no dialog) on a desktop.
+import 'dart:typed_data';
+
+import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/providers.dart';
+import 'package:dreampos/features/catalog/price_labels.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/pdf.dart';
+import 'package:printing/printing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers.dart';
+
+/// Pages of a PDF and their MediaBox sizes (points), read from the bytes.
+({int pages, List<(double, double)> boxes}) _pdfPages(Uint8List bytes) {
+  final text = String.fromCharCodes(bytes);
+  final pages = RegExp(r'/Type\s*/Page(?!s)').allMatches(text).length;
+  final boxes = [
+    for (final m in RegExp(r'/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]').allMatches(text))
+      (double.parse(m.group(1)!), double.parse(m.group(2)!)),
+  ];
+  return (pages: pages, boxes: boxes);
+}
+
+class _FakeBackend extends LabelPrintBackend {
+  _FakeBackend({this.canPick = false, this.picked});
+  final bool canPick;
+  final Printer? picked;
+  final calls = <String>[];
+  PdfPageFormat? format;
+  Uint8List? bytes;
+
+  @override
+  Future<bool> canPickPrinter() async => canPick;
+
+  @override
+  Future<Printer?> pickPrinter(BuildContext context) async => picked;
+
+  @override
+  Future<bool> printDirect(Printer printer, Uint8List bytes, PdfPageFormat format, String name) async {
+    calls.add('direct:${printer.url}');
+    this.format = format;
+    this.bytes = bytes;
+    return true;
+  }
+
+  @override
+  Future<bool> printWithDialog(Uint8List bytes, PdfPageFormat format, String name) async {
+    calls.add('dialog');
+    this.format = format;
+    this.bytes = bytes;
+    return true;
+  }
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 12; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+/// Drops the tree and lets toast timers run out.
+Future<void> _end(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 10));
+}
+
+Future<void> _open(WidgetTester tester, AppDatabase db, _FakeBackend backend, Set<String> ids) async {
+  await tester.pumpWidget(ProviderScope(
+    overrides: [databaseProvider.overrideWithValue(db), labelPrintBackendProvider.overrideWithValue(backend)],
+    child: MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              key: const ValueKey('open-labels'),
+              onPressed: () => showPriceLabelsDialog(context, ids),
+              child: const Text('labels'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ));
+  await tester.tap(find.byKey(const ValueKey('open-labels')));
+  await _settle(tester);
+}
+
+void main() {
+  test('LabelRoll keys round-trip and refuse odd sizes', () {
+    expect(const LabelRoll(40, 30).key, '40x30');
+    expect(LabelRoll.parse('58x40'), const LabelRoll(58, 40));
+    expect(LabelRoll.parse('42.5x30'), const LabelRoll(42.5, 30));
+    expect(LabelRoll.parse('10x30'), isNull);
+    expect(LabelRoll.parse('300x30'), isNull);
+    expect(LabelRoll.parse('A4'), isNull);
+    expect(const LabelRoll(40, 30).format.width, closeTo(40 * PdfPageFormat.mm, 0.001));
+  });
+
+  testWidgets('a roll prints one sticker per page of its size; A4 keeps the grid', (tester) async {
+    final f = await Fixture.create();
+    addTearDown(f.db.close);
+    final phone = await f.product('Poco C85 5G, 256 ГБ, ОЗУ 8 ГБ, Чёрный', price: 1890000);
+    final milk = await f.product('Молоко', price: 12000);
+    for (final roll in [const LabelRoll(40, 30), const LabelRoll(30, 20), const LabelRoll(58, 40)]) {
+      final bytes = (await tester.runAsync(
+          () => buildPriceLabelsPdf([phone, milk], roll: roll, copies: 2, storeName: 'Магазин')))!;
+      final pdf = _pdfPages(bytes);
+      expect(pdf.pages, 4, reason: '${roll.key}: 2 products × 2 copies');
+      for (final (w, h) in pdf.boxes) {
+        expect(w, closeTo(roll.widthMm * PdfPageFormat.mm, 0.5), reason: roll.key);
+        expect(h, closeTo(roll.heightMm * PdfPageFormat.mm, 0.5), reason: roll.key);
+      }
+    }
+    final a4 = _pdfPages((await tester.runAsync(() => buildPriceLabelsPdf([phone, milk], copies: 2)))!);
+    expect(a4.pages, 1, reason: '4 labels fit one A4 sheet of the medium grid');
+    expect(a4.boxes.first.$1, closeTo(PdfPageFormat.a4.width, 0.5));
+  });
+
+  testWidgets('phone / no printer list: the roll size goes to the print dialog and is remembered', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final f = await Fixture.create();
+    addTearDown(f.db.close);
+    final p = await f.product('Poco C85 5G, 256 ГБ, ОЗУ 8 ГБ, Чёрный', price: 1890000);
+    final backend = _FakeBackend();
+    await _open(tester, f.db, backend, {p.id});
+
+    await tester.tap(find.byKey(const ValueKey('labels-paper-roll')));
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('labels-printer-pick')), findsNothing, reason: 'no printer list here');
+    expect(find.byKey(const ValueKey('labels-roll-hint')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('labels-roll-58x40')));
+    await _settle(tester);
+    expect(find.text('Наклеек: 1'), findsOneWidget);
+    await tester.ensureVisible(find.text('Печать'));
+    await tester.tap(find.text('Печать'));
+    await _settle(tester);
+    expect(backend.calls, ['dialog']);
+    expect(backend.format!.width, closeTo(58 * PdfPageFormat.mm, 0.01));
+    expect(backend.format!.height, closeTo(40 * PdfPageFormat.mm, 0.01));
+    expect(_pdfPages(backend.bytes!).pages, 1);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(LabelPrefs.mode), 'roll');
+    expect(prefs.getString(LabelPrefs.roll), '58x40');
+    expect(tester.takeException(), isNull);
+
+    // Opened again: the sticker printer and its size are already chosen.
+    await _open(tester, f.db, backend, {p.id});
+    final chip = tester.widget<ChoiceChip>(find.byKey(const ValueKey('labels-roll-58x40')));
+    expect(chip.selected, isTrue);
+    await _end(tester);
+  });
+
+  testWidgets('desktop: a chosen label printer gets the stickers directly; a custom size is checked',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final f = await Fixture.create();
+    addTearDown(f.db.close);
+    final p = await f.product('Хлеб', price: 3000);
+    final backend = _FakeBackend(canPick: true, picked: const Printer(url: 'Xprinter XP-365B', name: 'Xprinter XP-365B'));
+    await _open(tester, f.db, backend, {p.id});
+
+    await tester.tap(find.byKey(const ValueKey('labels-paper-roll')));
+    await _settle(tester);
+    expect(find.text('Принтер наклеек не выбран — откроется окно печати'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('labels-printer-pick')));
+    await _settle(tester);
+    expect(find.text('Печать сразу на: Xprinter XP-365B'), findsOneWidget);
+
+    // Custom size out of range is refused, then a valid one prints.
+    await tester.tap(find.byKey(const ValueKey('labels-roll-custom')));
+    await _settle(tester);
+    await tester.enterText(find.descendant(of: find.byKey(const ValueKey('labels-roll-w')), matching: find.byType(EditableText)), '10');
+    await _settle(tester);
+    await tester.ensureVisible(find.text('Печать'));
+    await tester.tap(find.text('Печать'));
+    await _settle(tester);
+    expect(backend.calls, isEmpty);
+    expect(find.text('Размер наклейки — от 20 до 120 мм'), findsOneWidget);
+    await tester.enterText(find.descendant(of: find.byKey(const ValueKey('labels-roll-w')), matching: find.byType(EditableText)), '45');
+    await _settle(tester);
+    await tester.ensureVisible(find.text('Печать'));
+    await tester.tap(find.text('Печать'));
+    await _settle(tester);
+    expect(backend.calls, ['direct:Xprinter XP-365B']);
+    expect(backend.format!.width, closeTo(45 * PdfPageFormat.mm, 0.01));
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(LabelPrefs.printerUrl), 'Xprinter XP-365B');
+    expect(prefs.getString(LabelPrefs.roll), '45x30');
+    expect(tester.takeException(), isNull);
+    await _end(tester);
+  });
+}

@@ -440,6 +440,22 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           ])
         : search;
     final chips = <Widget>[
+      // «Новые» first (visible on a phone without scrolling the chips):
+      // products added today / in 3, 7, 30 days, newest first — pick them,
+      // «Выбрать все», then «Ценники» (owner, 2026-12-05).
+      PMenuChip<int>(
+        key: const ValueKey('products-added'),
+        icon: DdIcons.sparkles,
+        label: _q.addedDays == null ? l.prodAddedChip : _addedLabel(l, _q.addedDays!),
+        active: _q.addedDays != null,
+        items: [
+          PMenuItem(0, l.prodAddedAny),
+          for (final d in addedPeriods) PMenuItem(d, _addedLabel(l, d)),
+        ],
+        onSelected: (v) => _setQuery(v == 0
+            ? _q.copyWith(addedDays: () => null)
+            : _q.copyWith(addedDays: () => v, sort: ProductSort.created, descending: true)),
+      ),
       PMenuChip<String?>(
         icon: DdIcons.folder,
         leading: selected == null ? null : CategoryDot(color: selected.color, size: 8),
@@ -479,8 +495,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         label: _q.sort.labelIn(l),
         active: _q.sort != ProductSort.name || _q.descending,
         items: [for (final s in ProductSort.values) PMenuItem(s, s.labelIn(l))],
-        onSelected: (v) => _setQuery(
-            v == _q.sort ? _q.copyWith(descending: !_q.descending) : _q.copyWith(sort: v, descending: false)),
+        // The date added starts newest first; the others A→Z / low→high.
+        onSelected: (v) => _setQuery(v == _q.sort
+            ? _q.copyWith(descending: !_q.descending)
+            : _q.copyWith(sort: v, descending: v == ProductSort.created)),
         tooltip: l.prodSortTooltip,
       ),
       if (_q.isFiltered)
@@ -593,6 +611,24 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     );
   }
 
+  static String _addedLabel(AppLocalizations l, int days) => switch (days) {
+        1 => l.prodAddedToday,
+        3 => l.prodAdded3,
+        7 => l.prodAdded7,
+        _ => l.prodAdded30,
+      };
+
+  /// «Выбрать все»: every product of the current filter (not only the
+  /// loaded page).
+  Future<void> _selectAll() async {
+    final all = await ref.read(productsRepoProvider).listProducts(_q.unlimited);
+    if (!mounted) return;
+    setState(() {
+      _checked.addAll(all.map((p) => p.id));
+      _selectionMode = true;
+    });
+  }
+
   // --------------------------------------------------------------- bulk bar
 
   Widget _bulkBar(bool canEdit, bool canPrices, ProductQuery q) {
@@ -624,7 +660,24 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         PIconBtn(icon: DdIcons.x, tooltip: l.prodCancelSelection, onPressed: _exitSelection, color: c.primaryText),
         const SizedBox(width: DdSpace.s4),
         Text(l.prodSelectedCount('${ids.length}'), style: dd.type.label.copyWith(color: c.primaryText)),
-        const SizedBox(width: DdSpace.s12),
+        // Phones: an icon (the bar has room for three icons only).
+        if (MediaQuery.sizeOf(context).width < 600)
+          PIconBtn(
+            key: const ValueKey('products-select-all'),
+            icon: DdIcons.checkCheck,
+            tooltip: l.prodSelectAll,
+            onPressed: _selectAll,
+            color: c.primaryText,
+          )
+        else ...[
+          const SizedBox(width: DdSpace.s4),
+          TextButton(
+            key: const ValueKey('products-select-all'),
+            onPressed: _selectAll,
+            child: Text(l.prodSelectAll),
+          ),
+        ],
+        const SizedBox(width: DdSpace.s8),
         Expanded(
           child: LayoutBuilder(builder: (context, box) {
             if (box.maxWidth < 560) {
