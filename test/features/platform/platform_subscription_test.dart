@@ -1,9 +1,9 @@
 // «Подписка» in the platform console (platform-plus R3) against the
 // in-memory Firestore emulator that mirrors firebase/firestore.rules: the
 // store list shows tariff + status + days left (a store without a document
-// is «Ожидает подтверждения»: its tills do not sell until the platform owner
-// confirms it), «Истекают / просрочены» and «Ожидают подтверждения»
-// filter; the store page confirms the store («Пилот»), then changes the
+// waits for confirmation: its tills do not sell until the platform owner
+// confirms it), the «Ожидают подтверждения» and «Активные» tabs; the store
+// page confirms the store («Пилот»), then changes the
 // tariff, extends, records a payment (by hand), switches a feature for this
 // store only and back to the tariff, sets a limit and whether the till sells
 // after expiry; every change lands in the history. Desktop and phone width.
@@ -112,7 +112,7 @@ void main() {
     'desktop': const Size(1400, 1000),
     'phone': const Size(375, 812),
   }.entries) {
-    testWidgets('$name: list chips, confirm → tariff, extend, payment, feature, limit, selling, history',
+    testWidgets('$name: list tabs, confirm → tariff, extend, payment, feature, limit, selling, history',
         (tester) async {
       final w = (await tester.runAsync(seedPlatform))!;
       final id = w.marketId!;
@@ -130,23 +130,24 @@ void main() {
       });
 
       await app.tapKey('platform-tab-stores');
+      // The console read the platform before that change: «Обновить».
+      await app.tapKey('platform-refresh', 14);
       expect(find.byKey(ValueKey('platform-store-sub-$id')), findsOneWidget);
       expect(
-          find.descendant(of: find.byKey(ValueKey('platform-store-sub-$id')), matching: find.text('Ожидает подтверждения')),
+          find.descendant(of: find.byKey(ValueKey('platform-store-sub-$id')), matching: find.text('Ждёт подтверждения')),
           findsOneWidget);
-      await app.tapKey('platform-stores-only-pending');
+      // «Ожидают подтверждения»: only stores without a subscription.
+      await app.tapKey('platform-stores-tab-1');
       expect(find.byKey(ValueKey('platform-store-$id')), findsOneWidget);
       expect(find.byKey(ValueKey('platform-store-${w.testStoreId}')), findsNothing, reason: 'it has a subscription');
-      await app.tapKey('platform-stores-only-pending');
+      // «Активные»: the store that pays, ending in 3 days.
+      await app.tapKey('platform-stores-tab-3');
       expect(
-          find.descendant(
-              of: find.byKey(ValueKey('platform-store-sub-${w.testStoreId}')),
-              matching: find.textContaining('Старт · Активна · Осталось 3 дн.')),
+          find.descendant(of: find.byKey(ValueKey('platform-store-sub-${w.testStoreId}')), matching: find.text('Активна')),
           findsOneWidget);
-      await app.tapKey('platform-stores-only-expiring');
-      expect(find.byKey(ValueKey('platform-store-${w.testStoreId}')), findsOneWidget);
+      expect(find.textContaining('Старт · ещё 3 дн.'), findsOneWidget);
       expect(find.byKey(ValueKey('platform-store-$id')), findsNothing);
-      await app.tapKey('platform-stores-only-expiring');
+      await app.tapKey('platform-stores-tab-0');
 
       await app.tapKey('platform-store-$id', 14);
       expect(find.byKey(const ValueKey('platform-subscription')), findsOneWidget);

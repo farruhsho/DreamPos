@@ -6516,6 +6516,141 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String platformRegistryStoresCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ta doʻkon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get platformRegistrySearch => 'Nomi, ID yoki egasining e-maili';
+
+  @override
+  String platformRegistryFound(String shown, String total) {
+    return '$total tadan $shown ta topildi';
+  }
+
+  @override
+  String get platformRegistryHealthAll => 'Sogʻlik: barchasi';
+
+  @override
+  String get platformRegistryHealthBad => 'Sogʻlik: muammo';
+
+  @override
+  String get platformRegistryHealthAttention => 'Sogʻlik: muammo/diqqat';
+
+  @override
+  String get platformRegistrySortName => 'Nomi boʻyicha';
+
+  @override
+  String get platformRegistrySortCreated => 'Avval yangilari';
+
+  @override
+  String get platformRegistrySortDaysLeft => 'Qolgan kunlar boʻyicha';
+
+  @override
+  String get platformRegistrySortUpload => 'Oxirgi yuborish boʻyicha';
+
+  @override
+  String get platformRegistryColStatus => 'Holat va tarif';
+
+  @override
+  String get platformRegistryColLastPayment => 'Oxirgi toʻlov';
+
+  @override
+  String get platformRegistryColHealth => 'Sogʻlik';
+
+  @override
+  String get platformRegistryColUpload => 'Yuborish';
+
+  @override
+  String get platformRegistryStatusPending => 'Tasdiq kutmoqda';
+
+  @override
+  String platformRegistryDaysLeft(String days) {
+    return 'yana $days kun';
+  }
+
+  @override
+  String platformRegistryDaysOverdue(String days) {
+    return '$days kun qarz';
+  }
+
+  @override
+  String get platformRegistryTrial => 'sinov muddati';
+
+  @override
+  String get platformRegistryOwnerUnverified => 'Tasdiqlanmagan';
+
+  @override
+  String platformRegistryTillsActive(String total, String active) {
+    return 'Roʻyxatdan oʻtgan kassalar: $total · 30 kunda faol: $active';
+  }
+
+  @override
+  String platformRegistryTillsLimit(String limit) {
+    return 'Tarif boʻyicha cheklov: $limit';
+  }
+
+  @override
+  String get platformRegistryTillsOverridden =>
+      '* cheklov ushbu doʻkon uchun oʻzgartirilgan';
+
+  @override
+  String platformRegistryRowFacts(String tills, String upload) {
+    return 'Kassalar: $tills · yuborish: $upload';
+  }
+
+  @override
+  String get platformRegistryOpen => 'Ochish';
+
+  @override
+  String get platformRegistryCopyId => 'ID nusxalash';
+
+  @override
+  String platformRegistryIdCopied(String id) {
+    return 'ID nusxalandi: $id';
+  }
+
+  @override
+  String platformRegistryRange(String from, String to, String total) {
+    return '$from–$to / $total';
+  }
+
+  @override
+  String get platformRegistryNext => 'Keyingi';
+
+  @override
+  String get platformRegistryEmptyTab => 'Bu boʻlimda doʻkonlar yoʻq';
+
+  @override
+  String get platformRegistryCsvOwnerEmail => 'Egasining e-maili';
+
+  @override
+  String get platformRegistryCsvDaysLeft => 'Qolgan kunlar';
+
+  @override
+  String get platformRegistryCsvLastPaymentDate => 'Oxirgi toʻlov sanasi';
+
+  @override
+  String get platformRegistryCsvLastPaymentAmount => 'Oxirgi toʻlov summasi';
+
+  @override
+  String get platformRegistryCsvCurrency => 'Valyuta';
+
+  @override
+  String get platformRegistryCsvTillsActive => '30 kunda faol kassalar';
+
+  @override
+  String get platformRegistryCsvTillsLimit => 'Kassalar cheklovi';
+
+  @override
+  String get platformRegistryCsvHealthReasons => 'Sabablar';
+
+  @override
   String posNotFound(String code) {
     return 'Topilmadi: $code';
   }

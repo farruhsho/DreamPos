@@ -10919,6 +10919,228 @@ abstract class AppLocalizations {
   /// **'{n} дн. назад'**
   String platformAgoDays(String n);
 
+  /// No description provided for @platformRegistryStoresCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} магазин} few{{count} магазина} many{{count} магазинов} other{{count} магазина}}'**
+  String platformRegistryStoresCount(int count);
+
+  /// No description provided for @platformRegistrySearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название, ID или e-mail владельца'**
+  String get platformRegistrySearch;
+
+  /// No description provided for @platformRegistryFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено {shown} из {total}'**
+  String platformRegistryFound(String shown, String total);
+
+  /// No description provided for @platformRegistryHealthAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здоровье: все'**
+  String get platformRegistryHealthAll;
+
+  /// No description provided for @platformRegistryHealthBad.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здоровье: проблема'**
+  String get platformRegistryHealthBad;
+
+  /// No description provided for @platformRegistryHealthAttention.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здоровье: проблема/внимание'**
+  String get platformRegistryHealthAttention;
+
+  /// No description provided for @platformRegistrySortName.
+  ///
+  /// In ru, this message translates to:
+  /// **'По названию'**
+  String get platformRegistrySortName;
+
+  /// No description provided for @platformRegistrySortCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала новые'**
+  String get platformRegistrySortCreated;
+
+  /// No description provided for @platformRegistrySortDaysLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'По оставшимся дням'**
+  String get platformRegistrySortDaysLeft;
+
+  /// No description provided for @platformRegistrySortUpload.
+  ///
+  /// In ru, this message translates to:
+  /// **'По последней выгрузке'**
+  String get platformRegistrySortUpload;
+
+  /// No description provided for @platformRegistryColStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус и тариф'**
+  String get platformRegistryColStatus;
+
+  /// No description provided for @platformRegistryColLastPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя оплата'**
+  String get platformRegistryColLastPayment;
+
+  /// No description provided for @platformRegistryColHealth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здоровье'**
+  String get platformRegistryColHealth;
+
+  /// No description provided for @platformRegistryColUpload.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выгрузка'**
+  String get platformRegistryColUpload;
+
+  /// No description provided for @platformRegistryStatusPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждёт подтверждения'**
+  String get platformRegistryStatusPending;
+
+  /// No description provided for @platformRegistryDaysLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'ещё {days} дн.'**
+  String platformRegistryDaysLeft(String days);
+
+  /// No description provided for @platformRegistryDaysOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'{days} дн. долга'**
+  String platformRegistryDaysOverdue(String days);
+
+  /// No description provided for @platformRegistryTrial.
+  ///
+  /// In ru, this message translates to:
+  /// **'пробный период'**
+  String get platformRegistryTrial;
+
+  /// No description provided for @platformRegistryOwnerUnverified.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не подтверждён'**
+  String get platformRegistryOwnerUnverified;
+
+  /// No description provided for @platformRegistryTillsActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касс зарегистрировано: {total} · активных за 30 дн.: {active}'**
+  String platformRegistryTillsActive(String total, String active);
+
+  /// No description provided for @platformRegistryTillsLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимит по тарифу: {limit}'**
+  String platformRegistryTillsLimit(String limit);
+
+  /// No description provided for @platformRegistryTillsOverridden.
+  ///
+  /// In ru, this message translates to:
+  /// **'* лимит изменён для этого магазина'**
+  String get platformRegistryTillsOverridden;
+
+  /// No description provided for @platformRegistryRowFacts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касс: {tills} · выгрузка: {upload}'**
+  String platformRegistryRowFacts(String tills, String upload);
+
+  /// No description provided for @platformRegistryOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get platformRegistryOpen;
+
+  /// No description provided for @platformRegistryCopyId.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать ID'**
+  String get platformRegistryCopyId;
+
+  /// No description provided for @platformRegistryIdCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'ID скопирован: {id}'**
+  String platformRegistryIdCopied(String id);
+
+  /// No description provided for @platformRegistryRange.
+  ///
+  /// In ru, this message translates to:
+  /// **'{from}–{to} из {total}'**
+  String platformRegistryRange(String from, String to, String total);
+
+  /// No description provided for @platformRegistryNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вперёд'**
+  String get platformRegistryNext;
+
+  /// No description provided for @platformRegistryEmptyTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этой вкладке магазинов нет'**
+  String get platformRegistryEmptyTab;
+
+  /// No description provided for @platformRegistryCsvOwnerEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'E-mail владельца'**
+  String get platformRegistryCsvOwnerEmail;
+
+  /// No description provided for @platformRegistryCsvDaysLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось дней'**
+  String get platformRegistryCsvDaysLeft;
+
+  /// No description provided for @platformRegistryCsvLastPaymentDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя оплата, дата'**
+  String get platformRegistryCsvLastPaymentDate;
+
+  /// No description provided for @platformRegistryCsvLastPaymentAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя оплата, сумма'**
+  String get platformRegistryCsvLastPaymentAmount;
+
+  /// No description provided for @platformRegistryCsvCurrency.
+  ///
+  /// In ru, this message translates to:
+  /// **'Валюта'**
+  String get platformRegistryCsvCurrency;
+
+  /// No description provided for @platformRegistryCsvTillsActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активных касс за 30 дн.'**
+  String get platformRegistryCsvTillsActive;
+
+  /// No description provided for @platformRegistryCsvTillsLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимит касс'**
+  String get platformRegistryCsvTillsLimit;
+
+  /// No description provided for @platformRegistryCsvHealthReasons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Причины'**
+  String get platformRegistryCsvHealthReasons;
+
   /// No description provided for @posNotFound.
   ///
   /// In ru, this message translates to:
