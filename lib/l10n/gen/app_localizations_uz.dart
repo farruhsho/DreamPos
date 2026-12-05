@@ -8706,6 +8706,30 @@ class AppLocalizationsUz extends AppLocalizations {
   String get prodPrintSpecs => 'Telefon xususiyatlari (xotira, RAM, rang)';
 
   @override
+  String get prodSortCreated => 'Qoʻshilgan sana';
+
+  @override
+  String get prodAddedChip => 'Yangilar';
+
+  @override
+  String get prodAddedAny => 'Qoʻshilgan: istalgan sana';
+
+  @override
+  String get prodAddedToday => 'Bugun qoʻshilgan';
+
+  @override
+  String get prodAdded3 => '3 kunda';
+
+  @override
+  String get prodAdded7 => 'Bir haftada';
+
+  @override
+  String get prodAdded30 => 'Bir oyda';
+
+  @override
+  String get prodSelectAll => 'Barchasini tanlash';
+
+  @override
   String get profilesSwitch => 'Do\'konni almashtirish';
 
   @override

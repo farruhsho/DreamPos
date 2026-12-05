@@ -8686,6 +8686,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prodPrintSpecs => 'Phone specs (storage, RAM, colour)';
 
   @override
+  String get prodSortCreated => 'Date added';
+
+  @override
+  String get prodAddedChip => 'New';
+
+  @override
+  String get prodAddedAny => 'Added: any date';
+
+  @override
+  String get prodAddedToday => 'Added today';
+
+  @override
+  String get prodAdded3 => 'Last 3 days';
+
+  @override
+  String get prodAdded7 => 'Last 7 days';
+
+  @override
+  String get prodAdded30 => 'Last 30 days';
+
+  @override
+  String get prodSelectAll => 'Select all';
+
+  @override
   String get profilesSwitch => 'Switch store';
 
   @override

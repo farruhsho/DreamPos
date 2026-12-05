@@ -371,5 +371,13 @@
   "prodColorYellow": "Yellow",
   "prodColorOrange": "Orange",
   "prodColorTitanium": "Titanium",
-  "prodPrintSpecs": "Phone specs (storage, RAM, colour)"
+  "prodPrintSpecs": "Phone specs (storage, RAM, colour)",
+  "prodSortCreated": "Date added",
+  "prodAddedChip": "New",
+  "prodAddedAny": "Added: any date",
+  "prodAddedToday": "Added today",
+  "prodAdded3": "Last 3 days",
+  "prodAdded7": "Last 7 days",
+  "prodAdded30": "Last 30 days",
+  "prodSelectAll": "Select all"
 }

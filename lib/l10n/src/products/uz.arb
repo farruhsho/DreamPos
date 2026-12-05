@@ -371,5 +371,13 @@
   "prodColorYellow": "Sariq",
   "prodColorOrange": "Apelsinrang",
   "prodColorTitanium": "Titan",
-  "prodPrintSpecs": "Telefon xususiyatlari (xotira, RAM, rang)"
+  "prodPrintSpecs": "Telefon xususiyatlari (xotira, RAM, rang)",
+  "prodSortCreated": "Qoʻshilgan sana",
+  "prodAddedChip": "Yangilar",
+  "prodAddedAny": "Qoʻshilgan: istalgan sana",
+  "prodAddedToday": "Bugun qoʻshilgan",
+  "prodAdded3": "3 kunda",
+  "prodAdded7": "Bir haftada",
+  "prodAdded30": "Bir oyda",
+  "prodSelectAll": "Barchasini tanlash"
 }

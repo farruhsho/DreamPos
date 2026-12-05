@@ -8691,6 +8691,30 @@ class AppLocalizationsKy extends AppLocalizations {
   String get prodPrintSpecs => 'Телефондун мүнөздөмөлөрү (эс тутум, ОЗУ, түс)';
 
   @override
+  String get prodSortCreated => 'Кошулган күнү';
+
+  @override
+  String get prodAddedChip => 'Жаңылар';
+
+  @override
+  String get prodAddedAny => 'Кошулган: каалаган күн';
+
+  @override
+  String get prodAddedToday => 'Бүгүн кошулган';
+
+  @override
+  String get prodAdded3 => '3 күндө';
+
+  @override
+  String get prodAdded7 => 'Бир жумада';
+
+  @override
+  String get prodAdded30 => 'Бир айда';
+
+  @override
+  String get prodSelectAll => 'Баарын тандоо';
+
+  @override
   String get profilesSwitch => 'Дүкөндү алмаштыруу';
 
   @override

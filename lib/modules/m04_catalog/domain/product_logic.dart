@@ -240,7 +240,10 @@ enum ProductSort {
   price,
   stock,
   margin,
-  updated;
+  updated,
+
+  /// Date the product was added (newest first by default).
+  created;
 
   String labelIn(AppLocalizations l) => switch (this) {
         ProductSort.name => l.prodSortName,
@@ -248,8 +251,19 @@ enum ProductSort {
         ProductSort.stock => l.prodSortStock,
         ProductSort.margin => l.prodSortMargin,
         ProductSort.updated => l.prodSortUpdated,
+        ProductSort.created => l.prodSortCreated,
       };
   String get label => labelIn(L.current);
+}
+
+/// Periods of the «Новые» filter, in calendar days (1 = today).
+const addedPeriods = [1, 3, 7, 30];
+
+/// Start of the «added within [days] days» window: local midnight of the
+/// first day (days = 1: today's midnight).
+DateTime addedSince(int days, DateTime now) {
+  final d = now.toLocal();
+  return DateTime(d.year, d.month, d.day).subtract(Duration(days: days - 1));
 }
 
 /// Sentinel for "products without category" in the category filter.
@@ -265,6 +279,7 @@ class ProductQuery {
     this.sort = ProductSort.name,
     this.descending = false,
     this.favoritesOnly = false,
+    this.addedDays,
     this.limit = 100,
   });
 
@@ -275,6 +290,10 @@ class ProductQuery {
   final ProductSort sort;
   final bool descending;
   final bool favoritesOnly;
+
+  /// «Новые»: only products added within the last [addedDays] calendar days
+  /// (1 = today), counted from local midnight; null = any date.
+  final int? addedDays;
   final int limit;
 
   ProductQuery copyWith({
@@ -285,6 +304,7 @@ class ProductQuery {
     ProductSort? sort,
     bool? descending,
     bool? favoritesOnly,
+    int? Function()? addedDays,
     int? limit,
   }) =>
       ProductQuery(
@@ -295,6 +315,7 @@ class ProductQuery {
         sort: sort ?? this.sort,
         descending: descending ?? this.descending,
         favoritesOnly: favoritesOnly ?? this.favoritesOnly,
+        addedDays: addedDays == null ? this.addedDays : addedDays(),
         limit: limit ?? this.limit,
       );
 
@@ -306,7 +327,8 @@ class ProductQuery {
       categoryId != null ||
       stock != StockFilter.all ||
       active != ActiveFilter.active ||
-      favoritesOnly;
+      favoritesOnly ||
+      addedDays != null;
 
   @override
   bool operator ==(Object other) =>
@@ -318,11 +340,12 @@ class ProductQuery {
       other.sort == sort &&
       other.descending == descending &&
       other.favoritesOnly == favoritesOnly &&
+      other.addedDays == addedDays &&
       other.limit == limit;
 
   @override
   int get hashCode =>
-      Object.hash(search, categoryId, stock, active, sort, descending, favoritesOnly, limit);
+      Object.hash(search, categoryId, stock, active, sort, descending, favoritesOnly, addedDays, limit);
 }
 
 /// SQLite LIKE is case-insensitive only for ASCII, so Cyrillic search is

@@ -14561,6 +14561,54 @@ abstract class AppLocalizations {
   /// **'Характеристики телефона (память, ОЗУ, цвет)'**
   String get prodPrintSpecs;
 
+  /// No description provided for @prodSortCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата добавления'**
+  String get prodSortCreated;
+
+  /// No description provided for @prodAddedChip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новые'**
+  String get prodAddedChip;
+
+  /// No description provided for @prodAddedAny.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлены: любая дата'**
+  String get prodAddedAny;
+
+  /// No description provided for @prodAddedToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлены сегодня'**
+  String get prodAddedToday;
+
+  /// No description provided for @prodAdded3.
+  ///
+  /// In ru, this message translates to:
+  /// **'За 3 дня'**
+  String get prodAdded3;
+
+  /// No description provided for @prodAdded7.
+  ///
+  /// In ru, this message translates to:
+  /// **'За неделю'**
+  String get prodAdded7;
+
+  /// No description provided for @prodAdded30.
+  ///
+  /// In ru, this message translates to:
+  /// **'За месяц'**
+  String get prodAdded30;
+
+  /// No description provided for @prodSelectAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать все'**
+  String get prodSelectAll;
+
   /// No description provided for @profilesSwitch.
   ///
   /// In ru, this message translates to:

@@ -8703,6 +8703,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get prodPrintSpecs => 'Характеристики телефона (память, ОЗУ, цвет)';
 
   @override
+  String get prodSortCreated => 'Дата добавления';
+
+  @override
+  String get prodAddedChip => 'Новые';
+
+  @override
+  String get prodAddedAny => 'Добавлены: любая дата';
+
+  @override
+  String get prodAddedToday => 'Добавлены сегодня';
+
+  @override
+  String get prodAdded3 => 'За 3 дня';
+
+  @override
+  String get prodAdded7 => 'За неделю';
+
+  @override
+  String get prodAdded30 => 'За месяц';
+
+  @override
+  String get prodSelectAll => 'Выбрать все';
+
+  @override
   String get profilesSwitch => 'Сменить магазин';
 
   @override
