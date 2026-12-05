@@ -1004,12 +1004,17 @@ class PlatformPageFooter extends StatelessWidget {
 }
 
 /// `dd-filterbar`: the [search] field and [actions] side by side, the
-/// actions below the field on a phone; [summary] at the end.
+/// actions below the field on a phone or a bar narrower than [stackBelow]
+/// (a tablet's narrow pane: the field, the filters and the summary would
+/// not fit on one line); [summary] at the end.
 class PlatformToolbar extends StatelessWidget {
   const PlatformToolbar({super.key, required this.search, this.actions = const [], this.summary});
   final Widget search;
   final List<Widget> actions;
   final String? summary;
+
+  /// Below this width the bar is stacked as on a phone.
+  static const stackBelow = 640.0;
 
   @override
   Widget build(BuildContext context) {
@@ -1017,21 +1022,21 @@ class PlatformToolbar extends StatelessWidget {
     final summaryText = (summary ?? '').isEmpty
         ? null
         : Text(summary!, style: dd.type.bodySm.copyWith(color: dd.colors.textTertiary));
-    if (DdLayout.of(context).isPhone) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          search,
-          if (actions.isNotEmpty) ...[
-            const SizedBox(height: DdSpace.s8),
-            Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: actions),
+    Widget stacked() => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            search,
+            if (actions.isNotEmpty) ...[
+              const SizedBox(height: DdSpace.s8),
+              Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: actions),
+            ],
+            if (summaryText != null) ...[const SizedBox(height: DdSpace.s8), summaryText],
           ],
-          if (summaryText != null) ...[const SizedBox(height: DdSpace.s8), summaryText],
-        ],
-      );
-    }
+        );
+    if (DdLayout.of(context).isPhone) return stacked();
     return LayoutBuilder(
       builder: (context, box) {
+        if (box.maxWidth < stackBelow) return stacked();
         // The search keeps 200–320 px (a third of the bar); the filters wrap
         // onto a second line only when they do not fit next to it.
         final searchWidth = (box.maxWidth / 3).clamp(200.0, 320.0);
@@ -1056,19 +1061,21 @@ class PlatformToolbar extends StatelessWidget {
 
 /// A `dd-list` row: [leading], [content] and [trailing] in a row, hover
 /// `surface-3`, a bottom border; on a phone the trailing buttons go under
-/// the text.
+/// the text. [compact] forces either (a list that chose cards for a narrow
+/// pane of a tablet puts its buttons under the text too).
 class PlatformRowCard extends StatelessWidget {
-  const PlatformRowCard({super.key, required this.content, this.leading, this.trailing, this.onTap});
+  const PlatformRowCard({super.key, required this.content, this.leading, this.trailing, this.onTap, this.compact});
   final Widget content;
   final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onTap;
+  final bool? compact;
 
   @override
   Widget build(BuildContext context) {
     final c = context.dd.colors;
     // A chevron stays in the row; buttons go under the text.
-    final compact = DdLayout.of(context).isPhone && trailing is! PlatformChevron;
+    final compact = trailing is! PlatformChevron && (this.compact ?? DdLayout.of(context).isPhone);
     final main = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [

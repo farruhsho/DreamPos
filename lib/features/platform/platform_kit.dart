@@ -8,6 +8,8 @@ import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart' show XTypeGroup, getSaveLocation;
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -149,7 +151,14 @@ class PlatformStatusTab<T> {
 
 /// `dd-tabs` with `dd-tab__count`: a scrolling row of tabs, the selected
 /// one underlined in primary. Keys: `[keyPrefix]-<index>`.
-class PlatformStatusTabs<T> extends StatelessWidget {
+///
+/// When the tabs do not fit (a 1024 px window next to the sidebar, uz), the
+/// row scrolls with any pointer — a mouse drags it as a finger does — and
+/// a thin scrollbar over it shows there is more (always on a desktop or a
+/// tablet, while scrolling on a phone). The selected tab is scrolled into
+/// view when the row is first laid out (a deep link from «Обзор» to
+/// «Заблокированы») and whenever it changes.
+class PlatformStatusTabs<T> extends StatefulWidget {
   const PlatformStatusTabs({
     super.key,
     required this.tabs,
@@ -165,69 +174,145 @@ class PlatformStatusTabs<T> extends StatelessWidget {
   final String? semanticLabel;
 
   @override
+  State<PlatformStatusTabs<T>> createState() => _PlatformStatusTabsState<T>();
+}
+
+class _PlatformStatusTabsState<T> extends State<PlatformStatusTabs<T>> {
+  final _scroll = ScrollController();
+  final _keys = <GlobalKey>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _reveal();
+  }
+
+  @override
+  void didUpdateWidget(covariant PlatformStatusTabs<T> old) {
+    super.didUpdateWidget(old);
+    if (old.selected != widget.selected || old.tabs.length != widget.tabs.length) _reveal(animate: true);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// After the next frame: the selected tab whole in the row (this row
+  /// only: the page itself does not move).
+  void _reveal({bool animate = false}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final i = widget.tabs.indexWhere((t) => t.value == widget.selected);
+      if (i < 0 || i >= _keys.length) return;
+      final box = _keys[i].currentContext?.findRenderObject();
+      if (box == null || !box.attached) return;
+      final viewport = RenderAbstractViewport.maybeOf(box);
+      if (viewport == null) return;
+      final position = _scroll.position;
+      final start = viewport.getOffsetToReveal(box, 0).offset;
+      final end = viewport.getOffsetToReveal(box, 1).offset;
+      final now = position.pixels;
+      // Leading edge out of view → align it; trailing edge out → align that.
+      final target = now > start ? start : (now < end ? end : now);
+      final to = target.clamp(position.minScrollExtent, position.maxScrollExtent);
+      if ((to - now).abs() < 0.5) return;
+      if (animate) {
+        _scroll.animateTo(to, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+      } else {
+        _scroll.jumpTo(to);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final dd = context.dd;
     final c = dd.colors;
     final touch = DdLayout.of(context).isPhone;
+    final tabs = widget.tabs;
+    while (_keys.length < tabs.length) {
+      _keys.add(GlobalKey());
+    }
     return Semantics(
-      label: semanticLabel,
+      label: widget.semanticLabel,
       container: true,
       child: Container(
         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderDefault))),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (var i = 0; i < tabs.length; i++)
-                () {
-                  final t = tabs[i];
-                  final active = t.value == selected;
-                  final n = t.count;
-                  final tone = (n ?? 0) > 0 ? (t.tone ?? DdTone.neutral) : DdTone.neutral;
-                  final tc = tone.colors(c);
-                  return Semantics(
-                    selected: active,
-                    button: true,
-                    child: InkWell(
-                      key: ValueKey('$keyPrefix-$i'),
-                      onTap: () => onSelected(t.value),
-                      child: Container(
-                        height: touch ? DdSizesTokens.touchMin : DdSizesTokens.controlLg,
-                        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8 + DdSpace.s2),
-                        decoration: BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(color: active ? c.primary : Colors.transparent, width: 2),
+        // A mouse drags the row too (Flutter leaves it out by default).
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(
+            dragDevices: PointerDeviceKind.values.toSet(),
+            scrollbars: false,
+          ),
+          child: RawScrollbar(
+            controller: _scroll,
+            thumbVisibility: !touch,
+            thickness: DdSpace.s4,
+            radius: const Radius.circular(DdRadius.full),
+            thumbColor: c.borderStrong,
+            // Over the top edge: the selected tab's underline stays clear.
+            scrollbarOrientation: ScrollbarOrientation.top,
+            child: SingleChildScrollView(
+              key: ValueKey('${widget.keyPrefix}-scroll'),
+              controller: _scroll,
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (var i = 0; i < tabs.length; i++)
+                    () {
+                      final t = tabs[i];
+                      final active = t.value == widget.selected;
+                      final n = t.count;
+                      final tone = (n ?? 0) > 0 ? (t.tone ?? DdTone.neutral) : DdTone.neutral;
+                      final tc = tone.colors(c);
+                      return Semantics(
+                        key: _keys[i],
+                        selected: active,
+                        button: true,
+                        child: InkWell(
+                          key: ValueKey('${widget.keyPrefix}-$i'),
+                          onTap: () => widget.onSelected(t.value),
+                          child: Container(
+                            height: touch ? DdSizesTokens.touchMin : DdSizesTokens.controlLg,
+                            padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8 + DdSpace.s2),
+                            decoration: BoxDecoration(
+                              border: Border(
+                                bottom: BorderSide(color: active ? c.primary : Colors.transparent, width: 2),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(t.label,
+                                    style: dd.type.body.copyWith(
+                                        color: active ? c.textPrimary : c.textSecondary, fontWeight: FontWeight.w500)),
+                                if (n != null) ...[
+                                  const SizedBox(width: DdSpace.s6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: DdSpace.s6),
+                                    decoration: BoxDecoration(
+                                      color: tone == DdTone.neutral ? c.surface3 : tc.subtle,
+                                      borderRadius: DdRadius.borderFull,
+                                    ),
+                                    child: Text('$n',
+                                        style: dd.type.caption.copyWith(
+                                          color: tone == DdTone.neutral ? c.textSecondary : tc.text,
+                                          fontWeight: FontWeight.w600,
+                                          fontFeatures: const [FontFeature.tabularFigures()],
+                                        )),
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(t.label,
-                                style: dd.type.body.copyWith(
-                                    color: active ? c.textPrimary : c.textSecondary, fontWeight: FontWeight.w500)),
-                            if (n != null) ...[
-                              const SizedBox(width: DdSpace.s6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: DdSpace.s6),
-                                decoration: BoxDecoration(
-                                  color: tone == DdTone.neutral ? c.surface3 : tc.subtle,
-                                  borderRadius: DdRadius.borderFull,
-                                ),
-                                child: Text('$n',
-                                    style: dd.type.caption.copyWith(
-                                      color: tone == DdTone.neutral ? c.textSecondary : tc.text,
-                                      fontWeight: FontWeight.w600,
-                                      fontFeatures: const [FontFeature.tabularFigures()],
-                                    )),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                }(),
-            ],
+                      );
+                    }(),
+                ],
+              ),
+            ),
           ),
         ),
       ),
