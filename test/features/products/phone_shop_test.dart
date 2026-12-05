@@ -227,7 +227,8 @@ void main() {
       expect(FocusManager.instance.primaryFocus?.debugLabel, 'variant-storage');
       expect(_text(tester, ddField('Штрихкод')), isEmpty);
       expect(_text(tester, ddField('Артикул (SKU)')), isEmpty);
-      expect(_text(tester, ddField('Начальный остаток')), '0');
+      // New products start with empty number fields (hint «0», 1.1.9).
+      expect(_text(tester, ddField('Начальный остаток')), isEmpty);
       expect(_text(tester, ddField('Розничная цена *')).replaceAll(RegExp(r'\D'), ''), '12990000');
       expect(tester.takeException(), isNull, reason: 'the editor fits');
 
