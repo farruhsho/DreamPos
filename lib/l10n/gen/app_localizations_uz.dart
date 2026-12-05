@@ -6299,6 +6299,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformSubOnlyPending => 'Tasdiqlashni kutmoqda';
 
   @override
+  String get platformApproveAlready =>
+      'Doʻkon allaqachon tasdiqlangan (boshqa oynada yoki boshqa administrator tomonidan). Karta yangilandi.';
+
+  @override
   String posNotFound(String code) {
     return 'Topilmadi: $code';
   }
@@ -14097,7 +14101,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get subscriptionLicenceMsgClockBack =>
-      'Qurilma soati orqaga surilgan. Sana va vaqtni toʻgʻrlang, internetga ulaning va «Hozir tekshirish» tugmasini bosing.';
+      'Qurilma soati orqaga surilgan. Sana va vaqtni toʻgʻrilang, internetga ulaning va «Hozir tekshirish» tugmasini bosing.';
 
   @override
   String get subscriptionLicenceCheckNow => 'Hozir tekshirish';
@@ -14145,6 +14149,17 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get subscriptionLicenceChecked => 'Doʻkon tekshirildi';
+
+  @override
+  String get subscriptionLicenceTitleSignIn => 'DreamPOS akkauntiga kiring';
+
+  @override
+  String get subscriptionLicenceMsgSignIn =>
+      'Kassa doʻkonni tekshira olmaydi: DreamPOS akkauntiga kirish muddati tugagan. «Doʻkonni ulash» tugmasini bosing va qaytadan kiring.';
+
+  @override
+  String get subscriptionLicenceMsgSignInCashier =>
+      'Kassa doʻkonni tekshira olmaydi: DreamPOS akkauntiga kirish muddati tugagan. Doʻkon egasiga murojaat qiling.';
 
   @override
   String get syncErrNetwork =>
@@ -14827,6 +14842,10 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get syncErrTariffRegisters =>
       'Doʻkon tarifi yana bitta kassani ulashga ruxsat bermaydi. Ishlatilmagan kassani oʻchiring yoki platforma administratoriga murojaat qiling.';
+
+  @override
+  String get syncDisconnectStopsSelling =>
+      'Doʻkon DreamPOSga qayta ulanmaguncha kassa savdo qilmaydi.';
 
   @override
   String get warrantyTitle => 'Kafolat';

@@ -66,5 +66,8 @@
   "subscriptionLicenceShortBlocked": "the store is blocked by the DreamPOS owner",
   "subscriptionLicenceShortOffline": "no connection to DreamPOS for more than 3 days",
   "subscriptionLicenceShortClockBack": "the device clock was set back",
-  "subscriptionLicenceChecked": "The store is checked"
+  "subscriptionLicenceChecked": "The store is checked",
+  "subscriptionLicenceTitleSignIn": "Sign in to DreamPOS",
+  "subscriptionLicenceMsgSignIn": "This till cannot check the store: the DreamPOS sign-in has expired. Tap «Connect the store» and sign in again.",
+  "subscriptionLicenceMsgSignInCashier": "This till cannot check the store: the DreamPOS sign-in has expired. Ask the store owner."
 }

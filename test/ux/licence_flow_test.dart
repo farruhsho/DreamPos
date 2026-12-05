@@ -144,7 +144,7 @@ void main() {
   testWidgets('not connected: a cashier is told whom to ask, nothing to press but the lock', (tester) async {
     final app = await _pump(tester, const SyncStatus(), cashier: true);
     expect(find.byKey(_gate), findsOneWidget);
-    expect(find.text('Магазин не подключён к DreamPOS. Обратитесь к владельцу магазина.'), findsOneWidget);
+    expect(find.textContaining('Магазин не подключён к DreamPOS. Обратитесь к владельцу магазина.', findRichText: true), findsOneWidget);
     expect(find.byKey(const ValueKey('subscription-gate-connect')), findsNothing);
     expect(find.byKey(const ValueKey('subscription-gate-lock')), findsOneWidget);
     await app.dispose();
@@ -171,6 +171,39 @@ void main() {
     await app.settle();
     expect(find.byKey(const ValueKey('subscription-gate-offline')), findsOneWidget);
     expect(find.text('Нет связи с DreamPOS'), findsOneWidget);
+    await app.dispose();
+  });
+
+  testWidgets('an expired sign-in: «Войдите в аккаунт DreamPOS» and the way in, not «no internet»', (tester) async {
+    final st = _connected(sub: _confirmed, age: const Duration(days: 3, hours: 1));
+    final app = await _pump(
+        tester,
+        SyncStatus(
+          phase: SyncPhase.error,
+          storeId: st.storeId,
+          storeName: st.storeName,
+          email: st.email,
+          signedIn: false,
+          subscription: st.subscription,
+        ));
+    expect(find.text('Войдите в аккаунт DreamPOS'), findsOneWidget);
+    expect(find.text('Нет связи с DreamPOS'), findsNothing);
+    expect(find.byKey(const ValueKey('subscription-gate-connect')), findsOneWidget);
+    await app.dispose();
+  });
+
+  testWidgets('«Отключить» says that the till stops selling', (tester) async {
+    final app = await _pump(tester, _connected(sub: _confirmed), route: '/app/dashboard');
+    app.container.read(settingsRequestedSectionProvider.notifier).request('sync');
+    app.container.read(routerProvider).go('/app/settings');
+    await app.settle(14);
+    final disconnect = find.byKey(const ValueKey('sync-disconnect'));
+    await tester.ensureVisible(disconnect);
+    await tester.tap(disconnect);
+    await app.settle();
+    expect(find.textContaining('Касса перестанет продавать, пока магазин снова не подключат к DreamPOS.'), findsOneWidget);
+    await tester.tap(find.text('Отмена'));
+    await app.settle();
     await app.dispose();
   });
 

@@ -35,6 +35,7 @@ import '../l10n/l10n.dart';
 import '../l10n/subscription_labels.dart';
 import '../modules/m22_data/application/providers.dart' show syncServiceProvider, syncStatusProvider;
 import '../modules/m22_data/application/subscription_providers.dart';
+import '../modules/m22_data/data/transport.dart' show SyncErrorKind;
 import 'update_ui.dart' show canOpenUpdateSettings, openUpdateSettings;
 
 export '../core/platform/subscription.dart' show SubFeature;
@@ -52,8 +53,14 @@ final mobileOsProvider = Provider<bool>(
 /// buttons that start a NEW back-office document that the permission guard
 /// does not cover (a new product, a purchase order). Returns true to go on.
 bool ensureNewDocumentsAllowed(BuildContext context, WidgetRef ref) {
-  if (!ref.read(subscriptionProvider).readOnly) return true;
-  showError(context, BusinessException(context.l10n.subscriptionErrReadOnly, code: ErrorCodes.subscriptionReadonly));
+  final s = ref.read(subscriptionProvider);
+  if (!s.readOnly) return true;
+  final l = context.l10n;
+  final issue = s.licence;
+  showError(
+      context,
+      BusinessException(issue == null ? l.subscriptionErrReadOnly : licenceStoppedText(l, issue),
+          code: ErrorCodes.subscriptionReadonly));
   return false;
 }
 
@@ -242,7 +249,17 @@ class _SubscriptionSellingGateState extends ConsumerState<SubscriptionSellingGat
     final sync = ref.watch(syncStatusProvider);
     final canSettings = canOpenUpdateSettings(ref);
     final issue = s.licence;
-    final (String title, String message) = switch (issue) {
+    // Not checked (or not for three days) because the account's sign-in
+    // expired, not for want of internet: say so, and offer the way in.
+    final kind = sync.lastError?.kind;
+    final signedOut = (issue == LicenceIssue.offline || issue == LicenceIssue.unchecked) &&
+        (!sync.signedIn || kind == SyncErrorKind.notSignedIn || kind == SyncErrorKind.auth);
+    final (String title, String message) = signedOut
+        ? (
+            l.subscriptionLicenceTitleSignIn,
+            canSettings ? l.subscriptionLicenceMsgSignIn : l.subscriptionLicenceMsgSignInCashier,
+          )
+        : switch (issue) {
       LicenceIssue.notConnected => (
           l.subscriptionLicenceTitleNotConnected,
           canSettings ? l.subscriptionLicenceMsgNotConnected : l.subscriptionLicenceMsgNotConnectedCashier,
@@ -265,10 +282,13 @@ class _SubscriptionSellingGateState extends ConsumerState<SubscriptionSellingGat
       LicenceIssue.clockBack => (l.subscriptionLicenceTitleClockBack, l.subscriptionLicenceMsgClockBack),
       null => (l.subscriptionPosBlockedTitle, l.subscriptionErrSelling),
     };
-    final contact = issue == null || issue == LicenceIssue.blocked || issue == LicenceIssue.pending
+    final contact = issue == null ||
+            issue == LicenceIssue.blocked ||
+            issue == LicenceIssue.pending ||
+            issue == LicenceIssue.notConnected
         ? '\n${subscriptionContactLine(l, s.subscription)}'
         : '';
-    final connect = issue == LicenceIssue.notConnected && canSettings;
+    final connect = (issue == LicenceIssue.notConnected || signedOut) && canSettings;
     final check = issue != LicenceIssue.notConnected && sync.storeId != null;
     return Center(
       child: SingleChildScrollView(
@@ -340,16 +360,6 @@ class _SubscriptionSellingGateState extends ConsumerState<SubscriptionSellingGat
   }
 }
 
-/// The short reason of a [LicenceIssue] («магазин ожидает подтверждения…»).
-String licenceShortReason(AppLocalizations l, LicenceIssue issue) => switch (issue) {
-      LicenceIssue.notConnected => l.subscriptionLicenceShortNotConnected,
-      LicenceIssue.unchecked => l.subscriptionLicenceShortUnchecked,
-      LicenceIssue.pending => l.subscriptionLicenceShortPending,
-      LicenceIssue.blocked => l.subscriptionLicenceShortBlocked,
-      LicenceIssue.offline => l.subscriptionLicenceShortOffline,
-      LicenceIssue.clockBack => l.subscriptionLicenceShortClockBack,
-    };
-
 /// The subscription strip of [AppStatusBanner], or null. Expired is shown
 /// to everyone (they meet the refusals); the warnings only to those who
 /// manage the store (settings permission): cashiers do not see billing.
@@ -364,7 +374,7 @@ Widget? subscriptionStrip(BuildContext context, WidgetRef ref) {
     return DdBanner(
       key: const ValueKey('app-banner-licence'),
       variant: DdBannerVariant.danger,
-      message: l.subscriptionLicenceStripStopped(licenceShortReason(l, issue)),
+      message: licenceStoppedText(l, issue),
       strip: true,
     );
   }

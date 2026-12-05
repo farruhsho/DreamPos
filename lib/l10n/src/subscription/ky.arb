@@ -66,5 +66,8 @@
   "subscriptionLicenceShortBlocked": "дүкөн DreamPOS ээси тарабынан бөгөттөлгөн",
   "subscriptionLicenceShortOffline": "DreamPOS менен 3 күндөн ашык байланыш жок",
   "subscriptionLicenceShortClockBack": "түзмөктүн сааты артка жылдырылган",
-  "subscriptionLicenceChecked": "Дүкөн текшерилди"
+  "subscriptionLicenceChecked": "Дүкөн текшерилди",
+  "subscriptionLicenceTitleSignIn": "DreamPOS аккаунтуна кириңиз",
+  "subscriptionLicenceMsgSignIn": "Касса дүкөндү текшере албайт: DreamPOS аккаунтуна кирүүнүн мөөнөтү бүттү. «Дүкөндү туташтыруу» баскычын басып, кайра кириңиз.",
+  "subscriptionLicenceMsgSignInCashier": "Касса дүкөндү текшере албайт: DreamPOS аккаунтуна кирүүнүн мөөнөтү бүттү. Дүкөндүн ээсине кайрылыңыз."
 }

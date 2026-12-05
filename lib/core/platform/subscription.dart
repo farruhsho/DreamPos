@@ -626,6 +626,7 @@ final class SubscriptionGate {
       Duration clockOffset = Duration.zero,
       DateTime Function()? clock,
       this.timeFloor,
+      this.clockMark,
       this.enforced = false,
       this.connected = true})
       : _offset = clockOffset,
@@ -638,6 +639,10 @@ final class SubscriptionGate {
   /// [connected]: the store is connected to DreamPOS now.
   final bool enforced;
   final bool connected;
+
+  /// The latest server time this database reached (`SyncStatus.clockMark`):
+  /// the corrected clock far below it was set back.
+  final DateTime? clockMark;
   final Duration _offset;
   final DateTime Function() _clock;
 
@@ -654,6 +659,15 @@ final class SubscriptionGate {
   /// back shows here).
   DateTime? _rawNow;
 
+  /// The highest corrected clock seen while the app runs, plus the time
+  /// elapsed since (monotonic): the reference of a clock set back now.
+  DateTime? _rawHigh;
+  final Stopwatch _rawWatch = newStopwatch();
+
+  /// Makes the monotonic stopwatch of [_rawHigh] (tests use one they wind
+  /// on).
+  static Stopwatch Function() newStopwatch = Stopwatch.new;
+
   static final Expando<SubscriptionGate> _byDb = Expando('SubscriptionGate');
 
   /// The receipt open in the till of a database, and whether selling was
@@ -668,7 +682,14 @@ final class SubscriptionGate {
   /// back while the app runs).
   static void install(Object db, SubscriptionGate? gate) {
     final old = _byDb[db];
-    if (gate != null && old != null) gate._highWater = old._highWater;
+    if (gate != null && old != null) {
+      gate._highWater = old._highWater;
+      final h = old._rawHigh;
+      if (h != null) {
+        gate._rawHigh = h.add(old._rawWatch.elapsed);
+        gate._rawWatch.start();
+      }
+    }
     _byDb[db] = gate;
   }
 
@@ -696,6 +717,14 @@ final class SubscriptionGate {
   DateTime get now {
     var t = _clock().add(_offset);
     _rawNow = t;
+    final rh = _rawHigh;
+    final going = rh?.add(_rawWatch.elapsed);
+    if (going == null || t.isAfter(going)) {
+      _rawHigh = t;
+      _rawWatch
+        ..reset()
+        ..start();
+    }
     final f = timeFloor, h = _highWater;
     if (f != null && f.isAfter(t)) t = f;
     if (h != null && h.isAfter(t)) t = h;
@@ -718,6 +747,11 @@ final class SubscriptionGate {
   /// (`pos_blocked_subscription`). Returns stay allowed.
   static const sellKeys = {'pos.sell', 'pos.sell.debt', 'gift_cards.sell'};
 
+  /// The keys of paying the till's open receipt: the only ones an open
+  /// receipt ([noteReceipt]) waives. A gift card sale leaves the cart alone,
+  /// so a receipt kept open must not let it through.
+  static const receiptKeys = {'pos.sell', 'pos.sell.debt'};
+
   /// Keys of a feature the store's tariff may not include
   /// (`module_not_in_plan`).
   static const featureKeys = {
@@ -738,12 +772,15 @@ final class SubscriptionGate {
         now: n,
         enforced: enforced,
         connected: connected,
-        // [n] is the corrected clock raised to the time mark and to every
-        // time handed out before: a clock set back shows as [_rawNow] far
-        // below it.
+        // A clock set back shows as [_rawNow] far below the server-time
+        // mark or the highest clock seen while the app runs (advanced by the
+        // time elapsed since) — never the raw device times of unsynced
+        // changes, which a clock running ahead writes.
         clock: _rawNow,
-        timeMark: n);
+        timeMark: _later(clockMark, _rawHigh?.add(_rawWatch.elapsed)));
   }
+
+  static DateTime? _later(DateTime? a, DateTime? b) => a == null ? b : (b == null || a.isAfter(b) ? a : b);
 
   /// The registry error code refusing [key] now, or null when allowed.
   /// [openReceiptMaySell]: the receipt being paid was opened while selling
@@ -752,14 +789,16 @@ final class SubscriptionGate {
     final s = state;
     if (s.licence != null) {
       if (readOnlyKeys.contains(key)) return codeReadOnly;
-      if (sellKeys.contains(key) && !openReceiptMaySell) return codeSelling;
+      if (sellKeys.contains(key) && !(openReceiptMaySell && receiptKeys.contains(key))) return codeSelling;
       return null;
     }
     if (s.status == SubStatus.pilot) return null;
     final f = featureKeys[key];
     if (f != null && !s.feature(f)) return codeFeature;
     if (s.readOnly && readOnlyKeys.contains(key)) return codeReadOnly;
-    if (!s.sellingAllowed && sellKeys.contains(key) && !openReceiptMaySell) return codeSelling;
+    if (!s.sellingAllowed && sellKeys.contains(key) && !(openReceiptMaySell && receiptKeys.contains(key))) {
+      return codeSelling;
+    }
     return null;
   }
 

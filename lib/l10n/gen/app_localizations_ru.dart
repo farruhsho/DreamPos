@@ -6302,6 +6302,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get platformSubOnlyPending => 'Ожидают подтверждения';
 
   @override
+  String get platformApproveAlready =>
+      'Магазин уже подтверждён (в другой вкладке или другим администратором). Карточка обновлена.';
+
+  @override
   String posNotFound(String code) {
     return 'Не найдено: $code';
   }
@@ -14126,6 +14130,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get subscriptionLicenceChecked => 'Магазин проверен';
 
   @override
+  String get subscriptionLicenceTitleSignIn => 'Войдите в аккаунт DreamPOS';
+
+  @override
+  String get subscriptionLicenceMsgSignIn =>
+      'Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Нажмите «Подключить магазин» и войдите снова.';
+
+  @override
+  String get subscriptionLicenceMsgSignInCashier =>
+      'Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Обратитесь к владельцу магазина.';
+
+  @override
   String get syncErrNetwork =>
       'Нет связи с сервером синхронизации. Проверьте интернет.';
 
@@ -14801,6 +14816,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get syncErrTariffRegisters =>
       'Тариф магазина не позволяет подключить ещё одну кассу. Отключите неиспользуемую кассу или обратитесь к администратору платформы.';
+
+  @override
+  String get syncDisconnectStopsSelling =>
+      'Касса перестанет продавать, пока магазин снова не подключат к DreamPOS.';
 
   @override
   String get warrantyTitle => 'Гарантия';

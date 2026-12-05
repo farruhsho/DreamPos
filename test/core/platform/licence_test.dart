@@ -161,6 +161,56 @@ void main() {
       expect(ok.refusal('stock.receive'), isNull);
     });
 
+    test('an open receipt may be paid, but it never lets gift cards be sold', () {
+      final stopped = gate(_cache(sub: null));
+      expect(stopped.refusal('pos.sell', openReceiptMaySell: true), isNull);
+      expect(stopped.refusal('pos.sell.debt', openReceiptMaySell: true), isNull);
+      expect(stopped.refusal('gift_cards.sell', openReceiptMaySell: true), SubscriptionGate.codeSelling);
+      final ended = StoreSubscription(
+          tariff: Tariff.business, paidUntil: _now.subtract(const Duration(days: 30)), graceDays: 3, sellWhenExpired: false);
+      final expired = gate(_cache(sub: ended));
+      expect(expired.refusal('pos.sell', openReceiptMaySell: true), isNull);
+      expect(expired.refusal('gift_cards.sell', openReceiptMaySell: true), SubscriptionGate.codeSelling);
+    });
+
+    test('small set-backs repeated while the app runs still add up to «clock set back»', () {
+      final watch = _WoundStopwatch();
+      SubscriptionGate.newStopwatch = () => watch;
+      addTearDown(() => SubscriptionGate.newStopwatch = Stopwatch.new);
+      var t = _now;
+      final g = SubscriptionGate(_cache(), storeId: 'st', clock: () => t, enforced: true);
+      expect(g.refusal('pos.sell'), isNull);
+      // Every 50 minutes the clock is set back by 50 minutes: the wall clock
+      // stands still while real time goes on.
+      watch.wind(const Duration(minutes: 50));
+      expect(g.state.licence, isNull, reason: 'under an hour so far');
+      watch.wind(const Duration(minutes: 50));
+      expect(g.state.licence, LicenceIssue.clockBack, reason: 'two set-backs: 100 minutes behind');
+      expect(g.refusal('pos.sell'), SubscriptionGate.codeSelling);
+    });
+
+    test('a clock running ahead is not «set back»: only server times are the reference', () {
+      // The register clock is 2 h ahead (skew −2 h); unsynced changes carry
+      // its raw time in the floor, the server-time mark does not.
+      final real = _now;
+      final g = SubscriptionGate(_cache(),
+          storeId: 'st',
+          clock: () => real.add(const Duration(hours: 2)),
+          clockOffset: const Duration(hours: -2),
+          timeFloor: real.add(const Duration(hours: 2)),
+          clockMark: real.subtract(const Duration(minutes: 1)),
+          enforced: true);
+      expect(g.state.licence, isNull);
+      expect(g.refusal('pos.sell'), isNull);
+      final s = SubscriptionState.of(_cache(),
+          storeId: 'st',
+          now: real.add(const Duration(hours: 2)),
+          enforced: true,
+          clock: real,
+          timeMark: real.subtract(const Duration(minutes: 1)));
+      expect(s.licence, isNull);
+    });
+
     test('a clock set back while the app runs stops selling', () {
       var t = _now;
       final g = SubscriptionGate(_cache(), storeId: 'st', clock: () => t, enforced: true);
@@ -188,4 +238,29 @@ void main() {
       expect(pilot.statusAt(now), SubStatus.pilot);
     });
   });
+}
+
+/// A stopwatch the test winds on.
+class _WoundStopwatch implements Stopwatch {
+  Duration _elapsed = Duration.zero;
+  void wind(Duration d) => _elapsed += d;
+
+  @override
+  Duration get elapsed => _elapsed;
+  @override
+  int get elapsedMicroseconds => _elapsed.inMicroseconds;
+  @override
+  int get elapsedMilliseconds => _elapsed.inMilliseconds;
+  @override
+  int get elapsedTicks => _elapsed.inMicroseconds;
+  @override
+  int get frequency => 1000000;
+  @override
+  bool get isRunning => true;
+  @override
+  void reset() => _elapsed = Duration.zero;
+  @override
+  void start() {}
+  @override
+  void stop() {}
 }

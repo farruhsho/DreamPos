@@ -6294,6 +6294,10 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformSubOnlyPending => 'Ырастоону күтүүдө';
 
   @override
+  String get platformApproveAlready =>
+      'Дүкөн мурунтан эле ырасталган (башка өтмөктө же башка администратор тарабынан). Карточка жаңыртылды.';
+
+  @override
   String posNotFound(String code) {
     return 'Табылган жок: $code';
   }
@@ -14126,6 +14130,17 @@ class AppLocalizationsKy extends AppLocalizations {
   String get subscriptionLicenceChecked => 'Дүкөн текшерилди';
 
   @override
+  String get subscriptionLicenceTitleSignIn => 'DreamPOS аккаунтуна кириңиз';
+
+  @override
+  String get subscriptionLicenceMsgSignIn =>
+      'Касса дүкөндү текшере албайт: DreamPOS аккаунтуна кирүүнүн мөөнөтү бүттү. «Дүкөндү туташтыруу» баскычын басып, кайра кириңиз.';
+
+  @override
+  String get subscriptionLicenceMsgSignInCashier =>
+      'Касса дүкөндү текшере албайт: DreamPOS аккаунтуна кирүүнүн мөөнөтү бүттү. Дүкөндүн ээсине кайрылыңыз.';
+
+  @override
   String get syncErrNetwork =>
       'Синхрондоо сервери менен байланыш жок. Интернетти текшериңиз.';
 
@@ -14806,6 +14821,10 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get syncErrTariffRegisters =>
       'Дүкөндүн тарифи дагы бир кассаны туташтырууга уруксат бербейт. Колдонулбаган кассаны өчүрүңүз же платформанын администраторуна кайрылыңыз.';
+
+  @override
+  String get syncDisconnectStopsSelling =>
+      'Дүкөн DreamPOSко кайра туташмайынча касса сатпайт.';
 
   @override
   String get warrantyTitle => 'Кепилдик';

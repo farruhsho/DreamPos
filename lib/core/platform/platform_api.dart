@@ -24,6 +24,14 @@ import 'platform_models.dart';
 
 export 'platform_models.dart';
 
+/// [PlatformApi.changeSubscription] with `createOnly`: the store already has
+/// a subscription document (confirmed meanwhile).
+class PlatformSubscriptionExists implements Exception {
+  const PlatformSubscriptionExists();
+  @override
+  String toString() => 'PlatformSubscriptionExists';
+}
+
 const _uuid = Uuid();
 
 typedef PlatformApiFactory = PlatformApi Function(SyncEndpoint endpoint);
@@ -57,9 +65,21 @@ class PlatformApi extends FirebaseRestClient {
   /// Runs a console operation: Firestore failures are mapped, and a refusal
   /// by the rules means «not a platform admin».
   static Future<T> _op<T>(String what, Future<T> Function() body) async {
+    // «Подтвердить» on a store confirmed meanwhile is said as such, not as
+    // an unexpected server answer.
+    PlatformSubscriptionExists? exists;
     try {
-      return await FirebaseRestClient.guard(what, body);
+      return await FirebaseRestClient.guard(what, () async {
+        try {
+          return await body();
+        } on PlatformSubscriptionExists catch (e) {
+          exists = e;
+          rethrow;
+        }
+      });
     } on SyncException catch (e) {
+      final x = exists;
+      if (x != null) throw x;
       if (e.kind == SyncErrorKind.forbidden) throw SyncException(SyncErrorKind.notPlatformAdmin, detail: e.detail);
       rethrow;
     }
@@ -615,12 +635,17 @@ class PlatformApi extends FirebaseRestClient {
   /// admin's words) and, with [payment], a payments journal entry, in one
   /// commit. Retried on a concurrent change (the current document is read
   /// again). Returns what was written.
+  ///
+  /// [createOnly] («Подтвердить магазин»): refused with
+  /// [PlatformSubscriptionExists] when the store already has a document (a
+  /// confirmation from another tab or admin is never overwritten).
   Future<StoreSubscription> changeSubscription(
     String storeId, {
     required String action,
     required String summary,
     required StoreSubscription Function(StoreSubscription current) change,
     PlatformPaymentDraft? payment,
+    bool createOnly = false,
   }) =>
       _op('change_subscription', () async {
         final me = requireSession();
@@ -632,6 +657,7 @@ class PlatformApi extends FirebaseRestClient {
           final docs = await batchGet([storeDoc, subDoc]);
           if (docs[storeDoc] == null) throw SyncException(SyncErrorKind.storeNotFound);
           final cur = docs[subDoc] == null ? null : StoreSubscription.fromFields(_fields(docs[subDoc]));
+          if (createOnly && docs[subDoc] != null) throw const PlatformSubscriptionExists();
           final next = change(cur ?? StoreSubscription.pilot);
           final logId = _uuid.v4();
           final rev = (cur?.rev ?? 0) + 1;

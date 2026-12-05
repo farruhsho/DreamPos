@@ -251,5 +251,6 @@
   "platformApproveDays": "Days",
   "platformApproveLog": "Store confirmed: {summary}",
   "platformApproveSaved": "Store confirmed: its tills start selling within a few minutes",
-  "platformSubOnlyPending": "Waiting for confirmation"
+  "platformSubOnlyPending": "Waiting for confirmation",
+  "platformApproveAlready": "The store is already confirmed (in another tab or by another admin). The card is refreshed."
 }

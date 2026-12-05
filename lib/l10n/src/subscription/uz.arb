@@ -54,7 +54,7 @@
   "subscriptionLicenceTitleOffline": "DreamPOS bilan aloqa yoʻq",
   "subscriptionLicenceMsgOffline": "Kassa doʻkonni DreamPOSda {days} kundan ortiq tekshirmagan. Internetga ulaning va «Hozir tekshirish» tugmasini bosing: tekshiruvdan keyin savdo ochiladi.",
   "subscriptionLicenceTitleClockBack": "Qurilmada vaqt notoʻgʻri",
-  "subscriptionLicenceMsgClockBack": "Qurilma soati orqaga surilgan. Sana va vaqtni toʻgʻrlang, internetga ulaning va «Hozir tekshirish» tugmasini bosing.",
+  "subscriptionLicenceMsgClockBack": "Qurilma soati orqaga surilgan. Sana va vaqtni toʻgʻrilang, internetga ulaning va «Hozir tekshirish» tugmasini bosing.",
   "subscriptionLicenceCheckNow": "Hozir tekshirish",
   "subscriptionLicenceConnect": "Doʻkonni ulash",
   "subscriptionLicenceStillAllowed": "Maʼlumotlar, hisobotlar, qaytarishlar va smenani yopish mavjud.",
@@ -66,5 +66,8 @@
   "subscriptionLicenceShortBlocked": "doʻkon DreamPOS egasi tomonidan bloklangan",
   "subscriptionLicenceShortOffline": "DreamPOS bilan 3 kundan ortiq aloqa yoʻq",
   "subscriptionLicenceShortClockBack": "qurilma soati orqaga surilgan",
-  "subscriptionLicenceChecked": "Doʻkon tekshirildi"
+  "subscriptionLicenceChecked": "Doʻkon tekshirildi",
+  "subscriptionLicenceTitleSignIn": "DreamPOS akkauntiga kiring",
+  "subscriptionLicenceMsgSignIn": "Kassa doʻkonni tekshira olmaydi: DreamPOS akkauntiga kirish muddati tugagan. «Doʻkonni ulash» tugmasini bosing va qaytadan kiring.",
+  "subscriptionLicenceMsgSignInCashier": "Kassa doʻkonni tekshira olmaydi: DreamPOS akkauntiga kirish muddati tugagan. Doʻkon egasiga murojaat qiling."
 }

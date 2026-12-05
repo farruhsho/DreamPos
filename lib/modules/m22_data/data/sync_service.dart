@@ -279,6 +279,7 @@ class SyncStatus {
     this.clockSkew,
     this.subscription,
     this.timeMark,
+    this.clockMark,
   });
 
   final SyncPhase phase;
@@ -313,6 +314,13 @@ class SyncStatus {
   /// ([SyncKeys.timeMark], unsynced local changes, the subscription read):
   /// the subscription is never enforced at an earlier time.
   final DateTime? timeMark;
+
+  /// The platform owner's control: the latest SERVER time this database is
+  /// known to have reached (the stored mark — the corrected clock, advanced
+  /// with the time elapsed while the app runs — and the subscription read),
+  /// without the raw device times of unsynced changes in [timeMark]. A
+  /// corrected clock far below it was set back (`LicenceIssue.clockBack`).
+  final DateTime? clockMark;
 
   /// The register clock is off by more than [SyncService.clockSkewLimit].
   bool get clockSkewed => clockSkew != null && clockSkew!.abs() > SyncService.clockSkewLimit;
@@ -354,6 +362,7 @@ class SyncStatus {
         clockSkew: clockSkew,
         subscription: subscription,
         timeMark: timeMark,
+        clockMark: clockMark,
       );
 
   @override
@@ -600,6 +609,7 @@ class SyncService {
       null => null,
     };
     final sub = CachedSubscription.decode(st[SyncKeys.subscription]);
+    final marks = await _timeMarks(st, skew, sub);
     final connected = st[SyncKeys.connected] == '1';
     final lastSync = int.tryParse(st[SyncKeys.lastSyncAt] ?? '');
     final lastError = SyncException.fromStored(st[SyncKeys.lastError]);
@@ -626,33 +636,62 @@ class SyncService {
       nextRetryAt: _nextAttemptAt,
       clockSkew: skew,
       subscription: sub,
-      timeMark: await _timeMark(st, skew, sub),
+      timeMark: marks.floor,
+      clockMark: marks.clock,
     );
     _emit(s);
     return s;
   }
 
-  /// [SyncStatus.timeMark]: raises the stored mark to the register's
-  /// corrected clock (at most once a minute), then the latest of the mark,
-  /// the newest unsynced local change and the subscription read.
-  Future<DateTime?> _timeMark(Map<String, String> st, Duration? skew, CachedSubscription? sub) async {
+  /// The stored mark as last written by this service, and the time elapsed
+  /// since (monotonic: a wall clock set back does not stop it).
+  int? _markWritten;
+  final Stopwatch _markWatch = Stopwatch();
+
+  /// [SyncStatus.timeMark] and [SyncStatus.clockMark]: raises the stored
+  /// mark (at most once a minute) to the register's corrected clock or, when
+  /// that is behind, to the last written mark plus the time elapsed since
+  /// (so the mark keeps going while the app runs, whatever the wall clock
+  /// does). The clock mark is the latest of the mark and the subscription
+  /// read (server times only); the floor also takes the newest unsynced
+  /// local change (raw device time).
+  Future<({DateTime? floor, DateTime? clock})> _timeMarks(
+      Map<String, String> st, Duration? skew, CachedSubscription? sub) async {
     try {
       final now = _clock().add(skew ?? Duration.zero).millisecondsSinceEpoch;
       var mark = int.tryParse(st[SyncKeys.timeMark] ?? '');
-      if (mark == null || now > mark + 60000) {
-        await _set(SyncKeys.timeMark, '$now');
-        mark = now;
+      final written = _markWritten;
+      final elapsed = written != null && written == mark ? written + _markWatch.elapsedMilliseconds : null;
+      final candidate = elapsed != null && elapsed > now ? elapsed : now;
+      if (mark == null || candidate > mark + 60000) {
+        await _set(SyncKeys.timeMark, '$candidate');
+        mark = candidate;
+        _markWritten = candidate;
+        _markWatch
+          ..reset()
+          ..start();
+      } else if (written != mark) {
+        // A mark this service did not write (another start, a server
+        // time): the elapsed time counts from now on.
+        _markWritten = mark;
+        _markWatch
+          ..reset()
+          ..start();
       }
-      final row = await db.customSelect('SELECT MAX(at) AS m FROM sync_outbox WHERE synced_at IS NULL').getSingle();
-      var best = mark;
-      final local = row.read<int?>('m');
-      if (local != null && local > best) best = local;
+      var clock = mark;
       final fetched = sub?.fetchedAt.millisecondsSinceEpoch;
-      if (fetched != null && fetched > best) best = fetched;
-      return DateTime.fromMillisecondsSinceEpoch(best, isUtc: true);
+      if (fetched != null && fetched > clock) clock = fetched;
+      final row = await db.customSelect('SELECT MAX(at) AS m FROM sync_outbox WHERE synced_at IS NULL').getSingle();
+      var floor = clock;
+      final local = row.read<int?>('m');
+      if (local != null && local > floor) floor = local;
+      return (
+        floor: DateTime.fromMillisecondsSinceEpoch(floor, isUtc: true),
+        clock: DateTime.fromMillisecondsSinceEpoch(clock, isUtc: true),
+      );
     } catch (e) {
       debugPrint('Time mark not read: $e');
-      return null;
+      return (floor: null, clock: null);
     }
   }
 
@@ -1079,7 +1118,11 @@ class SyncService {
         if (!age.isNegative && age < every) return;
       }
       final failed = int.tryParse(await _get(SyncKeys.subscriptionFailedAt) ?? '');
-      if (failed != null && now.difference(DateTime.fromMillisecondsSinceEpoch(failed)) < subscriptionRetry) return;
+      if (failed != null) {
+        // A clock moved back since the failure must not stretch the wait.
+        final since = now.difference(DateTime.fromMillisecondsSinceEpoch(failed));
+        if (!since.isNegative && since < subscriptionRetry) return;
+      }
     }
     try {
       final info = await t.storeInfo(storeId);
@@ -1287,13 +1330,14 @@ class SyncService {
     try {
       final t = await _ready();
       final storeId = (await _get(SyncKeys.storeId))!;
+      // R3: the store's state first, so a blocked store (whose pull and
+      // registration the rules refuse) still learns about its block and its
+      // end (only reads, which a blocked store's members may do).
+      await _refreshSubscription(t, storeId);
       // Pull first (see the file header), then push under the — possibly
       // new — device id. A reidentification owed by an earlier failed sync
       // is done before anything else.
       await _reidentifyIfPending(t, storeId, report);
-      // R3: the store's state first, so a blocked store (whose pull the
-      // rules refuse) still learns about its block and its end.
-      await _refreshSubscription(t, storeId);
       await _pull(t, storeId, await deviceId(), report);
       await _retireJoinLocalUsers(report);
       await _reidentifyIfPending(t, storeId, report);
@@ -1323,6 +1367,10 @@ class SyncService {
       _failures++;
       // A moved store (bridge 1.9) is not retried automatically.
       _nextAttemptAt = ex.kind == SyncErrorKind.migrated ? null : DateTime.now().add(schedule.backoff(_failures));
+      // A refused sync may mean a block made since the last read: the next
+      // sync (within the backoff, minutes) reads the store's state again,
+      // so the till stops selling within minutes of the block.
+      if (ex.kind == SyncErrorKind.blocked || ex.kind == SyncErrorKind.forbidden) _subscriptionForced = true;
       try {
         await _noteClockSkew();
       } catch (_) {}

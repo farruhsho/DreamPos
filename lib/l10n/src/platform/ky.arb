@@ -251,5 +251,6 @@
   "platformApproveDays": "Күн",
   "platformApproveLog": "Дүкөн ырасталды: {summary}",
   "platformApproveSaved": "Дүкөн ырасталды: кассалар бир нече мүнөттө сата баштайт",
-  "platformSubOnlyPending": "Ырастоону күтүүдө"
+  "platformSubOnlyPending": "Ырастоону күтүүдө",
+  "platformApproveAlready": "Дүкөн мурунтан эле ырасталган (башка өтмөктө же башка администратор тарабынан). Карточка жаңыртылды."
 }

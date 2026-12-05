@@ -84,6 +84,27 @@ void main() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   });
 
+  test('«Подтвердить» only creates: a store confirmed meanwhile is never overwritten', () async {
+    final w = await seedPlatform();
+    final id = w.marketId!;
+    final api = platformTestApi(w.emu);
+    await api.signIn(email: platformOwnerEmail, password: platformPassword);
+    final paid = StoreSubscription(tariff: Tariff.business, paidUntil: DateTime.now().add(const Duration(days: 365)));
+    await api.changeSubscription(id, action: 'create', summary: 'Оплачено', change: (_) => paid, createOnly: true);
+    await expectLater(
+      api.changeSubscription(id,
+          action: 'create',
+          summary: 'Пробный',
+          change: (_) => StoreSubscription(tariff: Tariff.start, trialUntil: DateTime.now().add(const Duration(days: 14))),
+          createOnly: true),
+      throwsA(isA<PlatformSubscriptionExists>()),
+    );
+    final f = w.emu.fields('stores/$id/subscription/current');
+    expect(f['tariff'], 'business');
+    expect(f['rev'], 1);
+    expect(w.emu.docIds('stores/$id/subscriptionLog'), hasLength(1));
+  });
+
   for (final MapEntry(key: name, value: size) in {
     'desktop': const Size(1400, 1000),
     'phone': const Size(375, 812),

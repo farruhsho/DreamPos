@@ -8,6 +8,8 @@
 import 'dart:convert';
 
 import 'package:dreampos/core/platform/subscription.dart';
+import 'package:dreampos/core/registries/error_codes.g.dart';
+import 'package:dreampos/modules/m03_access/domain/access_rules.dart';
 import 'package:dreampos/modules/m22_data/data/sync_service.dart';
 import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -115,6 +117,107 @@ void main() {
         '${DateTime.now().subtract(const Duration(minutes: 6)).millisecondsSinceEpoch}');
     await a.sync.syncNow();
     expect(a.server.subscriptionReads, reads + 1);
+    await a.close();
+  });
+
+  test('a confirmed store learns about a block within minutes: a refused sync reads its state again', () async {
+    final [a] = await cluster(1);
+    final storeId = a.sync.status.storeId!;
+    a.server.setSubscription(storeId, _paid());
+    await a.sync.syncNow(checkSubscription: true);
+    expect(a.sync.status.subscription!.blocked, isFalse);
+    a.server.blockStore(storeId);
+    // Confirmed: the state is not due for an hour, the pull is refused.
+    await expectLater(a.sync.syncNow(), throwsA(isA<SyncException>()));
+    await a.sync.refreshStatus();
+    expect(a.sync.status.subscription!.blocked, isFalse, reason: 'not read yet');
+    // The next sync (within the backoff) reads it.
+    await expectLater(a.sync.syncNow(), throwsA(isA<SyncException>()));
+    await a.sync.refreshStatus();
+    expect(a.sync.status.subscription!.blocked, isTrue);
+    await a.close();
+  });
+
+  test('the state is read before a reidentification the block refuses', () async {
+    final [a] = await cluster(1);
+    final storeId = a.sync.status.storeId!;
+    await _setState(a, SyncKeys.reidentifyPending, '1');
+    a.server.blockStore(storeId);
+    await expectLater(a.sync.syncNow(checkSubscription: true), throwsA(isA<SyncException>()));
+    await a.sync.refreshStatus();
+    expect(a.sync.status.subscription!.blocked, isTrue);
+    await a.close();
+  });
+
+  test('a failed read stamped by a clock that later went back does not stop the reads', () async {
+    final [a] = await cluster(1);
+    await _age(a, const Duration(minutes: 3));
+    // The failure was written while the device clock was 2 days ahead.
+    await _setState(a, SyncKeys.subscriptionFailedAt,
+        '${DateTime.now().add(const Duration(days: 2)).millisecondsSinceEpoch}');
+    final reads = a.server.subscriptionReads;
+    await a.sync.syncNow();
+    expect(a.server.subscriptionReads, reads + 1);
+    await a.close();
+  });
+
+  test('a register clock running ahead: an offline sale does not look like a clock set back', () async {
+    final [a] = await cluster(1);
+    final storeId = a.sync.status.storeId!;
+    a.server.setSubscription(storeId, _paid());
+    // The server is 2 h behind the register clock (the register runs ahead).
+    a.server.clockOffset = const Duration(hours: -2);
+    await a.sync.syncNow(checkSubscription: true);
+    a.server.offline = true;
+    final p = await a.product('Чай');
+    expect(p.id, isNotEmpty);
+    await a.sync.refreshStatus();
+    final st = a.sync.status;
+    final clock = DateTime.now().toUtc().add(st.clockSkew!);
+    expect(st.timeMark!.isAfter(clock.add(const Duration(hours: 1))), isTrue,
+        reason: 'the unsynced change carries the raw register time');
+    expect(st.clockMark!.isAfter(clock.add(const Duration(minutes: 5))), isFalse, reason: 'server times only');
+    final s = SubscriptionState.of(st.subscription,
+        storeId: storeId,
+        now: subscriptionNow(clock, st.timeMark),
+        enforced: true,
+        clock: clock,
+        timeMark: st.clockMark);
+    expect(s.licence, isNull);
+    expect(s.sellingAllowed, isTrue);
+    await a.close();
+  });
+
+  test('prod build: an unconfirmed store refuses a sale and a write-off with the reason; confirmed, it sells', () async {
+    final [a] = await cluster(1);
+    final storeId = a.sync.status.storeId!;
+    final p = await a.product('Чай', qty: 5);
+    void install() {
+      final st = a.sync.status;
+      SubscriptionGate.install(
+          a.db, SubscriptionGate(st.subscription, storeId: st.storeId, enforced: true, connected: st.storeId != null));
+    }
+
+    install();
+    expect(SubscriptionGate.of(a.db)!.state.licence, LicenceIssue.pending);
+    await expectLater(
+      a.sell(p.id, 1),
+      throwsA(isA<AccessDeniedException>()
+          .having((e) => e.code, 'code', ErrorCodes.posBlockedSubscription)
+          .having((e) => e.message, 'message', 'Продажи остановлены: магазин ожидает подтверждения владельцем DreamPOS.')),
+    );
+    await expectLater(
+      a.stock.writeOff(productId: p.id, qty: 1, reason: 'Брак', userId: a.userId),
+      throwsA(isA<AccessDeniedException>()
+          .having((e) => e.code, 'code', ErrorCodes.subscriptionReadonly)
+          .having((e) => e.message, 'message', contains('ожидает подтверждения'))),
+    );
+
+    a.server.setSubscription(storeId, _paid());
+    await a.sync.syncNow(checkSubscription: true);
+    install();
+    await a.sell(p.id, 1);
+    SubscriptionGate.install(a.db, null);
     await a.close();
   });
 }

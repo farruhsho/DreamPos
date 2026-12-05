@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/subscription_ui.dart' show licenceShortReason;
 import '../../../app/update_ui.dart' show explainInstallPermission, launchUpdate, prepareUpdate, updateErrorText;
 import '../../../core/app_version.g.dart';
 import '../../../core/design/design.dart';

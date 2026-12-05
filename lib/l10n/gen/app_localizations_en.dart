@@ -6294,6 +6294,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformSubOnlyPending => 'Waiting for confirmation';
 
   @override
+  String get platformApproveAlready =>
+      'The store is already confirmed (in another tab or by another admin). The card is refreshed.';
+
+  @override
   String posNotFound(String code) {
     return 'Not found: $code';
   }
@@ -14112,6 +14116,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionLicenceChecked => 'The store is checked';
 
   @override
+  String get subscriptionLicenceTitleSignIn => 'Sign in to DreamPOS';
+
+  @override
+  String get subscriptionLicenceMsgSignIn =>
+      'This till cannot check the store: the DreamPOS sign-in has expired. Tap «Connect the store» and sign in again.';
+
+  @override
+  String get subscriptionLicenceMsgSignInCashier =>
+      'This till cannot check the store: the DreamPOS sign-in has expired. Ask the store owner.';
+
+  @override
   String get syncErrNetwork =>
       'No connection to the sync server. Check the internet connection.';
 
@@ -14788,6 +14803,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncErrTariffRegisters =>
       'The store\'s plan does not allow another register. Retire an unused register or contact the platform administrator.';
+
+  @override
+  String get syncDisconnectStopsSelling =>
+      'The till stops selling until the store is connected to DreamPOS again.';
 
   @override
   String get warrantyTitle => 'Warranty';

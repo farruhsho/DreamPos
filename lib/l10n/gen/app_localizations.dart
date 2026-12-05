@@ -10547,6 +10547,12 @@ abstract class AppLocalizations {
   /// **'Ожидают подтверждения'**
   String get platformSubOnlyPending;
 
+  /// No description provided for @platformApproveAlready.
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин уже подтверждён (в другой вкладке или другим администратором). Карточка обновлена.'**
+  String get platformApproveAlready;
+
   /// No description provided for @posNotFound.
   ///
   /// In ru, this message translates to:
@@ -23688,6 +23694,24 @@ abstract class AppLocalizations {
   /// **'Магазин проверен'**
   String get subscriptionLicenceChecked;
 
+  /// No description provided for @subscriptionLicenceTitleSignIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите в аккаунт DreamPOS'**
+  String get subscriptionLicenceTitleSignIn;
+
+  /// No description provided for @subscriptionLicenceMsgSignIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Нажмите «Подключить магазин» и войдите снова.'**
+  String get subscriptionLicenceMsgSignIn;
+
+  /// No description provided for @subscriptionLicenceMsgSignInCashier.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Обратитесь к владельцу магазина.'**
+  String get subscriptionLicenceMsgSignInCashier;
+
   /// No description provided for @syncErrNetwork.
   ///
   /// In ru, this message translates to:
@@ -24782,6 +24806,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Тариф магазина не позволяет подключить ещё одну кассу. Отключите неиспользуемую кассу или обратитесь к администратору платформы.'**
   String get syncErrTariffRegisters;
+
+  /// No description provided for @syncDisconnectStopsSelling.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса перестанет продавать, пока магазин снова не подключат к DreamPOS.'**
+  String get syncDisconnectStopsSelling;
 
   /// No description provided for @warrantyTitle.
   ///

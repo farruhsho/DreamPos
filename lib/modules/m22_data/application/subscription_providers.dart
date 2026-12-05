@@ -51,7 +51,9 @@ final subscriptionProvider = Provider<SubscriptionState>((ref) {
       enforced: enforced,
       connected: st.storeId != null,
       clock: clock,
-      timeMark: st.timeMark);
+      // Server times only: the raw device times of unsynced changes in
+      // [SyncStatus.timeMark] would make a clock running ahead look set back.
+      timeMark: st.clockMark);
 });
 
 /// Installs the [SubscriptionGate] of the database (the permission guard
@@ -72,8 +74,12 @@ final subscriptionGateProvider = Provider<void>((ref) {
             clockOffset: st.clockSkew ?? Duration.zero,
             clock: ref.watch(subscriptionClockProvider),
             timeFloor: st.timeMark,
+            clockMark: st.clockMark,
             enforced: enforced,
             connected: st.storeId != null),
   );
-  ref.onDispose(() => SubscriptionGate.install(db, null));
+  // Not removed on dispose: the provider is disposed at every sync status
+  // change and rebuilt later, and in between the guard would ask no gate
+  // (everything allowed). The rebuild replaces it; a session that ends
+  // leaves it in place for the same database, which is harmless.
 });

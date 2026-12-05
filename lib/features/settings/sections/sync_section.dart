@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/db/database.dart';
 import '../../../core/doc_number.dart';
 import '../../../core/money.dart';
+import '../../../core/env/app_env.dart' show appEnvProvider;
 import '../../../core/providers.dart';
 import '../../../core/db/aggregates.dart';
 import '../../../modules/m22_data/data/conflict_text.dart';
@@ -91,7 +92,11 @@ class _SyncSectionState extends ConsumerState<SyncSection> {
     final ok = await confirm(
       context,
       title: l.syncDisconnectTitle,
-      message: l.syncDisconnectMessage(s.storeName ?? ''),
+      // Prod builds: a disconnected till does not sell (the platform
+      // owner's control).
+      message: ref.read(appEnvProvider).licenceEnforced
+          ? '${l.syncDisconnectMessage(s.storeName ?? '')}\n\n${l.syncDisconnectStopsSelling}'
+          : l.syncDisconnectMessage(s.storeName ?? ''),
       ok: l.syncDisconnect,
       destructive: true,
     );

@@ -215,6 +215,14 @@ final class PermissionGuard implements PostingGuard {
 
   AccessDeniedException _refusal(Denied d) {
     final v = d.violation;
+    // Prod builds: a store the platform owner's control stops says why
+    // (not «Подписка истекла»).
+    final licence = d.code == ErrorCodes.subscriptionReadonly || d.code == ErrorCodes.posBlockedSubscription
+        ? SubscriptionGate.of(db)?.state.licence
+        : null;
+    if (licence != null) {
+      return AccessDeniedException(licenceStoppedText(L.current, licence), code: d.code, key: d.key);
+    }
     return switch (d.code) {
       ErrorCodes.userInactive => userInactive(d.key),
       ErrorCodes.subscriptionReadonly =>

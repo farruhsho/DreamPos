@@ -251,5 +251,6 @@
   "platformApproveDays": "Kun",
   "platformApproveLog": "Doʻkon tasdiqlandi: {summary}",
   "platformApproveSaved": "Doʻkon tasdiqlandi: kassalar bir necha daqiqada savdoni boshlaydi",
-  "platformSubOnlyPending": "Tasdiqlashni kutmoqda"
+  "platformSubOnlyPending": "Tasdiqlashni kutmoqda",
+  "platformApproveAlready": "Doʻkon allaqachon tasdiqlangan (boshqa oynada yoki boshqa administrator tomonidan). Karta yangilandi."
 }

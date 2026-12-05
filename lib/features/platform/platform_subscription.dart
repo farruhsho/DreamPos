@@ -16,6 +16,7 @@ import '../../core/design/design.dart';
 import '../../core/money.dart';
 import '../../core/platform/platform_providers.dart';
 import '../../core/widgets/widgets.dart';
+import '../../domain/errors.dart' show BusinessException;
 import '../../l10n/l10n.dart';
 import 'platform_approve.dart';
 import '../../l10n/subscription_labels.dart';
@@ -113,12 +114,19 @@ class _PlatformSubscriptionSectionState extends ConsumerState<PlatformSubscripti
     StoreSubscription Function(StoreSubscription s) change, {
     PlatformPaymentDraft? payment,
     String? success,
+    bool createOnly = false,
   }) async {
     final l = context.l10n;
-    final ok = await runPlatform(
-      () => _api.changeSubscription(_id, action: action, summary: summary, change: change, payment: payment),
-      success: success ?? l.platformSubSaved,
-    );
+    final ok = await runPlatform(() async {
+      try {
+        await _api.changeSubscription(_id,
+            action: action, summary: summary, change: change, payment: payment, createOnly: createOnly);
+      } on PlatformSubscriptionExists {
+        // Confirmed from another tab or by another admin meanwhile: show it.
+        platformSubscriptionChanged(ref, _id);
+        throw BusinessException(l.platformApproveAlready);
+      }
+    }, success: success ?? l.platformSubSaved);
     if (ok && mounted) platformSubscriptionChanged(ref, _id);
   }
 
@@ -309,7 +317,8 @@ class _PlatformSubscriptionSectionState extends ConsumerState<PlatformSubscripti
     if (a == null || !mounted) return;
     final next = a.subscription(DateTime.now().toUtc());
     final summary = subscriptionSummary(l, next, blocked: false, now: DateTime.now());
-    await _change('create', l.platformApproveLog(summary), (_) => next, success: l.platformApproveSaved);
+    await _change('create', l.platformApproveLog(summary), (_) => next,
+        success: l.platformApproveSaved, createOnly: true);
   }
 
   Widget _pending(BuildContext context) {

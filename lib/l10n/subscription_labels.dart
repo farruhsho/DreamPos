@@ -63,3 +63,18 @@ String subscriptionLockedText(AppLocalizations l, SubscriptionState state, Strin
         ? l.subscriptionDisabledForStore(featureLabel(l, feature))
         : l.subscriptionLockedMessage(
             featureLabel(l, feature), tariffLabel(l, SubscriptionState.tariffWith(feature)), tariffLabel(l, state.tariff));
+
+/// The short reason of a [LicenceIssue] («магазин ожидает подтверждения…»).
+String licenceShortReason(AppLocalizations l, LicenceIssue issue) => switch (issue) {
+      LicenceIssue.notConnected => l.subscriptionLicenceShortNotConnected,
+      LicenceIssue.unchecked => l.subscriptionLicenceShortUnchecked,
+      LicenceIssue.pending => l.subscriptionLicenceShortPending,
+      LicenceIssue.blocked => l.subscriptionLicenceShortBlocked,
+      LicenceIssue.offline => l.subscriptionLicenceShortOffline,
+      LicenceIssue.clockBack => l.subscriptionLicenceShortClockBack,
+    };
+
+/// «Продажи остановлены: …» (the short reason) of a [LicenceIssue] (the refusals of
+/// selling and new documents in a prod build).
+String licenceStoppedText(AppLocalizations l, LicenceIssue issue) =>
+    l.subscriptionLicenceStripStopped(licenceShortReason(l, issue));

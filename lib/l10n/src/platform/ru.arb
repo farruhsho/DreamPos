@@ -257,5 +257,6 @@
   "platformApproveDays": "Дней",
   "platformApproveLog": "Магазин подтверждён: {summary}",
   "platformApproveSaved": "Магазин подтверждён: кассы начнут продавать в течение нескольких минут",
-  "platformSubOnlyPending": "Ожидают подтверждения"
+  "platformSubOnlyPending": "Ожидают подтверждения",
+  "platformApproveAlready": "Магазин уже подтверждён (в другой вкладке или другим администратором). Карточка обновлена."
 }

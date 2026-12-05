@@ -66,5 +66,8 @@
   "subscriptionLicenceShortBlocked": "магазин заблокирован владельцем DreamPOS",
   "subscriptionLicenceShortOffline": "нет связи с DreamPOS больше 3 дней",
   "subscriptionLicenceShortClockBack": "время на устройстве переведено назад",
-  "subscriptionLicenceChecked": "Магазин проверен"
+  "subscriptionLicenceChecked": "Магазин проверен",
+  "subscriptionLicenceTitleSignIn": "Войдите в аккаунт DreamPOS",
+  "subscriptionLicenceMsgSignIn": "Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Нажмите «Подключить магазин» и войдите снова.",
+  "subscriptionLicenceMsgSignInCashier": "Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Обратитесь к владельцу магазина."
 }

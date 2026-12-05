@@ -5061,6 +5061,7 @@
   },
   "platformApproveSaved": "Магазин подтверждён: кассы начнут продавать в течение нескольких минут",
   "platformSubOnlyPending": "Ожидают подтверждения",
+  "platformApproveAlready": "Магазин уже подтверждён (в другой вкладке или другим администратором). Карточка обновлена.",
   "posNotFound": "Не найдено: {code}",
   "@posNotFound": {
     "placeholders": {
@@ -11082,6 +11083,9 @@
   "subscriptionLicenceShortOffline": "нет связи с DreamPOS больше 3 дней",
   "subscriptionLicenceShortClockBack": "время на устройстве переведено назад",
   "subscriptionLicenceChecked": "Магазин проверен",
+  "subscriptionLicenceTitleSignIn": "Войдите в аккаунт DreamPOS",
+  "subscriptionLicenceMsgSignIn": "Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Нажмите «Подключить магазин» и войдите снова.",
+  "subscriptionLicenceMsgSignInCashier": "Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Обратитесь к владельцу магазина.",
   "syncErrNetwork": "Нет связи с сервером синхронизации. Проверьте интернет.",
   "syncErrAuth": "Неверный email или пароль, либо сессия истекла. Войдите снова.",
   "syncErrForbidden": "Нет доступа к этому магазину.",
@@ -11595,6 +11599,7 @@
     }
   },
   "syncErrTariffRegisters": "Тариф магазина не позволяет подключить ещё одну кассу. Отключите неиспользуемую кассу или обратитесь к администратору платформы.",
+  "syncDisconnectStopsSelling": "Касса перестанет продавать, пока магазин снова не подключат к DreamPOS.",
   "warrantyTitle": "Гарантия",
   "warrantySubtitle": "Гарантийные и сервисные заявки",
   "warrantyStatusReceived": "Принят",
