@@ -248,6 +248,21 @@ class ImeiLookup {
     return out;
   }
 
+  /// The phones received on each line of goods receipt [receiptId]
+  /// (receipt line id → units in scan order): the document lists them.
+  Future<Map<String, List<ImeiUnit>>> unitsOfReceipt(String receiptId) async {
+    final rows = await db.customSelect(
+        "SELECT e.doc_line_id, e.unit_id FROM imei_events e WHERE e.doc_type = 'goods_receipts' AND e.doc_id = ? "
+        "AND e.kind = 'receipt' AND e.deleted_at IS NULL ORDER BY e.doc_line_id, e.sort_order, e.id",
+        variables: [Variable.withString(receiptId)]).get();
+    final out = <String, List<ImeiUnit>>{};
+    for (final r in rows) {
+      final u = await ImeiLedger(db).unitById(r.read<String>('unit_id'));
+      if (u != null) out.putIfAbsent(r.read<String>('doc_line_id'), () => []).add(u);
+    }
+    return out;
+  }
+
   /// The card of unit [unitId]; null when it is not here.
   Future<ImeiCard?> card(String unitId) async {
     final unit = await ImeiLedger(db).unitById(unitId);

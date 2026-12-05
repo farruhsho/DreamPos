@@ -28,6 +28,7 @@ import 'package:dreampos/features/catalog/products_screen.dart';
 import 'package:dreampos/features/pos/pos_screen.dart';
 import 'package:dreampos/features/stock/imei_add.dart';
 import 'package:dreampos/features/stock/imei_card.dart';
+import 'package:dreampos/features/stock/receipt_document.dart';
 import 'package:dreampos/features/stock/receipt_tab.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
@@ -325,6 +326,17 @@ void main() {
     expect(find.byKey(const ValueKey('imei-open-receipt')), findsOneWidget);
     expect(find.text(_l.imeiKindReceipt), findsWidgets);
     expect(find.text(_l.imeiKindSale), findsWidgets);
+
+    // «Открыть приход»: the receipt document lists the line's IMEIs
+    await tester.ensureVisible(find.byKey(const ValueKey('imei-open-receipt')));
+    await tester.tap(find.byKey(const ValueKey('imei-open-receipt')));
+    await _settle(tester, 16);
+    expect(find.byType(ReceiptDocumentView), findsOneWidget);
+    final docImeis = tester.widget<Text>(find.byKey(const ValueKey('receipt-doc-imeis'))).data!;
+    expect(docImeis, contains(imeiOf(1)));
+    expect(docImeis, contains('${imeiOf(2)} / ${imeiOf(52)}'));
+    await tester.tap(find.byTooltip(_l.commonClose).last);
+    await _settle(tester);
 
     // not found: what to do
     await tester.enterText(field, imeiOf(99));

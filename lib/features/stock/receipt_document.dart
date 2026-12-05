@@ -13,6 +13,7 @@ import '../../core/design/design.dart';
 import '../../core/widgets/widgets.dart';
 import '../../modules/m06_stock/application/inventory_logic.dart';
 import '../../modules/m06_stock/application/inventory_pdf.dart';
+import '../../modules/m06_stock/application/imei_providers.dart' show imeiOfReceiptProvider;
 import 'stock_ui.dart';
 import '../../l10n/l10n.dart';
 
@@ -248,6 +249,8 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
     final users = ref.watch(invUserNamesProvider).value ?? const <String, String>{};
     final orderNumber = r.orderId == null ? null : ref.watch(invOrderNumberProvider(r.orderId!)).value;
     final lines = receiptDocLines(items, products);
+    // The IMEIs of the phones of each line (phone shops).
+    final imeis = ref.watch(imeiOfReceiptProvider(r.id)).value ?? const <String, List<ImeiUnit>>{};
     final supplierName = r.supplierId == null ? null : suppliers[r.supplierId] ?? l.invDeletedSupplier;
     final author = r.userId == null ? null : users[r.userId];
     final reversedBy = r.reversedBy == null ? null : users[r.reversedBy];
@@ -370,7 +373,7 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
           else
             LayoutBuilder(
               builder: (context, box) =>
-                  box.maxWidth >= _linesTableMinWidth ? _LinesTable(lines, muted: reversed) : _LinesCards(lines),
+                  box.maxWidth >= _linesTableMinWidth ? _LinesTable(lines, muted: reversed, imeis: imeis) : _LinesCards(lines, imeis: imeis),
             ),
           totals,
         ],
@@ -511,8 +514,11 @@ const double _wRetail = 160;
 /// Read-only lines (`dd-table`): № | Товар | Кол-во | Цена | Сумма |
 /// Розничная («было X» under a changed price).
 class _LinesTable extends StatelessWidget {
-  const _LinesTable(this.lines, {this.muted = false});
+  const _LinesTable(this.lines, {this.muted = false, this.imeis = const {}});
   final List<ReceiptDocLine> lines;
+
+  /// Receipt line id → its phones (IMEI units).
+  final Map<String, List<ImeiUnit>> imeis;
 
   /// Reversed document: amounts in `textTertiary`.
   final bool muted;
@@ -544,8 +550,11 @@ class _LinesTable extends StatelessWidget {
                 child: Text('${i + 1}', style: t.numeric.copyWith(color: c.textTertiary)),
               ),
               Expanded(
-                child: Text(lines[i].name,
-                    maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body.copyWith(color: c.textPrimary)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(lines[i].name,
+                      maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body.copyWith(color: c.textPrimary)),
+                  if (imeis[lines[i].item.id] case final units?) _ImeiList(units),
+                ]),
               ),
               DdNumCell(Qty.format(lines[i].item.qty, lines[i].unit), width: _wQty),
               DdNumCell(Money.format(lines[i].item.unitCost), width: _wCost, color: muted ? c.textTertiary : null),
@@ -567,8 +576,9 @@ class _LinesTable extends StatelessWidget {
 
 /// Phone lines (`cp-item`): name, «qty × cost» and the total.
 class _LinesCards extends StatelessWidget {
-  const _LinesCards(this.lines);
+  const _LinesCards(this.lines, {this.imeis = const {}});
   final List<ReceiptDocLine> lines;
+  final Map<String, List<ImeiUnit>> imeis;
 
   @override
   Widget build(BuildContext context) {
@@ -600,10 +610,33 @@ class _LinesCards extends StatelessWidget {
                   ],
                 ),
                 if (lines[i].priceChanged) Text(context.l10n.invRetailPriceLine(_priceText(lines[i], context.l10n)), style: sub),
+                if (imeis[lines[i].item.id] case final units?) _ImeiList(units),
               ],
             ),
           ),
       ],
+    );
+  }
+}
+
+/// The IMEIs of a line's phones (IMEI 2 after a slash).
+class _ImeiList extends StatelessWidget {
+  const _ImeiList(this.units);
+  final List<ImeiUnit> units;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dd.colors;
+    final t = context.dd.type;
+    return Padding(
+      padding: const EdgeInsets.only(top: DdSpace.s2),
+      child: Text(
+        [for (final u in units) u.serialNo2 == null ? u.serialNo : '${u.serialNo} / ${u.serialNo2}']
+            .map((x) => context.l10n.imeiCartLine(x))
+            .join('\n'),
+        key: const ValueKey('receipt-doc-imeis'),
+        style: t.monoSm.copyWith(color: c.textSecondary),
+      ),
     );
   }
 }

@@ -67,6 +67,12 @@ final imeiOfSaleProvider = FutureProvider.autoDispose.family<Map<String, ImeiUni
   return ref.watch(imeiLookupProvider).unitsOfSale(saleId);
 });
 
+/// The phones received on each line of a goods receipt (line id → units).
+final imeiOfReceiptProvider = FutureProvider.autoDispose.family<Map<String, List<ImeiUnit>>, String>((ref, receiptId) {
+  ref.watch(imeiChangesProvider);
+  return ref.watch(imeiLookupProvider).unitsOfReceipt(receiptId);
+});
+
 /// The phones of a product that are in stock (newest first).
 final imeiUnitsInStockProvider = FutureProvider.autoDispose.family<List<ImeiUnit>, String>((ref, productId) {
   ref.watch(imeiChangesProvider);
