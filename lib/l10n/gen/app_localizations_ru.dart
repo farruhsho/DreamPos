@@ -6622,6 +6622,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нет подтверждённых магазинов без блокировки';
 
   @override
+  String get platformMoneyPickPendingHint =>
+      'Нет нужного магазина? Магазин, который ждёт подтверждения, подтверждают в его карточке: «Магазины» → магазин → «Подтвердить магазин».';
+
+  @override
   String platformMoneyLastPayment(String date) {
     return 'Последняя оплата: $date';
   }

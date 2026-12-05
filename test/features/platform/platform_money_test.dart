@@ -415,6 +415,16 @@ void main() {
     await app.tap(find.text('Отмена'));
     expect(find.byKey(const ValueKey('platform-payments-pick-dialog')), findsNothing);
     expect((await app.run(() => _snapshot(w.emu))).payments.length, after.payments.length);
+
+    // A store waiting for confirmation is not in the picker: the picker says
+    // where it is confirmed and opens «Магазины» on «Ожидают подтверждения».
+    await app.tapKey('platform-payments-record');
+    expect(_text('«Магазины» → магазин → «Подтвердить магазин»'), findsOneWidget);
+    expect(_in('platform-payments-pick-pending', find.text('3 ждут подтверждения')), findsOneWidget);
+    await app.tapKey('platform-payments-pick-pending');
+    expect(find.byKey(const ValueKey('platform-payments-pick-dialog')), findsNothing);
+    final nav = app.container.read(platformNavProvider);
+    expect((nav.section, nav.storesBucket), (PlatformSection.stores, StoreBucket.pending));
     expect(tester.takeException(), isNull);
     await app.dispose();
   });

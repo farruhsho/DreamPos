@@ -1826,6 +1826,7 @@
   "platformMoneyShowAllTime": "Show all time",
   "platformMoneyPickLead": "Choose a store. A payment can be recorded only for a confirmed store that is not blocked.",
   "platformMoneyPickEmpty": "No confirmed stores without a block",
+  "platformMoneyPickPendingHint": "Store not listed? A store awaiting confirmation is confirmed on its card: “Stores” → the store → “Confirm the store”.",
   "platformMoneyLastPayment": "Last payment: {date}",
   "platformMoneyIncomeFacts": "from recorded payments · not MRR: plan prices are not stored in the app",
   "platformMoneyKpiThisMonth": "Received this month",

@@ -25,6 +25,7 @@
   "platformMoneyShowAllTime": "Показать всё время",
   "platformMoneyPickLead": "Выберите магазин. Оплату можно записать только подтверждённому и не заблокированному магазину.",
   "platformMoneyPickEmpty": "Нет подтверждённых магазинов без блокировки",
+  "platformMoneyPickPendingHint": "Нет нужного магазина? Магазин, который ждёт подтверждения, подтверждают в его карточке: «Магазины» → магазин → «Подтвердить магазин».",
   "platformMoneyLastPayment": "Последняя оплата: {date}",
   "platformMoneyIncomeFacts": "по записанным оплатам · не MRR: цены тарифов в программе не хранятся",
   "platformMoneyKpiThisMonth": "Поступило в этом месяце",

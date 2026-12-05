@@ -1826,6 +1826,7 @@
   "platformMoneyShowAllTime": "Butun davrni koʻrsatish",
   "platformMoneyPickLead": "Doʻkonni tanlang. Toʻlovni faqat tasdiqlangan va bloklanmagan doʻkonga yozish mumkin.",
   "platformMoneyPickEmpty": "Bloklanmagan tasdiqlangan doʻkonlar yoʻq",
+  "platformMoneyPickPendingHint": "Kerakli doʻkon yoʻqmi? Tasdiqlashni kutayotgan doʻkon uning kartasida tasdiqlanadi: “Doʻkonlar” → doʻkon → “Doʻkonni tasdiqlash”.",
   "platformMoneyLastPayment": "Oxirgi toʻlov: {date}",
   "platformMoneyIncomeFacts": "yozilgan toʻlovlar boʻyicha · MRR emas: tarif narxlari dasturda saqlanmaydi",
   "platformMoneyKpiThisMonth": "Shu oy tushdi",

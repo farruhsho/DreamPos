@@ -533,12 +533,22 @@ class _PlatformPaymentsPageState extends ConsumerState<PlatformPaymentsPage> {
     _recording = true;
     try {
       final rows = [for (final r in snap.rows) if (r.subscription != null && !r.store.blocked) r];
-      final row = await showDialog<PlatformStoreRow>(
+      final picked = await showDialog<Object>(
         context: context,
-        builder: (_) => _StorePickerDialog(rows: rows, now: DateTime.now()),
+        builder: (_) => _StorePickerDialog(
+          rows: rows,
+          pending: snap.rows.where((r) => r.pending).length,
+          now: DateTime.now(),
+        ),
       );
-      if (row == null || !mounted) return;
-      await showRecordPayment(context, ref, row.store, row.subscription!);
+      if (!mounted) return;
+      if (picked is _OpenPending) {
+        // A store waiting for confirmation is confirmed in «Магазины».
+        ref.read(platformNavProvider.notifier).openStores(StoreBucket.pending);
+        return;
+      }
+      if (picked is! PlatformStoreRow) return;
+      await showRecordPayment(context, ref, picked.store, picked.subscription!);
     } finally {
       _recording = false;
     }
@@ -895,11 +905,21 @@ class _PaymentTile extends StatelessWidget {
   }
 }
 
+/// What the picker returns for «N ждут подтверждения».
+class _OpenPending {
+  const _OpenPending();
+}
+
 /// «Записать оплату» step one: a searchable list of the confirmed stores
-/// that are not blocked. Returns the chosen one.
+/// that are not blocked. Returns the chosen [PlatformStoreRow], or
+/// [_OpenPending] when the admin goes to confirm a store first (the stores
+/// waiting for confirmation are not here: their tills do not sell yet).
 class _StorePickerDialog extends StatefulWidget {
-  const _StorePickerDialog({required this.rows, required this.now});
+  const _StorePickerDialog({required this.rows, required this.pending, required this.now});
   final List<PlatformStoreRow> rows;
+
+  /// Stores waiting for confirmation.
+  final int pending;
   final DateTime now;
 
   @override
@@ -925,6 +945,9 @@ class _StorePickerDialogState extends State<_StorePickerDialog> {
       contentPadding: platformDialogContentPadding,
       actionsPadding: platformDialogActionsPadding,
       title: PlatformDialogTitle(l.platformSubRecordPayment, icon: DdIcons.wallet),
+      // A short window (1024×768, a phone) scrolls the whole dialog rather
+      // than squeezing the list.
+      scrollable: true,
       content: SizedBox(
         width: platformDialogWidth(context),
         child: Column(
@@ -941,7 +964,7 @@ class _StorePickerDialogState extends State<_StorePickerDialog> {
             ),
             const SizedBox(height: DdSpace.s8),
             ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 360),
+              constraints: BoxConstraints(maxHeight: (MediaQuery.sizeOf(context).height - 480).clamp(160.0, 360.0)),
               child: shown.isEmpty
                   ? PlatformEmpty(
                       icon: widget.rows.isEmpty ? DdIcons.building : DdIcons.searchX,
@@ -988,10 +1011,22 @@ class _StorePickerDialogState extends State<_StorePickerDialog> {
                       ),
                     ),
             ),
+            if (widget.pending > 0) ...[
+              const SizedBox(height: DdSpace.s8),
+              Text(l.platformMoneyPickPendingHint,
+                  key: const ValueKey('platform-payments-pick-hint'),
+                  style: dd.type.bodySm.copyWith(color: c.textTertiary)),
+            ],
           ],
         ),
       ),
       actions: [
+        if (widget.pending > 0)
+          TextButton(
+            key: const ValueKey('platform-payments-pick-pending'),
+            onPressed: () => Navigator.pop(context, const _OpenPending()),
+            child: Text(l.platformMenuCountPending('${widget.pending}')),
+          ),
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
       ],
     );

@@ -6608,6 +6608,10 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformMoneyPickEmpty => 'Бөгөттөлбөгөн ырасталган дүкөндөр жок';
 
   @override
+  String get platformMoneyPickPendingHint =>
+      'Керектүү дүкөн жокпу? Ырастоону күткөн дүкөн анын карточкасында ырасталат: «Дүкөндөр» → дүкөн → «Дүкөндү ырастоо».';
+
+  @override
   String platformMoneyLastPayment(String date) {
     return 'Акыркы төлөм: $date';
   }

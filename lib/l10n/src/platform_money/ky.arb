@@ -25,6 +25,7 @@
   "platformMoneyShowAllTime": "Бардык убакытты көрсөтүү",
   "platformMoneyPickLead": "Дүкөндү тандаңыз. Төлөмдү ырасталган жана бөгөттөлбөгөн дүкөнгө гана жазууга болот.",
   "platformMoneyPickEmpty": "Бөгөттөлбөгөн ырасталган дүкөндөр жок",
+  "platformMoneyPickPendingHint": "Керектүү дүкөн жокпу? Ырастоону күткөн дүкөн анын карточкасында ырасталат: «Дүкөндөр» → дүкөн → «Дүкөндү ырастоо».",
   "platformMoneyLastPayment": "Акыркы төлөм: {date}",
   "platformMoneyIncomeFacts": "жазылган төлөмдөр боюнча · MRR эмес: тарифтердин баалары программада сакталбайт",
   "platformMoneyKpiThisMonth": "Ушул айда түштү",

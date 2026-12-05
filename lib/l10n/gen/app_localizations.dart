@@ -11075,6 +11075,12 @@ abstract class AppLocalizations {
   /// **'Нет подтверждённых магазинов без блокировки'**
   String get platformMoneyPickEmpty;
 
+  /// No description provided for @platformMoneyPickPendingHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет нужного магазина? Магазин, который ждёт подтверждения, подтверждают в его карточке: «Магазины» → магазин → «Подтвердить магазин».'**
+  String get platformMoneyPickPendingHint;
+
   /// No description provided for @platformMoneyLastPayment.
   ///
   /// In ru, this message translates to:

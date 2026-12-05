@@ -6615,6 +6615,10 @@ class AppLocalizationsUz extends AppLocalizations {
       'Bloklanmagan tasdiqlangan doʻkonlar yoʻq';
 
   @override
+  String get platformMoneyPickPendingHint =>
+      'Kerakli doʻkon yoʻqmi? Tasdiqlashni kutayotgan doʻkon uning kartasida tasdiqlanadi: “Doʻkonlar” → doʻkon → “Doʻkonni tasdiqlash”.';
+
+  @override
   String platformMoneyLastPayment(String date) {
     return 'Oxirgi toʻlov: $date';
   }

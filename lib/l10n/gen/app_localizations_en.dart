@@ -6609,6 +6609,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformMoneyPickEmpty => 'No confirmed stores without a block';
 
   @override
+  String get platformMoneyPickPendingHint =>
+      'Store not listed? A store awaiting confirmation is confirmed on its card: “Stores” → the store → “Confirm the store”.';
+
+  @override
   String platformMoneyLastPayment(String date) {
     return 'Last payment: $date';
   }
