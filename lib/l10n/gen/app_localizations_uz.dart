@@ -6516,6 +6516,247 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String platformMoneyPaymentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ta toʻlov',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String platformMoneyStoresCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ta doʻkon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String platformMoneyForPeriod(String amount) {
+    return 'davr uchun $amount';
+  }
+
+  @override
+  String get platformMoneyPeriodThisMonth => 'Shu oy';
+
+  @override
+  String get platformMoneyPeriodLastMonth => 'Oʻtgan oy';
+
+  @override
+  String get platformMoneyPeriodDays90 => '90 kun';
+
+  @override
+  String get platformMoneyPeriodYear => 'Yil boshidan';
+
+  @override
+  String get platformMoneyPeriodAll => 'Butun davr';
+
+  @override
+  String get platformMoneyPeriodLabel => 'Toʻlovlar davri';
+
+  @override
+  String get platformMoneyKpiReceived => 'Davr uchun olindi';
+
+  @override
+  String get platformMoneyKpiCount => 'Toʻlovlar';
+
+  @override
+  String get platformMoneyKpiStores => 'Toʻlagan doʻkonlar';
+
+  @override
+  String get platformMoneyKpiAverage => 'Oʻrtacha toʻlov';
+
+  @override
+  String get platformMoneySearch => 'Doʻkon yoki ID';
+
+  @override
+  String get platformMoneyMethodAll => 'Barcha usullar';
+
+  @override
+  String platformMoneyFound(String shown, String total) {
+    return '$total tadan $shown ta topildi';
+  }
+
+  @override
+  String get platformMoneyColMethod => 'Usul';
+
+  @override
+  String get platformMoneyColMonths => '+oy';
+
+  @override
+  String get platformMoneyColRecorded => 'Yozilgan';
+
+  @override
+  String get platformMoneyCurrency => 'Valyuta';
+
+  @override
+  String get platformMoneyMonthsExtended => 'Uzaytirildi, oy';
+
+  @override
+  String get platformMoneyEmptyTitle => 'Bu davrda toʻlovlar yoʻq';
+
+  @override
+  String get platformMoneyEmptyHint =>
+      'Toʻlovlar qoʻlda yoziladi: shu yerda yoki doʻkon kartasida “Toʻlovni yozish”.';
+
+  @override
+  String get platformMoneyShowAllTime => 'Butun davrni koʻrsatish';
+
+  @override
+  String get platformMoneyPickLead =>
+      'Doʻkonni tanlang. Toʻlovni faqat tasdiqlangan va bloklanmagan doʻkonga yozish mumkin.';
+
+  @override
+  String get platformMoneyPickEmpty =>
+      'Bloklanmagan tasdiqlangan doʻkonlar yoʻq';
+
+  @override
+  String get platformMoneyPickPendingHint =>
+      'Kerakli doʻkon yoʻqmi? Tasdiqlashni kutayotgan doʻkon uning kartasida tasdiqlanadi: “Doʻkonlar” → doʻkon → “Doʻkonni tasdiqlash”.';
+
+  @override
+  String platformMoneyLastPayment(String date) {
+    return 'Oxirgi toʻlov: $date';
+  }
+
+  @override
+  String get platformMoneyIncomeFacts =>
+      'yozilgan toʻlovlar boʻyicha · MRR emas: tarif narxlari dasturda saqlanmaydi';
+
+  @override
+  String get platformMoneyKpiThisMonth => 'Shu oy tushdi';
+
+  @override
+  String get platformMoneyVsLastMonth => 'oʻtgan oyga nisbatan';
+
+  @override
+  String get platformMoneyNoLastMonth => 'oʻtgan oyda toʻlovlar boʻlmagan';
+
+  @override
+  String get platformMoneyKpiYear => '12 oy ichida';
+
+  @override
+  String get platformMoneyKpiEstimate => '≈ oyiga, oxirgi toʻlovlar boʻyicha';
+
+  @override
+  String platformMoneyEstimateStores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'muddati toʻlangan $count ta doʻkon boʻyicha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get platformMoneyKpiPaying => '90 kunda toʻlagan doʻkonlar';
+
+  @override
+  String get platformMoneyKpiPayingHint => 'kamida bitta yozilgan toʻlov';
+
+  @override
+  String get platformMoneyChartTitle => 'Oylar boʻyicha tushumlar';
+
+  @override
+  String get platformMoneyChartHint =>
+      'Toʻlov sanasi boʻyicha 12 oy, joriy oy ajratilgan';
+
+  @override
+  String get platformMoneyViewChart => 'Grafik';
+
+  @override
+  String get platformMoneyViewTable => 'Jadval';
+
+  @override
+  String get platformMoneyChartEmpty => '12 oy ichida toʻlovlar boʻlmagan';
+
+  @override
+  String get platformMoneyColMonth => 'Oy';
+
+  @override
+  String get platformMoneyColPayments => 'Toʻlovlar';
+
+  @override
+  String get platformMoneyByTariff => 'Tariflar boʻyicha';
+
+  @override
+  String get platformMoneyByTariffHint =>
+      'Muddati toʻlangan doʻkonlar: faol va imtiyozli muddatdagilar';
+
+  @override
+  String get platformMoneyColStores => 'Doʻkonlar';
+
+  @override
+  String get platformMoneyColMonthly => '≈ oyiga';
+
+  @override
+  String get platformMoneyColShare => 'Ulush';
+
+  @override
+  String get platformMoneyByTariffEmpty => 'Muddati toʻlangan doʻkonlar yoʻq';
+
+  @override
+  String get platformMoneyByStore => 'Doʻkonlar boʻyicha oylik ekvivalent';
+
+  @override
+  String get platformMoneyByStoreHint =>
+      'Uzaytirilgan oxirgi toʻlov ÷ oylar soni. Taxmin, MRR emas.';
+
+  @override
+  String get platformMoneyColPayment => 'Toʻlov';
+
+  @override
+  String get platformMoneyColMonthsShort => 'Oy';
+
+  @override
+  String platformMoneyPerMonths(String amount, String months) {
+    return '$months oy uchun $amount';
+  }
+
+  @override
+  String get platformMoneyByStoreEmpty => 'Muddatni uzaytirgan toʻlovlar yoʻq';
+
+  @override
+  String get platformMoneyMonthJan => 'yan';
+
+  @override
+  String get platformMoneyMonthFeb => 'fev';
+
+  @override
+  String get platformMoneyMonthMar => 'mar';
+
+  @override
+  String get platformMoneyMonthApr => 'apr';
+
+  @override
+  String get platformMoneyMonthMay => 'may';
+
+  @override
+  String get platformMoneyMonthJun => 'iyn';
+
+  @override
+  String get platformMoneyMonthJul => 'iyl';
+
+  @override
+  String get platformMoneyMonthAug => 'avg';
+
+  @override
+  String get platformMoneyMonthSep => 'sen';
+
+  @override
+  String get platformMoneyMonthOct => 'okt';
+
+  @override
+  String get platformMoneyMonthNov => 'noy';
+
+  @override
+  String get platformMoneyMonthDec => 'dek';
+
+  @override
   String platformOverviewStores(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

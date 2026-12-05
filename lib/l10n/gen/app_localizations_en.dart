@@ -6509,6 +6509,249 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String platformMoneyPaymentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments',
+      one: '$count payment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String platformMoneyStoresCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stores',
+      one: '$count store',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String platformMoneyForPeriod(String amount) {
+    return '$amount in the period';
+  }
+
+  @override
+  String get platformMoneyPeriodThisMonth => 'This month';
+
+  @override
+  String get platformMoneyPeriodLastMonth => 'Last month';
+
+  @override
+  String get platformMoneyPeriodDays90 => '90 days';
+
+  @override
+  String get platformMoneyPeriodYear => 'Year to date';
+
+  @override
+  String get platformMoneyPeriodAll => 'All time';
+
+  @override
+  String get platformMoneyPeriodLabel => 'Payments period';
+
+  @override
+  String get platformMoneyKpiReceived => 'Received in the period';
+
+  @override
+  String get platformMoneyKpiCount => 'Payments';
+
+  @override
+  String get platformMoneyKpiStores => 'Stores that paid';
+
+  @override
+  String get platformMoneyKpiAverage => 'Average payment';
+
+  @override
+  String get platformMoneySearch => 'Store or ID';
+
+  @override
+  String get platformMoneyMethodAll => 'All methods';
+
+  @override
+  String platformMoneyFound(String shown, String total) {
+    return 'Found $shown of $total';
+  }
+
+  @override
+  String get platformMoneyColMethod => 'Method';
+
+  @override
+  String get platformMoneyColMonths => '+mo';
+
+  @override
+  String get platformMoneyColRecorded => 'Recorded';
+
+  @override
+  String get platformMoneyCurrency => 'Currency';
+
+  @override
+  String get platformMoneyMonthsExtended => 'Extended, months';
+
+  @override
+  String get platformMoneyEmptyTitle => 'No payments in this period';
+
+  @override
+  String get platformMoneyEmptyHint =>
+      'Payments are recorded by hand: “Record a payment” here or on the store card.';
+
+  @override
+  String get platformMoneyShowAllTime => 'Show all time';
+
+  @override
+  String get platformMoneyPickLead =>
+      'Choose a store. A payment can be recorded only for a confirmed store that is not blocked.';
+
+  @override
+  String get platformMoneyPickEmpty => 'No confirmed stores without a block';
+
+  @override
+  String get platformMoneyPickPendingHint =>
+      'Store not listed? A store awaiting confirmation is confirmed on its card: “Stores” → the store → “Confirm the store”.';
+
+  @override
+  String platformMoneyLastPayment(String date) {
+    return 'Last payment: $date';
+  }
+
+  @override
+  String get platformMoneyIncomeFacts =>
+      'from recorded payments · not MRR: plan prices are not stored in the app';
+
+  @override
+  String get platformMoneyKpiThisMonth => 'Received this month';
+
+  @override
+  String get platformMoneyVsLastMonth => 'vs last month';
+
+  @override
+  String get platformMoneyNoLastMonth => 'no payments last month';
+
+  @override
+  String get platformMoneyKpiYear => 'Last 12 months';
+
+  @override
+  String get platformMoneyKpiEstimate => '≈ per month from the latest payments';
+
+  @override
+  String platformMoneyEstimateStores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'from $count stores with a paid term',
+      one: 'from $count store with a paid term',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get platformMoneyKpiPaying => 'Stores that paid in 90 days';
+
+  @override
+  String get platformMoneyKpiPayingHint => 'at least one recorded payment';
+
+  @override
+  String get platformMoneyChartTitle => 'Income by month';
+
+  @override
+  String get platformMoneyChartHint =>
+      '12 months by payment date, the current one highlighted';
+
+  @override
+  String get platformMoneyViewChart => 'Chart';
+
+  @override
+  String get platformMoneyViewTable => 'Table';
+
+  @override
+  String get platformMoneyChartEmpty => 'No payments in 12 months';
+
+  @override
+  String get platformMoneyColMonth => 'Month';
+
+  @override
+  String get platformMoneyColPayments => 'Payments';
+
+  @override
+  String get platformMoneyByTariff => 'By plan';
+
+  @override
+  String get platformMoneyByTariffHint =>
+      'Stores with a paid term: active and in the grace period';
+
+  @override
+  String get platformMoneyColStores => 'Stores';
+
+  @override
+  String get platformMoneyColMonthly => '≈ per month';
+
+  @override
+  String get platformMoneyColShare => 'Share';
+
+  @override
+  String get platformMoneyByTariffEmpty => 'No stores with a paid term';
+
+  @override
+  String get platformMoneyByStore => 'Monthly equivalent by store';
+
+  @override
+  String get platformMoneyByStoreHint =>
+      'Latest payment that extended the term ÷ its months. An estimate, not MRR.';
+
+  @override
+  String get platformMoneyColPayment => 'Payment';
+
+  @override
+  String get platformMoneyColMonthsShort => 'Mo';
+
+  @override
+  String platformMoneyPerMonths(String amount, String months) {
+    return '$amount for $months mo';
+  }
+
+  @override
+  String get platformMoneyByStoreEmpty => 'No payments that extended a term';
+
+  @override
+  String get platformMoneyMonthJan => 'Jan';
+
+  @override
+  String get platformMoneyMonthFeb => 'Feb';
+
+  @override
+  String get platformMoneyMonthMar => 'Mar';
+
+  @override
+  String get platformMoneyMonthApr => 'Apr';
+
+  @override
+  String get platformMoneyMonthMay => 'May';
+
+  @override
+  String get platformMoneyMonthJun => 'Jun';
+
+  @override
+  String get platformMoneyMonthJul => 'Jul';
+
+  @override
+  String get platformMoneyMonthAug => 'Aug';
+
+  @override
+  String get platformMoneyMonthSep => 'Sep';
+
+  @override
+  String get platformMoneyMonthOct => 'Oct';
+
+  @override
+  String get platformMoneyMonthNov => 'Nov';
+
+  @override
+  String get platformMoneyMonthDec => 'Dec';
+
+  @override
   String platformOverviewStores(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
