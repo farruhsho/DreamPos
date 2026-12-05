@@ -40,6 +40,9 @@ class MemoryPhotoPort implements SyncPhotoPort {
   /// Photos that can never be sent / that cannot be read right now.
   final unusable = <String>{};
   final failing = <String>{};
+
+  /// Photos that cannot be written here (a locked or read-only file).
+  final storeFails = <String>{};
   int encodes = 0;
 
   @override
@@ -54,10 +57,18 @@ class MemoryPhotoPort implements SyncPhotoPort {
   }
 
   @override
-  Future<void> store(String productId, SyncPhoto photo) async => photos[productId] = photo;
+  Future<bool> store(String productId, SyncPhoto photo) async {
+    if (storeFails.contains(productId)) throw StateError('file is read-only');
+    photos[productId] = photo;
+    return true;
+  }
 
   @override
-  Future<void> remove(String productId) async => photos.remove(productId);
+  Future<bool> remove(String productId) async {
+    if (storeFails.contains(productId)) throw StateError('file is read-only');
+    photos.remove(productId);
+    return true;
+  }
 }
 
 /// The browser photo store (IndexedDB) in memory.
@@ -66,6 +77,9 @@ class MemoryPhotoBlobs implements PhotoBlobStore {
 
   @override
   Future<Map<String, Uint8List>> scan() async => Map.of(data);
+
+  @override
+  Future<Set<String>> keys() async => data.keys.toSet();
 
   @override
   Future<Uint8List?> get(String productId) async => data[productId];

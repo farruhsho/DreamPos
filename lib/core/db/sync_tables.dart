@@ -60,7 +60,7 @@ const settingsTable = 'settings';
 /// `AppDatabase.recordPhotoChange` (op `upsert` = saved or replaced,
 /// `delete` = removed) and the engine reads the photo when it pushes
 /// (payload codec: `lib/core/db/photo_sync.dart`). Not a table, so not in
-/// [syncedTables]; registers released before photo sync (1.1.7 and
+/// [syncedTables]; registers released before photo sync (1.1.8 and
 /// earlier) skip it like any entity they do not know, and catch up once
 /// after their update (`SyncService`, [productPhotoEntity] backfill).
 const productPhotoEntity = 'product_photo';

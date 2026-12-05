@@ -27507,6 +27507,12 @@ abstract class AppLocalizations {
   /// **'Фото товара «{name}» не удалось подготовить к отправке (файл повреждён или не читается), поэтому на другие кассы оно не отправлено. Выберите фото товара заново.'**
   String syncConflictPhotoNotSentBody(String name);
 
+  /// No description provided for @syncConflictPhotoNotSavedBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото товара «{name}» пришло из облака, но на этой кассе его не удалось записать (файл занят другой программой или только для чтения, либо нет места), поэтому здесь осталось прежнее фото. Остальные данные синхронизируются как обычно.'**
+  String syncConflictPhotoNotSavedBody(String name);
+
   /// No description provided for @syncErrEmailExists.
   ///
   /// In ru, this message translates to:

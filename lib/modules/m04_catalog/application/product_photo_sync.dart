@@ -92,7 +92,8 @@ class ProductPhotoSyncPort implements SyncPhotoPort {
   @override
   Future<Set<String>> ids() async {
     final blobs = _blobs;
-    if (blobs != null) return (await blobs.scan()).keys.toSet();
+    // the keys only: the bytes of every photo are not loaded to list them
+    if (blobs != null) return blobs.keys();
     return (await _read(productPhotoStoreProvider).scan()).keys.toSet();
   }
 
@@ -112,9 +113,9 @@ class ProductPhotoSyncPort implements SyncPhotoPort {
   }
 
   @override
-  Future<void> store(String productId, SyncPhoto photo) => _read(productPhotosProvider.notifier)
+  Future<bool> store(String productId, SyncPhoto photo) => _read(productPhotosProvider.notifier)
       .applySynced(productId, PreparedPhoto(photo.bytes, photo.ext, photo.width, photo.height));
 
   @override
-  Future<void> remove(String productId) => _read(productPhotosProvider.notifier).removeSynced(productId);
+  Future<bool> remove(String productId) => _read(productPhotosProvider.notifier).removeSynced(productId);
 }

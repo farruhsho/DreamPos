@@ -16505,6 +16505,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String syncConflictPhotoNotSavedBody(String name) {
+    return 'The photo of “$name” came from the cloud but could not be written on this register (the file is in use by another program or read-only, or there is no room), so this register keeps its previous photo. Everything else syncs as usual.';
+  }
+
+  @override
   String get syncErrEmailExists =>
       'An account with this email already exists. Sign in with it or use another email.';
 

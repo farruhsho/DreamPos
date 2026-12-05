@@ -16515,6 +16515,11 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String syncConflictPhotoNotSavedBody(String name) {
+    return '«$name» товарынын сүрөтү булуттан келди, бирок аны бул кассага жазуу мүмкүн болгон жок (файлды башка программа колдонуп жатат же ал окуу үчүн гана, же орун жетишсиз), ошондуктан бул жерде мурунку сүрөт калды. Калган маалыматтар кадимкидей синхрондолот.';
+  }
+
+  @override
   String get syncErrEmailExists =>
       'Бул email менен аккаунт мурунтан бар. Аны менен кириңиз («Кирүү») же башка email көрсөтүңүз.';
 

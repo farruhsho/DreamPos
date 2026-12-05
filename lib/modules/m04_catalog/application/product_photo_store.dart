@@ -400,6 +400,9 @@ class ProductPhotos {
 abstract class PhotoBlobStore {
   Future<Map<String, Uint8List>> scan();
 
+  /// The product ids that have a photo (without loading the photos).
+  Future<Set<String>> keys();
+
   /// The photo of [productId] or null.
   Future<Uint8List?> get(String productId);
   Future<void> put(String productId, Uint8List bytes);
@@ -419,6 +422,9 @@ class BrowserPhotoBlobStore implements PhotoBlobStore {
     }
     return out;
   }
+
+  @override
+  Future<Set<String>> keys() async => (await _store.keys()).toSet();
 
   @override
   Future<Uint8List?> get(String productId) => _store.get(productId);
@@ -454,6 +460,43 @@ class ProductPhotosNotifier extends Notifier<ProductPhotos> {
   /// while the first scan was still running vanished until a restart).
   int _changeSeq = 0;
   final _changedAt = <String, int>{};
+
+  /// Saves and removals made here that are in progress, per product (from
+  /// the start of the write until the change is recorded for sync): a photo
+  /// from another register arriving meanwhile is not written over the
+  /// user's ([applySynced] answers false; the local one is newer and is
+  /// sent next). Without it the user's photo was overwritten and the
+  /// other register's bytes were sent under the user's change.
+  final _localBusy = <String, int>{};
+
+  /// The file write of each product in progress: writes of one product run
+  /// one after another (the same temporary file).
+  final _writing = <String, Future<void>>{};
+
+  Future<T> _local<T>(String productId, Future<T> Function() change) async {
+    _localBusy[productId] = (_localBusy[productId] ?? 0) + 1;
+    try {
+      return await change();
+    } finally {
+      final n = _localBusy[productId]! - 1;
+      if (n == 0) {
+        _localBusy.remove(productId);
+      } else {
+        _localBusy[productId] = n;
+      }
+    }
+  }
+
+  Future<T> _serial<T>(String productId, Future<T> Function() write) {
+    final prev = _writing[productId] ?? Future<void>.value();
+    final next = prev.then((_) => write());
+    final done = next.then<void>((_) {}, onError: (Object _) {});
+    _writing[productId] = done;
+    unawaited(done.whenComplete(() {
+      if (identical(_writing[productId], done)) _writing.remove(productId);
+    }));
+    return next;
+  }
 
   @override
   ProductPhotos build() {
@@ -552,38 +595,52 @@ class ProductPhotosNotifier extends Notifier<ProductPhotos> {
 
   /// Stores [bytes] as the photo of [productId] and records it for sync.
   /// Throws [ProductPhotoException] when the bytes are not a readable image.
-  Future<void> setPhoto(String productId, Uint8List bytes) async {
-    if (ref.read(productPhotoBlobStoreProvider) != null) {
-      ProductPhotoStore._checkId(productId);
-      return setPrepared(productId, await preparePhoto(bytes));
-    }
-    _stored(productId, await ref.read(productPhotoStoreProvider).save(productId, bytes));
-    await _recordSync(productId, removed: false);
-  }
+  Future<void> setPhoto(String productId, Uint8List bytes) => _local(productId, () async {
+        if (ref.read(productPhotoBlobStoreProvider) != null) {
+          ProductPhotoStore._checkId(productId);
+          await _put(productId, await preparePhoto(bytes));
+        } else {
+          final store = ref.read(productPhotoStoreProvider);
+          _stored(productId, await _serial(productId, () => store.save(productId, bytes)));
+        }
+        await _recordSync(productId, removed: false);
+      });
 
   /// Stores a photo already prepared by [preparePhoto] (the editor did it
   /// when the file was picked): no second decode. Recorded for sync.
-  Future<void> setPrepared(String productId, PreparedPhoto prepared) async {
-    await _put(productId, prepared);
-    await _recordSync(productId, removed: false);
-  }
+  Future<void> setPrepared(String productId, PreparedPhoto prepared) => _local(productId, () async {
+        await _put(productId, prepared);
+        await _recordSync(productId, removed: false);
+      });
 
   /// A photo received from another register (sync engine): stored and
   /// shown like [setPrepared] (the image cache entry of the old photo is
-  /// evicted, tiles get a new image key) but NOT recorded for sync.
-  Future<void> applySynced(String productId, PreparedPhoto prepared) => _put(productId, prepared);
+  /// evicted, tiles get a new image key) but NOT recorded for sync. False
+  /// (nothing written) while the photo of [productId] is being changed here.
+  Future<bool> applySynced(String productId, PreparedPhoto prepared) async {
+    if (_localBusy.containsKey(productId)) return false;
+    await _put(productId, prepared);
+    return true;
+  }
 
   /// Another register removed the photo: like [removePhoto], not recorded.
-  Future<void> removeSynced(String productId) => _remove(productId);
+  /// False like [applySynced].
+  Future<bool> removeSynced(String productId) async {
+    if (_localBusy.containsKey(productId)) return false;
+    await _remove(productId);
+    return true;
+  }
 
   Future<void> _put(String productId, PreparedPhoto prepared) async {
     final blobs = ref.read(productPhotoBlobStoreProvider);
     if (blobs != null) {
-      await blobs.put(ProductPhotoStore._checkId(productId), prepared.bytes);
+      final id = ProductPhotoStore._checkId(productId);
+      await _serial(productId, () => blobs.put(id, prepared.bytes));
       _storedBytes(productId, prepared.bytes);
       return;
     }
-    _stored(productId, await ref.read(productPhotoStoreProvider).savePrepared(productId, prepared));
+    final store = ref.read(productPhotoStoreProvider);
+    _stored(productId, await _serial(productId, () => store.savePrepared(productId, prepared)));
   }
 
   /// Records a change made here in the sync outbox (after the photo was
@@ -633,17 +690,19 @@ class ProductPhotosNotifier extends Notifier<ProductPhotos> {
 
   /// Removes the photo of [productId] (file and index) and records it for
   /// sync.
-  Future<void> removePhoto(String productId) async {
-    await _remove(productId);
-    await _recordSync(productId, removed: true);
-  }
+  Future<void> removePhoto(String productId) => _local(productId, () async {
+        await _remove(productId);
+        await _recordSync(productId, removed: true);
+      });
 
   Future<void> _remove(String productId) async {
     final blobs = ref.read(productPhotoBlobStoreProvider);
     if (blobs != null) {
-      await blobs.delete(ProductPhotoStore._checkId(productId));
+      final id = ProductPhotoStore._checkId(productId);
+      await _serial(productId, () => blobs.delete(id));
     } else {
-      await ref.read(productPhotoStoreProvider).delete(productId);
+      final store = ref.read(productPhotoStoreProvider);
+      await _serial(productId, () => store.delete(productId));
     }
     if (!ref.mounted) return;
     _changedAt[productId] = ++_changeSeq;

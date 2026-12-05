@@ -465,7 +465,8 @@ void main() {
     b.sync.dispose();
     b = SyncDevice(b.name, dbB, server, photos: portB);
     await b.syncNow();
-    expect(server.entityQueries, 2, reason: '80 changes in pages of ${SyncService.photoCatchUpPage}');
+    expect(server.entityQueries, 80 ~/ SyncService.photoCatchUpPage + 1,
+        reason: '80 changes in pages of ${SyncService.photoCatchUpPage} (the last full page is followed by an empty one)');
     expect(portB.photos.keys.toSet(), ids.toSet());
     for (final id in ids) {
       expect(portB.photos[id]!.bytes, portA.photos[id]!.bytes);

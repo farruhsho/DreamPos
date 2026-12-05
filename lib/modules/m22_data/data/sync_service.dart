@@ -44,10 +44,14 @@
 //   travel in the same log: the photo store records the outbox entry, the
 //   push re-encodes the photo (outside the push transaction, through
 //   [SyncPhotoPort]) and batches are capped by payload bytes as well as by
-//   count; a pulled photo goes through the same LWW and per-change
-//   savepoint as a row and is written through the port. A register updated
-//   from a version without photo sync catches up once (see
-//   [SyncKeys.photoCatchUp]).
+//   count (rows and photos in separate batches; a failed photo push halves
+//   the cap); a pulled photo goes through the same LWW and per-change
+//   savepoint as a row and is written through the port (at most
+//   [SyncService.photosPerApply] photos per apply transaction; a photo that
+//   cannot be written here is skipped alone with a conflict). A pull that
+//   fails on the network asks for a smaller page next time. A register
+//   updated from a version without photo sync catches up once, after the
+//   push and resumable (see [SyncKeys.photoCatchUp]).
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
@@ -173,6 +177,24 @@ abstract final class SyncKeys {
   /// Set at once when a store is created or joined (the first full pull
   /// brings every photo). Device-local; kept by a disconnect.
   static const photoCatchUp = 'photo_catch_up';
+
+  /// Where an interrupted read of the photo log continues (the page cursor
+  /// of [EntityLogReader], the last change document applied): a failed or
+  /// timed-out page never starts the catch-up from page 1 again.
+  static const photoCatchUpAt = 'photo_catch_up_at';
+
+  /// '1' once the photo log is read (or a pull from seq 0 brought every
+  /// photo); only queuing this register's own photos is left, retried alone
+  /// while they cannot be listed. Deleted when [photoCatchUp] is set.
+  static const photoLogRead = 'photo_log_read';
+
+  /// Changes asked per pull page and the byte cap of a push batch with
+  /// photos, kept across restarts: a request that fails on the network (a
+  /// slow link cannot carry a page of photos within the request timeout)
+  /// makes the next one smaller, successful ones let it grow back.
+  /// Device-local.
+  static const pullPage = 'pull_page';
+  static const pushBytes = 'push_bytes';
 
   /// '1' once the IMEI rows of the store are known here. 1.1.8 skipped
   /// `imei_units` / `imei_events` changes and moved its pull cursor past
@@ -576,8 +598,8 @@ class SyncService {
     this.schedule = const SyncSchedule(),
     this.pushBatchSize = 200,
     this.pullBatchSize = 500,
-    this.pushBatchBytes = 4 * 1024 * 1024,
-    this.pullPageBytes = 8 * 1024 * 1024,
+    this.pushBatchBytes = 1024 * 1024,
+    this.pullPageBytes = 2 * 1024 * 1024,
     this.deviceName = 'DreamPOS',
     SecretStore secrets = const PlainSecretStore(),
     DateTime Function()? clock,
@@ -597,22 +619,47 @@ class SyncService {
   final int pullBatchSize;
 
   /// A push batch ends once its payloads reach this many bytes (product
-  /// photos are ≈ 110 KB each): 300 photos added at once go in several
-  /// batches instead of one commit over Firestore's 10 MiB limit. The
-  /// transport also splits a commit by bytes
+  /// photos are ≈ 110 KB each, so ≈ 9 photos): one request must go up
+  /// within the request timeout (20 s) on a slow link, and 300 photos added
+  /// at once go in many small batches. A batch whose push fails on the
+  /// network halves the cap (down to [minPushBytes], [SyncKeys.pushBytes]);
+  /// rows never share a batch with photos (sales are not held back by a
+  /// slow photo upload). The transport also splits a commit by bytes
   /// (`FirebaseTransport.maxCommitBytes`).
   final int pushBatchBytes;
 
   /// A pull page whose payloads exceed this many bytes makes the next page
   /// smaller (down to [minPullPage]); small pages let it grow back to
-  /// [pullBatchSize]. Rows are small; photos are not.
+  /// [pullBatchSize]. Rows are small; photos are not. A pull that fails on
+  /// the network asks for a quarter of the page next time
+  /// ([SyncKeys.pullPage]).
   final int pullPageBytes;
 
   /// Smallest pull page after big (photo) pages.
   static const minPullPage = 10;
 
-  /// Page size of the photo catch-up query.
-  static const photoCatchUpPage = 50;
+  /// Smallest byte cap of a push batch after failed pushes (one photo).
+  static const minPushBytes = 128 * 1024;
+
+  /// Photo batches pushed in a row before a reduced cap doubles again.
+  static const pushGrowAfter = 8;
+
+  /// Page size of the photo catch-up query (≈ 1.1 MB of photos).
+  static const photoCatchUpPage = 10;
+
+  /// Photo changes per apply transaction of a pull page: each photo is a
+  /// file write (fsync), and a sale waits for the database while the
+  /// transaction runs.
+  static const photosPerApply = 16;
+
+  /// Syncs in a row a pending photo may fail to be read before it is given
+  /// up as «not sent» (a conflict asks to choose the photo again).
+  static const maxPhotoReadFailures = 5;
+
+  /// Version of a photo queued by the catch-up or a new store (this
+  /// register's own photo the store never had, see [_enqueuePhotos]): any
+  /// photo set or removed by a person anywhere is newer and wins.
+  static const photoSeedVersion = 1;
 
   /// Changes per page of the IMEI catch-up ([SyncKeys.imeiCatchUp]).
   static const imeiCatchUpPage = 50;
@@ -621,8 +668,19 @@ class SyncService {
   /// are skipped like an unknown entity). The app passes M04's store.
   final SyncPhotoPort? _photos;
 
-  /// Size of the next pull page ([pullPageBytes]).
-  late int _pullPage = pullBatchSize;
+  /// Size of the next pull page ([pullPageBytes], [SyncKeys.pullPage]);
+  /// null until read.
+  int? _pullPage;
+
+  /// Byte cap of the next push batch with photos ([SyncKeys.pushBytes]),
+  /// and the photo batches pushed since it was reduced.
+  int? _pushBytes;
+  int _photoPushesOk = 0;
+
+  /// Number of the current sync, and how many syncs in a row each pending
+  /// photo could not be read ([maxPhotoReadFailures]).
+  int _syncNo = 0;
+  final _photoReadFailures = <String, ({int sync, int n})>{};
 
   /// Name sent with `register_device`.
   final String deviceName;
@@ -1382,7 +1440,7 @@ class SyncService {
             "INSERT INTO sync_outbox (entity, entity_id, op, at) VALUES ('settings', ?, 'upsert', $sqlNowMs)",
             [key]);
       }
-      await _enqueuePhotos(photoIds ?? const {});
+      await _enqueuePhotos(photoIds ?? const {}, seed: true);
     });
     return photoIds != null;
   }
@@ -1403,11 +1461,17 @@ class SyncService {
   /// Queues an upload of the photos [ids] (products of the synced table
   /// that are not deleted). With [unknownOnly], only photos the store does
   /// not know: no version (never sent or received) and nothing pending.
-  Future<void> _enqueuePhotos(Set<String> ids, {bool unknownOnly = false}) async {
+  ///
+  /// [seed]: photos this register had before it synced photos (a new store,
+  /// the catch-up), not a person's edit now: queued with `at = 0`, sent
+  /// with [photoSeedVersion], so a photo someone set elsewhere and has not
+  /// sent yet still wins over it («если у товара фото уже есть в облаке,
+  /// остаётся облачное»).
+  Future<void> _enqueuePhotos(Set<String> ids, {bool unknownOnly = false, bool seed = false}) async {
     for (final id in ids) {
       if (!SyncPhoto.safeId.hasMatch(id)) continue;
       await db.customStatement(
-          "INSERT INTO sync_outbox (entity, entity_id, op, at) SELECT ?, ?, 'upsert', $sqlNowMs "
+          "INSERT INTO sync_outbox (entity, entity_id, op, at) SELECT ?, ?, 'upsert', ${seed ? '0' : sqlNowMs} "
           'WHERE EXISTS (SELECT 1 FROM products WHERE id = ? AND deleted_at IS NULL)'
           '${unknownOnly ? ' AND NOT EXISTS (SELECT 1 FROM sync_row_versions WHERE entity = ? AND entity_id = ?) '
               'AND NOT EXISTS (SELECT 1 FROM sync_outbox WHERE entity = ? AND entity_id = ? AND synced_at IS NULL)' : ''}',
@@ -1475,6 +1539,7 @@ class SyncService {
   Future<SyncReport> _doSync() async {
     if (!await isConnected()) throw SyncException(SyncErrorKind.notConfigured);
     _syncing = true;
+    _syncNo++;
     _emit(_status.copyWith(phase: SyncPhase.syncing));
     final report = SyncReport();
     try {
@@ -1494,11 +1559,15 @@ class SyncService {
       await _retireJoinLocalUsers(report);
       await _reidentifyIfPending(t, storeId, report);
       await _imeiCatchUp(t, storeId, await deviceId(), report, fullPull: fullPull);
-      await _photoCatchUp(t, storeId, await deviceId(), report, fullPull: fullPull);
       report.pushed = await _push(t, storeId, await deviceId());
       await _propagateStoreName(t, storeId);
       await _persistSession();
       await _noteClockSkew();
+      // After the push: a slow or failing photo page never holds back this
+      // register's sales (it continues where it stopped on the next sync).
+      if (await _photoCatchUp(t, storeId, await deviceId(), report, fullPull: fullPull)) {
+        report.pushed += await _push(t, storeId, await deviceId());
+      }
       await cleanupOutbox();
       await _set(SyncKeys.lastSyncAt, '${DateTime.now().millisecondsSinceEpoch}');
       await _del(SyncKeys.lastError);
@@ -1604,8 +1673,9 @@ class SyncService {
   Future<int> _push(SyncTransport t, String storeId, String devId) async {
     var total = 0;
     while (true) {
-      final photos = await _encodePhotos();
-      final batch = await _preparePush(devId, photos);
+      final cap = await _pushBytesNow();
+      final photos = await _encodePhotos(cap);
+      final batch = await _preparePush(devId, photos, cap);
       if (batch == null) break;
       if (batch.recorded) {
         db.notifyUpdates({const TableUpdate('notifications'), const TableUpdate('sync_conflicts')});
@@ -1614,7 +1684,24 @@ class SyncService {
       // next sync tries again.
       if (batch.groups.isEmpty) break;
       if (batch.changes.isNotEmpty) {
-        await t.push(storeId: storeId, deviceId: devId, changes: batch.changes);
+        final withPhotos = batch.changes.any((c) => c.entity == productPhotoEntity);
+        try {
+          await t.push(storeId: storeId, deviceId: devId, changes: batch.changes);
+        } on SyncException catch (e) {
+          // Photos too big for the link within the request timeout: the
+          // next attempt sends half as much.
+          if (withPhotos && e.kind == SyncErrorKind.network) {
+            _photoPushesOk = 0;
+            await _setPushBytes(math.max(math.min(minPushBytes, pushBatchBytes), cap ~/ 2));
+          }
+          rethrow;
+        }
+        // Back up slowly (a link that failed at twice this size would fail
+        // again at once): after [pushGrowAfter] photo batches in a row.
+        if (withPhotos && cap < pushBatchBytes && ++_photoPushesOk >= pushGrowAfter) {
+          _photoPushesOk = 0;
+          await _setPushBytes(math.min(pushBatchBytes, cap * 2));
+        }
       }
       final now = DateTime.now();
       await db.transaction(() async {
@@ -1635,28 +1722,51 @@ class SyncService {
     return total;
   }
 
-  /// The pending outbox entities in push order (oldest first), at most
-  /// [pushBatchSize]: the roots of the next batch.
+  /// The pending outbox entities in push order (oldest first, the rows
+  /// before the photos), at most [pushBatchSize]: the roots of the next
+  /// batch.
   Future<List<QueryRow>> _pushRoots() => db.customSelect(
       'SELECT entity, entity_id, MIN(seq) AS first, MAX(seq) AS last FROM sync_outbox '
-      'WHERE synced_at IS NULL GROUP BY entity, entity_id ORDER BY first LIMIT ?',
-      variables: [Variable.withInt(pushBatchSize)]).get();
+      'WHERE synced_at IS NULL GROUP BY entity, entity_id ORDER BY entity = ?, first LIMIT ?',
+      variables: [Variable.withString(productPhotoEntity), Variable.withInt(pushBatchSize)]).get();
+
+  Future<int> _pullPageNow() async =>
+      _pullPage ??= (int.tryParse(await _get(SyncKeys.pullPage) ?? '') ?? pullBatchSize).clamp(1, pullBatchSize);
+
+  Future<void> _setPullPage(int v) async {
+    if (v == _pullPage) return;
+    _pullPage = v;
+    await _set(SyncKeys.pullPage, '$v');
+  }
+
+  Future<int> _pushBytesNow() async => _pushBytes ??= (int.tryParse(await _get(SyncKeys.pushBytes) ?? '') ??
+          pushBatchBytes)
+      .clamp(math.min(minPushBytes, pushBatchBytes), pushBatchBytes);
+
+  Future<void> _setPushBytes(int v) async {
+    if (v == _pushBytes) return;
+    _pushBytes = v;
+    await _set(SyncKeys.pushBytes, '$v');
+  }
 
   /// Reads and re-encodes the pending photos of the next batch, in push
-  /// order, until [pushBatchBytes] of photos are ready (outside any
+  /// order, until [cap] bytes of photos are ready (outside any
   /// transaction: see [_EncodedPhoto]). A photo of a deleted or unknown
-  /// product is not read ([_preparePush] drops it).
-  Future<Map<String, _EncodedPhoto>> _encodePhotos() async {
+  /// product is not read ([_preparePush] drops it). Nothing while rows are
+  /// pending (they go first, in a batch of their own).
+  Future<Map<String, _EncodedPhoto>> _encodePhotos(int cap) async {
     final port = _photos;
     if (port == null) return const {};
     final any = await db.customSelect('SELECT 1 FROM sync_outbox WHERE entity = ? AND synced_at IS NULL LIMIT 1',
         variables: [Variable.withString(productPhotoEntity)]).get();
     if (any.isEmpty) return const {};
+    final roots = await _pushRoots();
+    if (roots.isEmpty || roots.first.read<String>('entity') != productPhotoEntity) return const {};
     final out = <String, _EncodedPhoto>{};
     var bytes = 0;
-    for (final r in await _pushRoots()) {
+    for (final r in roots) {
       if (r.read<String>('entity') != productPhotoEntity) continue;
-      if (bytes >= pushBatchBytes) break;
+      if (bytes >= cap) break;
       final id = r.read<String>('entity_id');
       final last = r.read<int>('last');
       if (!SyncPhoto.safeId.hasMatch(id) || !await _photoUploadable(id)) {
@@ -1667,14 +1777,27 @@ class SyncService {
       }
       try {
         final photo = await port.encode(id);
+        _photoReadFailures.remove(id);
         out[id] = _EncodedPhoto(last, photo: photo);
         if (photo != null) bytes += photo.payloadBytes;
       } on SyncPhotoUnusable catch (e) {
         debugPrint('Photo of product $id not sent: $e');
+        _photoReadFailures.remove(id);
         out[id] = _EncodedPhoto(last, unusable: true);
       } catch (e) {
-        debugPrint('Photo of product $id not read now: $e');
-        out[id] = _EncodedPhoto(last, failed: true);
+        // Temporary (a file locked for a moment) until it fails
+        // [maxPhotoReadFailures] syncs in a row (a file it may not read):
+        // then «not sent», so the pending count does not stay above 0.
+        final f = _photoReadFailures[id];
+        final n = f == null ? 1 : (f.sync == _syncNo ? f.n : f.n + 1);
+        _photoReadFailures[id] = (sync: _syncNo, n: n);
+        debugPrint('Photo of product $id not read now ($n): $e');
+        if (n >= maxPhotoReadFailures) {
+          _photoReadFailures.remove(id);
+          out[id] = _EncodedPhoto(last, unusable: true);
+        } else {
+          out[id] = _EncodedPhoto(last, failed: true);
+        }
       }
     }
     return out;
@@ -1697,10 +1820,11 @@ class SyncService {
   /// parent (spec §9). A photo's parent is its product.
   ///
   /// A batch ends at [pushBatchSize] entities or once its payloads reach
-  /// [pushBatchBytes]; photos come from [photos] ([_encodePhotos]): one not
+  /// [cap] bytes; photos come from [photos] ([_encodePhotos]): one not
   /// prepared there ends the batch, one saved again meanwhile waits for the
-  /// next batch.
-  Future<_PreparedPush?> _preparePush(String devId, [Map<String, _EncodedPhoto> photos = const {}]) =>
+  /// next batch. Rows and photos are never in one batch.
+  Future<_PreparedPush?> _preparePush(String devId,
+          [Map<String, _EncodedPhoto> photos = const {}, int? cap]) =>
       db.transaction(() async {
         final rows = await _pushRoots();
         if (rows.isEmpty) return null;
@@ -1785,7 +1909,11 @@ class SyncService {
             version = (prev['v'] as num).toInt();
           } else {
             changeId = _uuid.v4();
-            version = math.min(math.max(g.at, hlc + 1), maxSyncVersion);
+            // A photo queued without an edit time ([_enqueuePhotos] seed):
+            // the lowest version, every person's photo is newer.
+            version = g.entity == productPhotoEntity && g.at == 0
+                ? photoSeedVersion
+                : math.min(math.max(g.at, hlc + 1), maxSyncVersion);
           }
           if (version > hlc) hlc = version;
           newInflight[g.key] = {'id': changeId, 'v': version, 'last': g.last};
@@ -1811,9 +1939,15 @@ class SyncService {
           }
         }
 
+        final limit = cap ?? pushBatchBytes;
+        var rowRoots = false;
         for (final r in rows) {
-          if (full || (changes.isNotEmpty && bytes >= pushBatchBytes)) break;
-          await add(r.read<String>('entity'), r.read<String>('entity_id'));
+          if (full || (changes.isNotEmpty && bytes >= limit)) break;
+          final entity = r.read<String>('entity');
+          // Rows go up in batches of their own, photos after them.
+          if (entity == productPhotoEntity && rowRoots) break;
+          if (entity != productPhotoEntity) rowRoots = true;
+          await add(entity, r.read<String>('entity_id'));
         }
         await _set(SyncKeys.hlc, '$hlc');
         await _set(SyncKeys.pushInflight, jsonEncode(newInflight));
@@ -1868,15 +2002,48 @@ class SyncService {
   Future<void> _pull(SyncTransport t, String storeId, String devId, SyncReport report) async {
     var cursor = await pullCursor();
     while (true) {
-      final max = _pullPage;
-      final page = await t.pull(storeId: storeId, since: cursor, max: max);
+      final max = await _pullPageNow();
+      final PullResult page;
+      try {
+        page = await t.pull(storeId: storeId, since: cursor, max: max);
+      } on SyncException catch (e) {
+        // A page too big for the link within the request timeout (photos):
+        // the next attempt asks for a quarter, also after a restart.
+        if (e.kind == SyncErrorKind.network) await _setPullPage(math.max(1, max ~/ 4));
+        rethrow;
+      }
       if (page.changes.isEmpty) break;
-      await _applyBatch(page.changes, devId, report);
+      for (final part in applyParts(page.changes)) {
+        await _applyBatch(part, devId, report);
+      }
       report.pulled += page.changes.length;
       cursor = page.lastSeq ?? cursor;
-      _pullPage = _nextPullPage(max, page.changes);
+      await _setPullPage(_nextPullPage(max, page.changes));
       if (page.changes.length < max) break;
     }
+  }
+
+  /// [page] in apply transactions (in order, each advancing the cursor to
+  /// its last change) of at most [photosPerApply] photo changes; rows do
+  /// not count.
+  @visibleForTesting
+  static List<List<SyncChange>> applyParts(List<SyncChange> page) {
+    final out = <List<SyncChange>>[];
+    var cur = <SyncChange>[];
+    var photos = 0;
+    for (final c in page) {
+      if (c.entity == productPhotoEntity) {
+        if (photos == photosPerApply) {
+          out.add(cur);
+          cur = [];
+          photos = 0;
+        }
+        photos++;
+      }
+      cur.add(c);
+    }
+    if (cur.isNotEmpty) out.add(cur);
+    return out;
   }
 
   /// Size of the page after a page of [max] that brought [page]: smaller
@@ -1898,34 +2065,53 @@ class SyncService {
   /// while its pull cursor moved past them, are read through
   /// [EntityLogReader] page by page and applied (the newest per product of
   /// each page; LWW makes the order of the pages irrelevant), without
-  /// moving the pull cursor. Then this register's own photos the store does
-  /// not know are queued. Not needed after a pull from seq 0 ([fullPull]).
-  Future<void> _photoCatchUp(SyncTransport t, String storeId, String devId, SyncReport report,
+  /// moving the pull cursor. The place is saved after every page
+  /// ([SyncKeys.photoCatchUpAt]) and the end of the log once reached
+  /// ([SyncKeys.photoLogRead]), so a failed page or sync continues instead
+  /// of reading the log again. Then this register's own photos the store
+  /// does not know are queued (that step alone is retried while the photos
+  /// cannot be listed). Not needed after a pull from seq 0 ([fullPull]).
+  /// Runs after the push; true when photos were queued (pushed at once).
+  Future<bool> _photoCatchUp(SyncTransport t, String storeId, String devId, SyncReport report,
       {required bool fullPull}) async {
-    if (_photos == null || await _get(SyncKeys.photoCatchUp) != null) return;
-    final reader = t is EntityLogReader ? t as EntityLogReader : null;
-    if (!fullPull && reader != null) {
-      String? after;
-      do {
-        final page = await reader.changesOfEntity(storeId, productPhotoEntity, after: after, max: photoCatchUpPage);
-        final newest = <String, SyncChange>{};
-        for (final c in page.changes) {
-          if (c.entity != productPhotoEntity) continue;
-          final cur = newest[c.entityId];
-          if (cur == null || c.version > cur.version || (c.version == cur.version && c.deviceId.compareTo(cur.deviceId) > 0)) {
-            newest[c.entityId] = c;
+    if (_photos == null || await _get(SyncKeys.photoCatchUp) != null) return false;
+    if (fullPull) await _set(SyncKeys.photoLogRead, '1');
+    if (await _get(SyncKeys.photoLogRead) == null) {
+      final reader = t is EntityLogReader ? t as EntityLogReader : null;
+      if (reader != null) {
+        final at = await _get(SyncKeys.photoCatchUpAt);
+        String? after = at == null || at.isEmpty ? null : at;
+        while (true) {
+          final page = await reader.changesOfEntity(storeId, productPhotoEntity, after: after, max: photoCatchUpPage);
+          final newest = <String, SyncChange>{};
+          for (final c in page.changes) {
+            if (c.entity != productPhotoEntity) continue;
+            final cur = newest[c.entityId];
+            if (cur == null ||
+                c.version > cur.version ||
+                (c.version == cur.version && c.deviceId.compareTo(cur.deviceId) > 0)) {
+              newest[c.entityId] = c;
+            }
           }
+          if (newest.isNotEmpty) await _applyBatch(newest.values.toList(), devId, report, advanceCursor: false);
+          after = page.next;
+          if (after == null) break;
+          await _set(SyncKeys.photoCatchUpAt, after);
         }
-        if (newest.isNotEmpty) await _applyBatch(newest.values.toList(), devId, report, advanceCursor: false);
-        after = page.next;
-      } while (after != null);
+      }
+      await db.transaction(() async {
+        await _set(SyncKeys.photoLogRead, '1');
+        await _del(SyncKeys.photoCatchUpAt);
+      });
     }
     final ids = await _photoIds();
-    if (ids == null) return; // tried again on the next sync
+    if (ids == null) return false; // only the listing is tried again
     await db.transaction(() async {
-      await _enqueuePhotos(ids, unknownOnly: true);
+      await _enqueuePhotos(ids, unknownOnly: true, seed: true);
       await _set(SyncKeys.photoCatchUp, '1');
+      await _del(SyncKeys.photoLogRead);
     });
+    return ids.isNotEmpty;
   }
 
   /// Once per database (see [SyncKeys.imeiCatchUp]): the IMEI changes of
@@ -2276,7 +2462,7 @@ class SyncService {
   Future<_Outcome> _applyOne(SyncChange c, String devId, Map<String, Set<String>> touched, List<_Conflict> conflicts,
       _ApplyFlags flags, List<_Owed> owed) async {
     final isSettings = c.entity == settingsTable;
-    if (c.entity == productPhotoEntity) return _applyPhoto(c, c.deviceId == devId, flags);
+    if (c.entity == productPhotoEntity) return _applyPhoto(c, c.deviceId == devId, flags, conflicts);
     if (!isSettings && !syncedTables.contains(c.entity)) return _Outcome.skipped; // a table this build does not know
     if (isSettings && isLocalSettingKey(c.entityId)) return _Outcome.skipped;
     final own = c.deviceId == devId;
@@ -2447,17 +2633,28 @@ class SyncService {
   /// user part (a newer local photo, pushed or pending, wins), then written
   /// through the photo store, which refreshes the tiles on screen. Without a
   /// photo store it is skipped like an unknown entity.
-  Future<_Outcome> _applyPhoto(SyncChange c, bool own, _ApplyFlags flags) async {
+  ///
+  /// A photo that cannot be written here (a locked or read-only file, a
+  /// full disk or browser storage) is skipped alone with a conflict: the
+  /// page — its rows, the cursor — and the push go on. A photo of the
+  /// product being saved here right now is skipped: the local one is newer
+  /// and is sent next ([SyncPhotoPort.store]).
+  Future<_Outcome> _applyPhoto(SyncChange c, bool own, _ApplyFlags flags, List<_Conflict> conflicts) async {
     final port = _photos;
     if (port == null) return _Outcome.skipped;
     if (!SyncPhoto.safeId.hasMatch(c.entityId)) throw const _Rejected();
     final photo = c.op == SyncOp.delete ? null : SyncPhoto.fromPayload(c.payload);
     if (await _localWins(c, _Part.user)) return _Outcome.skipped;
-    if (photo == null) {
-      await port.remove(c.entityId);
-    } else {
-      await port.store(c.entityId, photo);
+    final bool written;
+    try {
+      written = photo == null ? await port.remove(c.entityId) : await port.store(c.entityId, photo);
+    } catch (e) {
+      debugPrint('Photo of product ${c.entityId} not saved here: $e');
+      conflicts.add(_Conflict(SyncConflictKind.rejected, productPhotoEntity, c.entityId,
+          SyncConflictPayload.photoNotSaved(name: await _productName(c.entityId))));
+      return _Outcome.skipped;
     }
+    if (!written) return _Outcome.skipped;
     await _won(c, const [_Part.user]);
     if (own) flags.ownNewer = true;
     return _Outcome.applied;

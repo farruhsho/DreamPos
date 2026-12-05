@@ -89,6 +89,16 @@ class _State {
 
   /// `max` of every pull call, in order.
   final pullMaxes = <int>[];
+
+  /// A slow link: a pull or entity-log answer of more JSON bytes than this,
+  /// or a push request of more, fails with a network timeout (the 20 s
+  /// request timeout of a link that cannot carry it). Null: no limit.
+  int? maxAnswerBytes;
+  int? maxRequestBytes;
+
+  /// [EntityLogReader.changesOfEntity] call number (1-based, counted by
+  /// [entityQueries]) that fails once with a network error.
+  int? failEntityQueryAt;
 }
 
 /// One client view (session) of a shared in-memory server. [client] makes
@@ -181,6 +191,10 @@ class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader,
 
   /// The page size asked by each pull call, in order.
   List<int> get pullMaxes => _s.pullMaxes;
+
+  set maxAnswerBytes(int? v) => _s.maxAnswerBytes = v;
+  set maxRequestBytes(int? v) => _s.maxRequestBytes = v;
+  set failEntityQueryAt(int? v) => _s.failEntityQueryAt = v;
   int get maxSeq => _s.seq;
 
   /// Stores [change] for [storeId] as it is, bypassing the push checks (a
@@ -435,6 +449,8 @@ class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader,
     // The wire: JSON.
     final json = jsonEncode([for (final c in changes) c.toJson()]);
     _s.pushBytes.add(json.length);
+    final cap = _s.maxRequestBytes;
+    if (cap != null && json.length > cap) throw SyncException(SyncErrorKind.network, detail: 'timeout');
     final wire = (jsonDecode(json) as List).map((e) => SyncChange.fromJson(Map<String, Object?>.from(e as Map)));
     var accepted = 0;
     for (final c in wire) {
@@ -476,6 +492,7 @@ class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader,
       out.add(SyncChange.fromJson(Map<String, Object?>.from(jsonDecode(jsonEncode(c.toJson())) as Map)));
       if (out.length >= max) break;
     }
+    _answer(out);
     return PullResult(out);
   }
 
@@ -495,6 +512,19 @@ class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader,
         if (after == null || c.changeId.compareTo(after) > 0)
           SyncChange.fromJson(Map<String, Object?>.from(jsonDecode(jsonEncode(c.toJson())) as Map)),
     ].take(max).toList();
+    if (_s.failEntityQueryAt == _s.entityQueries) {
+      _s.failEntityQueryAt = null;
+      throw SyncException(SyncErrorKind.network, detail: 'injected entity query');
+    }
+    _answer(out);
     return EntityLogPage(out, next: out.length < max ? null : out.last.changeId);
+  }
+
+  /// [maxAnswerBytes]: an answer too big for the link times out.
+  void _answer(List<SyncChange> out) {
+    final cap = _s.maxAnswerBytes;
+    if (cap != null && jsonEncode([for (final c in out) c.toJson()]).length > cap) {
+      throw SyncException(SyncErrorKind.network, detail: 'timeout');
+    }
   }
 }

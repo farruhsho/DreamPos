@@ -16541,6 +16541,11 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String syncConflictPhotoNotSavedBody(String name) {
+    return '“$name” mahsulotining rasmi bulutdan keldi, lekin uni bu kassada yozib boʻlmadi (fayl boshqa dastur tomonidan band yoki faqat oʻqish uchun, yoxud joy yetmaydi), shuning uchun bu yerda avvalgi rasm qoldi. Qolgan maʼlumotlar odatdagidek sinxronlanadi.';
+  }
+
+  @override
   String get syncErrEmailExists =>
       'Bu email bilan hisob allaqachon mavjud. U bilan kiring («Kirish») yoki boshqa email kiriting.';
 

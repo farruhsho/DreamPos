@@ -4558,6 +4558,7 @@
   "syncConflictSubjectPhoto": "“{name}” rasmi",
   "syncConflictPhotoRejectedBody": "“{name}” mahsulotining rasmi bulutdan buzilgan holda yoki mos kelmaydigan dastur versiyasidan keldi, shuning uchun u oʻtkazib yuborildi: bu kassada avvalgi rasm qoldi. Qolgan maʼlumotlar odatdagidek sinxronlanadi.",
   "syncConflictPhotoNotSentBody": "“{name}” mahsulotining rasmini yuborishga tayyorlab boʻlmadi (fayl buzilgan yoki oʻqilmaydi), shuning uchun u boshqa kassalarga yuborilmadi. Mahsulot rasmini qaytadan tanlang.",
+  "syncConflictPhotoNotSavedBody": "“{name}” mahsulotining rasmi bulutdan keldi, lekin uni bu kassada yozib boʻlmadi (fayl boshqa dastur tomonidan band yoki faqat oʻqish uchun, yoxud joy yetmaydi), shuning uchun bu yerda avvalgi rasm qoldi. Qolgan maʼlumotlar odatdagidek sinxronlanadi.",
   "syncErrEmailExists": "Bu email bilan hisob allaqachon mavjud. U bilan kiring («Kirish») yoki boshqa email kiriting.",
   "syncErrWeakPassword": "Bulut parolni qabul qilmadi: u juda oddiy. Uzunroq parol oʻylab toping (kamida 8 ta belgi, harflar va raqamlar).",
   "syncErrInvalidEmail": "Bulut bu emailni qabul qilmadi. Manzilni tekshiring.",

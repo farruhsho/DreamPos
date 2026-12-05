@@ -26,6 +26,10 @@ abstract final class SyncConflictMessage {
 
   /// A photo of this register could not be sent (unreadable file).
   static const photoNotSent = 'photo_not_sent';
+
+  /// A photo from the cloud could not be written on this register (a
+  /// locked or read-only file, no room).
+  static const photoNotSaved = 'photo_not_saved';
 }
 
 /// Language-neutral description of one conflict ([message] = a
@@ -107,6 +111,11 @@ class SyncConflictPayload {
   factory SyncConflictPayload.photoNotSent({required String name}) =>
       SyncConflictPayload(SyncConflictMessage.photoNotSent, {'name': name});
 
+  /// The photo of product [name] from the cloud could not be written here
+  /// (kind [SyncConflictKind.rejected]).
+  factory SyncConflictPayload.photoNotSaved({required String name}) =>
+      SyncConflictPayload(SyncConflictMessage.photoNotSaved, {'name': name});
+
   /// Users of this database deactivated when it joined a store.
   /// One phone sold twice / received twice on registers offline
   /// ([kind] = [SyncConflictKind.imeiDoubleSale] / `imeiDoubleReceipt`).
@@ -179,7 +188,8 @@ abstract final class ConflictText {
   /// (product photos under [SyncConflictKind.rejected]).
   static String labelOf(AppLocalizations l, String kind, String? details) =>
       switch (SyncConflictPayload.decode(details)?.message) {
-        SyncConflictMessage.photoRejected || SyncConflictMessage.photoNotSent => l.syncConflictKindPhoto,
+        SyncConflictMessage.photoRejected || SyncConflictMessage.photoNotSent || SyncConflictMessage.photoNotSaved =>
+          l.syncConflictKindPhoto,
         _ => kindLabel(l, kind),
       };
 
@@ -233,7 +243,8 @@ abstract final class ConflictText {
       SyncConflictKind.negativeBonus => l.syncConflictSubjectBonus(_s(a['name'])),
       SyncConflictKind.joinUsers => l.syncConflictSubjectJoinUsers,
       SyncConflictKind.imeiDoubleSale || SyncConflictKind.imeiDoubleReceipt => l.syncConflictSubjectImei(_s(a['imei'])),
-      SyncConflictMessage.photoRejected || SyncConflictMessage.photoNotSent => l.syncConflictSubjectPhoto(_s(a['name'])),
+      SyncConflictMessage.photoRejected || SyncConflictMessage.photoNotSent || SyncConflictMessage.photoNotSaved =>
+        l.syncConflictSubjectPhoto(_s(a['name'])),
       _ => null,
     };
   }
@@ -269,6 +280,7 @@ abstract final class ConflictText {
       SyncConflictKind.imeiDoubleReceipt => l.syncConflictImeiDoubleReceiptBody(_s(a['name']), _s(a['imei'])),
       SyncConflictMessage.photoRejected => l.syncConflictPhotoRejectedBody(_s(a['name'])),
       SyncConflictMessage.photoNotSent => l.syncConflictPhotoNotSentBody(_s(a['name'])),
+      SyncConflictMessage.photoNotSaved => l.syncConflictPhotoNotSavedBody(_s(a['name'])),
       ConflictKinds.clockSkew => l.syncConflictClockSkewBody(
           clockSkewMinutes(Duration(milliseconds: _int(a['skewMs']))),
           formatDateTime(DateTime.fromMillisecondsSinceEpoch(_int(a['serverAt']))),

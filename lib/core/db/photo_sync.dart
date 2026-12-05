@@ -112,10 +112,13 @@ abstract interface class SyncPhotoPort {
   /// Stores a photo received from another register (already checked by
   /// [SyncPhoto.fromPayload]) as the photo of [productId], replacing the
   /// current one, and refreshes the photos on screen. Never recorded in the
-  /// outbox.
-  Future<void> store(String productId, SyncPhoto photo);
+  /// outbox. False (nothing written) while a photo of [productId] is being
+  /// saved or removed on this register: that one is newer and is sent next.
+  /// Throws when the photo cannot be written here (the engine skips it).
+  Future<bool> store(String productId, SyncPhoto photo);
 
   /// Removes the photo of [productId] (another register removed it) and
-  /// refreshes the photos on screen. Never recorded in the outbox.
-  Future<void> remove(String productId);
+  /// refreshes the photos on screen. Never recorded in the outbox. False
+  /// like [store].
+  Future<bool> remove(String productId);
 }

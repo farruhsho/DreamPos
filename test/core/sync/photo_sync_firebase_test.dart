@@ -292,7 +292,8 @@ void main() {
       for (final q in emu.queries.skip(queriesBefore))
         if (jsonEncode(q['where']).contains('"entity"')) q,
     ];
-    expect(entityQueries, hasLength(2), reason: '62 changes in pages of ${SyncService.photoCatchUpPage}');
+    expect(entityQueries, hasLength(62 ~/ SyncService.photoCatchUpPage + 1),
+        reason: '62 changes in pages of ${SyncService.photoCatchUpPage}');
     expect(portB.photos.keys.toSet(), {...ids}..remove(ids[6]));
     expect(portB.photos[ids[5]]!.bytes, portA.photos[ids[5]]!.bytes, reason: 'the newest of a replaced photo');
 

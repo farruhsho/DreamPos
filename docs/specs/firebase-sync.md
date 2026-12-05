@@ -142,13 +142,15 @@ composite index is needed. Each document becomes a `SyncChange` (`changeId` = do
 
 ### 3.6 `changesOfEntity(storeId, entity, after, max)` (photo catch-up)
 `runQuery` on parent `stores/{storeId}`: `from changes where entity == <entity> order by
-__name__ asc limit max` (50), the next page `startAt {referenceValue: <last document name>,
-before: false}`. An equality filter ordered by document id is served by the automatic
+__name__ asc limit max` (the engine asks for 10 photos, ≈ 1.1 MB), the next page `startAt
+{referenceValue: <last document name>, before: false}`. An equality filter ordered by document id is served by the automatic
 single-field index on `entity` — no composite index (`entity == … order by seq` would need
 one, so the order is the document id and the engine relies on LWW, not on the order). Allowed
 by the same rule as the pull (`allow read: if activeMember(storeId)`). Used once per register:
 registers released before photo sync skipped `product_photo` changes and moved their cursor
-past them; the first sync after the update reads them this way (`sync_state.photo_catch_up`).
+past them; the first sync after the update reads them this way (`sync_state.photo_catch_up`),
+after its push, saving the last document name after every page (`photo_catch_up_at`) so an
+interrupted read continues there (`photo_log_read` once the end is reached).
 
 ### Product photos (entity `product_photo`)
 `entityId` = product id; upsert payload `{"data": <base64>, "ext": "jpg", "w", "h"}` — a JPEG
@@ -156,6 +158,16 @@ of at most 400 px on the long side and ≈ 80 KB (≈ 110 KB of base64; the docu
 1 MiB). Delete = the photo was removed. A receiver checks base64, a jpg/png/webp signature
 that matches `ext`, at most 1 MiB decoded and 2048 px, and rejects anything else alone (a
 `rejected` conflict). The rules need no change (`payload` is any string).
+
+Every request has a 20 s timeout, so the engine keeps requests small enough for a slow
+link: push batches of photos ≤ 1 MiB (rows go in batches of their own, before the photos),
+pull pages sized to ≈ 2 MiB of payload; a push of photos that fails on the network halves
+the next batch, a pull that fails on the network asks for a quarter of the page next time
+(both kept in `sync_state`: `push_bytes`, `pull_page`). A received photo that cannot be
+written on the register is skipped alone (a `rejected` conflict, message
+`photo_not_saved`); at most 16 photos are applied per transaction. A photo queued without a
+person's edit (the catch-up, a new store) is sent with version 1, so any photo set elsewhere
+wins over it.
 
 `batchGet` and `runQuery` stream their results: the JSON array is sent with HTTP 200, and a
 failure after the first results arrives as a last `{"error": {code, status}}` element. Such an

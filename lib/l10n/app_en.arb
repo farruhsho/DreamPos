@@ -4558,6 +4558,7 @@
   "syncConflictSubjectPhoto": "photo of “{name}”",
   "syncConflictPhotoRejectedBody": "The photo of “{name}” came from the cloud damaged or from an incompatible app version, so it was skipped: this register keeps its previous photo. Everything else syncs as usual.",
   "syncConflictPhotoNotSentBody": "The photo of “{name}” could not be prepared for sending (the file is damaged or unreadable), so it was not sent to the other registers. Choose the product photo again.",
+  "syncConflictPhotoNotSavedBody": "The photo of “{name}” came from the cloud but could not be written on this register (the file is in use by another program or read-only, or there is no room), so this register keeps its previous photo. Everything else syncs as usual.",
   "syncErrEmailExists": "An account with this email already exists. Sign in with it or use another email.",
   "syncErrWeakPassword": "The cloud refused the password as too weak. Choose a longer one (at least 8 characters, letters and digits).",
   "syncErrInvalidEmail": "The cloud refused this email. Check the address.",

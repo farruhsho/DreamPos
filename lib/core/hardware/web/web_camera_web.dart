@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
+import 'web_camera_grace.dart';
+
 /// One photo from the phone camera through
 /// `<input type=file accept=image/* capture=environment>`; the bytes, or null
 /// when cancelled. Must be called straight from a button's handler (before
@@ -15,6 +17,8 @@ import 'package:web/web.dart' as web;
 /// file that long after (the product photo button would otherwise stay busy
 /// until the editor is closed). A taken photo is in `files` as soon as the
 /// browser gets the focus back, so the wait only covers a slow `change`.
+/// The wait stops whenever the page loses the focus or is hidden again
+/// ([CameraReturnGrace]): the camera opening after the permission prompt.
 Future<Uint8List?> captureWebCameraPhoto({Duration? cancelAfterReturn}) {
   final done = Completer<Uint8List?>();
   final input = web.HTMLInputElement()
@@ -22,12 +26,14 @@ Future<Uint8List?> captureWebCameraPhoto({Duration? cancelAfterReturn}) {
     ..accept = 'image/*'
     ..capture = 'environment'
     ..style.display = 'none';
-  Timer? grace;
-  JSFunction? onFocus;
+  CameraReturnGrace? grace;
+  final listeners = <(web.EventTarget, String, JSFunction)>[];
   void cleanUp() {
     grace?.cancel();
-    final f = onFocus;
-    if (f != null) web.window.removeEventListener('focus', f);
+    for (final (target, type, f) in listeners) {
+      target.removeEventListener(type, f);
+    }
+    listeners.clear();
     input.remove();
   }
 
@@ -53,14 +59,18 @@ Future<Uint8List?> captureWebCameraPhoto({Duration? cancelAfterReturn}) {
   }).toJS;
   input.addEventListener('cancel', ((web.Event _) => finish(null)).toJS);
   if (cancelAfterReturn != null) {
-    final f = ((web.Event _) {
-      grace?.cancel();
-      grace = Timer(cancelAfterReturn, () {
-        if ((input.files?.length ?? 0) == 0) finish(null);
-      });
-    }).toJS;
-    onFocus = f;
-    web.window.addEventListener('focus', f);
+    final g = grace = CameraReturnGrace(cancelAfterReturn, () {
+      if ((input.files?.length ?? 0) == 0) finish(null);
+    });
+    void listen(web.EventTarget target, String type, void Function() handler) {
+      final f = ((web.Event _) => handler()).toJS;
+      listeners.add((target, type, f));
+      target.addEventListener(type, f);
+    }
+
+    listen(web.window, 'focus', g.back);
+    listen(web.window, 'blur', g.away);
+    listen(web.document, 'visibilitychange', () => web.document.hidden ? g.away() : g.back());
   }
   web.document.body!.append(input);
   input.click();

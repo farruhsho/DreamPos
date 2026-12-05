@@ -16539,6 +16539,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String syncConflictPhotoNotSavedBody(String name) {
+    return 'Фото товара «$name» пришло из облака, но на этой кассе его не удалось записать (файл занят другой программой или только для чтения, либо нет места), поэтому здесь осталось прежнее фото. Остальные данные синхронизируются как обычно.';
+  }
+
+  @override
   String get syncErrEmailExists =>
       'Аккаунт с этим email уже есть. Войдите с ним («Войти») или укажите другой email.';
 
