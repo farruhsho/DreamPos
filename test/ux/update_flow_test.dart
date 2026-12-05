@@ -283,6 +283,10 @@ void main() {
         await app.tester.enterText(find.byKey(const ValueKey('sync-email')), platformOwnerEmail);
         await app.tester.enterText(find.byKey(const ValueKey('sync-password')), platformPassword);
         await app.tapKey('sync-sign-in', 14);
+        // The designed console keeps the channel in its own section
+        // «Обновления» (a drawer item on a phone).
+        await platformOpenMenuFor(tester, 'platform-tab-updates');
+        await app.tapKey('platform-tab-updates', 14);
         expect(find.byKey(const ValueKey('platform-update-channel')), findsOneWidget);
         expect(find.text('Как у магазинов (pilot)'), findsOneWidget);
 
