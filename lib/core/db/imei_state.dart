@@ -10,12 +10,27 @@
 // after every pull page (sync_tables.dart `cachedColumns`).
 //
 // The rule is order-independent where it matters (two registers offline):
-//  * net = Σ qty of the facts. net ≥ 1 → `in_stock`.
-//  * net ≤ 0 → the status of the latest «out» fact: sale → `sold`,
-//    write-off / inventory shortage → `written_off`, receipt reversal →
-//    `receipt_reversed`. No facts → `unknown` (v8: no visible movements).
-//  * net > 1 (two receipts of one phone) or net < 0 (one phone sold twice)
-//    is an anomaly the sync engine surfaces as a conflict.
+//  * a reversal cancels what it reverses, one for one: a receipt reversal
+//    its receipt (same receipt), a void its sale (same sale), a return the
+//    sale it takes back (`returns.sale_id`). Neither counts any more: a
+//    voided or returned sale is never «the sale» of the phone, also when
+//    the clocks of two registers put it last.
+//  * net = Σ qty of the facts that count. net ≥ 1 → `in_stock`.
+//  * net ≤ 0 → the status of the latest «out» fact that counts: sale →
+//    `sold`, write-off / inventory shortage → `written_off`, receipt
+//    reversal → `receipt_reversed` (a reversal that cancelled its receipt
+//    decides only when nothing else went out). No facts → `unknown` (v8: no
+//    visible movements).
+//  * a registration of a phone from before IMEIs (`legacy_manual` +1, at
+//    the till or «Добавить IMEI») says «this phone was already in stock».
+//    It counts only as the phone's first fact: a register that did not know
+//    the unit yet (offline, or updated from 1.1.8 before its catch-up) and
+//    registered a phone another register had received, sold or registered
+//    adds no second phone (the receipt took its place, or it is ignored).
+//    It changed no stock, so it is no anomaly either.
+//  * a phone coming in while it is in (two receipts on two registers
+//    offline) or net < 0 at the end (one phone sold twice) is an anomaly
+//    the sync engine surfaces as a conflict.
 //  * «latest» = by `effect_at`, then the natural order of kinds within one
 //    second (in → sale → void/return → write-off), then the id.
 //
@@ -89,6 +104,7 @@ class ImeiFact {
     this.userId,
     this.deviceCode,
     this.implicit = false,
+    this.returnOfSaleId,
   });
 
   /// `imei_events.id` (implicit facts: `implicit:<event id>:<kind>`).
@@ -109,6 +125,13 @@ class ImeiFact {
 
   /// Read from a document without an IMEI event (mixed fleet).
   final bool implicit;
+
+  /// A return: the sale it takes back (`returns.sale_id`; null when the
+  /// return row is not here yet — then it pairs with nothing).
+  final String? returnOfSaleId;
+
+  /// A phone from before IMEIs registered (`legacy_manual` +1).
+  bool get registration => qty > 0 && docType == ImeiDocType.legacyManual;
 
   /// Order of kinds within one second: in → sale → void / return → out.
   int get rank => switch (kind) {
@@ -133,11 +156,14 @@ class ImeiDerived {
     this.lastMovedAt,
     this.soldSaleId,
     this.soldSaleItemId,
+    this.doubleIn = false,
+    this.inactive = const {},
   });
 
   final String status;
 
-  /// Σ qty (1 = in stock once; > 1 received twice; < 0 sold twice).
+  /// Σ qty of the facts that count (1 = in stock once; > 1 received twice;
+  /// < 0 sold twice).
   final int net;
   final String? lastDocType;
   final String? lastDocId;
@@ -147,9 +173,15 @@ class ImeiDerived {
   final String? soldSaleId;
   final String? soldSaleItemId;
 
-  /// The same phone came in twice without going out (two registers received
-  /// it offline): `serial_double_receipt`.
-  bool get doubleIn => net > 1;
+  /// The same phone came in while it was in (two registers received it
+  /// offline) and no reversal took one of them back:
+  /// `serial_double_receipt`.
+  final bool doubleIn;
+
+  /// Ids of the facts that do not count: reversals with what they reversed,
+  /// registrations another arrival made redundant (the card shows the
+  /// facts that stand).
+  final Set<String> inactive;
 
   /// The same phone went out twice (sold on two registers offline):
   /// `serial_double_sale`.
@@ -179,11 +211,65 @@ List<ImeiFact> sortImeiFacts(Iterable<ImeiFact> facts) => facts.toList()
 ImeiDerived deriveImeiState(Iterable<ImeiFact> facts) {
   final sorted = sortImeiFacts(facts);
   if (sorted.isEmpty) return const ImeiDerived(status: ImeiStatus.unknown, net: 0);
+  // Reversals cancel what they reverse, one for one.
+  final inactive = <String>{};
+  for (final r in sorted) {
+    final bool Function(ImeiFact)? reverses = switch (r.kind) {
+      ImeiEventKind.receiptReversal => (f) => f.kind == ImeiEventKind.receipt && f.docId == r.docId,
+      ImeiEventKind.saleVoid => (f) => f.kind == ImeiEventKind.sale && f.docId == r.docId,
+      ImeiEventKind.return_ when r.returnOfSaleId != null => (f) =>
+          f.kind == ImeiEventKind.sale && f.docId == r.returnOfSaleId,
+      _ => null,
+    };
+    if (reverses == null) continue;
+    for (final f in sorted) {
+      if (!inactive.contains(f.id) && reverses(f)) {
+        inactive
+          ..add(f.id)
+          ..add(r.id);
+        break;
+      }
+    }
+  }
   var net = 0;
-  ImeiFact? lastOut;
+  var doubleIn = false;
+  var first = true;
+  ImeiFact? lastOut, heldRegistration;
   for (final f in sorted) {
-    net += f.qty;
-    if (f.qty < 0) lastOut = f;
+    if (inactive.contains(f.id)) continue;
+    if (f.registration && !first) {
+      inactive.add(f.id); // the phone was known here already
+      continue;
+    }
+    first = false;
+    if (f.qty > 0) {
+      if (net >= 1) {
+        final held = heldRegistration;
+        if (held != null) {
+          // in stock only by a registration: this arrival is that phone
+          inactive.add(held.id);
+          heldRegistration = null;
+          continue;
+        }
+        doubleIn = true;
+      }
+      net += f.qty;
+      if (f.registration) heldRegistration = f;
+    } else {
+      net += f.qty;
+      heldRegistration = null;
+      lastOut = f;
+    }
+  }
+  // Everything that went out was reversed: the latest out decides (a
+  // receipt reversal → `receipt_reversed`).
+  if (lastOut == null && net < 1) {
+    for (final f in sorted.reversed) {
+      if (f.qty < 0) {
+        lastOut = f;
+        break;
+      }
+    }
   }
   final last = sorted.last;
   final String status;
@@ -205,6 +291,8 @@ ImeiDerived deriveImeiState(Iterable<ImeiFact> facts) {
     lastMovedAt: last.effectAt,
     soldSaleId: soldBySale ? lastOut.docId : null,
     soldSaleItemId: soldBySale ? lastOut.docLineId : null,
+    doubleIn: doubleIn,
+    inactive: inactive,
   );
 }
 
@@ -237,10 +325,12 @@ Future<Map<String, List<ImeiFact>>> loadImeiFacts(AppDatabase db, Set<String>? u
   final voidedSales = <String, Set<String>>{}, returnedSales = <String, Set<String>>{};
   final sales = <QueryRow>[];
   for (final r in rows) {
+    final kind = r.read<String>('kind');
+    final rs = kind == ImeiEventKind.return_ ? r.readNullable<String>('return_sale_id') : null;
     final f = ImeiFact(
       id: r.read<String>('id'),
       unitId: r.read<String>('unit_id'),
-      kind: r.read<String>('kind'),
+      kind: kind,
       qty: r.read<int>('qty'),
       docType: r.read<String>('doc_type'),
       docId: r.read<String>('doc_id'),
@@ -250,13 +340,13 @@ Future<Map<String, List<ImeiFact>>> loadImeiFacts(AppDatabase db, Set<String>? u
       movementId: r.readNullable<String>('movement_id'),
       userId: r.readNullable<String>('user_id'),
       deviceCode: r.readNullable<String>('device_code'),
+      returnOfSaleId: rs,
     );
     out.putIfAbsent(f.unitId, () => []).add(f);
     if (f.kind == ImeiEventKind.saleVoid && f.docType == ImeiDocType.sales) {
       voidedSales.putIfAbsent(f.unitId, () => {}).add(f.docId);
     }
-    final rs = r.readNullable<String>('return_sale_id');
-    if (f.kind == ImeiEventKind.return_ && rs != null) returnedSales.putIfAbsent(f.unitId, () => {}).add(rs);
+    if (rs != null) returnedSales.putIfAbsent(f.unitId, () => {}).add(rs);
     if (f.kind == ImeiEventKind.sale && f.docType == ImeiDocType.sales && r.readNullable<String>('sale_status') != null) {
       sales.add(r);
     }
@@ -312,6 +402,7 @@ Future<Map<String, List<ImeiFact>>> loadImeiFacts(AppDatabase db, Set<String>? u
       docLineId: x.read<String>('item_id'),
       effectAt: x.read<int>('created_at'),
       implicit: true,
+      returnOfSaleId: sale.read<String>('doc_id'),
     );
     out[unit]!.add(base);
     if (x.read<int>('restock') == 0) {

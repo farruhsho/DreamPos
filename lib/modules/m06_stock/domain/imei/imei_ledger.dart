@@ -48,6 +48,7 @@ class ImeiEventSpec {
     this.movementId,
     this.userId,
     this.create,
+    this.refresh,
   });
   final String unitId;
   final String kind;
@@ -62,6 +63,10 @@ class ImeiEventSpec {
 
   /// Creates the unit first when it is not there.
   final ImeiUnitDraft? create;
+
+  /// An existing unit takes this cost and first receipt (a receipt of a
+  /// unit whose recorded receipt was reversed).
+  final ImeiUnitDraft? refresh;
 
   String get id => imeiEventId(docType, docLineId, unitId, kind);
 }
@@ -117,6 +122,9 @@ class ImeiLedger {
             createdAt: Value(now),
             updatedAt: Value(now),
           ));
+    } else if (spec.refresh case final r?) {
+      await (db.update(db.imeiUnits)..where((u) => u.id.equals(spec.unitId))).write(ImeiUnitsCompanion(
+          unitCost: Value(r.unitCost), firstReceiptDocId: Value(r.firstReceiptDocId), updatedAt: Value(now)));
     }
     final id = spec.id;
     final exists = await (db.select(db.imeiEvents)..where((e) => e.id.equals(id))).getSingleOrNull();
@@ -191,6 +199,21 @@ class ImeiLedger {
           "SELECT COUNT(*) AS n FROM imei_units WHERE product_id = ? AND deleted_at IS NULL AND status = 'in_stock'",
           variables: [Variable.withString(productId)]).getSingle())
       .read<int>('n');
+
+  /// Phones of [productId] that left the stock without an IMEI event since
+  /// its first unit was recorded: a sale on a register still on 1.1.8 or
+  /// while the store was no phone shop, a write-off, correction or count
+  /// without an IMEI (a receipt reversal of phones without IMEIs is not
+  /// counted: those were phones without an IMEI). Each of them may have
+  /// been a phone whose unit is still shown in stock.
+  Future<double> leftWithoutImei(String productId) async => (await db.customSelect(
+          'SELECT COALESCE(SUM(max(0, -m.qty - (SELECT COUNT(*) FROM imei_events e '
+          'WHERE e.movement_id = m.id AND e.qty < 0 AND e.deleted_at IS NULL))), 0.0) AS n '
+          'FROM stock_movements m WHERE m.product_id = ?1 AND m.qty < 0 AND m.deleted_at IS NULL '
+          "AND COALESCE(m.ref_type, '') <> 'receipt' "
+          'AND m.created_at >= (SELECT MIN(u.created_at) FROM imei_units u WHERE u.product_id = ?1)',
+          variables: [Variable.withString(productId)]).getSingle())
+      .read<double>('n');
 
   /// Live events of document [docId] of [docType] with [kind], in line and
   /// unit order.

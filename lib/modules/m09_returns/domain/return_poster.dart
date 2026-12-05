@@ -143,6 +143,7 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
     }
     final items = await (db.select(db.saleItems)..where((i) => i.saleId.equals(saleId))).get();
     final byId = {for (final i in items) i.id: i};
+    final imei = await imeiUnitsOfSale(db, saleId);
 
     var total = 0;
     final lines = <ReturnLineState>[];
@@ -152,6 +153,10 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
       final available = Qty.round(it.qty - it.returnedQty);
       if (l.qty > available + 1e-9) {
         throw BusinessException(L.current.errReturnQtyExceeded(it.productName, Qty.format(available)));
+      }
+      // A phone (IMEI line) comes back whole: one return of qty 1.
+      if (imei.containsKey(it.id) && (l.qty - 1).abs() > 1e-9) {
+        throw BusinessException(L.current.errImeiOneUnitPerLine, code: ErrorCodes.unitsCountMismatch);
       }
       final isLast = (available - l.qty).abs() < 1e-9;
       // What was really refunded for this line so far (each earlier partial
@@ -219,7 +224,7 @@ final class ReturnPoster extends DocumentPoster<ReturnCommand, ReturnState, Retu
       giftCard: giftCard,
       methodOverride: override ? 'method=$method paid=$paid refunded=${paid - refundable} total=$total' : null,
       approvedBy: ApprovalService.approversConsumedBy(run.ctx),
-      imei: await imeiUnitsOfSale(db, saleId),
+      imei: imei,
     );
   }
 

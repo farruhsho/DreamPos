@@ -107,7 +107,7 @@ class PosActions {
     for (var i = 0; i < count; i++) {
       if (!context.mounted) break;
       final r = await hooks.askAtSale(context, ref, p,
-          mandatory: prompt == ImeiPrompt.required, taken: _state.imeis);
+          mandatory: prompt == ImeiPrompt.required, taken: _state.imeis, sameProduct: _state.imeisOf(p.id));
       if (r == null) break;
       final err = r.skipped
           ? _cart.addProduct(p, qty: (count - i).toDouble(), imeiSkipped: true)

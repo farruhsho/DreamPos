@@ -1,7 +1,8 @@
 // IMEI commands outside the documents (M06): «Добавить IMEI» for a phone
-// already in stock, the write-off of one phone, block / note / number
-// correction (audit `serial.status_change`). Receipts, sales, voids and
-// returns carry their IMEIs themselves (imei_postings.dart).
+// already in stock, block / note / number correction (each with an audit
+// row `serial.status_change`), the write-off of one phone (audited as a
+// stock write-off). Receipts, sales, voids and returns carry their IMEIs
+// themselves (imei_postings.dart).
 import 'package:drift/drift.dart';
 
 import '../../../../core/db/database.dart';
@@ -17,6 +18,7 @@ import '../../../m03_access/domain/permission_guard.dart';
 import '../stock_service.dart';
 import 'imei_ledger.dart';
 import 'imei_number.dart';
+import 'imei_postings.dart' show imeiRoom;
 
 class ImeiService {
   ImeiService(this.db, {PermissionGuard? guard}) : guard = guard ?? PermissionGuard.forDb(db);
@@ -26,11 +28,13 @@ class ImeiService {
   /// «Добавить IMEI»: records the IMEI of a phone of [productId] that is
   /// already in stock (received before IMEIs were recorded): a unit with an
   /// `inventory` +1 event of doc type `legacy_manual` (no stock movement:
-  /// the stock does not change). Needs `stock.receive`. Refused when the
-  /// number is already in stock (`serial_duplicate`), was in stock and left
-  /// (`serial_state`: post a receipt or a return instead), or when every
-  /// phone of the product in stock already has an IMEI
-  /// (`serial_not_in_stock`). [unitCost] defaults to the product's cost.
+  /// the stock does not change). Needs `stock.receive`; audit
+  /// `serial.status_change` (`added`, and `over_count` beyond the phones
+  /// without an IMEI). Refused when the number is already in stock
+  /// (`serial_duplicate`), was in stock and left (`serial_state`: post a
+  /// receipt or a return instead), or when every phone of the product in
+  /// stock already has an IMEI (`serial_not_in_stock`; the same rule as at
+  /// the till, [imeiRoom]). [unitCost] defaults to the product's cost.
   /// Returns the unit id.
   Future<String> addToStock({
     required String productId,
@@ -59,11 +63,11 @@ class ImeiService {
       if (unit != null && unit.status != ImeiStatus.unknown) {
         throw BusinessException(L.current.errImeiLeft(unit.serialNo), code: ErrorCodes.serialState);
       }
-      if (p.trackStock && !p.allowNegativeStock && await db.getSetting('allow_negative_stock') != '1') {
-        if (p.stockQty - await ledger.inStockCount(p.id) < 1 - 1e-9) {
-          throw BusinessException(L.current.errImeiNoUntracked(p.name, pair.imei1), code: ErrorCodes.serialNotInStock);
-        }
+      final room = await imeiRoom(db, p);
+      if (room.room case final r? when r < 1 - 1e-9) {
+        throw BusinessException(L.current.errImeiNoUntracked(p.name, pair.imei1), code: ErrorCodes.serialNotInStock);
       }
+      final over = room.room != null && room.strict < 1 - 1e-9;
       final id = unit?.id ?? imeiUnitId(p.id, pair.imei1);
       await ledger.write(ImeiEventSpec(
         unitId: id,
@@ -76,6 +80,8 @@ class ImeiService {
         userId: userId,
         create: ImeiUnitDraft(productId: p.id, numbers: pair, unitCost: unitCost ?? p.costPrice),
       ));
+      await db.audit(AuditCodes.serialStatusChange,
+          userId: userId, entity: 'imei_unit', entityId: id, details: 'imei=$pair; added${over ? '; over_count' : ''}');
       return id;
     });
   }

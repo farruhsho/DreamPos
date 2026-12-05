@@ -38,8 +38,12 @@
 //   are rows like any other; a unit's status is a cache recomputed from its
 //   events after every page, and a phone received or sold twice on two
 //   registers offline is surfaced (`serial_double_receipt` /
-//   `serial_double_sale`). A register updated from 1.1.8 (which skipped them
-//   and moved its cursor past them) catches up once ([SyncKeys.imeiCatchUp]).
+//   `serial_double_sale`; judged on whole histories only: not while the
+//   catch-up below is running, then once over every unit). A register
+//   updated from 1.1.8 (which skipped them and moved its cursor past them)
+//   catches up once, after the push ([SyncKeys.imeiCatchUp]); one that ran
+//   an older build again (downgrade, restored backup) catches up again
+//   ([SyncKeys.pullCursorSeen]).
 // * Product photos (entity [productPhotoEntity], `lib/core/db/photo_sync.dart`)
 //   travel in the same log: the photo store records the outbox entry, the
 //   push re-encodes the photo (outside the push transaction, through
@@ -210,6 +214,13 @@ abstract final class SyncKeys {
   /// in imeiTables and the entity's page cursor; an empty cursor = the
   /// entity's first page). Deleted when the catch-up is done.
   static const imeiCatchUpAt = 'imei_catch_up_at';
+
+  /// The pull cursor as this build last wrote it. A build that does not
+  /// know this key (1.1.8 after a downgrade, or a backup of this database
+  /// restored on such a register) moves the cursor past IMEI and photo
+  /// changes it skips: when the cursor is found elsewhere at the start of a
+  /// sync, both catch-ups ([imeiCatchUp], [photoCatchUp]) run again.
+  static const pullCursorSeen = 'pull_cursor_seen';
 }
 
 /// Payload key that says which parts of a row an upsert carries: `u` (person
@@ -1411,6 +1422,7 @@ class SyncService {
     await _set(SyncKeys.storeNameBase, (await db.getSetting('store_name'))?.trim() ?? '');
     await _set(SyncKeys.storeEnv, info.environment.wire);
     await _set(SyncKeys.pullCursor, '0');
+    await _set(SyncKeys.pullCursorSeen, '0');
     await _set(SyncKeys.connected, '1');
     await _del(SyncKeys.pushInflight);
     await _del(SyncKeys.lastError);
@@ -1499,6 +1511,7 @@ class SyncService {
             SyncKeys.connected,
             SyncKeys.refreshToken,
             SyncKeys.pullCursor,
+            SyncKeys.pullCursorSeen,
             SyncKeys.pushInflight,
             SyncKeys.lastError,
             SyncKeys.joinPending,
@@ -1553,18 +1566,22 @@ class SyncService {
       // new — device id. A reidentification owed by an earlier failed sync
       // is done before anything else.
       await _reidentifyIfPending(t, storeId, report);
+      await _catchUpAgainAfterOlderBuild();
       // A pull from seq 0 brings every photo change: no catch-up query.
       final fullPull = await pullCursor() == 0;
       await _pull(t, storeId, await deviceId(), report);
       await _retireJoinLocalUsers(report);
       await _reidentifyIfPending(t, storeId, report);
-      await _imeiCatchUp(t, storeId, await deviceId(), report, fullPull: fullPull);
       report.pushed = await _push(t, storeId, await deviceId());
       await _propagateStoreName(t, storeId);
       await _persistSession();
       await _noteClockSkew();
-      // After the push: a slow or failing photo page never holds back this
-      // register's sales (it continues where it stopped on the next sync).
+      // After the push: a slow or failing catch-up page never holds back
+      // this register's sales (it continues where it stopped on the next
+      // sync). What the catch-up owes back (LWW) goes out at once.
+      if (await _imeiCatchUp(t, storeId, await deviceId(), report, fullPull: fullPull)) {
+        report.pushed += await _push(t, storeId, await deviceId());
+      }
       if (await _photoCatchUp(t, storeId, await deviceId(), report, fullPull: fullPull)) {
         report.pushed += await _push(t, storeId, await deviceId());
       }
@@ -2126,12 +2143,19 @@ class SyncService {
   /// key is set only after both entities. Not needed after a pull from seq 0
   /// ([fullPull]). Without an entity reader it waits (nothing is lost: the
   /// key stays unset).
-  Future<void> _imeiCatchUp(SyncTransport t, String storeId, String devId, SyncReport report,
+  ///
+  /// The pages come in change-id order, not in the order things happened:
+  /// a page can hold a phone's sale without its receipt. So no page judges
+  /// the IMEI anomalies (neither do pulls before the catch-up is done: an
+  /// event parked for its unit is applied with the units page); they are
+  /// judged once over every unit, with the key ([_imeiConflictsOf]).
+  /// Runs after the push; true when it ran (anything it owes is pushed).
+  Future<bool> _imeiCatchUp(SyncTransport t, String storeId, String devId, SyncReport report,
       {required bool fullPull}) async {
-    if (await _get(SyncKeys.imeiCatchUp) != null) return;
+    if (await _get(SyncKeys.imeiCatchUp) != null) return false;
     if (!fullPull) {
       final reader = t is EntityLogReader ? t as EntityLogReader : null;
-      if (reader == null) return;
+      if (reader == null) return false;
       final at = await _get(SyncKeys.imeiCatchUpAt) ?? '';
       final bar = at.indexOf('|');
       var index = (bar < 0 ? null : int.tryParse(at.substring(0, bar))) ?? 0;
@@ -2151,9 +2175,39 @@ class SyncService {
         if (i + 1 < imeiTables.length) await _set(SyncKeys.imeiCatchUpAt, '${i + 1}|');
       }
     }
+    final conflicts = <_Conflict>[];
     await db.transaction(() async {
+      conflicts.addAll(await _imeiConflictsOf(null));
+      for (final k in conflicts) {
+        await _record(k);
+      }
       await _set(SyncKeys.imeiCatchUp, '1');
       await _del(SyncKeys.imeiCatchUpAt);
+    });
+    report.conflicts += conflicts.length;
+    if (conflicts.isNotEmpty) {
+      db.notifyUpdates({const TableUpdate('notifications'), const TableUpdate('sync_conflicts')});
+    }
+    return true;
+  }
+
+  /// The pull cursor moved without this build ([SyncKeys.pullCursorSeen]):
+  /// an older build pulled here and skipped the IMEI and photo changes, so
+  /// both catch-ups run again (from their first page).
+  Future<void> _catchUpAgainAfterOlderBuild() async {
+    final cursor = await _get(SyncKeys.pullCursor);
+    if (await _get(SyncKeys.pullCursorSeen) == cursor) return;
+    await db.transaction(() async {
+      for (final k in [
+        SyncKeys.imeiCatchUp,
+        SyncKeys.imeiCatchUpAt,
+        SyncKeys.photoCatchUp,
+        SyncKeys.photoCatchUpAt,
+        SyncKeys.photoLogRead,
+      ]) {
+        await _del(k);
+      }
+      await _set(SyncKeys.pullCursorSeen, cursor ?? '0');
     });
   }
 
@@ -2423,7 +2477,8 @@ class SyncService {
       conflicts.addAll(await _negativeConflicts(changed));
       conflicts.addAll(await _returnConflicts(touched));
       conflicts.addAll(await _voidRedeemConflicts(touched));
-      conflicts.addAll(await _imeiConflicts(touched));
+      // IMEI anomalies only on whole histories (see [_imeiCatchUp]).
+      if (await _get(SyncKeys.imeiCatchUp) != null) conflicts.addAll(await _imeiConflicts(touched));
       for (final k in conflicts) {
         await _record(k);
       }
@@ -2432,6 +2487,7 @@ class SyncService {
       await _set(SyncKeys.hlc, '$hlc');
       if (advanceCursor) {
         await _set(SyncKeys.pullCursor, '${page.last.seq ?? 0}');
+        await _set(SyncKeys.pullCursorSeen, '${page.last.seq ?? 0}');
         await _set(SyncKeys.lastPullAt, '${DateTime.now().millisecondsSinceEpoch}');
       }
     });
@@ -2773,9 +2829,14 @@ class SyncService {
     if ((touched['imei_events'] ?? const <String>{}).isEmpty) return const [];
     final units = (await SyncAggregates.resolveTargets(db, {'imei_events': touched['imei_events']!})).imeiUnits;
     if (units.isEmpty) return const [];
+    return _imeiConflictsOf(units);
+  }
+
+  /// [_imeiConflicts] of [units] (null: every unit with events).
+  Future<List<_Conflict>> _imeiConflictsOf(Set<String>? units) async {
     final facts = await loadImeiFacts(db, units);
     final out = <_Conflict>[];
-    for (final id in units) {
+    for (final id in units ?? facts.keys.toSet()) {
       final d = deriveImeiState(facts[id] ?? const []);
       if (!d.doubleIn && !d.doubleOut) continue;
       final u = await (db.select(db.imeiUnits)..where((t) => t.id.equals(id))).getSingleOrNull();
@@ -2826,6 +2887,7 @@ class SyncService {
     add('purchase_orders', t.purchaseOrders);
     add('purchase_order_items', t.purchaseOrderItems);
     add('sales', t.sales);
+    add('imei_units', t.imeiUnits);
     // A local child still references the row: keep it, soft-deleted.
     final refs = [...?(await _fkMap())[table], ...?_softReferences[table]];
     for (final r in refs) {

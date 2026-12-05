@@ -160,10 +160,12 @@ class ImeiCard {
   /// Units of OTHER products with the same IMEI 1 / IMEI 2 (a warning).
   final List<ImeiHit> sameNumberElsewhere;
 
-  /// The first receipt (or the «Добавить IMEI» registration).
+  /// The latest receipt (or «Добавить IMEI» registration) that stands: a
+  /// reversed receipt only when nothing else is left.
   final ImeiTimelineEntry? received;
 
-  /// The sale that sold it, while it is sold.
+  /// The sale that sold it, while it is sold (never a voided or returned
+  /// sale).
   final ImeiTimelineEntry? sold;
 
   String get status => unit.status;
@@ -271,22 +273,21 @@ class ImeiLookup {
     final facts = sortImeiFacts((await loadImeiFacts(db, {unitId}))[unitId] ?? const []);
     final timeline = <ImeiTimelineEntry>[for (final f in facts) await _entry(f)];
     final derived = deriveImeiState(facts);
-    ImeiTimelineEntry? received;
-    for (final e in timeline) {
-      if (e.qty > 0 && (e.kind == ImeiEventKind.receipt || e.docType == ImeiDocType.legacyManual)) {
-        received = e;
-        break;
-      }
-    }
-    ImeiTimelineEntry? sold;
-    if (unit.status == ImeiStatus.sold) {
-      for (final e in timeline.reversed) {
-        if (e.kind == ImeiEventKind.sale) {
-          sold = e;
-          break;
-        }
-      }
-    }
+    // Where it came from: the latest receipt / registration that stands (a
+    // reversed receipt or a registration another arrival replaced is only
+    // shown when nothing else is left, e.g. a reversed phone).
+    bool arrival(ImeiTimelineEntry e) =>
+        e.qty > 0 && (e.kind == ImeiEventKind.receipt || e.docType == ImeiDocType.legacyManual);
+    final received = timeline.reversed.where((e) => arrival(e) && !derived.inactive.contains(e.fact.id)).firstOrNull ??
+        timeline.reversed.where(arrival).firstOrNull;
+    // The sale that stands (never a voided or returned one, whatever the
+    // clocks say): the one the status was derived from.
+    final sold = derived.status != ImeiStatus.sold || derived.soldSaleItemId == null
+        ? null
+        : timeline.reversed
+            .where((e) =>
+                e.kind == ImeiEventKind.sale && e.docId == derived.soldSaleId && e.fact.docLineId == derived.soldSaleItemId)
+            .firstOrNull;
     final saleLines = {
       for (final f in facts)
         if (f.kind == ImeiEventKind.sale && f.docType == ImeiDocType.sales) f.docLineId,

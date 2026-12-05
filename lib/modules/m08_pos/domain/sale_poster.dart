@@ -416,6 +416,14 @@ final class SalePoster extends DocumentPoster<CheckoutCommand, CheckoutState, Ch
             entity: 'product',
             entityId: r.lines[i].productId,
             details: 'imei_skipped; sale=$saleId'),
+      // A phone from before IMEIs registered beyond the phones without an
+      // IMEI (some left without an IMEI event: imeiRoomOf).
+      for (final i in s.imei.overCount)
+        AuditRecord(AuditCodes.serialStatusChange,
+            userId: r.cashierId,
+            entity: 'imei_unit',
+            entityId: s.imei.units[i]!.unitId,
+            details: 'imei=${s.imei.units[i]!.numbers.imei1}; registered_over_count; sale=$saleId'),
       if (priced.discountTotal > 0)
         AuditStep(AuditRecord(AuditCodes.saleDiscount,
             userId: r.cashierId,

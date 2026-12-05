@@ -13,6 +13,7 @@ import '../domain/imei/imei_service.dart';
 
 export '../domain/imei/imei_lookup.dart';
 export '../domain/imei/imei_number.dart';
+export '../domain/imei/imei_postings.dart' show ImeiRoom, imeiRoom, imeiRoomOf;
 export '../domain/imei/imei_rules.dart';
 export '../domain/imei/imei_service.dart';
 

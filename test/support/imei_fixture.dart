@@ -65,11 +65,17 @@ Future<PostedReceipt> receivePhones(AppDatabase db, String productId, List<Strin
 
 /// Sells the phone [imei] of [productId] (cash).
 Future<CheckoutResult> sellPhone(AppDatabase db, String productId, String? imei,
-        {required String cashierId, String? shiftId, int price = 500000, String? customerId, bool skipped = false}) =>
+        {required String cashierId,
+        String? shiftId,
+        int price = 500000,
+        String? customerId,
+        bool skipped = false,
+        DateTime? now}) =>
     SaleService(db).checkout(CheckoutRequest(
       lines: [CheckoutLine(productId: productId, qty: 1, unitPrice: price, imei: imei, imeiSkipped: skipped)],
       payments: [PaymentInput('cash', price)],
       cashierId: cashierId,
       shiftId: shiftId,
       customerId: customerId,
+      now: now,
     ));

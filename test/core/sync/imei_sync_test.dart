@@ -9,10 +9,16 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/db/imei_state.dart';
 import 'package:dreampos/core/registries/conflict_kinds.g.dart';
+import 'package:dreampos/core/db/aggregates.dart';
+import 'package:dreampos/core/registries/error_codes.g.dart';
+import 'package:dreampos/domain/errors.dart';
+import 'package:dreampos/modules/m06_stock/domain/imei/imei_lookup.dart';
 import 'package:dreampos/modules/m06_stock/domain/imei/imei_number.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:dreampos/modules/m22_data/data/sync_service.dart';
+import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../support/fake_sync_server.dart';
 import '../../support/imei_fixture.dart';
@@ -164,6 +170,217 @@ void main() {
     }
     expect(await state(b, SyncKeys.imeiCatchUp), '1');
     expect(dumpDiff(await dump(a.db), await dump(b.db)), isNull);
+  });
+
+  Future<int> conflictNotices(SyncDevice d) async =>
+      (await d.db.customSelect("SELECT COUNT(*) AS n FROM notifications WHERE ref_type = 'sync_conflict'").getSingle())
+          .read<int>('n');
+
+  // Review R1 / F2: the catch-up pages come in change-id order (random), not
+  // in the order things happened, so a page can hold a phone's sale without
+  // its receipt. No page may judge «sold twice» / «received twice».
+  test('catch-up of 60 phones received and sold (several pages): no false double sale or receipt', () async {
+    final [a, b] = devs;
+    final p = await a.product('Redmi Note 13', qty: 0);
+    final imeis = [for (var i = 0; i < 60; i++) imeiOf(2000 + i)];
+    await receivePhones(a.db, p.id, imeis, userId: a.userId);
+    for (final x in imeis) {
+      await sellPhone(a.db, p.id, x, cashierId: a.userId, shiftId: a.shift!.id);
+    }
+    await syncAll(devs);
+    await asIf118(b);
+    final before = server.entityQueries;
+    await b.syncNow();
+    expect(server.entityQueries - before, greaterThan(3), reason: '60 units and 120 events: several pages');
+    for (final x in imeis) {
+      expect((await unit(b, p.id, x))!.status, ImeiStatus.sold, reason: x);
+    }
+    expect(await conflicts(b), isEmpty);
+    expect(await conflictNotices(b), 0);
+    expect(await SyncAggregates.verifyAll(b.db), isEmpty);
+    expect(dumpDiff(await dump(a.db), await dump(b.db)), isNull);
+  });
+
+  test('a phone really sold twice is reported once, after the catch-up (whole histories)', () async {
+    final [a, b] = devs;
+    final p = await a.product('Phone', qty: 0);
+    final x = imeiOf(40), y = imeiOf(41);
+    await receivePhones(a.db, p.id, [x, y], userId: a.userId);
+    await syncAll(devs);
+    await sellPhone(a.db, p.id, x, cashierId: a.userId, shiftId: a.shift!.id);
+    await sellPhone(b.db, p.id, x, cashierId: b.userId, shiftId: b.shift!.id);
+    await sellPhone(a.db, p.id, y, cashierId: a.userId, shiftId: a.shift!.id);
+    await syncAll(devs);
+    await asIf118(b);
+    await b.db.customStatement('DELETE FROM sync_conflicts');
+    await b.db.customStatement('DELETE FROM notifications');
+    await b.syncNow();
+    expect(await conflicts(b), [ConflictKinds.serialDoubleSale]);
+    expect(await conflictNotices(b), 1);
+    final c = await b.db.select(b.db.syncConflicts).getSingle();
+    expect(c.entityId, imeiUnitId(p.id, x));
+  });
+
+  test('an event parked by the first pull after the update is no false «sold twice»', () async {
+    final [a, b] = devs;
+    final p = await a.product('Phone', qty: 0);
+    final x = imeiOf(42);
+    await receivePhones(a.db, p.id, [x], userId: a.userId);
+    await syncAll(devs);
+    await asIf118(b); // 1.1.8 skipped the unit and its receipt
+    await sellPhone(a.db, p.id, x, cashierId: a.userId, shiftId: a.shift!.id);
+    await a.syncNow();
+    // B's pull brings the sale event before its unit (parked); the catch-up
+    // brings the unit, and the parked event is applied with that page.
+    await b.syncNow();
+    expect((await unit(b, p.id, x))!.status, ImeiStatus.sold);
+    expect(await b.sync.parkedCount(), 0);
+    expect(await conflicts(b), isEmpty);
+    expect(await conflictNotices(b), 0);
+  });
+
+  // Review F4: like the photo catch-up, after the push.
+  test('a failing catch-up page does not hold back the push of this register\'s sales', () async {
+    final [a, b] = devs;
+    final p = await a.product('Phone', qty: 0);
+    final q = await a.product('Чехол', qty: 5);
+    await receivePhones(a.db, p.id, [imeiOf(43)], userId: a.userId);
+    await syncAll(devs);
+    await asIf118(b);
+    final sale = await b.sell(q.id, 1);
+    server.failEntityQueryAt = server.entityQueries + 1;
+    await expectLater(b.syncNow(), throwsA(isA<SyncException>()));
+    expect(server.changesOf(server.stores.single.id).where((c) => c.entity == 'sales' && c.entityId == sale.sale.id),
+        isNotEmpty,
+        reason: 'pushed before the catch-up');
+    expect(await state(b, SyncKeys.imeiCatchUp), isNull);
+    await b.syncNow();
+    expect(await state(b, SyncKeys.imeiCatchUp), '1');
+    expect(await count(b, 'imei_units'), 1);
+  });
+
+  // Review R2: 1.1.8 leaves the catch-up key in place while it skips new
+  // IMEI rows and moves its cursor; this build notices the moved cursor.
+  test('a register that ran 1.1.8 again (downgrade, restored backup) catches up again', () async {
+    final [a, b] = devs;
+    final p = await a.product('Phone', qty: 0);
+    await syncAll(devs);
+    final seen = await state(b, SyncKeys.pullCursorSeen);
+    expect(seen, '${await b.sync.pullCursor()}', reason: 'this build keeps the mark with the cursor');
+    final x = imeiOf(44);
+    await receivePhones(a.db, p.id, [x], userId: a.userId);
+    await a.syncNow();
+    // B on 1.1.8 pulls: skips the IMEI rows, moves its cursor, keeps the key,
+    // never writes the mark.
+    await b.syncNow();
+    await b.db.withSyncSuppressed(() async {
+      await b.db.customStatement('DELETE FROM imei_events');
+      await b.db.customStatement('DELETE FROM imei_units');
+      await b.db.customStatement("DELETE FROM sync_row_versions WHERE entity LIKE 'imei%'");
+      await b.db.customStatement("UPDATE sync_state SET value = ? WHERE key = 'pull_cursor_seen'", [seen]);
+    });
+    expect(await state(b, SyncKeys.imeiCatchUp), '1');
+    final before = server.entityQueries;
+    await b.syncNow();
+    expect(server.entityQueries - before, greaterThan(0));
+    expect(await count(b, 'imei_units'), 1);
+    expect((await unit(b, p.id, x))!.status, ImeiStatus.inStock);
+    expect(await state(b, SyncKeys.pullCursorSeen), '${await b.sync.pullCursor()}');
+    final after = server.entityQueries;
+    await b.syncNow();
+    await a.syncNow();
+    await b.syncNow();
+    expect(server.entityQueries, after, reason: 'once; this build moving its own cursor is no reason');
+    expect(dumpDiff(await dump(a.db), await dump(b.db)), isNull);
+  });
+
+  // Review F1: a register that did not know the unit yet registers the phone
+  // at the till («IMEI добавлен к остатку») while another one received it.
+  test('a phone received on A and registered at the till on B that sold it: sold everywhere, not sold again',
+      () async {
+    final [a, b] = devs;
+    final p = await a.product('iPhone 15', qty: 2); // two phones without IMEIs
+    await syncAll(devs);
+    final x1 = imeiOf(45), x2 = imeiOf(46), x3 = imeiOf(47);
+    await receivePhones(a.db, p.id, [x1, x2, x3], userId: a.userId);
+    // B has not pulled the receipt: x1 is an unknown IMEI there, registered
+    // as one of the two phones without IMEIs and sold.
+    await sellPhone(b.db, p.id, x1, cashierId: b.userId, shiftId: b.shift!.id);
+    await syncAll(devs);
+    for (final d in devs) {
+      final u = (await unit(d, p.id, x1))!;
+      expect(u.status, ImeiStatus.sold, reason: d.name);
+      final card = (await ImeiLookup(d.db).card(u.id))!;
+      expect(card.certain, isTrue);
+      expect(card.received!.docType, 'goods_receipts', reason: 'the receipt, not the registration it replaced');
+      expect((await d.productById(p.id)).stockQty, 4);
+      expect(await conflicts(d), isEmpty, reason: 'the stock is right: the registration moved no stock');
+    }
+    await expectLater(sellPhone(a.db, p.id, x1, cashierId: a.userId, shiftId: a.shift!.id),
+        throwsA(isA<BusinessException>().having((e) => e.code, 'code', ErrorCodes.serialAlreadySold)));
+    expect(dumpDiff(await dump(a.db), await dump(b.db)), isNull);
+  });
+
+  test('a register updated from 1.1.8 that sells a received phone before its catch-up: sold everywhere', () async {
+    final [a, b] = devs;
+    final p = await a.product('Galaxy A55', qty: 0);
+    final x = imeiOf(48);
+    await receivePhones(a.db, p.id, [x], userId: a.userId);
+    await syncAll(devs);
+    await asIf118(b);
+    await sellPhone(b.db, p.id, x, cashierId: b.userId, shiftId: b.shift!.id); // registered at the till on B
+    await syncAll(devs);
+    for (final d in devs) {
+      expect((await unit(d, p.id, x))!.status, ImeiStatus.sold, reason: d.name);
+      expect(await conflicts(d), isEmpty, reason: d.name);
+    }
+    await expectLater(sellPhone(a.db, p.id, x, cashierId: a.userId, shiftId: a.shift!.id),
+        throwsA(isA<BusinessException>().having((e) => e.code, 'code', ErrorCodes.serialAlreadySold)));
+  });
+
+  // Review F3: the sale shown is the one that stands, whatever the clocks.
+  test('sold on A and on B offline, B voids its sale: the card and the cache show A\'s sale', () async {
+    final [a, b] = devs;
+    final p = await a.product('Phone', qty: 0);
+    final x = imeiOf(49);
+    await receivePhones(a.db, p.id, [x], userId: a.userId);
+    await syncAll(devs);
+    final now = DateTime.now();
+    final sa = await sellPhone(a.db, p.id, x,
+        cashierId: a.userId, shiftId: a.shift!.id, now: now.subtract(const Duration(minutes: 2)));
+    final sb = await sellPhone(b.db, p.id, x,
+        cashierId: b.userId, shiftId: b.shift!.id, now: now.subtract(const Duration(minutes: 1)));
+    await b.sales.voidSale(sb.sale.id, userId: b.userId, reason: 'ошибка', shiftId: b.shift!.id);
+    await syncAll(devs);
+    for (final d in devs) {
+      final u = (await unit(d, p.id, x))!;
+      expect((u.status, u.soldSaleId), (ImeiStatus.sold, sa.sale.id), reason: d.name);
+      expect((await ImeiLookup(d.db).card(u.id))!.sold!.docId, sa.sale.id, reason: d.name);
+      expect(await SyncAggregates.verifyAll(d.db), isEmpty);
+    }
+  });
+
+  // Review N2: a remote hard delete of an event recomputes its unit.
+  test('a remote delete of an IMEI event recomputes the unit', () async {
+    final [a, b] = devs;
+    final p = await a.product('Phone', qty: 0);
+    final x = imeiOf(50);
+    await receivePhones(a.db, p.id, [x], userId: a.userId);
+    await syncAll(devs);
+    final ev = await b.db.select(b.db.imeiEvents).getSingle();
+    server.injectRaw(
+        server.stores.single.id,
+        SyncChange(
+            changeId: const Uuid().v4(),
+            entity: 'imei_events',
+            entityId: ev.id,
+            op: SyncOp.delete,
+            version: DateTime.now().millisecondsSinceEpoch + 60000,
+            deviceId: 'other-device'));
+    await b.syncNow();
+    expect(await count(b, 'imei_events'), 0);
+    expect((await unit(b, p.id, x))!.status, ImeiStatus.unknown);
+    expect(await SyncAggregates.verifyAll(b.db), isEmpty);
   });
 
   test('a register that pulls from seq 0 (reconnect) marks the catch-up done without a query', () async {

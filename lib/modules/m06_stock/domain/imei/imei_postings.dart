@@ -17,10 +17,15 @@ import 'imei_rules.dart';
 /// A unit a document line moves: an existing unit, or one to create with
 /// the event ([draft]).
 class ImeiLineUnit {
-  const ImeiLineUnit(this.unitId, this.numbers, {this.draft});
+  const ImeiLineUnit(this.unitId, this.numbers, {this.draft, this.refresh});
   final String unitId;
   final ImeiPair numbers;
   final ImeiUnitDraft? draft;
+
+  /// An existing unit received again whose recorded receipt does not stand
+  /// (reversed, or none: registered before IMEIs): its cost and first
+  /// receipt become this receipt's.
+  final ImeiUnitDraft? refresh;
 }
 
 // ------------------------------------------------------------------ receipt
@@ -43,7 +48,9 @@ class ImeiReceiptPlan {
 /// IMEI 1 (`imei_invalid`), no number twice in the receipt and none of a
 /// unit of the same product that is in stock (`serial_duplicate`). A unit
 /// that was in stock before and left (sold, written off) is received again
-/// under its id. Lines without IMEIs pass (phones may get them later).
+/// under its id (a unit whose receipt was reversed, or that was registered
+/// before IMEIs, takes this receipt's cost and number). Lines without IMEIs
+/// pass (phones may get them later).
 Future<ImeiReceiptPlan> checkImeiReceipt(AppDatabase db, String receiptId, List<ImeiReceiptLine> lines,
     {required Map<String, Product> products}) async {
   final ledger = ImeiLedger(db);
@@ -77,11 +84,12 @@ Future<ImeiReceiptPlan> checkImeiReceipt(AppDatabase db, String receiptId, List<
       if (unit != null && unit.status == ImeiStatus.inStock) {
         throw BusinessException(L.current.errImeiDuplicate(unit.serialNo), code: ErrorCodes.serialDuplicate);
       }
+      final draft =
+          ImeiUnitDraft(productId: l.productId, numbers: pair, unitCost: l.unitCost, firstReceiptDocId: receiptId);
       out.add(unit != null
-          ? ImeiLineUnit(unit.id, pair)
-          : ImeiLineUnit(imeiUnitId(l.productId, pair.imei1), pair,
-              draft: ImeiUnitDraft(
-                  productId: l.productId, numbers: pair, unitCost: l.unitCost, firstReceiptDocId: receiptId)));
+          ? ImeiLineUnit(unit.id, pair,
+              refresh: unit.status == ImeiStatus.receiptReversed || unit.firstReceiptDocId == null ? draft : null)
+          : ImeiLineUnit(imeiUnitId(l.productId, pair.imei1), pair, draft: draft));
     }
     units.add(out);
     movements.add(product.trackStock ? newId() : null);
@@ -108,6 +116,42 @@ Future<Map<String, List<String>>> checkImeiReceiptReversal(AppDatabase db, Strin
   return out;
 }
 
+// ---------------------------------------------------- phones before IMEIs
+
+/// How many phones of a product may still be registered as phones from
+/// before IMEIs (at the till, «Добавить IMEI»): [room] (null = no limit:
+/// the stock is not counted or may go negative) and the [strict] count of
+/// phones without an IMEI (stock − units in stock).
+typedef ImeiRoom = ({double? room, double strict});
+
+/// The rule (pure): normally the phones without an IMEI. When phones left
+/// without an IMEI event ([leftWithout]: a register still on 1.1.8, a
+/// write-off without an IMEI…), up to that many of the units shown in stock
+/// may be gone, so up to that many more may be registered — never more than
+/// the stock (the till cannot block a phone that is on the shelf, and the
+/// cashier is not pushed to scan another phone's IMEI instead).
+ImeiRoom imeiRoomOf(
+    {required bool counted, required double stock, required int inStock, required double leftWithout}) {
+  final strict = stock - inStock < 0 ? 0.0 : stock - inStock;
+  if (!counted) return (room: null, strict: strict);
+  final upper = stock - inStock + leftWithout;
+  return (room: upper < 0 ? 0.0 : (upper > stock ? (stock < 0 ? 0.0 : stock) : upper), strict: strict);
+}
+
+/// [imeiRoomOf] of [p] as the database knows it now (the till's check and
+/// «Добавить IMEI» use the same rule as the postings).
+Future<ImeiRoom> imeiRoom(AppDatabase db, Product p) async {
+  final ledger = ImeiLedger(db);
+  final inStock = await ledger.inStockCount(p.id);
+  final counted = p.trackStock && !p.allowNegativeStock && await db.getSetting('allow_negative_stock') != '1';
+  final strict = p.stockQty - inStock;
+  return imeiRoomOf(
+      counted: counted,
+      stock: p.stockQty,
+      inStock: inStock,
+      leftWithout: counted && strict < p.stockQty ? await ledger.leftWithoutImei(p.id) : 0);
+}
+
 // --------------------------------------------------------------------- sale
 
 /// One sale line as the IMEI check sees it.
@@ -115,12 +159,14 @@ typedef ImeiSaleLine = ({String productId, double qty, String? imei, bool skippe
 
 /// The unit of each sale line (null: none), the movement id of each product
 /// that has a unit line (null when its stock is not tracked: no movement),
-/// and the lines whose «Без IMEI» is audited.
+/// the lines whose «Без IMEI» is audited and those whose phone was
+/// registered beyond the phones without an IMEI ([imeiRoomOf], audited).
 class ImeiSalePlan {
-  const ImeiSalePlan(this.units, this.movementIds, this.skipped);
+  const ImeiSalePlan(this.units, this.movementIds, this.skipped, {this.overCount = const []});
   final List<ImeiLineUnit?> units;
   final Map<String, String?> movementIds;
   final List<int> skipped;
+  final List<int> overCount;
   bool get isEmpty => units.every((u) => u == null) && skipped.isEmpty;
 
   /// The unit of sale line [i] (null: none, also for a plan without lines).
@@ -133,19 +179,20 @@ class ImeiSalePlan {
 /// not blocked (`serial_already_sold`, `serial_not_in_stock`,
 /// `serial_state`). An IMEI the product has no unit for is a phone that
 /// was in stock before IMEIs were recorded: it is registered with the sale
-/// (`legacy_manual`) while the product has stock without IMEIs
-/// (`serial_not_in_stock` otherwise). In a phone shop ([phoneShop]) a
+/// (`legacy_manual`) while the product may have phones without IMEIs
+/// ([imeiRoom]; `serial_not_in_stock` otherwise; beyond the strict count it
+/// is audited). In a phone shop ([phoneShop]) a
 /// product with units cannot be sold without an IMEI (`serial_required`,
 /// [ImeiRules.atSale]).
 Future<ImeiSalePlan> checkImeiSale(AppDatabase db, List<ImeiSaleLine> lines,
     {required Map<String, Product> products, required bool phoneShop}) async {
   final ledger = ImeiLedger(db);
   final tracked = await ledger.trackedProducts(lines.map((l) => l.productId));
-  final globalNegative = await db.getSetting('allow_negative_stock') == '1';
   final seenKeys = <String>{}, seenUnits = <String>{};
   final legacyCount = <String, int>{};
+  final rooms = <String, ImeiRoom>{};
   final units = <ImeiLineUnit?>[];
-  final skipped = <int>[];
+  final skipped = <int>[], overCount = <int>[];
   for (var i = 0; i < lines.length; i++) {
     final l = lines[i];
     final p = products[l.productId]!;
@@ -181,12 +228,11 @@ Future<ImeiSalePlan> checkImeiSale(AppDatabase db, List<ImeiSaleLine> lines,
     }
     // A phone in stock from before IMEIs were recorded for it.
     final need = (legacyCount[p.id] ?? 0) + 1;
-    if (p.trackStock && !p.allowNegativeStock && !globalNegative) {
-      final untracked = p.stockQty - await ledger.inStockCount(p.id);
-      if (untracked < need - 1e-9) {
-        throw BusinessException(L.current.errImeiNoUntracked(p.name, key), code: ErrorCodes.serialNotInStock);
-      }
+    final room = rooms[p.id] ??= await imeiRoom(db, p);
+    if (room.room case final r? when r < need - 1e-9) {
+      throw BusinessException(L.current.errImeiNoUntracked(p.name, key), code: ErrorCodes.serialNotInStock);
     }
+    if (room.room != null && room.strict < need - 1e-9) overCount.add(i);
     legacyCount[p.id] = need;
     final pair = ImeiPair(key);
     units.add(ImeiLineUnit(imeiUnitId(p.id, key), pair,
@@ -196,7 +242,7 @@ Future<ImeiSalePlan> checkImeiSale(AppDatabase db, List<ImeiSaleLine> lines,
     for (var i = 0; i < lines.length; i++)
       if (units[i] != null) lines[i].productId: products[lines[i].productId]!.trackStock ? newId() : null,
   };
-  return ImeiSalePlan(units, movements, skipped);
+  return ImeiSalePlan(units, movements, skipped, overCount: overCount);
 }
 
 /// The event that registers a phone from before IMEIs (a unit with a

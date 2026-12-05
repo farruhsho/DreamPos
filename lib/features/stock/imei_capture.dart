@@ -417,8 +417,10 @@ ImeiChecker imeiStockCheck(WidgetRef ref, String productId, {bool addToStock = f
 
 /// The till's check of one phone of [product]: its unit must be in stock
 /// and not blocked; a number the product has no unit for is a phone from
-/// before IMEIs, accepted while the product has stock without IMEIs.
-ImeiChecker imeiSaleCheck(WidgetRef ref, Product product) => (pair) async {
+/// before IMEIs, accepted while the product may have phones without an
+/// IMEI — the sale's own rule ([imeiRoom]), counting the phones from before
+/// IMEIs already in the receipt ([sameProduct]: IMEIs of its lines).
+ImeiChecker imeiSaleCheck(WidgetRef ref, Product product, {Set<String> sameProduct = const {}}) => (pair) async {
       final l = L.current;
       final lookup = ref.read(imeiLookupProvider);
       final key = pair.imei1;
@@ -438,11 +440,18 @@ ImeiChecker imeiSaleCheck(WidgetRef ref, Product product) => (pair) async {
       }
       final other = hits.firstOrNull;
       if (other != null) return ImeiCheck.error(l.errImeiOtherProduct(key, other.productName), unitId: other.unit.id);
-      final a = await lookup.availability(product.id);
-      if (product.trackStock && !product.allowNegativeStock && a.untracked < 1 - 1e-9) {
-        return ImeiCheck.error(l.errImeiNoUntracked(product.name, key));
+      final db = ref.read(databaseProvider);
+      final p = await (db.select(db.products)..where((t) => t.id.equals(product.id))).getSingleOrNull() ?? product;
+      // phones from before IMEIs already in the receipt
+      var pending = 0;
+      for (final k in sameProduct) {
+        if (!(await lookup.find(k)).any((h) => h.unit.productId == p.id)) pending++;
       }
-      return ImeiCheck.ok(l.imeiSaleNewUnit(key, Qty.format(a.untracked)));
+      final r = await imeiRoom(db, p);
+      final room = r.room;
+      if (room != null && room < pending + 1 - 1e-9) return ImeiCheck.error(l.errImeiNoUntracked(p.name, key));
+      final left = (room ?? r.strict) - pending;
+      return ImeiCheck.ok(l.imeiSaleNewUnit(key, Qty.format(left < 0 ? 0 : left)));
     };
 
 // ------------------------------------------------------------------ till
@@ -450,7 +459,7 @@ ImeiChecker imeiSaleCheck(WidgetRef ref, Product product) => (pair) async {
 /// The till's «Сканируйте IMEI» for one phone of [product] (the hook
 /// [ImeiHooks.askAtSale]).
 Future<ImeiAtSale?> askImeiAtSale(BuildContext context, WidgetRef ref, Product product,
-    {required bool mandatory, Set<String> taken = const {}}) async {
+    {required bool mandatory, Set<String> taken = const {}, Set<String> sameProduct = const {}}) async {
   final l = context.l10n;
   final r = await showImeiCapture(
     context,
@@ -460,7 +469,7 @@ Future<ImeiAtSale?> askImeiAtSale(BuildContext context, WidgetRef ref, Product p
     taken: taken,
     hint: mandatory ? l.imeiSaleRequiredHint : l.imeiSaleOfferHint,
     allowSkip: !mandatory,
-    check: imeiSaleCheck(ref, product),
+    check: imeiSaleCheck(ref, product, sameProduct: sameProduct),
   );
   if (r == null) return null;
   if (r.skipped) return (imei: null, skipped: true);

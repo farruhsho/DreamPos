@@ -189,6 +189,12 @@ class CartState {
   /// IMEIs of the phone lines of the receipt.
   Set<String> get imeis => {for (final l in lines) ?l.imei};
 
+  /// IMEIs of the phone lines of [productId].
+  Set<String> imeisOf(String productId) => {
+        for (final l in lines)
+          if (l.productId == productId) ?l.imei,
+      };
+
   /// Quantity of [productId] in the receipt (all its lines); 0 when absent.
   double qtyOf(String productId) {
     var q = 0.0;

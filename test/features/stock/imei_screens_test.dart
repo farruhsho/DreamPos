@@ -308,6 +308,42 @@ void main() {
     await close(tester, s);
   });
 
+  // Review UI-2: the till's check is the sale's own rule, and counts the
+  // phones from before IMEIs already in the receipt.
+  testWidgets('till: unknown IMEIs (phones from before IMEIs) no more than the phones without an IMEI',
+      (tester) async {
+    final s0 = (await tester.runAsync(() async {
+      final s = await _Store.create();
+      // one more phone, received without an IMEI: stock 2, one with an IMEI
+      await ReceiptService(s.db)
+          .post(lines: [ReceiptLineInput(productId: s.phone.id, qty: 1, unitCost: 11000000)], userId: s.f.owner.id);
+      return s;
+    }))!;
+    final s = await pump(tester, const PosScreen(), size: const Size(1400, 900), store: s0);
+    final search = find.byKey(const Key('pos-search'));
+    CartState cart() => container.read(cartProvider);
+
+    await submit(tester, search, _phoneCode);
+    await submit(tester, imeiField, imeiOf(31));
+    expect(cart().lines.single.imei, imeiOf(31), reason: 'the one phone without an IMEI');
+    await submit(tester, search, _phoneCode);
+    await submit(tester, imeiField, imeiOf(32));
+    expect(find.text(_l.errImeiNoUntracked(_phoneName, imeiOf(32))), findsOneWidget);
+    await tester.tap(find.byTooltip(_l.commonClose).last);
+    await _settle(tester);
+    expect(cart().lines, hasLength(1));
+    // the phone with its IMEI still sells
+    await submit(tester, search, imeiOf(1));
+    expect(cart().lines, hasLength(2));
+    final req = cart().toRequest(cashierId: s.f.owner.id, shiftId: s.f.shift.id);
+    final total = (await tester.runAsync(() => SaleService(s.db).quote(req)))!.total;
+    await tester.runAsync(() => SaleService(s.db).checkout(CheckoutRequest(
+        lines: req.lines, payments: [PaymentInput('cash', total)], cashierId: s.f.owner.id, shiftId: s.f.shift.id)));
+    expect((await tester.runAsync(() => s.unit(s.phone.id, imeiOf(31))))!.status, ImeiStatus.sold);
+    expect(tester.takeException(), isNull);
+    await close(tester, s);
+  });
+
   testWidgets('«Узнать по IMEI»: the card (received, sold, history, documents), cost hidden without the right, '
       'not found, last digits', (tester) async {
     final s = await pump(tester, const ImeiLookupPage(initialQuery: ''));

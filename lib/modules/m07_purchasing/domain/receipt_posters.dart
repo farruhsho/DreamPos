@@ -270,6 +270,7 @@ final class ReceiptPoster extends DocumentPoster<ReceiptCommand, ReceiptState, P
               movementId: s.imei.movementIds[i],
               userId: cmd.userId,
               create: units[j].draft,
+              refresh: units[j].refresh,
             ),
           ));
         }

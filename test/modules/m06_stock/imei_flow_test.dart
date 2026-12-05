@@ -13,6 +13,7 @@ import 'package:dreampos/core/registries/error_codes.g.dart';
 import 'package:dreampos/domain/errors.dart';
 import 'package:dreampos/modules/m06_stock/domain/imei/imei_lookup.dart';
 import 'package:dreampos/modules/m06_stock/domain/imei/imei_number.dart';
+import 'package:dreampos/modules/m06_stock/domain/imei/imei_postings.dart' show imeiRoomOf;
 import 'package:dreampos/modules/m06_stock/domain/imei/imei_service.dart';
 import 'package:dreampos/modules/m07_purchasing/domain/receipt_service.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
@@ -312,5 +313,108 @@ void main() {
     final av = await ImeiLookup(db).availability(p.id);
     expect((av.stock, av.trackedInStock, av.uncertain, av.untracked), (1.0, 2, true, 0.0));
     expect((await ImeiLookup(db).card(imeiUnitId(p.id, a)))!.certain, isFalse);
+  });
+
+  Future<List<String?>> serialAudits() async => [
+        for (final l in await (db.select(db.auditLog)..where((l) => l.action.equals(AuditCodes.serialStatusChange))).get())
+          l.details,
+      ];
+
+  // Review N3.
+  test('«Добавить IMEI» writes an audit row', () async {
+    final p = await phoneProduct(db, 'Phone', stock: 1);
+    final id = await ImeiService(db).addToStock(productId: p.id, imei1: a, imei2: a2, userId: f.owner.id);
+    final row = await (db.select(db.auditLog)..where((l) => l.action.equals(AuditCodes.serialStatusChange))).getSingle();
+    expect((row.entity, row.entityId, row.userId, row.details), ('imei_unit', id, f.owner.id, 'imei=$a/$a2; added'));
+  });
+
+  // Review R3 / UI-2: one rule for the till's check and the posting.
+  test('the room for phones from before IMEIs: the stock without IMEIs; more when phones left without one', () {
+    expect(imeiRoomOf(counted: false, stock: 0, inStock: 3, leftWithout: 0).room, isNull, reason: 'negative stock allowed');
+    expect(imeiRoomOf(counted: true, stock: 3, inStock: 1, leftWithout: 0), (room: 2.0, strict: 2.0));
+    expect(imeiRoomOf(counted: true, stock: 1, inStock: 1, leftWithout: 0).room, 0.0);
+    expect(imeiRoomOf(counted: true, stock: 1, inStock: 1, leftWithout: 1), (room: 1.0, strict: 0.0));
+    expect(imeiRoomOf(counted: true, stock: 2, inStock: 3, leftWithout: 9).room, 2.0, reason: 'never above the stock');
+    expect(imeiRoomOf(counted: true, stock: 0, inStock: 2, leftWithout: 1).room, 0.0);
+  });
+
+  test('mixed fleet: a phone that left without an IMEI event does not block the phone on the shelf', () async {
+    // phone X without an IMEI, phone U received with its IMEI
+    final p = await phoneProduct(db, 'Phone', stock: 1);
+    await receivePhones(db, p.id, [a], userId: f.owner.id);
+    // U leaves without an IMEI event (a register on 1.1.8, or before the
+    // store was a phone shop): nothing says which phone left
+    await sellPhone(db, p.id, null, cashierId: f.owner.id, shiftId: f.shift.id);
+    expect((await f.reload(p)).stockQty, 1);
+    expect((await unit(p.id, a)).status, ImeiStatus.inStock);
+    setPhoneShop(db, true);
+    // X is on the shelf: sold with its IMEI, registered beyond the count
+    final s = await sellPhone(db, p.id, b, cashierId: f.owner.id, shiftId: f.shift.id);
+    expect((await unit(p.id, b)).status, ImeiStatus.sold);
+    expect((await f.reload(p)).stockQty, 0);
+    expect(await serialAudits(), ['imei=$b; registered_over_count; sale=${s.sale.id}']);
+    // the stock still bounds it
+    await expectLater(sellPhone(db, p.id, c, cashierId: f.owner.id, shiftId: f.shift.id), _refused(ErrorCodes.serialNotInStock));
+    expect((await ImeiLookup(db).card(imeiUnitId(p.id, a)))!.certain, isFalse, reason: 'U may be the phone that left');
+  });
+
+  test('mixed fleet: «Добавить IMEI» for the phone on the shelf after a phone left without an IMEI event', () async {
+    final p = await phoneProduct(db, 'Phone', stock: 1);
+    await receivePhones(db, p.id, [a], userId: f.owner.id);
+    await sellPhone(db, p.id, null, cashierId: f.owner.id, shiftId: f.shift.id);
+    await ImeiService(db).addToStock(productId: p.id, imei1: b, userId: f.owner.id);
+    expect((await unit(p.id, b)).status, ImeiStatus.inStock);
+    expect(await serialAudits(), ['imei=$b; added; over_count']);
+    await expectLater(
+        ImeiService(db).addToStock(productId: p.id, imei1: c, userId: f.owner.id), _refused(ErrorCodes.serialNotInStock));
+    expect((await ImeiLookup(db).availability(p.id)).uncertain, isTrue);
+  });
+
+  // Review N1.
+  test('a phone comes back whole: a partial return of an IMEI line is refused', () async {
+    final p = await phoneProduct(db, 'Phone');
+    await receivePhones(db, p.id, [a], userId: f.owner.id);
+    final s = await sellPhone(db, p.id, a, cashierId: f.owner.id, shiftId: f.shift.id);
+    final line = await itemOf(s.sale.id);
+    await expectLater(
+        SaleService(db).returnItems(
+            saleId: s.sale.id, lines: [ReturnLineInput(line, 0.5)], refundMethod: 'cash', userId: f.owner.id, shiftId: f.shift.id),
+        _refused(ErrorCodes.unitsCountMismatch));
+    expect(await db.select(db.returns).get(), isEmpty);
+    expect((await unit(p.id, a)).status, ImeiStatus.sold);
+  });
+
+  // Review UI-1: a reversed receipt is not where the phone came from.
+  test('received, reversed, received again: the card shows the receipt that stands; the unit takes its cost', () async {
+    final p = await phoneProduct(db, 'Phone');
+    final wrong = newId(), right = newId();
+    await db.into(db.suppliers).insert(SuppliersCompanion.insert(id: wrong, name: 'WRONG supplier'));
+    await db.into(db.suppliers).insert(SuppliersCompanion.insert(id: right, name: 'RIGHT'));
+    final r1 = await ReceiptService(db).post(
+        lines: [ReceiptLineInput(productId: p.id, qty: 1, unitCost: 999, imeis: [ImeiPair(a)])],
+        supplierId: wrong,
+        userId: f.owner.id);
+    await ReceiptService(db).reverse(r1.id, reason: 'не тот поставщик', userId: f.owner.id);
+    final r2 = await ReceiptService(db).post(
+        lines: [ReceiptLineInput(productId: p.id, qty: 1, unitCost: 310000, imeis: [ImeiPair(a)])],
+        supplierId: right,
+        userId: f.owner.id);
+    final u = await unit(p.id, a);
+    expect((u.status, u.unitCost, u.firstReceiptDocId), (ImeiStatus.inStock, 310000, r2.id));
+    final card = (await ImeiLookup(db).card(u.id))!;
+    expect((card.received!.docId, card.received!.counterpartyName, card.received!.amount), (r2.id, 'RIGHT', 310000));
+    expect(card.timeline.map((e) => e.kind), unorderedEquals(['receipt', 'receipt_reversal', 'receipt']),
+        reason: 'all in one second here');
+    // sold and bought back later: the first receipt stays, the card shows the latest
+    final s = await sellPhone(db, p.id, a, cashierId: f.owner.id, shiftId: f.shift.id);
+    await SaleService(db).returnItems(
+        saleId: s.sale.id, lines: [ReturnLineInput(await itemOf(s.sale.id), 1)], refundMethod: 'cash', userId: f.owner.id,
+        shiftId: f.shift.id, restock: false);
+    await Future<void>.delayed(const Duration(milliseconds: 1100)); // events are stamped in seconds
+    final r3 = await ReceiptService(db).post(
+        lines: [ReceiptLineInput(productId: p.id, qty: 1, unitCost: 200000, imeis: [ImeiPair(a)])], userId: f.owner.id);
+    final u3 = await unit(p.id, a);
+    expect((u3.status, u3.unitCost, u3.firstReceiptDocId), (ImeiStatus.inStock, 310000, r2.id));
+    expect((await ImeiLookup(db).card(u.id))!.received!.docId, r3.id);
   });
 }

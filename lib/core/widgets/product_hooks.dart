@@ -83,10 +83,11 @@ class ImeiHooks {
   final Future<void> Function(BuildContext context, WidgetRef ref, Product product) addToStock;
 
   /// The till's «Сканируйте IMEI» for one phone of [product] ([mandatory]:
-  /// no «Без IMEI»); [taken] = IMEIs already in the receipt. Null when
-  /// cancelled.
+  /// no «Без IMEI»); [taken] = IMEIs already in the receipt, [sameProduct]
+  /// = those of [product] (phones from before IMEIs among them count
+  /// against the phones without an IMEI). Null when cancelled.
   final Future<ImeiAtSale?> Function(BuildContext context, WidgetRef ref, Product product,
-      {required bool mandatory, Set<String> taken}) askAtSale;
+      {required bool mandatory, Set<String> taken, Set<String> sameProduct}) askAtSale;
 
   /// An IMEI ([digits], checked) scanned into the till's search field.
   final Future<ImeiScanAtSale> Function(BuildContext context, WidgetRef ref, String digits, {Set<String> taken})

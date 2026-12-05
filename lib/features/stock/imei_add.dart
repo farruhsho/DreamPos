@@ -22,8 +22,13 @@ bool canAddImei(WidgetRef ref) => ref.read(sessionProvider)?.can(Perm.purchasing
 Future<void> showAddImeiDialog(BuildContext context, WidgetRef ref, Product p) async {
   final l = context.l10n;
   final a = await ref.read(imeiLookupProvider).availability(p.id);
+  // the till's rule: the phones without an IMEI, more when some phones left
+  // without an IMEI event (imeiRoom)
+  final db = ref.read(databaseProvider);
+  final fresh = await (db.select(db.products)..where((t) => t.id.equals(p.id))).getSingleOrNull() ?? p;
+  final room = (await imeiRoom(db, fresh)).room;
   if (!context.mounted) return;
-  var total = a.trackStock ? a.untracked.floor() : 1;
+  var total = room == null ? 1 : room.floor();
   if (total < 1) {
     final ok = await confirm(
       context,
