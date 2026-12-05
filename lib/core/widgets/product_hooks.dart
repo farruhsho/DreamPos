@@ -12,9 +12,10 @@ import '../db/database.dart';
 /// hidden) when the signed-in user has no «Редактирование товаров» right:
 /// catalog writes have no service-level guard yet, so this check is the guard.
 
-/// Opens the new-product editor with [barcode] prefilled; the created
-/// product's id, or null when cancelled.
-typedef ProductCreator = Future<String?> Function(BuildContext context, {String? barcode});
+/// Opens the new-product editor with [barcode] / [name] prefilled; the
+/// created product's id (or an existing one the user picked in the
+/// «похожий товар» warning), or null when cancelled.
+typedef ProductCreator = Future<String?> Function(BuildContext context, {String? barcode, String? name});
 
 /// Opens the editor of [product]; the product's id when saved.
 typedef ProductEditorHook = Future<String?> Function(BuildContext context, Product product);

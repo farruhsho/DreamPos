@@ -12,7 +12,7 @@ final List<Override> appHookOverrides = [
   productCreatorProvider.overrideWith((ref) {
     final s = ref.watch(sessionProvider);
     if (s == null || !s.can(Perm.editProducts)) return null;
-    return (context, {barcode}) => openProductEditor(context, barcode: barcode);
+    return (context, {barcode, name}) => openProductEditor(context, barcode: barcode, name: name);
   }),
   productEditorProvider.overrideWith((ref) {
     final s = ref.watch(sessionProvider);

@@ -209,7 +209,7 @@ void main() {
     await _pump(tester, f, const InventoryScreen(), overrides: [
       cameraScanSupportProvider.overrideWithValue(true),
       cameraScannerProvider.overrideWithValue(scanner),
-      productCreatorProvider.overrideWithValue((context, {barcode}) async {
+      productCreatorProvider.overrideWithValue((context, {barcode, name}) async {
         asked = barcode;
         final p = await f.product('Новый товар', price: 5000, cost: 3000, stock: 0);
         await (f.db.update(f.db.products)..where((t) => t.id.equals(p.id)))

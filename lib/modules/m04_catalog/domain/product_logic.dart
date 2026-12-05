@@ -713,3 +713,6 @@ const categoryPalette = <int>[
   0xFF4F46E5, 0xFF0EA5E9, 0xFF14B8A6, 0xFF22C55E, 0xFF84CC16, 0xFFEAB308,
   0xFFF97316, 0xFFEF4444, 0xFFEC4899, 0xFFA855F7, 0xFF64748B, 0xFF78350F,
 ];
+
+/// A product as the «похожий товар» warning sees it (ProductsRepo.productBriefs).
+typedef ProductBrief = ({String id, String name, String? sku, String? barcode, String unit, bool active, int price});

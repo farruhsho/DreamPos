@@ -81,6 +81,113 @@ void main() {
         greaterThan(0.8));
   });
 
+  group('similar (the «похожий товар» warning)', () {
+    test('lists every product with the same name, not just the first', () {
+      const a = CatalogEntry(id: 'a', name: 'Сахар 1 кг');
+      const b = CatalogEntry(id: 'b', name: 'Sahar 1kg');
+      const c = CatalogEntry(id: 'c', name: 'Соль 1 кг');
+      final r = ProductMatcher([a, b, c]).similar('сахар 1000 гр');
+      expect(r.map((m) => m.entry.id).toSet(), {'a', 'b'});
+      expect(r.every((m) => m.kind == MatchKind.name && m.score == 0.97), isTrue);
+    });
+
+    test('an exact name hit keeps its fuzzy neighbours', () {
+      final r = ProductMatcher(catalog).similar('Чай зелёный 100г');
+      expect(r.first.entry.id, 'choy');
+      expect(r.first.kind, MatchKind.name);
+      expect(r.map((m) => m.entry.id), contains('choy2'), reason: 'match() would stop at the exact hit');
+    });
+
+    test('a code hit (barcode or SKU, any scan spelling) scores 1.0, with the name hits', () {
+      final m = ProductMatcher(catalog);
+      final byGtin = m.similar('Новый товар', codes: ['05449000000439']);
+      expect(byGtin.single.entry.id, 'cola15');
+      expect(byGtin.single.kind, MatchKind.code);
+      expect(byGtin.single.score, 1.0);
+      final bySku = m.similar('Kefir 1% 1 l', codes: ['KF-1']);
+      expect(bySku.single.entry.id, 'kefir', reason: 'one entry per product, best score kept');
+      expect(bySku.single.score, 1.0);
+      expect(m.similar('x', codes: ['', '  ']), isEmpty, reason: 'blank codes and a junk name find nothing');
+    });
+
+    test('excluded ids never appear (the product itself, the source of a copy)', () {
+      final m = ProductMatcher(catalog);
+      expect(m.similar('Чай зелёный 100г', exclude: {'choy'}).map((x) => x.entry.id), isNot(contains('choy')));
+      expect(m.similar('Coca-Cola 1.5 L (копия)', exclude: {'cola15'}).map((x) => x.entry.id),
+          isNot(contains('cola15')));
+    });
+
+    test('a copy of a product still finds its source when not excluded', () {
+      final r = ProductMatcher(catalog).similar('Coca-Cola 1.5 L (копия)');
+      expect(r.first.entry.id, 'cola15');
+    });
+
+    test('0.5 l is not reported as the 1.5 l product', () {
+      final r = ProductMatcher(catalog).similar('Кока-Кола 0,5 л');
+      expect(r.first.entry.id, 'cola05');
+      expect(r.map((m) => m.entry.id), isNot(contains('cola15')));
+    });
+
+    test('Cyrillic finds Latin; weak matches stay under minScore', () {
+      final m = ProductMatcher(catalog);
+      expect(m.similar('Шакар 1 кг').first.entry.id, 'shakar');
+      expect(m.similar('Shakar 1 kg').first.entry.id, 'shakar');
+      expect(m.similar('Совсем другой товар XYZ'), isEmpty);
+      expect(m.similar(''), isEmpty);
+    });
+
+    test('phones: memory, RAM and colour tell products apart', () {
+      const black128 = CatalogEntry(id: 'b128', name: 'iPhone 15, 128 ГБ, ОЗУ 6 ГБ, Чёрный');
+      const black256 = CatalogEntry(id: 'b256', name: 'iPhone 15, 256 ГБ, ОЗУ 6 ГБ, Чёрный');
+      const blue128 = CatalogEntry(id: 'u128', name: 'iPhone 15, 128 ГБ, ОЗУ 6 ГБ, Синий');
+      const a55x8 = CatalogEntry(id: 'a8', name: 'Samsung Galaxy A55, 256 ГБ, ОЗУ 8 ГБ, Синий');
+      const a55x12 = CatalogEntry(id: 'a12', name: 'Samsung Galaxy A55, 256 ГБ, ОЗУ 12 ГБ, Синий');
+      final m = ProductMatcher([black128, black256, blue128, a55x8, a55x12]);
+      expect(normalizeName('iPhone 15 1 ТБ'), normalizeName('iphone 15 1024gb'));
+      // The same phone in other words is a duplicate.
+      final same = m.similar('iphone 15 128gb 6gb ram qora');
+      expect(same.first.entry.id, 'b128');
+      expect(same.first.score, greaterThanOrEqualTo(0.85));
+      // Another memory, RAM or colour is not.
+      final ids = m.similar('iPhone 15, 512 ГБ, ОЗУ 6 ГБ, Чёрный').map((x) => x.entry.id);
+      expect(ids, isNot(contains('b128')));
+      expect(ids, isNot(contains('b256')));
+      expect(m.similar('iPhone 15, 128 ГБ, ОЗУ 6 ГБ, Белый').map((x) => x.entry.id), isNot(contains('b128')));
+      expect(m.similar('iPhone 15, 128 ГБ, ОЗУ 6 ГБ, Koʻk').first.entry.id, 'u128', reason: 'uz «Koʻk» = blue');
+      expect(m.similar('Samsung Galaxy A55, 256 ГБ, ОЗУ 12 ГБ, Синий').map((x) => x.entry.id), ['a12']);
+    });
+
+    test('light blue is not blue; titanium grey is not titanium black; 8/256 means RAM 8, memory 256', () {
+      const blue = CatalogEntry(id: 'blue', name: 'Redmi 13, 256 ГБ, ОЗУ 8 ГБ, Синий');
+      const lightBlue = CatalogEntry(id: 'lblue', name: 'Redmi 13, 256 ГБ, ОЗУ 8 ГБ, Голубой');
+      const tGray = CatalogEntry(id: 'tg', name: 'iPhone 16 Pro 256GB Titanium Gray');
+      final m = ProductMatcher([blue, lightBlue, tGray]);
+      expect(m.similar('Redmi 13 8/256GB Light blue').map((x) => x.entry.id), ['lblue']);
+      expect(m.similar('Redmi 13, 256 GB, RAM 8 GB, Light blue').map((x) => x.entry.id), ['lblue']);
+      expect(m.similar('Redmi 13, 256 ГБ, ОЗУ 8 ГБ, Ачык көк').map((x) => x.entry.id), ['lblue']);
+      expect(m.similar('Redmi 13 8/256GB синий').map((x) => x.entry.id), ['blue']);
+      expect(m.similar('Redmi 13 12/256GB синий'), isEmpty, reason: 'RAM 12 is another phone');
+      expect(m.similar('iPhone 16 Pro 256GB Titanium Black').map((x) => x.entry.id), isNot(contains('tg')));
+      expect(normalizeName('Redmi 8/256 ГБ'), 'redmi 8gb 256gb');
+    });
+
+    test('colour words in ordinary names: green tea is not black tea', () {
+      const green = CatalogEntry(id: 'g', name: 'Чай зелёный 100г');
+      const black = CatalogEntry(id: 'k', name: 'Чай чёрный 100г');
+      final m = ProductMatcher([green, black]);
+      expect(m.similar('Чай черный 100 г').map((x) => x.entry.id), ['k']);
+      expect(m.similar('Chay yashil 100g').first.entry.id, 'g', reason: 'uz «yashil» = green');
+      expect(m.similar('Чай зелёный 100г').single.entry.id, 'g');
+    });
+
+    test('top limits the list; archived products are matched and flagged', () {
+      final many = [for (var i = 0; i < 8; i++) CatalogEntry(id: 'p$i', name: 'Хлеб белый', active: i.isEven)];
+      final r = ProductMatcher(many).similar('Хлеб белый', top: 3);
+      expect(r.length, 3);
+      expect(ProductMatcher(many).similar('Хлеб белый', top: 10).where((m) => !m.entry.active).length, 4);
+    });
+  });
+
   group('aliases codec (G4)', () {
     test('two device keys merge, newest wins', () {
       final a = encodeAliases({'x': const AliasEntry('p1', 100), 'y': const AliasEntry('p2', 100)});

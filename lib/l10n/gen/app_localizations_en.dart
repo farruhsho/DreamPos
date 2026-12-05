@@ -8538,6 +8538,151 @@ class AppLocalizationsEn extends AppLocalizations {
       'The database was restored from a backup and has not synced yet. Sync it (Settings → Sync) before generating barcodes, or they may repeat codes of other registers.';
 
   @override
+  String get prodSimilarTitle => 'Similar products already exist';
+
+  @override
+  String get prodSimilarStrongTitle => 'This product seems to exist already';
+
+  @override
+  String get prodSimilarHint =>
+      'Check it to avoid a duplicate. If it is the same product, pick it.';
+
+  @override
+  String get prodSimilarUse => 'This one';
+
+  @override
+  String get prodSimilarUseRestore => 'This one, restore it';
+
+  @override
+  String get prodSimilarUseLink => 'This one, link the barcode';
+
+  @override
+  String get prodSimilarArchived => 'archived';
+
+  @override
+  String get prodSimilarSameCode => 'same code';
+
+  @override
+  String get prodSimilarCreateAnyway => 'Create anyway';
+
+  @override
+  String get prodSimilarConfirmMessage =>
+      'The catalog already has a similar product. If it is the same one, pick it to avoid a duplicate.';
+
+  @override
+  String prodSimilarChosen(String name) {
+    return 'Picked “$name”';
+  }
+
+  @override
+  String prodSimilarRestored(String name) {
+    return '“$name” restored from the archive';
+  }
+
+  @override
+  String prodSimilarLinked(String code, String name) {
+    return 'Barcode $code linked to “$name”';
+  }
+
+  @override
+  String prodImpSimilarNote(String name) {
+    return 'Looks like “$name”';
+  }
+
+  @override
+  String prodImpSimilarCount(String count) {
+    return 'Similar: $count';
+  }
+
+  @override
+  String get prodPhoneSpecs => 'Phone specs';
+
+  @override
+  String get prodPhoneSpecsHint =>
+      'Memory, RAM and color are picked from lists and added to the name.';
+
+  @override
+  String get prodPhoneModel => 'Model *';
+
+  @override
+  String get prodPhoneModelHint =>
+      'For example, iPhone 15 or Samsung Galaxy A55';
+
+  @override
+  String get prodPhoneStorage => 'Storage';
+
+  @override
+  String get prodPhoneRam => 'RAM';
+
+  @override
+  String get prodPhoneColor => 'Color';
+
+  @override
+  String get prodPhoneColorOther => 'Other color';
+
+  @override
+  String prodPhoneNamePreview(String name) {
+    return 'Name in the catalog and on receipts: $name';
+  }
+
+  @override
+  String prodPhoneGb(String n) {
+    return '$n GB';
+  }
+
+  @override
+  String prodPhoneTb(String n) {
+    return '$n TB';
+  }
+
+  @override
+  String prodPhoneRamPart(String size) {
+    return 'RAM $size';
+  }
+
+  @override
+  String get prodColorBlack => 'Black';
+
+  @override
+  String get prodColorWhite => 'White';
+
+  @override
+  String get prodColorGray => 'Gray';
+
+  @override
+  String get prodColorSilver => 'Silver';
+
+  @override
+  String get prodColorGold => 'Gold';
+
+  @override
+  String get prodColorBlue => 'Blue';
+
+  @override
+  String get prodColorLightBlue => 'Light blue';
+
+  @override
+  String get prodColorGreen => 'Green';
+
+  @override
+  String get prodColorRed => 'Red';
+
+  @override
+  String get prodColorPink => 'Pink';
+
+  @override
+  String get prodColorPurple => 'Purple';
+
+  @override
+  String get prodColorYellow => 'Yellow';
+
+  @override
+  String get prodColorOrange => 'Orange';
+
+  @override
+  String get prodColorTitanium => 'Titanium';
+
+  @override
   String get profilesSwitch => 'Switch store';
 
   @override

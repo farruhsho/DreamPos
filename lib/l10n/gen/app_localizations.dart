@@ -14309,6 +14309,252 @@ abstract class AppLocalizations {
   /// **'База восстановлена из резервной копии и ещё не синхронизирована. Синхронизируйте её («Настройки → Синхронизация»), затем создавайте штрихкоды — иначе они могут повториться с кодами других касс.'**
   String get prodErrBarcodeSyncFirst;
 
+  /// No description provided for @prodSimilarTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Похожие товары уже есть'**
+  String get prodSimilarTitle;
+
+  /// No description provided for @prodSimilarStrongTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Похоже, такой товар уже есть'**
+  String get prodSimilarStrongTitle;
+
+  /// No description provided for @prodSimilarHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте, чтобы не завести дубль. Если это он — выберите его.'**
+  String get prodSimilarHint;
+
+  /// No description provided for @prodSimilarUse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это он'**
+  String get prodSimilarUse;
+
+  /// No description provided for @prodSimilarUseRestore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это он, вернуть из архива'**
+  String get prodSimilarUseRestore;
+
+  /// No description provided for @prodSimilarUseLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это он, привязать штрихкод'**
+  String get prodSimilarUseLink;
+
+  /// No description provided for @prodSimilarArchived.
+  ///
+  /// In ru, this message translates to:
+  /// **'в архиве'**
+  String get prodSimilarArchived;
+
+  /// No description provided for @prodSimilarSameCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'тот же код'**
+  String get prodSimilarSameCode;
+
+  /// No description provided for @prodSimilarCreateAnyway.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё равно создать'**
+  String get prodSimilarCreateAnyway;
+
+  /// No description provided for @prodSimilarConfirmMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'В каталоге уже есть похожий товар. Если это он — выберите его, чтобы не было дубля.'**
+  String get prodSimilarConfirmMessage;
+
+  /// No description provided for @prodSimilarChosen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбран товар «{name}»'**
+  String prodSimilarChosen(String name);
+
+  /// No description provided for @prodSimilarRestored.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар «{name}» возвращён из архива'**
+  String prodSimilarRestored(String name);
+
+  /// No description provided for @prodSimilarLinked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Штрихкод {code} привязан к товару «{name}»'**
+  String prodSimilarLinked(String code, String name);
+
+  /// No description provided for @prodImpSimilarNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Похож на «{name}»'**
+  String prodImpSimilarNote(String name);
+
+  /// No description provided for @prodImpSimilarCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Похожих: {count}'**
+  String prodImpSimilarCount(String count);
+
+  /// No description provided for @prodPhoneSpecs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Характеристики телефона'**
+  String get prodPhoneSpecs;
+
+  /// No description provided for @prodPhoneSpecsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Память, ОЗУ и цвет выбираются из списков и добавляются к названию.'**
+  String get prodPhoneSpecsHint;
+
+  /// No description provided for @prodPhoneModel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Модель *'**
+  String get prodPhoneModel;
+
+  /// No description provided for @prodPhoneModelHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, iPhone 15 или Samsung Galaxy A55'**
+  String get prodPhoneModelHint;
+
+  /// No description provided for @prodPhoneStorage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Память'**
+  String get prodPhoneStorage;
+
+  /// No description provided for @prodPhoneRam.
+  ///
+  /// In ru, this message translates to:
+  /// **'ОЗУ'**
+  String get prodPhoneRam;
+
+  /// No description provided for @prodPhoneColor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет'**
+  String get prodPhoneColor;
+
+  /// No description provided for @prodPhoneColorOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другой цвет'**
+  String get prodPhoneColorOther;
+
+  /// No description provided for @prodPhoneNamePreview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название в каталоге и чеке: {name}'**
+  String prodPhoneNamePreview(String name);
+
+  /// No description provided for @prodPhoneGb.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} ГБ'**
+  String prodPhoneGb(String n);
+
+  /// No description provided for @prodPhoneTb.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} ТБ'**
+  String prodPhoneTb(String n);
+
+  /// No description provided for @prodPhoneRamPart.
+  ///
+  /// In ru, this message translates to:
+  /// **'ОЗУ {size}'**
+  String prodPhoneRamPart(String size);
+
+  /// No description provided for @prodColorBlack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чёрный'**
+  String get prodColorBlack;
+
+  /// No description provided for @prodColorWhite.
+  ///
+  /// In ru, this message translates to:
+  /// **'Белый'**
+  String get prodColorWhite;
+
+  /// No description provided for @prodColorGray.
+  ///
+  /// In ru, this message translates to:
+  /// **'Серый'**
+  String get prodColorGray;
+
+  /// No description provided for @prodColorSilver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Серебристый'**
+  String get prodColorSilver;
+
+  /// No description provided for @prodColorGold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Золотой'**
+  String get prodColorGold;
+
+  /// No description provided for @prodColorBlue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синий'**
+  String get prodColorBlue;
+
+  /// No description provided for @prodColorLightBlue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Голубой'**
+  String get prodColorLightBlue;
+
+  /// No description provided for @prodColorGreen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зелёный'**
+  String get prodColorGreen;
+
+  /// No description provided for @prodColorRed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Красный'**
+  String get prodColorRed;
+
+  /// No description provided for @prodColorPink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Розовый'**
+  String get prodColorPink;
+
+  /// No description provided for @prodColorPurple.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фиолетовый'**
+  String get prodColorPurple;
+
+  /// No description provided for @prodColorYellow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Жёлтый'**
+  String get prodColorYellow;
+
+  /// No description provided for @prodColorOrange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оранжевый'**
+  String get prodColorOrange;
+
+  /// No description provided for @prodColorTitanium.
+  ///
+  /// In ru, this message translates to:
+  /// **'Титановый'**
+  String get prodColorTitanium;
+
   /// No description provided for @profilesSwitch.
   ///
   /// In ru, this message translates to:

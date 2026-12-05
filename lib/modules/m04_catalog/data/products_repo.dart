@@ -317,6 +317,53 @@ class ProductsRepo {
   Future<bool> isBarcodeTaken(String barcode, {String? excludeId}) async =>
       await barcodeOwner(barcode, excludeId: excludeId) != null;
 
+  /// What the «похожий товар» warning compares a new product with: every
+  /// non-deleted product (archived ones too), only the columns it needs.
+  Future<List<ProductBrief>> productBriefs() async {
+    final p = db.products;
+    final q = db.selectOnly(p)
+      ..addColumns([p.id, p.name, p.sku, p.barcode, p.unit, p.isActive, p.price])
+      ..where(p.deletedAt.isNull());
+    return [
+      for (final r in await q.get())
+        (
+          id: r.read(p.id)!,
+          name: r.read(p.name)!,
+          sku: r.read(p.sku),
+          barcode: r.read(p.barcode),
+          unit: r.read(p.unit) ?? 'pcs',
+          active: r.read(p.isActive) ?? true,
+          price: r.read(p.price) ?? 0,
+        ),
+    ];
+  }
+
+  /// Gives an existing product without a barcode the [barcode] scanned for a
+  /// new one (the «похожий товар» warning: «это он»). Refused when the
+  /// product is deleted, already has a barcode, or the code belongs to
+  /// another product.
+  Future<void> linkBarcode(String productId, String barcode, {String? userId}) async {
+    final l = L.current;
+    final code = barcode.trim();
+    if (code.isEmpty) return;
+    await db.transaction(() async {
+      final cur = await (db.select(db.products)..where((t) => t.id.equals(productId))).getSingleOrNull();
+      if (cur == null || cur.deletedAt != null) throw BusinessException(l.prodErrAlreadyDeleted);
+      if ((cur.barcode ?? '').trim().isNotEmpty) {
+        throw BusinessException(l.prodErrBarcodeUsedOther(cur.barcode!), code: LegacyErrorCodes.barcode);
+      }
+      final owner = await barcodeOwner(code, excludeId: productId);
+      if (owner != null) {
+        throw BusinessException(l.prodErrBarcodeUsedBy(code, owner.name), code: LegacyErrorCodes.barcode);
+      }
+      await (db.update(db.products)..where((t) => t.id.equals(productId)))
+          .write(ProductsCompanion(barcode: Value(code), updatedAt: Value(DateTime.now())));
+      await db.markDirty('products', productId);
+      await db.audit(AuditCodes.productUpdate,
+          userId: userId, entity: 'product', entityId: productId, details: 'Штрихкод $code'); // l10n-ignore
+    });
+  }
+
   /// Device index (DDD of store codes) of this register: from its document
   /// code (unique per store, assigned by the cloud), 0 when never connected.
   Future<int> _deviceIndex() async {

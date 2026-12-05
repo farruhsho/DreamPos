@@ -651,8 +651,21 @@ class _CountEditorState extends ConsumerState<CountEditor> {
             : (scanner) async {
                 final id = await creator(scanner, barcode: c);
                 if (id == null || !mounted) return null;
-                final created = await productById(ref.read(databaseProvider), id);
+                final db = ref.read(databaseProvider);
+                final created = await productById(db, id);
                 if (created == null || !mounted) return null;
+                // «Это он» in the «похожий товар» warning returns an EXISTING
+                // product, which may already be a line of this sheet: count
+                // the scan there (adding it again would be a no-op).
+                final item = await (db.select(db.inventoryCountItems)
+                      ..where((i) =>
+                          i.countId.equals(widget.countId) & i.productId.equals(id) & i.deletedAt.isNull()))
+                    .getSingleOrNull();
+                if (!mounted) return null;
+                if (item != null) {
+                  await _setCounted(item, _current(item) + 1);
+                  return _itemFeedback(item, created);
+                }
                 return _pendingFeedback(created, add: 1);
               },
       );

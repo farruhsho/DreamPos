@@ -97,6 +97,8 @@ final RegExp currencyWords = RegExp(r"(?:сум|so'm|som|сўм|uzs|руб\.?|�
 /// Words that are not part of a product name for matching.
 const Set<String> nameStopwords = {
   'пэт', 'pet', 'шт', 'dona', 'дона', 'уп', 'tovar', 'товар', 'ст', 'ст.', 'бут', 'бут.', 'butilka', 'бутылка',
+  // phone specs: «ОЗУ 8 ГБ» = «8 GB RAM» = «8gb»
+  'озу', 'ram', 'xotira', 'память', 'памяти',
 };
 
 /// Month names (ru, uz Latin, uz Cyrillic) → month number. Matched as
