@@ -133,7 +133,8 @@ void main() {
     expect(find.byKey(const ValueKey('subscription-gate-notConnected')), findsOneWidget);
     expect(find.text('Подключите магазин к DreamPOS'), findsOneWidget);
     expect(find.textContaining('«Создать магазин в облаке»'), findsOneWidget);
-    expect(find.text('Данные, отчёты, возвраты и закрытие смены доступны.'), findsOneWidget);
+    expect(find.textContaining('можно заводить товары, цены и приёмку'), findsOneWidget,
+        reason: 'waiting for the first confirmation: the catalog may be set up');
     expect(find.byKey(const ValueKey('subscription-gate-check')), findsNothing, reason: 'nothing to check yet');
     await tester.tap(find.byKey(const ValueKey('subscription-gate-connect')));
     await app.settle(14);

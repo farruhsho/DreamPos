@@ -3968,6 +3968,7 @@
   "subscriptionLicenceTitleSignIn": "Sign in to DreamPOS",
   "subscriptionLicenceMsgSignIn": "This till cannot check the store: the DreamPOS sign-in has expired. Tap «Connect the store» and sign in again.",
   "subscriptionLicenceMsgSignInCashier": "This till cannot check the store: the DreamPOS sign-in has expired. Ask the store owner.",
+  "subscriptionLicenceSetupAllowed": "Until the store is confirmed you can add products, prices and receipts — selling opens once it is confirmed. Data, reports and closing the shift stay available.",
   "syncErrNetwork": "No connection to the sync server. Check the internet connection.",
   "syncErrAuth": "Wrong email or password, or the session has expired. Sign in again.",
   "syncErrForbidden": "No access to this store.",

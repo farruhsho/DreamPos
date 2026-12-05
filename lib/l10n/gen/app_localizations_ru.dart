@@ -14285,6 +14285,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Обратитесь к владельцу магазина.';
 
   @override
+  String get subscriptionLicenceSetupAllowed =>
+      'Пока магазин не подтверждён, можно заводить товары, цены и приёмку — продажи откроются после подтверждения. Данные, отчёты и закрытие смены доступны.';
+
+  @override
   String get syncErrNetwork =>
       'Нет связи с сервером синхронизации. Проверьте интернет.';
 

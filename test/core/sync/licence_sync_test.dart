@@ -188,7 +188,8 @@ void main() {
     await a.close();
   });
 
-  test('prod build: an unconfirmed store refuses a sale and a write-off with the reason; confirmed, it sells', () async {
+  test('prod build: an unconfirmed store refuses a sale with the reason but may write off; blocked, it may not; confirmed, it sells',
+      () async {
     final [a] = await cluster(1);
     final storeId = a.sync.status.storeId!;
     final p = await a.product('Чай', qty: 5);
@@ -206,12 +207,19 @@ void main() {
           .having((e) => e.code, 'code', ErrorCodes.posBlockedSubscription)
           .having((e) => e.message, 'message', 'Продажи остановлены: магазин ожидает подтверждения владельцем DreamPOS.')),
     );
+    // Waiting for the first confirmation: the back office is open.
+    await a.stock.writeOff(productId: p.id, qty: 1, reason: 'Брак', userId: a.userId);
+    a.server.blockStore(storeId);
+    await expectLater(a.sync.syncNow(checkSubscription: true), throwsA(isA<SyncException>()));
+    await a.sync.refreshStatus();
+    install();
     await expectLater(
       a.stock.writeOff(productId: p.id, qty: 1, reason: 'Брак', userId: a.userId),
       throwsA(isA<AccessDeniedException>()
           .having((e) => e.code, 'code', ErrorCodes.subscriptionReadonly)
-          .having((e) => e.message, 'message', contains('ожидает подтверждения'))),
+          .having((e) => e.message, 'message', contains('заблокирован'))),
     );
+    a.server.blockStore(storeId, blocked: false);
 
     a.server.setSubscription(storeId, _paid());
     await a.sync.syncNow(checkSubscription: true);

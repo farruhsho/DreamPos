@@ -48,11 +48,11 @@ void main() {
   });
 
   group('prod builds', () {
-    test('a store never connected to DreamPOS does not sell', () {
+    test('a store never connected to DreamPOS does not sell, but may set up its catalog', () {
       final s = SubscriptionState.notConnected;
       expect(s.licence, LicenceIssue.notConnected);
       expect(s.sellingAllowed, isFalse);
-      expect(s.readOnly, isTrue);
+      expect(s.readOnly, isFalse, reason: 'products, prices and receipts before the confirmation');
       expect(_of(null, storeId: null).licence, LicenceIssue.notConnected);
     });
 
@@ -68,11 +68,14 @@ void main() {
       expect(_of(null).sellingAllowed, isFalse);
     });
 
-    test('checked, no subscription document: waiting for the platform owner', () {
+    test('checked, no subscription document: waiting for the platform owner; the catalog may be set up', () {
       final s = _of(_cache(sub: null));
       expect(s.licence, LicenceIssue.pending);
       expect(s.sellingAllowed, isFalse);
-      expect(s.readOnly, isTrue);
+      expect(s.readOnly, isFalse);
+      expect(_of(null).readOnly, isFalse, reason: 'not checked yet: the same');
+      expect(_of(_cache(blocked: true)).readOnly, isTrue, reason: 'a blocked store is read-only');
+      expect(_of(_cache(age: const Duration(days: 4))).readOnly, isTrue, reason: 'three days without a check: read-only');
     });
 
     test('blocked: stops at once, with its reason, also disconnected or with a paid term', () {
@@ -147,11 +150,19 @@ void main() {
     SubscriptionGate gate(CachedSubscription? cache, {bool connected = true}) => SubscriptionGate(cache,
         storeId: cache?.storeId, clock: () => _now, enforced: true, connected: connected);
 
-    test('a prod build refuses selling and new documents without a confirmed, checked store', () {
+    test('a prod build refuses selling without a confirmed, checked store; new documents only when blocked/offline', () {
+      for (final g in [gate(null), gate(_cache(sub: null)), gate(_cache(), connected: false)]) {
+        expect(g.refusal('pos.sell'), SubscriptionGate.codeSelling);
+        expect(g.refusal('stock.receive'), isNull, reason: 'waiting for the first confirmation: setup is open');
+        expect(g.refusal('catalog.price.edit'), isNull);
+      }
+      for (final g in [gate(_cache(blocked: true)), gate(_cache(age: const Duration(days: 4)))]) {
+        expect(g.refusal('stock.receive'), SubscriptionGate.codeReadOnly);
+        expect(g.refusal('pos.sell'), SubscriptionGate.codeSelling);
+      }
       for (final g in [gate(null), gate(_cache(sub: null)), gate(_cache(blocked: true)), gate(_cache(), connected: false)]) {
         expect(g.refusal('pos.sell'), SubscriptionGate.codeSelling);
         expect(g.refusal('pos.sell.debt'), SubscriptionGate.codeSelling);
-        expect(g.refusal('stock.receive'), SubscriptionGate.codeReadOnly);
         expect(g.refusal('pos.return'), isNull, reason: 'returns stay');
         expect(g.refusal('shift.close'), isNull, reason: 'closing the shift stays');
         expect(g.refusal('pos.sell', openReceiptMaySell: true), isNull, reason: 'never over an open receipt');

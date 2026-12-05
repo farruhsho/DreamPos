@@ -14272,6 +14272,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This till cannot check the store: the DreamPOS sign-in has expired. Ask the store owner.';
 
   @override
+  String get subscriptionLicenceSetupAllowed =>
+      'Until the store is confirmed you can add products, prices and receipts — selling opens once it is confirmed. Data, reports and closing the shift stay available.';
+
+  @override
   String get syncErrNetwork =>
       'No connection to the sync server. Check the internet connection.';
 

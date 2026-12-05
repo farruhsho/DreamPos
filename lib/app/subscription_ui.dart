@@ -308,7 +308,7 @@ class _SubscriptionSellingGateState extends ConsumerState<SubscriptionSellingGat
               ),
               const SizedBox(height: DdSpace.s8),
               Text(
-                l.subscriptionLicenceStillAllowed,
+                issue != null && issue.setupAllowed ? l.subscriptionLicenceSetupAllowed : l.subscriptionLicenceStillAllowed,
                 textAlign: TextAlign.center,
                 style: context.dd.type.bodySm.copyWith(color: context.dd.colors.textSecondary),
               ),

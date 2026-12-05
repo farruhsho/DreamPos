@@ -414,7 +414,9 @@ class CachedSubscription {
 }
 
 /// Why a register of a prod build may not sell (the platform owner's
-/// control, 2026-12-04). Checked in this order.
+/// control, 2026-12-04). Checked in this order. A store that waits for its
+/// first confirmation ([setupAllowed]) may still set up its catalog; the
+/// others are read-only.
 enum LicenceIssue {
   /// The platform owner blocked the store: selling stops at once.
   blocked,
@@ -436,7 +438,14 @@ enum LicenceIssue {
 
   /// Connected and checked, but the platform owner has not confirmed the
   /// store yet (no subscription document).
-  pending,
+  pending;
+
+  /// The store waits for its first confirmation (not connected yet, not
+  /// checked yet, or pending): products, prices, receipts and the rest of
+  /// the back office are open so the shop can prepare its catalog — only
+  /// selling waits (the owner, 2026-12-05). A blocked store, one not
+  /// checked for three days or with its clock set back is read-only.
+  bool get setupAllowed => this == notConnected || this == unchecked || this == pending;
 }
 
 /// What the shop app enforces (`subscriptionProvider`).
@@ -571,7 +580,7 @@ class SubscriptionState {
   int? limit(String id) => subscription.limit(id);
 
   /// New back-office documents are refused.
-  bool get readOnly => licence != null || status == SubStatus.expired;
+  bool get readOnly => (licence != null && !licence!.setupAllowed) || status == SubStatus.expired;
 
   /// Selling is allowed: never with a [licence] issue; otherwise always,
   /// except expired with selling switched off.
@@ -788,7 +797,7 @@ final class SubscriptionGate {
   String? refusal(String key, {bool openReceiptMaySell = false}) {
     final s = state;
     if (s.licence != null) {
-      if (readOnlyKeys.contains(key)) return codeReadOnly;
+      if (readOnlyKeys.contains(key) && !s.licence!.setupAllowed) return codeReadOnly;
       if (sellKeys.contains(key) && !(openReceiptMaySell && receiptKeys.contains(key))) return codeSelling;
       return null;
     }

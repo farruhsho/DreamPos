@@ -23958,6 +23958,12 @@ abstract class AppLocalizations {
   /// **'Касса не может проверить магазин: вход в аккаунт DreamPOS истёк. Обратитесь к владельцу магазина.'**
   String get subscriptionLicenceMsgSignInCashier;
 
+  /// No description provided for @subscriptionLicenceSetupAllowed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока магазин не подтверждён, можно заводить товары, цены и приёмку — продажи откроются после подтверждения. Данные, отчёты и закрытие смены доступны.'**
+  String get subscriptionLicenceSetupAllowed;
+
   /// No description provided for @syncErrNetwork.
   ///
   /// In ru, this message translates to:

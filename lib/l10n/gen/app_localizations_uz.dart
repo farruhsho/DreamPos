@@ -14307,6 +14307,10 @@ class AppLocalizationsUz extends AppLocalizations {
       'Kassa doʻkonni tekshira olmaydi: DreamPOS akkauntiga kirish muddati tugagan. Doʻkon egasiga murojaat qiling.';
 
   @override
+  String get subscriptionLicenceSetupAllowed =>
+      'Doʻkon tasdiqlanmaguncha tovarlar, narxlar va qabulni kiritish mumkin — savdo tasdiqlangandan keyin ochiladi. Maʼlumotlar, hisobotlar va smenani yopish mavjud.';
+
+  @override
   String get syncErrNetwork =>
       'Sinxronlash serveri bilan aloqa yoʻq. Internetni tekshiring.';
 
