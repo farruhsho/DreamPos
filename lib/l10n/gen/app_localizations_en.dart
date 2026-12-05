@@ -6509,6 +6509,142 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String platformRegistryStoresCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stores',
+      one: '$count store',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get platformRegistrySearch => 'Name, ID or owner e-mail';
+
+  @override
+  String platformRegistryFound(String shown, String total) {
+    return 'Found $shown of $total';
+  }
+
+  @override
+  String get platformRegistryHealthAll => 'Health: all';
+
+  @override
+  String get platformRegistryHealthBad => 'Health: problem';
+
+  @override
+  String get platformRegistryHealthAttention => 'Health: problem/attention';
+
+  @override
+  String get platformRegistrySortName => 'By name';
+
+  @override
+  String get platformRegistrySortCreated => 'Newest first';
+
+  @override
+  String get platformRegistrySortDaysLeft => 'By days left';
+
+  @override
+  String get platformRegistrySortUpload => 'By last upload';
+
+  @override
+  String get platformRegistryColStatus => 'Status and plan';
+
+  @override
+  String get platformRegistryColLastPayment => 'Last payment';
+
+  @override
+  String get platformRegistryColHealth => 'Health';
+
+  @override
+  String get platformRegistryColUpload => 'Upload';
+
+  @override
+  String get platformRegistryStatusPending => 'Not confirmed';
+
+  @override
+  String platformRegistryDaysLeft(String days) {
+    return '$days days left';
+  }
+
+  @override
+  String platformRegistryDaysOverdue(String days) {
+    return '$days days overdue';
+  }
+
+  @override
+  String get platformRegistryTrial => 'trial';
+
+  @override
+  String get platformRegistryOwnerUnverified => 'Unverified';
+
+  @override
+  String platformRegistryTillsActive(String total, String active) {
+    return 'Registers registered: $total · active in 30 days: $active';
+  }
+
+  @override
+  String platformRegistryTillsLimit(String limit) {
+    return 'Plan limit: $limit';
+  }
+
+  @override
+  String get platformRegistryTillsOverridden =>
+      '* limit changed for this store';
+
+  @override
+  String platformRegistryRowFacts(String tills, String upload) {
+    return 'Registers: $tills · upload: $upload';
+  }
+
+  @override
+  String get platformRegistryOpen => 'Open';
+
+  @override
+  String get platformRegistryCopyId => 'Copy ID';
+
+  @override
+  String platformRegistryIdCopied(String id) {
+    return 'ID copied: $id';
+  }
+
+  @override
+  String platformRegistryRange(String from, String to, String total) {
+    return '$from–$to of $total';
+  }
+
+  @override
+  String get platformRegistryNext => 'Next';
+
+  @override
+  String get platformRegistryEmptyTab => 'No stores in this tab';
+
+  @override
+  String get platformRegistryCsvOwnerEmail => 'Owner e-mail';
+
+  @override
+  String get platformRegistryCsvDaysLeft => 'Days left';
+
+  @override
+  String get platformRegistryCsvLastPaymentDate => 'Last payment date';
+
+  @override
+  String get platformRegistryCsvLastPaymentAmount => 'Last payment amount';
+
+  @override
+  String get platformRegistryCsvCurrency => 'Currency';
+
+  @override
+  String get platformRegistryCsvTillsActive => 'Registers active in 30 days';
+
+  @override
+  String get platformRegistryCsvTillsLimit => 'Registers limit';
+
+  @override
+  String get platformRegistryCsvHealthReasons => 'Reasons';
+
+  @override
   String posNotFound(String code) {
     return 'Not found: $code';
   }

@@ -1,12 +1,10 @@
-// «Магазины» of the platform console (D-027): every store of the platform
-// (paged; search filters the loaded pages by name or id, the server pages by
-// id), the store detail (block / unblock with a reason, plan, notes, members
-// added by e-mail and removed with a reason, registers, last activity) and
-// «Создать магазин для клиента».
+// A store of the platform console (D-027): the store detail (block /
+// unblock with a reason, plan, notes, members added by e-mail and removed
+// with a reason, registers, last activity) and «Создать магазин для
+// клиента». The list of stores is «Магазины» (platform_registry.dart).
 //
-// Look: ADM-03 (organizations table in a card with a filter bar), ADM-04
-// (detail head and `adm-kv` facts), ADM-08 (members), ADM-07 (registers),
-// ADM-03-orgs-create (the create dialog).
+// Look: ADM-04 (detail head and `adm-kv` facts), ADM-08 (members), ADM-07
+// (registers), ADM-03-orgs-create (the create dialog).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -37,6 +35,22 @@ Future<void> openPlatformStore(BuildContext context, String storeId) =>
 
 String _storeName(PlatformStore s, AppLocalizations l) => s.name.trim().isEmpty ? l.platformStoreNoName : s.name;
 
+/// «Создать магазин для клиента»: the create dialog; on success the lists
+/// and counts are refreshed and the new store opens. Returns the store
+/// (null when cancelled).
+Future<PlatformStore?> showCreateStoreForClient(BuildContext context, WidgetRef ref) async {
+  final api = ref.read(platformSessionProvider.notifier).api;
+  final store = await showDialog<PlatformStore>(
+    context: context,
+    builder: (_) => _CreateStoreDialog(api: api),
+  );
+  if (store == null || !context.mounted) return store;
+  platformStoreChanged(ref, store.id);
+  showSuccess(context, context.l10n.platformStoreCreated(store.name));
+  await openPlatformStore(context, store.id);
+  return store;
+}
+
 String _memberRole(String role, AppLocalizations l) => switch (role) {
   'owner' => l.platformMemberOwner,
   'admin' => l.platformMemberAdmin,
@@ -52,282 +66,11 @@ Widget _storeAvatar(PlatformStore s, AppLocalizations l, {double size = DdSizesT
   size: size,
 );
 
-class PlatformStoresTab extends ConsumerStatefulWidget {
-  const PlatformStoresTab({super.key});
-
-  @override
-  ConsumerState<PlatformStoresTab> createState() => _PlatformStoresTabState();
-}
-
-class _PlatformStoresTabState extends ConsumerState<PlatformStoresTab> {
-  /// Page tokens loaded so far (null = the first page).
-  List<String?> _tokens = const [null];
-  String _query = '';
-  bool _onlyBlocked = false;
-
-  /// R3: only stores whose subscription ends within 7 days or is overdue.
-  bool _onlyExpiring = false;
-
-  /// Only stores waiting for the platform owner's confirmation (no
-  /// subscription document; their tills do not sell).
-  bool _onlyPending = false;
-
-  void _reload() {
-    ref.invalidate(platformStoresPageProvider);
-    setState(() => _tokens = const [null]);
-  }
-
-  Future<void> _create() async {
-    final api = ref.read(platformSessionProvider.notifier).api;
-    final store = await showDialog<PlatformStore>(
-      context: context,
-      builder: (_) => _CreateStoreDialog(api: api),
-    );
-    if (store == null || !mounted) return;
-    ref.invalidate(platformOverviewProvider);
-    ref.invalidate(platformProfileStoresProvider);
-    _reload();
-    showSuccess(context, context.l10n.platformStoreCreated(store.name));
-    await openPlatformStore(context, store.id);
-  }
-
-  bool _matches(PlatformStore s, Map<String, StoreSubscription?> subs, DateTime now) {
-    if (_onlyBlocked && !s.blocked) return false;
-    if (_onlyExpiring && !subscriptionNeedsAttention(subs[s.id], now)) return false;
-    if (_onlyPending && !(subs.containsKey(s.id) && subs[s.id] == null)) return false;
-    final q = _query.toLowerCase();
-    return q.isEmpty || s.name.toLowerCase().contains(q) || s.id.toLowerCase().contains(q);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final pages = [for (final t in _tokens) ref.watch(platformStoresPageProvider(t))];
-    final first = pages.first;
-    final loaded = [for (final p in pages) ...?p.value?.items];
-    // R3: subscriptions of the loaded pages (one read per page); a failure
-    // (e.g. rules not deployed yet) only leaves the column empty.
-    final subs = <String, StoreSubscription?>{
-      for (final t in _tokens) ...?ref.watch(platformPageSubscriptionsProvider(t)).value,
-    };
-    final now = DateTime.now();
-    final shown = loaded.where((s) => _matches(s, subs, now)).toList();
-    final last = pages.last;
-    final filtering = _query.isNotEmpty || _onlyBlocked || _onlyExpiring || _onlyPending;
-    final table = !DdLayout.of(context).isPhone;
-    final wide = DdLayout.of(context).atLeast(DdLayout.desktop);
-    final cols = [
-      PlatformCol(l.platformStore, flex: 4),
-      PlatformCol(l.platformColStatus, flex: 3),
-      PlatformCol(l.platformColTariff, flex: 3),
-      PlatformCol(l.platformColDevices, width: 72, end: true),
-      PlatformCol(l.platformColChanges, width: 96, end: true),
-      if (wide) PlatformCol(l.platformCreatedAt, width: 136, end: true),
-      const PlatformCol('', width: DdSizesTokens.iconSm),
-    ];
-
-    final List<Widget> rows;
-    Widget? footer;
-    if (first is AsyncError) {
-      rows = [
-        PlatformEmpty(
-          icon: DdIcons.alertTriangle,
-          danger: true,
-          compact: true,
-          title: l.commonSomethingWentWrong,
-          message: errorText(first.error!),
-          action: OutlinedButton.icon(
-            onPressed: _reload,
-            icon: const DdIcon(DdIcons.refresh),
-            label: Text(l.commonRetry),
-          ),
-        ),
-      ];
-    } else if (!first.hasValue) {
-      rows = [const PlatformLoadingRows()];
-    } else if (loaded.isEmpty) {
-      rows = [
-        PlatformEmpty(
-          key: const ValueKey('platform-stores-empty'),
-          icon: DdIcons.building,
-          title: l.platformStoresEmpty,
-          message: l.platformStoresEmptyHint,
-        ),
-      ];
-    } else {
-      rows = [
-        if (table && shown.isNotEmpty) PlatformTableHead(cols),
-        if (shown.isEmpty)
-          PlatformEmpty(icon: DdIcons.searchX, compact: true, title: l.commonNothingFound)
-        else
-          Column(
-            key: const ValueKey('platform-stores-list'),
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final s in shown)
-                table
-                    ? _StoreRow(
-                        store: s, columns: cols, subscription: subs[s.id], subscriptionKnown: subs.containsKey(s.id))
-                    : _StoreTile(store: s, subscription: subs[s.id], subscriptionKnown: subs.containsKey(s.id)),
-            ],
-          ),
-      ];
-      footer = PlatformPageFooter(
-        last: last,
-        onRetry: () => ref.invalidate(platformStoresPageProvider(_tokens.last)),
-        onMore: () {
-          final next = last.value?.nextPageToken;
-          if (next != null && !_tokens.contains(next)) setState(() => _tokens = [..._tokens, next]);
-        },
-      );
-    }
-
-    return PlatformScrollPage(
-      children: [
-        PlatformHead(
-          title: l.platformTabStores,
-          actions: [
-            FilledButton.icon(
-              key: const ValueKey('platform-create-store'),
-              onPressed: _create,
-              icon: const DdIcon(DdIcons.plus),
-              label: Text(l.platformCreateStore),
-            ),
-          ],
-        ),
-        PlatformListCard(
-          toolbar: PlatformToolbar(
-            search: SearchField(
-              key: const ValueKey('platform-stores-search'),
-              hint: l.platformStoresSearch,
-              onChanged: (v) => setState(() => _query = v),
-            ),
-            actions: [
-              FilterChip(
-                key: const ValueKey('platform-stores-only-blocked'),
-                label: Text(l.platformOnlyBlocked),
-                selected: _onlyBlocked,
-                showCheckmark: false,
-                avatar: DdIcon(
-                  DdIcons.ban,
-                  size: DdSizesTokens.iconSm,
-                  color: _onlyBlocked ? context.dd.colors.primaryText : context.dd.colors.textTertiary,
-                ),
-                onSelected: (v) => setState(() => _onlyBlocked = v),
-              ),
-              FilterChip(
-                key: const ValueKey('platform-stores-only-expiring'),
-                label: Text(l.platformSubOnlyExpiring),
-                selected: _onlyExpiring,
-                showCheckmark: false,
-                avatar: DdIcon(
-                  DdIcons.clock,
-                  size: DdSizesTokens.iconSm,
-                  color: _onlyExpiring ? context.dd.colors.primaryText : context.dd.colors.textTertiary,
-                ),
-                onSelected: (v) => setState(() => _onlyExpiring = v),
-              ),
-              FilterChip(
-                key: const ValueKey('platform-stores-only-pending'),
-                label: Text(l.platformSubOnlyPending),
-                selected: _onlyPending,
-                showCheckmark: false,
-                avatar: DdIcon(
-                  DdIcons.hourglass,
-                  size: DdSizesTokens.iconSm,
-                  color: _onlyPending ? context.dd.colors.primaryText : context.dd.colors.textTertiary,
-                ),
-                onSelected: (v) => setState(() => _onlyPending = v),
-              ),
-            ],
-            summary: filtering && last.value?.hasMore == true ? l.platformSearchLoadedOnly('${loaded.length}') : null,
-          ),
-          footer: footer,
-          children: rows,
-        ),
-      ],
-    );
-  }
-}
-
 List<Widget> _storeBadges(PlatformStore s) => [
   if (s.blocked) const PlatformBlockedBadge(),
   SyncEnvBadge(s.environment),
   if ((s.plan ?? '').isNotEmpty) DdBadge(label: s.plan!),
 ];
-
-/// A store as a `dd-table` row (tablet / desktop).
-class _StoreRow extends StatelessWidget {
-  const _StoreRow({required this.store, required this.columns, this.subscription, this.subscriptionKnown = false});
-  final PlatformStore store;
-  final List<PlatformCol> columns;
-  final StoreSubscription? subscription;
-
-  /// The subscriptions of the page were read (else the cell stays empty).
-  final bool subscriptionKnown;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final s = store;
-    return PlatformTableRow(
-      key: ValueKey('platform-store-${s.id}'),
-      columns: columns,
-      onTap: () => openPlatformStore(context, s.id),
-      cells: [
-        Row(
-          children: [
-            _storeAvatar(s, l),
-            const SizedBox(width: DdSpace.s12),
-            Flexible(child: PlatformCellText(_storeName(s, l), sub: s.id, mono: true)),
-          ],
-        ),
-        Wrap(spacing: DdSpace.s6, runSpacing: DdSpace.s4, children: _storeBadges(s)),
-        subscriptionKnown
-            ? Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: PlatformSubscriptionPill(
-                    key: ValueKey('platform-store-sub-${s.id}'), subscription: subscription, blocked: s.blocked),
-              )
-            : const SizedBox.shrink(),
-        PlatformNum('${s.deviceCount}', strong: true),
-        PlatformNum('${s.changeCount}'),
-        if (columns.length > 6) PlatformNum(platformDate(s.createdAt)),
-        const PlatformChevron(),
-      ],
-    );
-  }
-}
-
-/// A store as a `dd-list` row (phone).
-class _StoreTile extends StatelessWidget {
-  const _StoreTile({required this.store, this.subscription, this.subscriptionKnown = false});
-  final PlatformStore store;
-  final StoreSubscription? subscription;
-  final bool subscriptionKnown;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final s = store;
-    return PlatformRowCard(
-      key: ValueKey('platform-store-${s.id}'),
-      onTap: () => openPlatformStore(context, s.id),
-      leading: _storeAvatar(s, l),
-      trailing: const PlatformChevron(),
-      content: PlatformItemText(
-        title: _storeName(s, l),
-        badges: [
-          ..._storeBadges(s),
-          if (subscriptionKnown)
-            PlatformSubscriptionPill(
-                key: ValueKey('platform-store-sub-${s.id}'), subscription: subscription, blocked: s.blocked),
-        ],
-        lines: [l.platformStoreFacts('${s.deviceCount}', '${s.changeCount}', platformDate(s.createdAt))],
-      ),
-    );
-  }
-}
 
 // ------------------------------------------------------------------ detail
 

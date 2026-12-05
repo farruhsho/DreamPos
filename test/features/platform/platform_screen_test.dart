@@ -252,7 +252,7 @@ void main() {
     await app.dispose();
   });
 
-  testWidgets('overview counts; stores: search, blocked filter, detail block / unblock with a reason, plan, notes',
+  testWidgets('overview counts; stores: search, blocked tab, detail block / unblock with a reason, plan, notes',
       (tester) async {
     final w = (await tester.runAsync(seedPlatform))!;
     final app = await _console(tester, w, platformOwnerEmail);
@@ -277,10 +277,11 @@ void main() {
     await tester.enterText(
         find.descendant(of: find.byKey(const ValueKey('platform-stores-search')), matching: find.byType(TextField)), '');
     await app.settle(5);
-    await app.tapKey('platform-stores-only-blocked');
+    // «Заблокированы» (the last status tab).
+    await app.tapKey('platform-stores-tab-7');
     expect(find.byKey(ValueKey('platform-store-${w.blockedStoreId}')), findsOneWidget);
     expect(find.byKey(ValueKey('platform-store-${w.marketId}')), findsNothing);
-    await app.tapKey('platform-stores-only-blocked');
+    await app.tapKey('platform-stores-tab-0');
 
     // Detail: members, registers, last activity.
     await app.tapKey('platform-store-${w.marketId}', 14);
@@ -542,6 +543,9 @@ void main() {
     final w = (await tester.runAsync(seedPlatform))!;
     final app = await _console(tester, w, platformOwnerEmail, size: const Size(390, 844));
     w.emu.failOps.add('list');
+    // Read again if something already holds the platform snapshot: the
+    // registry then keeps the rows under a banner with «Повторить».
+    app.container.invalidate(platformSnapshotProvider);
     await app.tapKey('platform-tab-stores');
     expect(find.text('Повторить'), findsOneWidget);
     w.emu.failOps.clear();

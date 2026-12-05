@@ -6510,6 +6510,142 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String platformRegistryStoresCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дүкөн',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get platformRegistrySearch => 'Аталышы, ID же ээсинин e-mail дареги';
+
+  @override
+  String platformRegistryFound(String shown, String total) {
+    return '$total ичинен $shown табылды';
+  }
+
+  @override
+  String get platformRegistryHealthAll => 'Ден соолугу: баары';
+
+  @override
+  String get platformRegistryHealthBad => 'Ден соолугу: көйгөй';
+
+  @override
+  String get platformRegistryHealthAttention =>
+      'Ден соолугу: көйгөй/көңүл буруңуз';
+
+  @override
+  String get platformRegistrySortName => 'Аталышы боюнча';
+
+  @override
+  String get platformRegistrySortCreated => 'Адегенде жаңылары';
+
+  @override
+  String get platformRegistrySortDaysLeft => 'Калган күндөр боюнча';
+
+  @override
+  String get platformRegistrySortUpload => 'Акыркы жөнөтүү боюнча';
+
+  @override
+  String get platformRegistryColStatus => 'Статус жана тариф';
+
+  @override
+  String get platformRegistryColLastPayment => 'Акыркы төлөм';
+
+  @override
+  String get platformRegistryColHealth => 'Ден соолугу';
+
+  @override
+  String get platformRegistryColUpload => 'Жөнөтүү';
+
+  @override
+  String get platformRegistryStatusPending => 'Ырастоо күтүүдө';
+
+  @override
+  String platformRegistryDaysLeft(String days) {
+    return 'дагы $days күн';
+  }
+
+  @override
+  String platformRegistryDaysOverdue(String days) {
+    return '$days күн карыз';
+  }
+
+  @override
+  String get platformRegistryTrial => 'сынак мөөнөтү';
+
+  @override
+  String get platformRegistryOwnerUnverified => 'Ырасталган эмес';
+
+  @override
+  String platformRegistryTillsActive(String total, String active) {
+    return 'Катталган кассалар: $total · 30 күндө активдүү: $active';
+  }
+
+  @override
+  String platformRegistryTillsLimit(String limit) {
+    return 'Тариф боюнча чек: $limit';
+  }
+
+  @override
+  String get platformRegistryTillsOverridden =>
+      '* чек бул дүкөн үчүн өзгөртүлгөн';
+
+  @override
+  String platformRegistryRowFacts(String tills, String upload) {
+    return 'Кассалар: $tills · жөнөтүү: $upload';
+  }
+
+  @override
+  String get platformRegistryOpen => 'Ачуу';
+
+  @override
+  String get platformRegistryCopyId => 'ID көчүрүү';
+
+  @override
+  String platformRegistryIdCopied(String id) {
+    return 'ID көчүрүлдү: $id';
+  }
+
+  @override
+  String platformRegistryRange(String from, String to, String total) {
+    return '$from–$to / $total';
+  }
+
+  @override
+  String get platformRegistryNext => 'Кийинки';
+
+  @override
+  String get platformRegistryEmptyTab => 'Бул бөлүмдө дүкөндөр жок';
+
+  @override
+  String get platformRegistryCsvOwnerEmail => 'Ээсинин e-mail дареги';
+
+  @override
+  String get platformRegistryCsvDaysLeft => 'Калган күндөр';
+
+  @override
+  String get platformRegistryCsvLastPaymentDate => 'Акыркы төлөм, күнү';
+
+  @override
+  String get platformRegistryCsvLastPaymentAmount => 'Акыркы төлөм, суммасы';
+
+  @override
+  String get platformRegistryCsvCurrency => 'Валюта';
+
+  @override
+  String get platformRegistryCsvTillsActive => '30 күндө активдүү кассалар';
+
+  @override
+  String get platformRegistryCsvTillsLimit => 'Кассалар чеги';
+
+  @override
+  String get platformRegistryCsvHealthReasons => 'Себептер';
+
+  @override
   String posNotFound(String code) {
     return 'Табылган жок: $code';
   }

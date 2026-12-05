@@ -6517,6 +6517,144 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String platformRegistryStoresCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count магазина',
+      many: '$count магазинов',
+      few: '$count магазина',
+      one: '$count магазин',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get platformRegistrySearch => 'Название, ID или e-mail владельца';
+
+  @override
+  String platformRegistryFound(String shown, String total) {
+    return 'Найдено $shown из $total';
+  }
+
+  @override
+  String get platformRegistryHealthAll => 'Здоровье: все';
+
+  @override
+  String get platformRegistryHealthBad => 'Здоровье: проблема';
+
+  @override
+  String get platformRegistryHealthAttention => 'Здоровье: проблема/внимание';
+
+  @override
+  String get platformRegistrySortName => 'По названию';
+
+  @override
+  String get platformRegistrySortCreated => 'Сначала новые';
+
+  @override
+  String get platformRegistrySortDaysLeft => 'По оставшимся дням';
+
+  @override
+  String get platformRegistrySortUpload => 'По последней выгрузке';
+
+  @override
+  String get platformRegistryColStatus => 'Статус и тариф';
+
+  @override
+  String get platformRegistryColLastPayment => 'Последняя оплата';
+
+  @override
+  String get platformRegistryColHealth => 'Здоровье';
+
+  @override
+  String get platformRegistryColUpload => 'Выгрузка';
+
+  @override
+  String get platformRegistryStatusPending => 'Ждёт подтверждения';
+
+  @override
+  String platformRegistryDaysLeft(String days) {
+    return 'ещё $days дн.';
+  }
+
+  @override
+  String platformRegistryDaysOverdue(String days) {
+    return '$days дн. долга';
+  }
+
+  @override
+  String get platformRegistryTrial => 'пробный период';
+
+  @override
+  String get platformRegistryOwnerUnverified => 'Не подтверждён';
+
+  @override
+  String platformRegistryTillsActive(String total, String active) {
+    return 'Касс зарегистрировано: $total · активных за 30 дн.: $active';
+  }
+
+  @override
+  String platformRegistryTillsLimit(String limit) {
+    return 'Лимит по тарифу: $limit';
+  }
+
+  @override
+  String get platformRegistryTillsOverridden =>
+      '* лимит изменён для этого магазина';
+
+  @override
+  String platformRegistryRowFacts(String tills, String upload) {
+    return 'Касс: $tills · выгрузка: $upload';
+  }
+
+  @override
+  String get platformRegistryOpen => 'Открыть';
+
+  @override
+  String get platformRegistryCopyId => 'Скопировать ID';
+
+  @override
+  String platformRegistryIdCopied(String id) {
+    return 'ID скопирован: $id';
+  }
+
+  @override
+  String platformRegistryRange(String from, String to, String total) {
+    return '$from–$to из $total';
+  }
+
+  @override
+  String get platformRegistryNext => 'Вперёд';
+
+  @override
+  String get platformRegistryEmptyTab => 'В этой вкладке магазинов нет';
+
+  @override
+  String get platformRegistryCsvOwnerEmail => 'E-mail владельца';
+
+  @override
+  String get platformRegistryCsvDaysLeft => 'Осталось дней';
+
+  @override
+  String get platformRegistryCsvLastPaymentDate => 'Последняя оплата, дата';
+
+  @override
+  String get platformRegistryCsvLastPaymentAmount => 'Последняя оплата, сумма';
+
+  @override
+  String get platformRegistryCsvCurrency => 'Валюта';
+
+  @override
+  String get platformRegistryCsvTillsActive => 'Активных касс за 30 дн.';
+
+  @override
+  String get platformRegistryCsvTillsLimit => 'Лимит касс';
+
+  @override
+  String get platformRegistryCsvHealthReasons => 'Причины';
+
+  @override
   String posNotFound(String code) {
     return 'Не найдено: $code';
   }
