@@ -703,7 +703,7 @@ class _PendingCard extends ConsumerWidget {
     Widget confirm(PlatformStoreRow r) => FilledButton(
           key: ValueKey('platform-overview-confirm-${r.id}'),
           style: _rowButton(context, filled: true),
-          onPressed: () => showConfirmStore(context, ref, r.store),
+          onPressed: () => showConfirmStore(context, r.store),
           child: Text(l.commonConfirm),
         );
 
@@ -768,10 +768,10 @@ class _PendingCard extends ConsumerWidget {
 }
 
 /// «Записать оплату» of a store with a subscription.
-Future<void> _pay(BuildContext context, WidgetRef ref, PlatformStoreRow r) async {
+Future<void> _pay(BuildContext context, PlatformStoreRow r) async {
   final s = r.subscription;
   if (s == null) return;
-  await showRecordPayment(context, ref, r.store, s);
+  await showRecordPayment(context, r.store, s);
 }
 
 /// «Заканчивается в ближайшие 7 дней»: soonest first, «Продлить» and
@@ -803,14 +803,14 @@ class _EndingCard extends ConsumerWidget {
             style: _rowButton(context),
             onPressed: () {
               final s = r.subscription;
-              if (s != null) showExtendSubscription(context, ref, r.store, s);
+              if (s != null) showExtendSubscription(context, r.store, s);
             },
             child: Text(l.platformSubExtend),
           ),
           OutlinedButton(
             key: ValueKey('platform-overview-ending-pay-${r.id}'),
             style: _rowButton(context),
-            onPressed: () => _pay(context, ref, r),
+            onPressed: () => _pay(context, r),
             child: Text(l.platformSubRecordPayment),
           ),
         ];
@@ -915,7 +915,7 @@ class _NeedPaymentCard extends ConsumerWidget {
     Widget pay(PlatformStoreRow r) => OutlinedButton(
           key: ValueKey('platform-overview-need-pay-${r.id}'),
           style: _rowButton(context),
-          onPressed: () => _pay(context, ref, r),
+          onPressed: () => _pay(context, r),
           child: Text(l.platformSubRecordPayment),
         );
 

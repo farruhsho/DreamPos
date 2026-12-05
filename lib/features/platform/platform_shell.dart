@@ -209,6 +209,11 @@ class PlatformConsoleState extends ConsumerState<PlatformConsole> {
     final layout = DdLayout.of(context);
     final c = context.dd.colors;
     final owner = widget.access.isOwner;
+    // The snapshot lives as long as the console (read once when it opens,
+    // again on «Обновить» and after a change): a phone's drawer menu or a
+    // page that does not show it (Пользователи, Обновления) never drops it,
+    // so it is never read again just for the menu counters.
+    ref.listen(platformSnapshotProvider, (_, _) {});
     var section = ref.watch(platformNavProvider).section;
     // A super admin has no «Администраторы».
     if (section == PlatformSection.admins && !owner) section = PlatformSection.overview;

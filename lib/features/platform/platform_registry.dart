@@ -246,11 +246,11 @@ class _PlatformRegistryPageState extends ConsumerState<PlatformRegistryPage> {
       case _RowAction.open:
         await openPlatformStore(context, r.id);
       case _RowAction.confirm:
-        await showConfirmStore(context, ref, s);
+        await showConfirmStore(context, s);
       case _RowAction.payment:
-        if (sub != null) await showRecordPayment(context, ref, s, sub);
+        if (sub != null) await showRecordPayment(context, s, sub);
       case _RowAction.extend:
-        if (sub != null) await showExtendSubscription(context, ref, s, sub);
+        if (sub != null) await showExtendSubscription(context, s, sub);
       case _RowAction.copy:
         final l = context.l10n;
         await Clipboard.setData(ClipboardData(text: r.id));

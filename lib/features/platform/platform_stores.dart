@@ -18,14 +18,16 @@ import '../settings/sync_widgets.dart' show SyncEnvBadge, validateSyncEmail;
 import 'platform_subscription.dart';
 import 'platform_widgets.dart';
 
-/// After a change to a store: the lists, the detail and the counts.
-void platformStoreChanged(WidgetRef ref, String storeId) {
-  ref.invalidate(platformStoreDetailProvider(storeId));
-  ref.invalidate(platformPageSubscriptionsProvider);
-  ref.invalidate(platformStoresPageProvider);
-  ref.invalidate(platformOverviewProvider);
-  ref.invalidate(platformProfileStoresProvider);
-  ref.invalidate(platformSnapshotProvider);
+/// After a change to a store: the lists, the detail and the counts. Through
+/// [container] (taken before the write), so a page left during the write
+/// still refreshes what the console shows.
+void platformStoreChanged(ProviderContainer container, String storeId) {
+  container.invalidate(platformStoreDetailProvider(storeId));
+  container.invalidate(platformPageSubscriptionsProvider);
+  container.invalidate(platformStoresPageProvider);
+  container.invalidate(platformOverviewProvider);
+  container.invalidate(platformProfileStoresProvider);
+  container.invalidate(platformSnapshotProvider);
 }
 
 /// Opens the store detail page (inside the console section it was opened
@@ -39,13 +41,14 @@ String _storeName(PlatformStore s, AppLocalizations l) => s.name.trim().isEmpty 
 /// and counts are refreshed and the new store opens. Returns the store
 /// (null when cancelled).
 Future<PlatformStore?> showCreateStoreForClient(BuildContext context, WidgetRef ref) async {
+  final container = ProviderScope.containerOf(context, listen: false);
   final api = ref.read(platformSessionProvider.notifier).api;
   final store = await showDialog<PlatformStore>(
     context: context,
     builder: (_) => _CreateStoreDialog(api: api),
   );
+  if (store != null) platformStoreChanged(container, store.id);
   if (store == null || !context.mounted) return store;
-  platformStoreChanged(ref, store.id);
   showSuccess(context, context.l10n.platformStoreCreated(store.name));
   await openPlatformStore(context, store.id);
   return store;
@@ -86,8 +89,12 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
   String get _id => widget.storeId;
   PlatformApi get _api => ref.read(platformSessionProvider.notifier).api;
 
+  /// Runs [op]; the console is refreshed even when the page was left
+  /// during the write (the sidebar stays usable): through the container
+  /// taken before it.
   Future<void> _mutate(Future<void> Function() op, String success) async {
-    if (await runPlatform(op, success: success) && mounted) platformStoreChanged(ref, _id);
+    final container = ProviderScope.containerOf(context, listen: false);
+    if (await runPlatform(op, success: success)) platformStoreChanged(container, _id);
   }
 
   Future<void> _setBlocked(PlatformStore s, bool blocked) async {
@@ -139,12 +146,13 @@ class _PlatformStoreDetailPageState extends ConsumerState<PlatformStoreDetailPag
 
   Future<void> _addMember(PlatformStore s) async {
     if (busy) return;
+    final container = ProviderScope.containerOf(context, listen: false);
     final added = await showDialog<({String email, MemberAddResult result})>(
       context: context,
       builder: (_) => _AddMemberDialog(api: _api, storeId: _id),
     );
+    if (added != null) platformStoreChanged(container, _id);
     if (added == null || !mounted) return;
-    platformStoreChanged(ref, _id);
     final l = context.l10n;
     showSuccess(context, switch (added.result) {
       MemberAddResult.added => l.platformMemberAdded(added.email),

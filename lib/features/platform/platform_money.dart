@@ -550,7 +550,7 @@ class _PlatformPaymentsPageState extends ConsumerState<PlatformPaymentsPage> {
         return;
       }
       if (picked is! PlatformStoreRow) return;
-      await showRecordPayment(context, ref, picked.store, picked.subscription!);
+      await showRecordPayment(context, picked.store, picked.subscription!);
     } finally {
       _recording = false;
     }

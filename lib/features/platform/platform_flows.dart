@@ -2,12 +2,22 @@
 // («Магазины», «Подписки», «Оплаты», «Обзор»): «Записать оплату»,
 // «Продлить», «Подтвердить магазин».
 //
-// «Записать оплату» and «Продлить» write from inside their dialog: it shows
-// what the term will become («Оплачено до станет 05.03.2027»), stays open
-// with what was typed when the write fails, and names its operation once
-// ([newPlatformOpId]) — so «Повторить» after a lost answer never records
-// the payment or the extension twice (PlatformApi.changeSubscription
-// `opId`).
+// «Записать оплату» and «Продлить» write from inside their dialog: it reads
+// the store's subscription when it opens and shows what the term will
+// become («Оплачено до станет 05.03.2027»), and names its operation once
+// ([newPlatformOpId]) — so «Отправить ещё раз» after a lost answer never
+// records the payment or the extension twice (PlatformApi.changeSubscription
+// `opId`). After a failed attempt the dialog keeps what was sent and locks
+// it: only «Отправить ещё раз» (the same operation) and «Отмена» remain.
+// «Отмена» then refreshes the store and the lists (the write may have
+// landed) and says to check the store's journal before entering it again.
+//
+// A flow runs once per store at a time (a double tap opens one dialog), and
+// refreshes through the provider container taken before it started: a page
+// left meanwhile (another menu item, the window resized) never keeps the old
+// figures.
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,13 +32,14 @@ import 'platform_approve.dart';
 import 'platform_widgets.dart';
 
 /// After a change to a store's subscription: its card, journal, history,
-/// the lists and the counts.
-void platformSubscriptionChanged(WidgetRef ref, String storeId) {
-  ref.invalidate(platformSubscriptionProvider(storeId));
-  ref.invalidate(platformPaymentsProvider(storeId));
-  ref.invalidate(platformSubscriptionLogProvider(storeId));
-  ref.invalidate(platformPageSubscriptionsProvider);
-  ref.invalidate(platformSnapshotProvider);
+/// the lists and the counts. Through [container] (taken before the write),
+/// so it holds whatever page started it.
+void platformSubscriptionChanged(ProviderContainer container, String storeId) {
+  container.invalidate(platformSubscriptionProvider(storeId));
+  container.invalidate(platformPaymentsProvider(storeId));
+  container.invalidate(platformSubscriptionLogProvider(storeId));
+  container.invalidate(platformPageSubscriptionsProvider);
+  container.invalidate(platformSnapshotProvider);
 }
 
 /// «1 250 000 UZS».
@@ -45,61 +56,122 @@ DateTime platformExtended(StoreSubscription s, int months, {DateTime? now}) {
 
 String _storeName(PlatformStore s, AppLocalizations l) => s.name.trim().isEmpty ? l.platformStoreNoName : s.name;
 
-/// «Записать оплату» for [store] (confirmed: [current] is its subscription).
-/// True when the payment was written.
-Future<bool> showRecordPayment(BuildContext context, WidgetRef ref, PlatformStore store, StoreSubscription current) async {
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (_) => PlatformPaymentDialog(store: store, current: current),
-  );
-  if (ok == true) {
-    platformSubscriptionChanged(ref, store.id);
-    if (context.mounted) showSuccess(context, context.l10n.platformSubPaymentSaved);
+/// Stores a flow of this file runs for: a second call for the same store
+/// (a double tap, a second button) is ignored until it ends.
+final _running = <String>{};
+
+/// Runs [flow] unless one already runs for [storeId] (then false).
+Future<bool> _once(String storeId, Future<bool> Function() flow) async {
+  if (!_running.add(storeId)) return false;
+  try {
+    return await flow();
+  } finally {
+    _running.remove(storeId);
   }
-  return ok == true;
+}
+
+/// How a write dialog ended.
+enum _Outcome {
+  written,
+
+  /// Closed after a failed attempt: the write may have landed (a lost
+  /// answer), or not.
+  unsure,
+}
+
+/// A write dialog of [store]: refreshes what the console shows of it when
+/// it was written or may have been, then says so ([written] / [unsure]).
+Future<bool> _writeDialog(
+  BuildContext context,
+  PlatformStore store,
+  Widget dialog, {
+  required String title,
+  required String written,
+  required String unsure,
+}) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  return _once(store.id, () async {
+    final r = await showDialog<_Outcome>(context: context, builder: (_) => dialog);
+    if (r != null) platformSubscriptionChanged(container, store.id);
+    if (!context.mounted) return r == _Outcome.written;
+    switch (r) {
+      case _Outcome.written:
+        showSuccess(context, written);
+      case _Outcome.unsure:
+        await showDialog<void>(context: context, builder: (_) => _UnsureDialog(title: title, message: unsure));
+      case null:
+        break;
+    }
+    return r == _Outcome.written;
+  });
+}
+
+/// «Записать оплату» for [store] (confirmed: [current] is its subscription
+/// as the list knows it; the dialog reads the store's own). True when the
+/// payment was written.
+Future<bool> showRecordPayment(BuildContext context, PlatformStore store, StoreSubscription current) {
+  final l = context.l10n;
+  return _writeDialog(context, store, PlatformPaymentDialog(store: store, current: current),
+      title: l.platformSubRecordPayment, written: l.platformSubPaymentSaved, unsure: l.platformOpUnsurePayment);
 }
 
 /// «Продлить» the paid term of [store] by whole months. True when written.
-Future<bool> showExtendSubscription(
-    BuildContext context, WidgetRef ref, PlatformStore store, StoreSubscription current) async {
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (_) => PlatformExtendDialog(store: store, current: current),
-  );
-  if (ok == true) {
-    platformSubscriptionChanged(ref, store.id);
-    if (context.mounted) showSuccess(context, context.l10n.platformSubSaved);
-  }
-  return ok == true;
+Future<bool> showExtendSubscription(BuildContext context, PlatformStore store, StoreSubscription current) {
+  final l = context.l10n;
+  return _writeDialog(context, store, PlatformExtendDialog(store: store, current: current),
+      title: l.platformSubExtendTitle, written: l.platformSubSaved, unsure: l.platformOpUnsureExtend);
 }
 
 /// «Подтвердить магазин» (the platform owner's control): a trial, a paid
 /// term or the free pilot, and the tariff. True when written; a store
-/// confirmed meanwhile (another tab or admin) is said as such.
-Future<bool> showConfirmStore(BuildContext context, WidgetRef ref, PlatformStore store) async {
+/// confirmed meanwhile (another tab or admin) is said as such. While it
+/// writes, a progress dialog covers the console (nothing can be tapped
+/// twice or left half-way); a second call for the same store is ignored.
+Future<bool> showConfirmStore(BuildContext context, PlatformStore store) {
+  final container = ProviderScope.containerOf(context, listen: false);
   final l = context.l10n;
-  final a = await showDialog<PlatformApproval>(
-    context: context,
-    builder: (_) => PlatformApproveDialog(storeName: store.name),
-  );
-  if (a == null || !context.mounted) return false;
-  final next = a.subscription(DateTime.now().toUtc());
-  final summary = subscriptionSummary(l, next, blocked: false, now: DateTime.now());
-  final api = ref.read(platformSessionProvider.notifier).api;
-  try {
-    await api.changeSubscription(store.id,
-        action: 'create', summary: l.platformApproveLog(summary), change: (_) => next, createOnly: true, opId: newPlatformOpId());
-  } on PlatformSubscriptionExists {
-    platformSubscriptionChanged(ref, store.id);
-    if (context.mounted) showError(context, BusinessException(l.platformApproveAlready));
-    return false;
-  } catch (e) {
-    if (context.mounted) showError(context, e);
-    return false;
-  }
-  platformSubscriptionChanged(ref, store.id);
-  if (context.mounted) showSuccess(context, l.platformApproveSaved);
-  return true;
+  return _once(store.id, () async {
+    final a = await showDialog<PlatformApproval>(
+      context: context,
+      builder: (_) => PlatformApproveDialog(storeName: store.name),
+    );
+    if (a == null || !context.mounted) return false;
+    final next = a.subscription(DateTime.now().toUtc());
+    final summary = subscriptionSummary(l, next, blocked: false, now: DateTime.now());
+    final api = container.read(platformSessionProvider.notifier).api;
+    final nav = Navigator.of(context, rootNavigator: true);
+    final progress = DialogRoute<void>(
+      context: context,
+      barrierDismissible: false,
+      themes: InheritedTheme.capture(from: context, to: null),
+      builder: (_) => _ProgressDialog(text: l.platformApproveSaving),
+    );
+    unawaited(nav.push(progress));
+    Object? failed;
+    try {
+      await api.changeSubscription(store.id,
+          action: 'create', summary: l.platformApproveLog(summary), change: (_) => next, createOnly: true, opId: newPlatformOpId());
+    } on PlatformSubscriptionExists {
+      failed = BusinessException(l.platformApproveAlready);
+    } catch (e) {
+      failed = e;
+    } finally {
+      if (progress.isActive) nav.removeRoute(progress);
+    }
+    final error = failed;
+    // Written, confirmed meanwhile, or unknown (a lost answer): show what is
+    // there now.
+    if (error == null || error is BusinessException || platformIsOffline(error)) {
+      platformSubscriptionChanged(container, store.id);
+    }
+    if (!context.mounted) return error == null;
+    if (error == null) {
+      showSuccess(context, l.platformApproveSaved);
+    } else {
+      showError(context, error);
+    }
+    return error == null;
+  });
 }
 
 /// «Бизнес · Активна · Осталось 23 дн.» of [sub] for a store that is
@@ -120,10 +192,74 @@ String subscriptionSummary(AppLocalizations l, StoreSubscription? sub, {required
 
 // ---------------------------------------------------------------- dialogs
 
+/// «Подтверждаем магазин…» over the console while «Подтвердить» writes:
+/// nothing to tap, nothing to close (closed by the flow).
+class _ProgressDialog extends StatelessWidget {
+  const _ProgressDialog({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    return PopScope(
+      canPop: false,
+      child: AlertDialog(
+        key: const ValueKey('platform-op-progress'),
+        contentPadding: const EdgeInsets.all(DdSpace.s24),
+        content: SizedBox(
+          width: platformDialogWidth(context, DdSizesTokens.dialogSm),
+          child: Row(
+            children: [
+              const SizedBox.square(
+                dimension: DdSizesTokens.iconMd,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              const SizedBox(width: DdSpace.s16),
+              Expanded(child: Text(text, style: dd.type.body.copyWith(color: dd.colors.textPrimary))),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// After «Отмена» of a write that failed: it may have landed; the store's
+/// journal says.
+class _UnsureDialog extends StatelessWidget {
+  const _UnsureDialog({required this.title, required this.message});
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final dd = context.dd;
+    return AlertDialog(
+      key: const ValueKey('platform-op-unsure'),
+      titlePadding: platformDialogTitlePadding,
+      contentPadding: platformDialogContentPadding,
+      actionsPadding: platformDialogActionsPadding,
+      title: PlatformDialogTitle(title, icon: DdIcons.info, tone: DdTone.warning),
+      content: SizedBox(
+        width: platformDialogWidth(context, DdSizesTokens.dialogSm + DdSpace.s64),
+        child: Text(message, style: dd.type.body.copyWith(color: dd.colors.textSecondary)),
+      ),
+      actions: [
+        FilledButton(
+          key: const ValueKey('platform-op-unsure-ok'),
+          onPressed: () => Navigator.pop(context),
+          child: Text(context.l10n.commonOk),
+        ),
+      ],
+    );
+  }
+}
+
 /// A console dialog that writes from inside: busy while it runs, the
-/// error under the fields (and the fields kept) when it fails, closed with
-/// `true` when written. [run] gets the operation id made when the dialog
-/// opened.
+/// error under the fields when it fails (the fields locked: [onSubmit]
+/// then sends the same operation again), closed with [_Outcome.written]
+/// when written. After a failed attempt every way out (Отмена, Esc, the
+/// barrier, back) closes it with [_Outcome.unsure].
 class _OpDialogFrame extends StatelessWidget {
   const _OpDialogFrame({
     required this.dialogKey,
@@ -131,6 +267,7 @@ class _OpDialogFrame extends StatelessWidget {
     required this.icon,
     required this.children,
     required this.busy,
+    required this.failed,
     required this.error,
     required this.submitKey,
     required this.submitLabel,
@@ -141,6 +278,9 @@ class _OpDialogFrame extends StatelessWidget {
   final DdIconData icon;
   final List<Widget> children;
   final bool busy;
+
+  /// An attempt failed (its outcome is unknown).
+  final bool failed;
   final Object? error;
   final Key submitKey;
   final String submitLabel;
@@ -150,8 +290,11 @@ class _OpDialogFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final e = error;
-    return PopScope(
-      canPop: !busy,
+    return PopScope<_Outcome>(
+      canPop: !busy && !failed,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !busy && failed) Navigator.pop(context, _Outcome.unsure);
+      },
       child: AlertDialog(
         key: dialogKey,
         titlePadding: platformDialogTitlePadding,
@@ -176,12 +319,16 @@ class _OpDialogFrame extends StatelessWidget {
           ),
         ),
         actions: [
-          TextButton(onPressed: busy ? null : () => Navigator.pop(context, false), child: Text(l.commonCancel)),
+          TextButton(
+            key: const ValueKey('platform-op-cancel'),
+            onPressed: busy ? null : () => Navigator.pop(context, failed ? _Outcome.unsure : null),
+            child: Text(l.commonCancel),
+          ),
           FilledButton.icon(
             key: submitKey,
             onPressed: busy ? null : onSubmit,
             icon: busy ? const PlatformButtonSpinner() : DdIcon(icon, size: DdSizesTokens.iconSm),
-            label: Text(e == null ? submitLabel : l.platformOpRetry),
+            label: Text(failed ? l.platformOpRetry : submitLabel),
           ),
         ],
       ),
@@ -261,6 +408,66 @@ class _MonthsStepper extends StatelessWidget {
   }
 }
 
+/// What both write dialogs share: one operation id for the dialog's life,
+/// the store's subscription read when it opens (until it arrives, or when
+/// it cannot be read, the copy of the list that opened it), busy / error,
+/// and the lock after a failed attempt.
+mixin _OpDialogState<W extends ConsumerStatefulWidget> on ConsumerState<W> {
+  final op = newPlatformOpId();
+  StoreSubscription? _fresh;
+  Object? error;
+  bool busy = false;
+
+  /// An attempt failed: what was sent is kept and locked, so «Отправить ещё
+  /// раз» sends exactly that again (an edited value would be dropped by the
+  /// operation id).
+  bool failed = false;
+
+  PlatformStore get store;
+  StoreSubscription get listed;
+
+  /// The store's subscription now (as fresh as the dialog knows).
+  StoreSubscription get current => _fresh ?? listed;
+
+  bool get editable => !busy && !failed;
+
+  @override
+  void initState() {
+    super.initState();
+    _read();
+  }
+
+  Future<void> _read() async {
+    try {
+      final s = await ref.read(platformSessionProvider.notifier).api.subscription(store.id);
+      if (s != null && mounted) setState(() => _fresh = s);
+    } catch (_) {
+      // Offline: the list's copy stays; the write reads the document anyway.
+    }
+  }
+
+  /// Sends [write] (named [op]); closes the dialog when it was written.
+  Future<void> send(Future<void> Function(PlatformApi api) write) async {
+    setState(() {
+      error = null;
+      busy = true;
+    });
+    try {
+      await write(ref.read(platformSessionProvider.notifier).api);
+      if (mounted) Navigator.pop(context, _Outcome.written);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          error = e;
+          failed = true;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+}
+
 /// «Записать оплату»: amount, date, method (quick picks), comment, months
 /// to extend by, and the resulting «Оплачено до».
 class PlatformPaymentDialog extends ConsumerStatefulWidget {
@@ -272,16 +479,21 @@ class PlatformPaymentDialog extends ConsumerStatefulWidget {
   ConsumerState<PlatformPaymentDialog> createState() => _PlatformPaymentDialogState();
 }
 
-class _PlatformPaymentDialogState extends ConsumerState<PlatformPaymentDialog> {
-  final _op = newPlatformOpId();
+class _PlatformPaymentDialogState extends ConsumerState<PlatformPaymentDialog> with _OpDialogState {
   final _amount = TextEditingController();
   final _method = TextEditingController();
   final _comment = TextEditingController();
   int _months = 1;
   DateTime _paidAt = DateTime.now();
   String? _invalid;
-  Object? _error;
-  bool _busy = false;
+
+  /// What the first attempt sent (every retry sends it again).
+  PlatformPaymentDraft? _sent;
+
+  @override
+  PlatformStore get store => widget.store;
+  @override
+  StoreSubscription get listed => widget.current;
 
   @override
   void dispose() {
@@ -303,55 +515,51 @@ class _PlatformPaymentDialogState extends ConsumerState<PlatformPaymentDialog> {
 
   Future<void> _submit() async {
     final l = context.l10n;
-    final amount = Money.parse(_amount.text, c: const CurrencyConfig());
-    if (amount == null || amount < 0) return setState(() => _invalid = l.platformSubAmount);
-    if (_method.text.trim().isEmpty) return setState(() => _invalid = l.platformSubMethod);
-    final draft = PlatformPaymentDraft(
-      amount: amount,
-      paidAt: DateTime(_paidAt.year, _paidAt.month, _paidAt.day, 12),
-      method: _method.text,
-      comment: _comment.text,
-      months: _months,
-    );
-    final s = widget.current;
-    final summary = [
-      l.platformSubLogPayment(platformMoney(draft.amount, draft.currency), draft.method),
-      if (draft.months > 0) l.platformSubLogExtend('${draft.months}', formatDate(platformExtended(s, draft.months).toLocal())),
-    ].join('; ');
-    setState(() {
-      _invalid = null;
-      _error = null;
-      _busy = true;
-    });
-    try {
-      await ref.read(platformSessionProvider.notifier).api.changeSubscription(
-            widget.store.id,
-            action: 'payment',
-            summary: summary,
-            change: (c) => draft.months == 0 ? c : c.copyWith(paidUntil: platformExtended(c, draft.months)),
-            payment: draft,
-            opId: _op,
-          );
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (mounted) setState(() => _error = e);
-    } finally {
-      if (mounted) setState(() => _busy = false);
+    var draft = _sent;
+    if (draft == null) {
+      final amount = Money.parse(_amount.text, c: const CurrencyConfig());
+      if (amount == null || amount < 0) return setState(() => _invalid = l.platformSubAmount);
+      if (_method.text.trim().isEmpty) return setState(() => _invalid = l.platformSubMethod);
+      draft = PlatformPaymentDraft(
+        amount: amount,
+        paidAt: DateTime(_paidAt.year, _paidAt.month, _paidAt.day, 12),
+        method: _method.text,
+        comment: _comment.text,
+        months: _months,
+      );
+      setState(() => _invalid = null);
     }
+    final d = draft;
+    _sent = d;
+    await send((api) => api.changeSubscription(
+          widget.store.id,
+          action: 'payment',
+          // From the document read in the transaction: the date written.
+          summaryOf: (_, next) => [
+            l.platformSubLogPayment(platformMoney(d.amount, d.currency), d.method),
+            if (d.months > 0 && next.paidUntil != null)
+              l.platformSubLogExtend('${d.months}', formatDate(next.paidUntil!.toLocal())),
+          ].join('; '),
+          change: (c) => d.months == 0 ? c : c.copyWith(paidUntil: platformExtended(c, d.months)),
+          payment: d,
+          opId: op,
+        ));
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final dd = context.dd;
-    final until = platformExtended(widget.current, _months);
+    final until = platformExtended(current, _months);
     final methods = [l.platformPayMethodCash, l.platformPayMethodTransfer, l.platformPayMethodCard];
+    final edit = editable;
     return _OpDialogFrame(
       dialogKey: const ValueKey('platform-sub-payment-dialog'),
       title: l.platformSubRecordPayment,
       icon: DdIcons.wallet,
-      busy: _busy,
-      error: _error,
+      busy: busy,
+      failed: failed,
+      error: error,
       submitKey: const ValueKey('platform-sub-payment-ok'),
       submitLabel: l.commonSave,
       onSubmit: _submit,
@@ -363,7 +571,8 @@ class _PlatformPaymentDialogState extends ConsumerState<PlatformPaymentDialog> {
         DdTextField(
           fieldKey: const ValueKey('platform-sub-amount'),
           controller: _amount,
-          enabled: !_busy,
+          enabled: !busy,
+          readOnly: failed,
           autofocus: true,
           keyboardType: TextInputType.number,
           label: l.platformSubAmount,
@@ -372,7 +581,7 @@ class _PlatformPaymentDialogState extends ConsumerState<PlatformPaymentDialog> {
         const SizedBox(height: DdSpace.s12),
         OutlinedButton.icon(
           key: const ValueKey('platform-sub-paid-at'),
-          onPressed: _busy ? null : _pickDate,
+          onPressed: edit ? _pickDate : null,
           icon: const DdIcon(DdIcons.calendar, size: DdSizesTokens.iconSm),
           label: Text('${l.platformSubPaidAt}: ${formatDate(_paidAt)}'),
         ),
@@ -380,7 +589,8 @@ class _PlatformPaymentDialogState extends ConsumerState<PlatformPaymentDialog> {
         DdTextField(
           fieldKey: const ValueKey('platform-sub-method'),
           controller: _method,
-          enabled: !_busy,
+          enabled: !busy,
+          readOnly: failed,
           maxLength: PlatformApi.maxMethodLength,
           label: l.platformSubMethod,
           hint: l.platformSubMethodHint,
@@ -393,7 +603,7 @@ class _PlatformPaymentDialogState extends ConsumerState<PlatformPaymentDialog> {
               ActionChip(
                 key: ValueKey('platform-pay-method-$i'),
                 label: Text(methods[i]),
-                onPressed: _busy ? null : () => setState(() => _method.text = methods[i]),
+                onPressed: edit ? () => setState(() => _method.text = methods[i]) : null,
               ),
           ],
         ),
@@ -401,14 +611,15 @@ class _PlatformPaymentDialogState extends ConsumerState<PlatformPaymentDialog> {
         DdTextField(
           fieldKey: const ValueKey('platform-sub-comment'),
           controller: _comment,
-          enabled: !_busy,
+          enabled: !busy,
+          readOnly: failed,
           maxLength: PlatformApi.maxCommentLength,
           label: l.platformSubComment,
         ),
         const SizedBox(height: DdSpace.s8),
         _MonthsStepper(
           value: _months,
-          enabled: !_busy,
+          enabled: edit,
           label: l.platformSubPaymentMonths,
           onChanged: (v) => setState(() => _months = v),
         ),
@@ -439,46 +650,40 @@ class PlatformExtendDialog extends ConsumerStatefulWidget {
   ConsumerState<PlatformExtendDialog> createState() => _PlatformExtendDialogState();
 }
 
-class _PlatformExtendDialogState extends ConsumerState<PlatformExtendDialog> {
-  final _op = newPlatformOpId();
+class _PlatformExtendDialogState extends ConsumerState<PlatformExtendDialog> with _OpDialogState {
   int _months = 1;
-  Object? _error;
-  bool _busy = false;
+
+  /// The months the first attempt sent (every retry sends them again).
+  int? _sent;
+
+  @override
+  PlatformStore get store => widget.store;
+  @override
+  StoreSubscription get listed => widget.current;
 
   Future<void> _submit() async {
     final l = context.l10n;
-    final months = _months;
-    final until = platformExtended(widget.current, months);
-    setState(() {
-      _error = null;
-      _busy = true;
-    });
-    try {
-      await ref.read(platformSessionProvider.notifier).api.changeSubscription(
-            widget.store.id,
-            action: 'extend',
-            summary: l.platformSubLogExtend('$months', formatDate(until.toLocal())),
-            change: (c) => c.copyWith(paidUntil: platformExtended(c, months)),
-            opId: _op,
-          );
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (mounted) setState(() => _error = e);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    final months = _sent ??= _months;
+    await send((api) => api.changeSubscription(
+          widget.store.id,
+          action: 'extend',
+          summaryOf: (_, next) => l.platformSubLogExtend('$months', formatDate(next.paidUntil!.toLocal())),
+          change: (c) => c.copyWith(paidUntil: platformExtended(c, months)),
+          opId: op,
+        ));
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final until = platformExtended(widget.current, _months);
+    final until = platformExtended(current, _months);
     return _OpDialogFrame(
       dialogKey: const ValueKey('platform-sub-extend-dialog'),
       title: l.platformSubExtendTitle,
       icon: DdIcons.calendar,
-      busy: _busy,
-      error: _error,
+      busy: busy,
+      failed: failed,
+      error: error,
       submitKey: const ValueKey('platform-sub-extend-ok'),
       submitLabel: l.platformSubExtend,
       onSubmit: _submit,
@@ -490,7 +695,7 @@ class _PlatformExtendDialogState extends ConsumerState<PlatformExtendDialog> {
         _MonthsStepper(
           value: _months,
           min: 1,
-          enabled: !_busy,
+          enabled: editable,
           label: l.platformSubMonths,
           onChanged: (v) => setState(() => _months = v),
         ),

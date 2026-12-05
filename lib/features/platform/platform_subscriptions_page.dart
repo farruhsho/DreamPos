@@ -214,11 +214,11 @@ class _PlatformSubscriptionsPageState extends ConsumerState<PlatformSubscription
     }
   }
 
-  void _pay(PlatformStoreRow r) => _run(r.id, () => showRecordPayment(context, ref, r.store, r.subscription!));
+  void _pay(PlatformStoreRow r) => _run(r.id, () => showRecordPayment(context, r.store, r.subscription!));
 
-  void _extend(PlatformStoreRow r) => _run(r.id, () => showExtendSubscription(context, ref, r.store, r.subscription!));
+  void _extend(PlatformStoreRow r) => _run(r.id, () => showExtendSubscription(context, r.store, r.subscription!));
 
-  void _confirm(PlatformStoreRow r) => _run(r.id, () => showConfirmStore(context, ref, r.store));
+  void _confirm(PlatformStoreRow r) => _run(r.id, () => showConfirmStore(context, r.store));
 
   Future<void> _export(PlatformSnapshot snap, PlatformSubsTab tab, DateTime now) {
     final l = context.l10n;

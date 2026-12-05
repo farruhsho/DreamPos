@@ -92,17 +92,20 @@ class _PlatformSubscriptionSectionState extends ConsumerState<PlatformSubscripti
     bool createOnly = false,
   }) async {
     final l = context.l10n;
+    // Taken before the write: the store page may be left meanwhile (the
+    // menu stays usable), the console is refreshed all the same.
+    final container = ProviderScope.containerOf(context, listen: false);
     final ok = await runPlatform(() async {
       try {
         await _api.changeSubscription(_id,
             action: action, summary: summary, change: change, payment: payment, createOnly: createOnly);
       } on PlatformSubscriptionExists {
         // Confirmed from another tab or by another admin meanwhile: show it.
-        platformSubscriptionChanged(ref, _id);
+        platformSubscriptionChanged(container, _id);
         throw BusinessException(l.platformApproveAlready);
       }
     }, success: success ?? l.platformSubSaved);
-    if (ok && mounted) platformSubscriptionChanged(ref, _id);
+    if (ok) platformSubscriptionChanged(container, _id);
   }
 
   void _bad(int min, int max) => showError(context, context.l10n.platformSubInvalidNumber('$min', '$max'));
@@ -138,7 +141,7 @@ class _PlatformSubscriptionSectionState extends ConsumerState<PlatformSubscripti
 
   Future<void> _extend(StoreSubscription s) async {
     if (busy) return;
-    await showExtendSubscription(context, ref, widget.store, s);
+    await showExtendSubscription(context, widget.store, s);
   }
 
   Future<void> _trial(StoreSubscription s) async {
@@ -229,7 +232,7 @@ class _PlatformSubscriptionSectionState extends ConsumerState<PlatformSubscripti
 
   Future<void> _payment(StoreSubscription s) async {
     if (busy) return;
-    await showRecordPayment(context, ref, widget.store, s);
+    await showRecordPayment(context, widget.store, s);
   }
 
   @override
@@ -256,7 +259,7 @@ class _PlatformSubscriptionSectionState extends ConsumerState<PlatformSubscripti
   /// the grace days of an ended term (`sellWhenExpired` off).
   Future<void> _approve() async {
     if (busy) return;
-    await showConfirmStore(context, ref, widget.store);
+    await showConfirmStore(context, widget.store);
   }
 
   Widget _pending(BuildContext context) {
