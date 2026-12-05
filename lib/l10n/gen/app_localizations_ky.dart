@@ -8691,6 +8691,30 @@ class AppLocalizationsKy extends AppLocalizations {
   String get prodPrintSpecs => 'Телефондун мүнөздөмөлөрү (эс тутум, ОЗУ, түс)';
 
   @override
+  String get prodPhotoTake => 'Сүрөткө тартуу';
+
+  @override
+  String get prodPhotoErrCameraDenied =>
+      'Камерага уруксат жок. Телефондун жөндөөлөрүндө DreamPOS\'ко камераны колдонууга уруксат бериңиз';
+
+  @override
+  String get prodPhotoErrNoCamera =>
+      'Түзмөктө камера колдонмосу жок. Галереядан даяр сүрөттү тандаңыз';
+
+  @override
+  String get prodPhotoErrCamera =>
+      'Камераны ачуу мүмкүн болгон жок. Кайра аракет кылыңыз';
+
+  @override
+  String get prodPhotoErrShot =>
+      'Сүрөттү окуу мүмкүн болгон жок. Кайра тартыңыз';
+
+  @override
+  String prodPhotoErrShotTooLarge(String mp, String px) {
+    return 'Сүрөт өтө чоң: $mp Мп жана узун жагы $px пикселден ашпашы керек. Камеранын жөндөөлөрүнөн сүрөттүн өлчөмүн кичирейтип, кайра тартыңыз';
+  }
+
+  @override
   String get profilesSwitch => 'Дүкөндү алмаштыруу';
 
   @override

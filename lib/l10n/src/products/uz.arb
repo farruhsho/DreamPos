@@ -371,5 +371,11 @@
   "prodColorYellow": "Sariq",
   "prodColorOrange": "Apelsinrang",
   "prodColorTitanium": "Titan",
-  "prodPrintSpecs": "Telefon xususiyatlari (xotira, RAM, rang)"
+  "prodPrintSpecs": "Telefon xususiyatlari (xotira, RAM, rang)",
+  "prodPhotoTake": "Suratga olish",
+  "prodPhotoErrCameraDenied": "Kameraga ruxsat yoʻq. Telefon sozlamalarida DreamPOS ga kameradan foydalanishga ruxsat bering",
+  "prodPhotoErrNoCamera": "Qurilmada kamera ilovasi yoʻq. Galereyadan tayyor rasmni tanlang",
+  "prodPhotoErrCamera": "Kamerani ochib boʻlmadi. Qaytadan urinib koʻring",
+  "prodPhotoErrShot": "Suratni oʻqib boʻlmadi. Qaytadan suratga oling",
+  "prodPhotoErrShotTooLarge": "Surat juda katta: {mp} MP dan va uzun tomoni {px} pikseldan oshmasligi kerak. Kamera sozlamalarida rasm oʻlchamini kichraytirib, qaytadan suratga oling"
 }

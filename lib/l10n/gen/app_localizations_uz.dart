@@ -8706,6 +8706,30 @@ class AppLocalizationsUz extends AppLocalizations {
   String get prodPrintSpecs => 'Telefon xususiyatlari (xotira, RAM, rang)';
 
   @override
+  String get prodPhotoTake => 'Suratga olish';
+
+  @override
+  String get prodPhotoErrCameraDenied =>
+      'Kameraga ruxsat yoʻq. Telefon sozlamalarida DreamPOS ga kameradan foydalanishga ruxsat bering';
+
+  @override
+  String get prodPhotoErrNoCamera =>
+      'Qurilmada kamera ilovasi yoʻq. Galereyadan tayyor rasmni tanlang';
+
+  @override
+  String get prodPhotoErrCamera =>
+      'Kamerani ochib boʻlmadi. Qaytadan urinib koʻring';
+
+  @override
+  String get prodPhotoErrShot =>
+      'Suratni oʻqib boʻlmadi. Qaytadan suratga oling';
+
+  @override
+  String prodPhotoErrShotTooLarge(String mp, String px) {
+    return 'Surat juda katta: $mp MP dan va uzun tomoni $px pikseldan oshmasligi kerak. Kamera sozlamalarida rasm oʻlchamini kichraytirib, qaytadan suratga oling';
+  }
+
+  @override
   String get profilesSwitch => 'Do\'konni almashtirish';
 
   @override

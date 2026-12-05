@@ -8686,6 +8686,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prodPrintSpecs => 'Phone specs (storage, RAM, colour)';
 
   @override
+  String get prodPhotoTake => 'Take photo';
+
+  @override
+  String get prodPhotoErrCameraDenied =>
+      'No camera access. Allow DreamPOS to use the camera in the phone settings';
+
+  @override
+  String get prodPhotoErrNoCamera =>
+      'There is no camera app on this device. Choose a photo from the gallery';
+
+  @override
+  String get prodPhotoErrCamera => 'Could not open the camera. Try again';
+
+  @override
+  String get prodPhotoErrShot => 'Could not read the photo. Take it again';
+
+  @override
+  String prodPhotoErrShotTooLarge(String mp, String px) {
+    return 'The photo is too large: at most $mp MP and at most $px pixels on the long side. Lower the resolution in the camera settings and take it again';
+  }
+
+  @override
   String get profilesSwitch => 'Switch store';
 
   @override

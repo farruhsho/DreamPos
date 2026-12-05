@@ -6989,6 +6989,22 @@
   "prodColorOrange": "Оранжевый",
   "prodColorTitanium": "Титановый",
   "prodPrintSpecs": "Характеристики телефона (память, ОЗУ, цвет)",
+  "prodPhotoTake": "Снять фото",
+  "prodPhotoErrCameraDenied": "Нет доступа к камере. Разрешите DreamPOS пользоваться камерой в настройках телефона",
+  "prodPhotoErrNoCamera": "На устройстве нет приложения камеры. Выберите готовое фото из галереи",
+  "prodPhotoErrCamera": "Не удалось открыть камеру. Попробуйте ещё раз",
+  "prodPhotoErrShot": "Не удалось прочитать снимок. Снимите ещё раз",
+  "prodPhotoErrShotTooLarge": "Снимок слишком большой: нужно не больше {mp} Мп и не больше {px} пикселей по длинной стороне. Уменьшите разрешение в настройках камеры и снимите ещё раз",
+  "@prodPhotoErrShotTooLarge": {
+    "placeholders": {
+      "mp": {
+        "type": "String"
+      },
+      "px": {
+        "type": "String"
+      }
+    }
+  },
   "profilesSwitch": "Сменить магазин",
   "profilesAdd": "Добавить магазин",
   "profilesTitle": "Магазины на этом устройстве",

@@ -8703,6 +8703,29 @@ class AppLocalizationsRu extends AppLocalizations {
   String get prodPrintSpecs => 'Характеристики телефона (память, ОЗУ, цвет)';
 
   @override
+  String get prodPhotoTake => 'Снять фото';
+
+  @override
+  String get prodPhotoErrCameraDenied =>
+      'Нет доступа к камере. Разрешите DreamPOS пользоваться камерой в настройках телефона';
+
+  @override
+  String get prodPhotoErrNoCamera =>
+      'На устройстве нет приложения камеры. Выберите готовое фото из галереи';
+
+  @override
+  String get prodPhotoErrCamera =>
+      'Не удалось открыть камеру. Попробуйте ещё раз';
+
+  @override
+  String get prodPhotoErrShot => 'Не удалось прочитать снимок. Снимите ещё раз';
+
+  @override
+  String prodPhotoErrShotTooLarge(String mp, String px) {
+    return 'Снимок слишком большой: нужно не больше $mp Мп и не больше $px пикселей по длинной стороне. Уменьшите разрешение в настройках камеры и снимите ещё раз';
+  }
+
+  @override
   String get profilesSwitch => 'Сменить магазин';
 
   @override

@@ -14561,6 +14561,42 @@ abstract class AppLocalizations {
   /// **'Характеристики телефона (память, ОЗУ, цвет)'**
   String get prodPrintSpecs;
 
+  /// No description provided for @prodPhotoTake.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снять фото'**
+  String get prodPhotoTake;
+
+  /// No description provided for @prodPhotoErrCameraDenied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к камере. Разрешите DreamPOS пользоваться камерой в настройках телефона'**
+  String get prodPhotoErrCameraDenied;
+
+  /// No description provided for @prodPhotoErrNoCamera.
+  ///
+  /// In ru, this message translates to:
+  /// **'На устройстве нет приложения камеры. Выберите готовое фото из галереи'**
+  String get prodPhotoErrNoCamera;
+
+  /// No description provided for @prodPhotoErrCamera.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть камеру. Попробуйте ещё раз'**
+  String get prodPhotoErrCamera;
+
+  /// No description provided for @prodPhotoErrShot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось прочитать снимок. Снимите ещё раз'**
+  String get prodPhotoErrShot;
+
+  /// No description provided for @prodPhotoErrShotTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снимок слишком большой: нужно не больше {mp} Мп и не больше {px} пикселей по длинной стороне. Уменьшите разрешение в настройках камеры и снимите ещё раз'**
+  String prodPhotoErrShotTooLarge(String mp, String px);
+
   /// No description provided for @profilesSwitch.
   ///
   /// In ru, this message translates to:
