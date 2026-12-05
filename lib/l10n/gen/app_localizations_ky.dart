@@ -9913,6 +9913,30 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String get prodPhotoTake => 'Сүрөткө тартуу';
+
+  @override
+  String get prodPhotoErrCameraDenied =>
+      'Камерага уруксат жок. Телефондун жөндөөлөрүндө DreamPOS\'ко камераны колдонууга уруксат бериңиз';
+
+  @override
+  String get prodPhotoErrNoCamera =>
+      'Түзмөктө камера колдонмосу жок. Галереядан даяр сүрөттү тандаңыз';
+
+  @override
+  String get prodPhotoErrCamera =>
+      'Камераны ачуу мүмкүн болгон жок. Кайра аракет кылыңыз';
+
+  @override
+  String get prodPhotoErrShot =>
+      'Сүрөттү окуу мүмкүн болгон жок. Кайра тартыңыз';
+
+  @override
+  String prodPhotoErrShotTooLarge(String mp, String px) {
+    return 'Сүрөт өтө чоң: $mp Мп жана узун жагы $px пикселден ашпашы керек. Камеранын жөндөөлөрүнөн сүрөттүн өлчөмүн кичирейтип, кайра тартыңыз';
+  }
+
+  @override
   String get profilesSwitch => 'Дүкөндү алмаштыруу';
 
   @override
@@ -16054,6 +16078,24 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String syncConflictRejectedBody(String entity, String id) {
     return '$entity жазуусунун ($id) өзгөртүүсү булуттан бузулган же шайкеш келбеген программа версиясынан келди, ошондуктан ал өткөрүлүп жиберилди. Калган маалыматтар кадимкидей синхрондолот. Бардык кассаларда DreamPOSтун бир эле версиясы орнотулганын текшериңиз.';
+  }
+
+  @override
+  String get syncConflictKindPhoto => 'Товардын сүрөтү синхрондолгон жок';
+
+  @override
+  String syncConflictSubjectPhoto(String name) {
+    return '«$name» сүрөтү';
+  }
+
+  @override
+  String syncConflictPhotoRejectedBody(String name) {
+    return '«$name» товарынын сүрөтү булуттан бузулган же шайкеш келбеген программа версиясынан келди, ошондуктан ал өткөрүлүп жиберилди: бул кассада мурунку сүрөт калды. Калган маалыматтар кадимкидей синхрондолот.';
+  }
+
+  @override
+  String syncConflictPhotoNotSentBody(String name) {
+    return '«$name» товарынын сүрөтүн жөнөтүүгө даярдоо мүмкүн болгон жок (файл бузулган же окулбайт), ошондуктан ал башка кассаларга жөнөтүлгөн жок. Товардын сүрөтүн кайра тандаңыз.';
   }
 
   @override

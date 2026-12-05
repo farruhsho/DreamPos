@@ -2,6 +2,7 @@
 // databases with the real domain services, connected through FakeSyncServer.
 import 'package:drift/drift.dart';
 import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/db/photo_sync.dart';
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/modules/m22_data/data/sync_service.dart';
 import 'package:dreampos/core/db/sync_tables.dart';
@@ -23,9 +24,19 @@ const testPassword = 'test-password';
 const testEndpoint = SyncEndpoint(projectId: 'dreampos-fake', apiKey: 'test-api-key-0001');
 
 class SyncDevice {
-  SyncDevice(this.name, this.db, this.server, {int pushBatchSize = 200, int pullBatchSize = 500})
+  SyncDevice(this.name, this.db, this.server,
+      {int pushBatchSize = 200,
+      int pullBatchSize = 500,
+      int pushBatchBytes = 4 * 1024 * 1024,
+      int pullPageBytes = 8 * 1024 * 1024,
+      SyncPhotoPort? photos})
       : sync = SyncService(db,
-            transportFactory: (_) => server.client(), pushBatchSize: pushBatchSize, pullBatchSize: pullBatchSize),
+            transportFactory: (_) => server.client(),
+            pushBatchSize: pushBatchSize,
+            pullBatchSize: pullBatchSize,
+            pushBatchBytes: pushBatchBytes,
+            pullPageBytes: pullPageBytes,
+            photos: photos),
         stock = StockService(db),
         sales = SaleService(db),
         shifts = ShiftService(db),
@@ -50,10 +61,16 @@ class SyncDevice {
   late String userId;
   Shift? shift;
 
-  static SyncDevice create(FakeSyncServer server, String name, {int pushBatchSize = 200, int pullBatchSize = 500}) {
+  static SyncDevice create(FakeSyncServer server, String name,
+      {int pushBatchSize = 200,
+      int pullBatchSize = 500,
+      int pullPageBytes = 8 * 1024 * 1024,
+      AppDatabase? db,
+      SyncPhotoPort? photos}) {
     // Several independent in-memory databases on purpose.
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-    return SyncDevice(name, memoryDb(), server, pushBatchSize: pushBatchSize, pullBatchSize: pullBatchSize);
+    return SyncDevice(name, db ?? memoryDb(), server,
+        pushBatchSize: pushBatchSize, pullBatchSize: pullBatchSize, pullPageBytes: pullPageBytes, photos: photos);
   }
 
   Future<void> signIn() => sync.signIn(endpoint: testEndpoint, email: testEmail, password: testPassword);

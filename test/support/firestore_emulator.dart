@@ -14,6 +14,12 @@
 // append-only log, platform owner claim, super admins, profiles, blocked
 // stores and accounts, no deletes; R3 subscriptions, payments and their
 // history). Keep the mirror in step with the rules file.
+//
+// Limits of the real service are enforced too: a request body over 10 MiB
+// and a document over 1 MiB are refused (INVALID_ARGUMENT), and a query
+// that would need a composite index (none is declared in
+// firebase/firestore.indexes.json) or uses a field exempt from indexing
+// there is refused with FAILED_PRECONDITION, as Firestore does.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -85,6 +91,8 @@ class _Denied implements Exception {}
 
 class _BadRequest implements Exception {}
 
+class _NeedsIndex implements Exception {}
+
 Object? _dv(Object? v) => FirebaseRestClient.decodeValue(v);
 Map<String, Object?> _ev(Object? v) => FirebaseRestClient.encodeValue(v);
 
@@ -131,6 +139,33 @@ class FirestoreEmulator {
 
   /// Called at the start of every commit (simulate a concurrent writer).
   Future<void> Function()? beforeCommit;
+
+  /// Firestore's request size limit (10 MiB) and document size limit
+  /// (1 MiB, approximated like Firestore: names + values + 32 per doc).
+  int maxRequestBytes = 10 * 1024 * 1024;
+  int maxDocumentBytes = 1024 * 1024;
+
+  /// Body bytes of every commit request, in order.
+  final commitBytes = <int>[];
+
+  /// Structured queries received (runQuery), in order.
+  final queries = <Map<Object?, Object?>>[];
+
+  /// Field paths exempt from indexing per collection group
+  /// (firebase/firestore.indexes.json `fieldOverrides` with no indexes).
+  late final Map<String, Set<String>> _exempt = _readExemptions();
+
+  static Map<String, Set<String>> _readExemptions() {
+    final j = jsonDecode(File('firebase/firestore.indexes.json').readAsStringSync()) as Map;
+    if ((j['indexes'] as List).isNotEmpty) throw StateError('composite indexes: teach the emulator about them');
+    final out = <String, Set<String>>{};
+    for (final o in (j['fieldOverrides'] as List? ?? const [])) {
+      if (((o as Map)['indexes'] as List).isEmpty) {
+        out.putIfAbsent(o['collectionGroup'] as String, () => {}).add(o['fieldPath'] as String);
+      }
+    }
+    return out;
+  }
 
   /// When set, every answer carries an HTTP `Date` header of the server
   /// clock = now + this offset (clock-skew telemetry, CANON §22.12).
@@ -312,6 +347,9 @@ class FirestoreEmulator {
           if (start + size < ids.length) 'nextPageToken': '${start + size}',
         });
       }
+      if (r.bodyBytes.length > maxRequestBytes) {
+        return googleErr(400, 'INVALID_ARGUMENT', message: 'Request payload size exceeds the limit: $maxRequestBytes bytes.');
+      }
       final body = jsonDecode(r.body) as Map;
       if (rest == ':beginTransaction') {
         if (failOps.contains('beginTransaction')) return googleErr(503, 'UNAVAILABLE');
@@ -344,7 +382,10 @@ class FirestoreEmulator {
         }
         return fsJson(out);
       }
-      if (rest == ':commit') return await _commit(uid, body, verified: _tokenVerified[auth] ?? false);
+      if (rest == ':commit') {
+        commitBytes.add(r.bodyBytes.length);
+        return await _commit(uid, body, verified: _tokenVerified[auth] ?? false);
+      }
       if (rest.endsWith(':runQuery')) {
         if (failOps.contains('runQuery')) return googleErr(503, 'UNAVAILABLE');
         final parent = rest == ':runQuery' ? '' : rest.substring(1, rest.length - ':runQuery'.length);
@@ -379,6 +420,8 @@ class FirestoreEmulator {
       return googleErr(403, 'PERMISSION_DENIED', message: 'Missing or insufficient permissions.');
     } on _BadRequest {
       return googleErr(400, 'INVALID_ARGUMENT', message: 'Invalid value');
+    } on _NeedsIndex {
+      return googleErr(400, 'FAILED_PRECONDITION', message: 'The query requires an index.');
     }
   }
 
@@ -392,9 +435,46 @@ class FirestoreEmulator {
     throw _BadRequest();
   }
 
+  /// Firestore serves a query from single-field indexes only when it orders
+  /// or ranges over at most one field (besides `__name__`) and combines
+  /// that with no equality filter; equality filters alone (any number) or
+  /// one equality filter ordered by `__name__` need no composite index.
+  /// Anything else needs a composite index (none is declared), and a field
+  /// exempt from indexing cannot be filtered or ordered at all.
+  void _checkIndexes(String collectionId, Map q) {
+    final eq = <String>{}, range = <String>{};
+    void scan(Map? f) {
+      if (f == null) return;
+      final composite = f['compositeFilter'] as Map?;
+      if (composite != null) {
+        for (final x in composite['filters'] as List) {
+          scan(x as Map);
+        }
+        return;
+      }
+      final ff = f['fieldFilter'] as Map;
+      final field = (ff['field'] as Map)['fieldPath'] as String;
+      (ff['op'] == 'EQUAL' ? eq : range).add(field);
+    }
+
+    scan(q['where'] as Map?);
+    final order = {
+      for (final o in (q['orderBy'] as List? ?? const []))
+        if (((o as Map)['field'] as Map)['fieldPath'] != '__name__') (o['field'] as Map)['fieldPath'] as String,
+    };
+    final ordered = {...range, ...order};
+    final exempt = _exempt[collectionId] ?? const {};
+    if ({...eq, ...ordered}.any(exempt.contains) || ordered.length > 1 || (eq.isNotEmpty && ordered.isNotEmpty)) {
+      throw _NeedsIndex();
+    }
+  }
+
   /// Paths of the documents [q] selects under [parent], in order.
   List<String> _query(String uid, String parent, Map q) {
-    final coll = [if (parent.isNotEmpty) parent, (q['from'] as List).single['collectionId']].join('/');
+    final collectionId = (q['from'] as List).single['collectionId'] as String;
+    final coll = [if (parent.isNotEmpty) parent, collectionId].join('/');
+    _checkIndexes(collectionId, q);
+    queries.add(q);
     if (!_canList(uid, coll)) throw _Denied();
     Object? valueOf(String path, String field) {
       if (field == '__name__') return '$emuRoot/$path';
@@ -469,6 +549,17 @@ class FirestoreEmulator {
 
   static const _missing = Object();
 
+  /// Storage size of a document as Firestore counts it (name + fields:
+  /// field names and string values + 1 byte, numbers 8, + 32).
+  static int _docSize(String rel, Map<String, Object?> fields) {
+    var n = rel.length + 1 + 32;
+    for (final e in fields.entries) {
+      final v = _dv(e.value);
+      n += e.key.length + 1 + (v is String ? utf8.encode(v).length + 1 : 8);
+    }
+    return n;
+  }
+
   Map<String, Object?> _wire(String rel, _Doc d) =>
       {'name': '$emuRoot/$rel', 'fields': d.fields, 'createTime': 't', 'updateTime': 't${d.version}'};
 
@@ -539,6 +630,9 @@ class FirestoreEmulator {
       for (final t in (w['updateTransforms'] as List? ?? const [])) {
         if ((t as Map)['setToServerValue'] != 'REQUEST_TIME') throw _BadRequest();
         next[t['fieldPath'] as String] = {'timestampValue': now};
+      }
+      if (_docSize(rel, next) > maxDocumentBytes) {
+        return googleErr(400, 'INVALID_ARGUMENT', message: 'Document exceeds the maximum size.');
       }
       after[rel] = _Doc(next, ++_version);
       written.add(rel);

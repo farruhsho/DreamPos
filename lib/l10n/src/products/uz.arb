@@ -450,5 +450,11 @@
   "prodLabelPrinterChange": "Oʻzgartirish",
   "prodLabelRollHint": "Har bir yorliq shu oʻlchamdagi alohida sahifa boʻlib chop etiladi. Yorliqlar siljisa, printer xususiyatlarida (Xprinter va b.) xuddi shunday qogʻoz oʻlchamini tanlang.",
   "prodLabelRollHintPhone": "Har bir yorliq shu oʻlchamdagi alohida sahifa boʻlib chop etiladi. Telefonda yorliq printeri faqat unga Android chop etish xizmati oʻrnatilgan boʻlsa koʻrinadi; printer drayveri oʻrnatilgan kompyuterdan chop etish osonroq.",
-  "prodLabelsTotalRoll": "Yorliqlar: {count}"
+  "prodLabelsTotalRoll": "Yorliqlar: {count}",
+  "prodPhotoTake": "Suratga olish",
+  "prodPhotoErrCameraDenied": "Kameraga ruxsat yoʻq. Telefon sozlamalarida DreamPOS ga kameradan foydalanishga ruxsat bering",
+  "prodPhotoErrNoCamera": "Qurilmada kamera ilovasi yoʻq. Galereyadan tayyor rasmni tanlang",
+  "prodPhotoErrCamera": "Kamerani ochib boʻlmadi. Qaytadan urinib koʻring",
+  "prodPhotoErrShot": "Suratni oʻqib boʻlmadi. Qaytadan suratga oling",
+  "prodPhotoErrShotTooLarge": "Surat juda katta: {mp} MP dan va uzun tomoni {px} pikseldan oshmasligi kerak. Kamera sozlamalarida rasm oʻlchamini kichraytirib, qaytadan suratga oling"
 }

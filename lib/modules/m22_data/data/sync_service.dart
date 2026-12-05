@@ -34,6 +34,14 @@
 // * Scheduler: every 30 s while configured and in the foreground, plus 3 s
 //   after local writes; backoff 30 s → 5 min on errors. Never runs when sync is
 //   not configured, off in tests unless enabled.
+// * Product photos (entity [productPhotoEntity], `lib/core/db/photo_sync.dart`)
+//   travel in the same log: the photo store records the outbox entry, the
+//   push re-encodes the photo (outside the push transaction, through
+//   [SyncPhotoPort]) and batches are capped by payload bytes as well as by
+//   count; a pulled photo goes through the same LWW and per-change
+//   savepoint as a row and is written through the port. A register updated
+//   from a version without photo sync catches up once (see
+//   [SyncKeys.photoCatchUp]).
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
@@ -48,6 +56,7 @@ import 'package:uuid/uuid.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/db/database.dart';
 import '../../../core/db/aggregates.dart';
+import '../../../core/db/photo_sync.dart';
 import '../../../core/platform/secret_store.dart';
 import '../../../core/platform/subscription.dart';
 import 'conflict_text.dart';
@@ -148,6 +157,15 @@ abstract final class SyncKeys {
   /// joined a store (not a reconnect). They are deactivated once the store's
   /// users have been pulled (see `SyncService._retireJoinLocalUsers`).
   static const joinLocalUsers = 'join_local_users';
+
+  /// '1' once the product photos of the store are known here. Registers
+  /// released before photo sync skipped photo changes and moved their pull
+  /// cursor past them, so the first sync of an updated register reads the
+  /// photo changes of the whole log once ([EntityLogReader]), applies them
+  /// (LWW) and then queues its own photos the store does not have yet.
+  /// Set at once when a store is created or joined (the first full pull
+  /// brings every photo). Device-local; kept by a disconnect.
+  static const photoCatchUp = 'photo_catch_up';
 }
 
 /// Payload key that says which parts of a row an upsert carries: `u` (person
@@ -494,9 +512,32 @@ class _Fk {
 }
 
 class _PreparedPush {
-  _PreparedPush(this.changes, this.groups);
+  _PreparedPush(this.changes, this.groups, {this.recorded = false});
   final List<SyncChange> changes;
   final List<_Group> groups;
+
+  /// A conflict was recorded (a photo that cannot be sent).
+  final bool recorded;
+}
+
+/// A pending photo of the outbox read (and re-encoded) BEFORE the push
+/// transaction ([SyncService._encodePhotos]): encoding takes tens of
+/// milliseconds per photo and must not hold the database (a sale waits for
+/// it otherwise).
+class _EncodedPhoto {
+  _EncodedPhoto(this.last, {this.photo, this.unusable = false, this.failed = false});
+
+  /// The outbox seq it was read for: a newer save meanwhile makes it stale.
+  final int last;
+
+  /// The photo to send; null = no photo (sent as a delete).
+  final SyncPhoto? photo;
+
+  /// Can never be sent ([SyncPhotoUnusable]): a conflict, marked done.
+  final bool unusable;
+
+  /// Could not be read now: stays pending for the next sync.
+  final bool failed;
 }
 
 class SyncService {
@@ -507,12 +548,16 @@ class SyncService {
     this.schedule = const SyncSchedule(),
     this.pushBatchSize = 200,
     this.pullBatchSize = 500,
+    this.pushBatchBytes = 4 * 1024 * 1024,
+    this.pullPageBytes = 8 * 1024 * 1024,
     this.deviceName = 'DreamPOS',
     SecretStore secrets = const PlainSecretStore(),
     DateTime Function()? clock,
+    SyncPhotoPort? photos,
   })  : _factory = transportFactory,
         _secrets = secrets,
-        _clock = clock ?? DateTime.now;
+        _clock = clock ?? DateTime.now,
+        _photos = photos;
 
   final AppDatabase db;
   final SyncTransportFactory? _factory;
@@ -522,6 +567,31 @@ class SyncService {
   final SyncSchedule schedule;
   final int pushBatchSize;
   final int pullBatchSize;
+
+  /// A push batch ends once its payloads reach this many bytes (product
+  /// photos are ≈ 110 KB each): 300 photos added at once go in several
+  /// batches instead of one commit over Firestore's 10 MiB limit. The
+  /// transport also splits a commit by bytes
+  /// (`FirebaseTransport.maxCommitBytes`).
+  final int pushBatchBytes;
+
+  /// A pull page whose payloads exceed this many bytes makes the next page
+  /// smaller (down to [minPullPage]); small pages let it grow back to
+  /// [pullBatchSize]. Rows are small; photos are not.
+  final int pullPageBytes;
+
+  /// Smallest pull page after big (photo) pages.
+  static const minPullPage = 10;
+
+  /// Page size of the photo catch-up query.
+  static const photoCatchUpPage = 50;
+
+  /// Product photos (null: this engine does not sync photos; their changes
+  /// are skipped like an unknown entity). The app passes M04's store.
+  final SyncPhotoPort? _photos;
+
+  /// Size of the next pull page ([pullPageBytes]).
+  late int _pullPage = pullBatchSize;
 
   /// Name sent with `register_device`.
   final String deviceName;
@@ -945,7 +1015,9 @@ class SyncService {
           await _connect(info, reg.code);
           await _del(SyncKeys.pendingStore);
           await _recodeOwnShifts(oldCode, reg.code, own);
-          await enqueueEverything();
+          // A new store has no photos of its own: ours are queued with the
+          // rows, nothing to catch up.
+          if (await enqueueEverything()) await _set(SyncKeys.photoCatchUp, '1');
         });
         db.notifyUpdates({const TableUpdate('shifts'), const TableUpdate(settingsTable)});
         await refreshStatus();
@@ -1058,8 +1130,11 @@ class SyncService {
           if (!reconnect) {
             // The outbox of a never-connected database is pruned on open
             // (AppDatabase.pruneUnconnectedOutbox): upload its users,
-            // registers and work sessions from the rows themselves.
-            await enqueueEverything();
+            // registers and work sessions from the rows themselves. The
+            // first (full) pull brings every photo of the store: nothing to
+            // catch up. A reconnect keeps the key as it was (a database
+            // connected by a version without photo sync catches up).
+            if (await enqueueEverything()) await _set(SyncKeys.photoCatchUp, '1');
             // Fresh install: the store's settings win over local defaults.
             await db.customStatement("DELETE FROM sync_outbox WHERE entity = 'settings' AND synced_at IS NULL");
             await _set(SyncKeys.joinPending, '1');
@@ -1252,23 +1327,65 @@ class SyncService {
   }
 
   /// Replaces the unsynced outbox with one entry per row of every synced
-  /// table (parents first) and per synced setting.
+  /// table (parents first), per synced setting and per product photo (of a
+  /// product that is not deleted). Returns true when the photos were
+  /// queued; false without a photo store or when they could not be listed
+  /// (then the photo catch-up of a later sync does it, see
+  /// [SyncKeys.photoCatchUp]).
   @visibleForTesting
-  Future<void> enqueueEverything() => db.transaction(() async {
-        await db.customStatement('DELETE FROM sync_outbox WHERE synced_at IS NULL');
-        for (final t in syncedTables) {
-          await db.customStatement('INSERT INTO sync_outbox (entity, entity_id, op, at) '
-              "SELECT '$t', id, 'upsert', $sqlNowMs FROM $t ORDER BY created_at, rowid");
-        }
-        final keys = await db.customSelect('SELECT key FROM settings ORDER BY key').get();
-        for (final r in keys) {
-          final key = r.read<String>('key');
-          if (isLocalSettingKey(key)) continue;
-          await db.customStatement(
-              "INSERT INTO sync_outbox (entity, entity_id, op, at) VALUES ('settings', ?, 'upsert', $sqlNowMs)",
-              [key]);
-        }
-      });
+  Future<bool> enqueueEverything() async {
+    final photoIds = await _photoIds();
+    await db.transaction(() async {
+      await db.customStatement('DELETE FROM sync_outbox WHERE synced_at IS NULL');
+      for (final t in syncedTables) {
+        await db.customStatement('INSERT INTO sync_outbox (entity, entity_id, op, at) '
+            "SELECT '$t', id, 'upsert', $sqlNowMs FROM $t ORDER BY created_at, rowid");
+      }
+      final keys = await db.customSelect('SELECT key FROM settings ORDER BY key').get();
+      for (final r in keys) {
+        final key = r.read<String>('key');
+        if (isLocalSettingKey(key)) continue;
+        await db.customStatement(
+            "INSERT INTO sync_outbox (entity, entity_id, op, at) VALUES ('settings', ?, 'upsert', $sqlNowMs)",
+            [key]);
+      }
+      await _enqueuePhotos(photoIds ?? const {});
+    });
+    return photoIds != null;
+  }
+
+  /// Product ids with a photo here; null without a photo store or when the
+  /// photos cannot be listed now.
+  Future<Set<String>?> _photoIds() async {
+    final port = _photos;
+    if (port == null) return null;
+    try {
+      return await port.ids();
+    } catch (e) {
+      debugPrint('Product photos not listed: $e');
+      return null;
+    }
+  }
+
+  /// Queues an upload of the photos [ids] (products of the synced table
+  /// that are not deleted). With [unknownOnly], only photos the store does
+  /// not know: no version (never sent or received) and nothing pending.
+  Future<void> _enqueuePhotos(Set<String> ids, {bool unknownOnly = false}) async {
+    for (final id in ids) {
+      if (!SyncPhoto.safeId.hasMatch(id)) continue;
+      await db.customStatement(
+          "INSERT INTO sync_outbox (entity, entity_id, op, at) SELECT ?, ?, 'upsert', $sqlNowMs "
+          'WHERE EXISTS (SELECT 1 FROM products WHERE id = ? AND deleted_at IS NULL)'
+          '${unknownOnly ? ' AND NOT EXISTS (SELECT 1 FROM sync_row_versions WHERE entity = ? AND entity_id = ?) '
+              'AND NOT EXISTS (SELECT 1 FROM sync_outbox WHERE entity = ? AND entity_id = ? AND synced_at IS NULL)' : ''}',
+          [
+            productPhotoEntity,
+            id,
+            id,
+            if (unknownOnly) ...[productPhotoEntity, id, productPhotoEntity, id],
+          ]);
+    }
+  }
 
   /// Stops sync, signs out and clears the tokens and the cursor. Keeps all
   /// data, the device id/code (numbers stay unique), the HLC and row
@@ -1338,9 +1455,12 @@ class SyncService {
       // new — device id. A reidentification owed by an earlier failed sync
       // is done before anything else.
       await _reidentifyIfPending(t, storeId, report);
+      // A pull from seq 0 brings every photo change: no catch-up query.
+      final fullPull = await pullCursor() == 0;
       await _pull(t, storeId, await deviceId(), report);
       await _retireJoinLocalUsers(report);
       await _reidentifyIfPending(t, storeId, report);
+      await _photoCatchUp(t, storeId, await deviceId(), report, fullPull: fullPull);
       report.pushed = await _push(t, storeId, await deviceId());
       await _propagateStoreName(t, storeId);
       await _persistSession();
@@ -1450,8 +1570,15 @@ class SyncService {
   Future<int> _push(SyncTransport t, String storeId, String devId) async {
     var total = 0;
     while (true) {
-      final batch = await _preparePush(devId);
+      final photos = await _encodePhotos();
+      final batch = await _preparePush(devId, photos);
       if (batch == null) break;
+      if (batch.recorded) {
+        db.notifyUpdates({const TableUpdate('notifications'), const TableUpdate('sync_conflicts')});
+      }
+      // Only entries that wait (a photo that cannot be read right now): the
+      // next sync tries again.
+      if (batch.groups.isEmpty) break;
       if (batch.changes.isNotEmpty) {
         await t.push(storeId: storeId, deviceId: devId, changes: batch.changes);
       }
@@ -1474,6 +1601,58 @@ class SyncService {
     return total;
   }
 
+  /// The pending outbox entities in push order (oldest first), at most
+  /// [pushBatchSize]: the roots of the next batch.
+  Future<List<QueryRow>> _pushRoots() => db.customSelect(
+      'SELECT entity, entity_id, MIN(seq) AS first, MAX(seq) AS last FROM sync_outbox '
+      'WHERE synced_at IS NULL GROUP BY entity, entity_id ORDER BY first LIMIT ?',
+      variables: [Variable.withInt(pushBatchSize)]).get();
+
+  /// Reads and re-encodes the pending photos of the next batch, in push
+  /// order, until [pushBatchBytes] of photos are ready (outside any
+  /// transaction: see [_EncodedPhoto]). A photo of a deleted or unknown
+  /// product is not read ([_preparePush] drops it).
+  Future<Map<String, _EncodedPhoto>> _encodePhotos() async {
+    final port = _photos;
+    if (port == null) return const {};
+    final any = await db.customSelect('SELECT 1 FROM sync_outbox WHERE entity = ? AND synced_at IS NULL LIMIT 1',
+        variables: [Variable.withString(productPhotoEntity)]).get();
+    if (any.isEmpty) return const {};
+    final out = <String, _EncodedPhoto>{};
+    var bytes = 0;
+    for (final r in await _pushRoots()) {
+      if (r.read<String>('entity') != productPhotoEntity) continue;
+      if (bytes >= pushBatchBytes) break;
+      final id = r.read<String>('entity_id');
+      final last = r.read<int>('last');
+      if (!SyncPhoto.safeId.hasMatch(id) || !await _photoUploadable(id)) {
+        // not read: [_preparePush] marks it (or, if the product came
+        // meanwhile, leaves it for the next batch)
+        out[id] = _EncodedPhoto(last, failed: true);
+        continue;
+      }
+      try {
+        final photo = await port.encode(id);
+        out[id] = _EncodedPhoto(last, photo: photo);
+        if (photo != null) bytes += photo.payloadBytes;
+      } on SyncPhotoUnusable catch (e) {
+        debugPrint('Photo of product $id not sent: $e');
+        out[id] = _EncodedPhoto(last, unusable: true);
+      } catch (e) {
+        debugPrint('Photo of product $id not read now: $e');
+        out[id] = _EncodedPhoto(last, failed: true);
+      }
+    }
+    return out;
+  }
+
+  /// The product of a photo is in the synced table and not deleted: only
+  /// then is its photo uploaded (no orphan photos in the log).
+  Future<bool> _photoUploadable(String productId) async => (await db.customSelect(
+          'SELECT 1 FROM products WHERE id = ? AND deleted_at IS NULL',
+          variables: [Variable.withString(productId)]).get())
+      .isNotEmpty;
+
   /// Next batch of collapsed outbox entities with their current rows, or
   /// null when nothing is pending. Assigns versions (reusing those of an
   /// unconfirmed earlier attempt) and records them in `sync_row_versions`.
@@ -1481,12 +1660,15 @@ class SyncService {
   /// The current row is sent, so it may point at a parent created after it
   /// (a product moved to a new category): such pending parents are put into
   /// the batch first, so the server order never has a child before its
-  /// parent (spec §9).
-  Future<_PreparedPush?> _preparePush(String devId) => db.transaction(() async {
-        final rows = await db.customSelect(
-            'SELECT entity, entity_id, MIN(seq) AS first FROM sync_outbox '
-            'WHERE synced_at IS NULL GROUP BY entity, entity_id ORDER BY first LIMIT ?',
-            variables: [Variable.withInt(pushBatchSize)]).get();
+  /// parent (spec §9). A photo's parent is its product.
+  ///
+  /// A batch ends at [pushBatchSize] entities or once its payloads reach
+  /// [pushBatchBytes]; photos come from [photos] ([_encodePhotos]): one not
+  /// prepared there ends the batch, one saved again meanwhile waits for the
+  /// next batch.
+  Future<_PreparedPush?> _preparePush(String devId, [Map<String, _EncodedPhoto> photos = const {}]) =>
+      db.transaction(() async {
+        final rows = await _pushRoots();
         if (rows.isEmpty) return null;
         final inflightRaw = await _get(SyncKeys.pushInflight);
         final inflight = inflightRaw == null ? const <String, Object?>{} : jsonDecode(inflightRaw) as Map<String, Object?>;
@@ -1496,6 +1678,9 @@ class SyncService {
         final groups = <_Group>[];
         final visited = <String>{};
         final parents = await _parentsMap();
+        var bytes = 0;
+        var full = false;
+        var recorded = false;
 
         Future<void> add(String entity, String entityId) async {
           if (!visited.add('$entity\u0000$entityId')) return;
@@ -1508,7 +1693,28 @@ class SyncService {
           final g = _Group(entity, entityId, last, r.read<int>('at'),
               user: r.read<int>('u') == 1, stat: r.read<int>('s') == 1);
           Map<String, Object?>? payload;
-          if (g.entity == settingsTable) {
+          if (g.entity == productPhotoEntity && _photos != null) {
+            final prepared = photos[g.entityId];
+            if (prepared == null) {
+              full = true; // the photos ready for this batch are used up
+              return;
+            }
+            if (!await _photoUploadable(g.entityId)) {
+              groups.add(g); // no orphan upload: marked, nothing sent
+              return;
+            }
+            if (prepared.last != g.last || prepared.failed) return; // next batch / next sync
+            if (prepared.unusable) {
+              groups.add(g);
+              await _record(_Conflict(SyncConflictKind.rejected, productPhotoEntity, g.entityId,
+                  SyncConflictPayload.photoNotSent(name: await _productName(g.entityId))));
+              recorded = true;
+              return;
+            }
+            await add('products', g.entityId); // a pending product goes first
+            payload = prepared.photo?.toPayload();
+            groups.add(g);
+          } else if (g.entity == settingsTable) {
             groups.add(g);
             if (isLocalSettingKey(g.entityId)) return;
             final s = await db
@@ -1564,6 +1770,7 @@ class SyncService {
             deviceId: devId,
             payload: payload,
           ));
+          bytes += payloadSize(payload);
           for (final p in parts) {
             await db.into(db.syncRowVersions).insertOnConflictUpdate(SyncRowVersionsCompanion.insert(
                 entity: _versionKey(g.entity, p), entityId: g.entityId, version: version, deviceId: devId));
@@ -1571,12 +1778,33 @@ class SyncService {
         }
 
         for (final r in rows) {
+          if (full || (changes.isNotEmpty && bytes >= pushBatchBytes)) break;
           await add(r.read<String>('entity'), r.read<String>('entity_id'));
         }
         await _set(SyncKeys.hlc, '$hlc');
         await _set(SyncKeys.pushInflight, jsonEncode(newInflight));
-        return _PreparedPush(changes, groups);
+        return _PreparedPush(changes, groups, recorded: recorded);
       });
+
+  /// Approximate bytes of a change payload on the wire (strings by length,
+  /// other values 8): what [pushBatchBytes] / [pullPageBytes] count.
+  @visibleForTesting
+  static int payloadSize(Map<String, Object?>? payload) {
+    if (payload == null) return 0;
+    var n = 2;
+    for (final e in payload.entries) {
+      final v = e.value;
+      n += e.key.length + 4 + (v is String ? v.length : 8);
+    }
+    return n;
+  }
+
+  /// The product's name for a conflict text (its id when it is not here).
+  Future<String> _productName(String id) async =>
+      (await db.customSelect('SELECT name FROM products WHERE id = ?', variables: [Variable.withString(id)])
+              .getSingleOrNull())
+          ?.read<String>('name') ??
+      id;
 
   /// Postgres refuses U+0000 in jsonb text (the push would fail forever on
   /// that row): strips it from the payload and from the local row (with the
@@ -1606,13 +1834,64 @@ class SyncService {
   Future<void> _pull(SyncTransport t, String storeId, String devId, SyncReport report) async {
     var cursor = await pullCursor();
     while (true) {
-      final page = await t.pull(storeId: storeId, since: cursor, max: pullBatchSize);
+      final max = _pullPage;
+      final page = await t.pull(storeId: storeId, since: cursor, max: max);
       if (page.changes.isEmpty) break;
       await _applyBatch(page.changes, devId, report);
       report.pulled += page.changes.length;
       cursor = page.lastSeq ?? cursor;
-      if (page.changes.length < pullBatchSize) break;
+      _pullPage = _nextPullPage(max, page.changes);
+      if (page.changes.length < max) break;
     }
+  }
+
+  /// Size of the page after a page of [max] that brought [page]: smaller
+  /// when its payloads exceeded [pullPageBytes] (photos), else back up
+  /// towards [pullBatchSize].
+  int _nextPullPage(int max, List<SyncChange> page) {
+    var bytes = 0;
+    for (final c in page) {
+      bytes += payloadSize(c.payload);
+    }
+    if (bytes > pullPageBytes) {
+      return math.min(pullBatchSize, math.max(minPullPage, (max * pullPageBytes / bytes).floor()));
+    }
+    return math.min(pullBatchSize, math.max(max * 2, minPullPage));
+  }
+
+  /// Once per database (see [SyncKeys.photoCatchUp]): the photo changes of
+  /// the whole log, which a register released before photo sync skipped
+  /// while its pull cursor moved past them, are read through
+  /// [EntityLogReader] page by page and applied (the newest per product of
+  /// each page; LWW makes the order of the pages irrelevant), without
+  /// moving the pull cursor. Then this register's own photos the store does
+  /// not know are queued. Not needed after a pull from seq 0 ([fullPull]).
+  Future<void> _photoCatchUp(SyncTransport t, String storeId, String devId, SyncReport report,
+      {required bool fullPull}) async {
+    if (_photos == null || await _get(SyncKeys.photoCatchUp) != null) return;
+    final reader = t is EntityLogReader ? t as EntityLogReader : null;
+    if (!fullPull && reader != null) {
+      String? after;
+      do {
+        final page = await reader.changesOfEntity(storeId, productPhotoEntity, after: after, max: photoCatchUpPage);
+        final newest = <String, SyncChange>{};
+        for (final c in page.changes) {
+          if (c.entity != productPhotoEntity) continue;
+          final cur = newest[c.entityId];
+          if (cur == null || c.version > cur.version || (c.version == cur.version && c.deviceId.compareTo(cur.deviceId) > 0)) {
+            newest[c.entityId] = c;
+          }
+        }
+        if (newest.isNotEmpty) await _applyBatch(newest.values.toList(), devId, report, advanceCursor: false);
+        after = page.next;
+      } while (after != null);
+    }
+    final ids = await _photoIds();
+    if (ids == null) return; // tried again on the next sync
+    await db.transaction(() async {
+      await _enqueuePhotos(ids, unknownOnly: true);
+      await _set(SyncKeys.photoCatchUp, '1');
+    });
   }
 
   Future<void> _reidentifyIfPending(SyncTransport t, String storeId, SyncReport report) async {
@@ -1805,7 +2084,10 @@ class SyncService {
   /// this device id newer than the local row sets
   /// [SyncKeys.reidentifyPending] in the same transaction (see
   /// [_reidentify]).
-  Future<void> _applyBatch(List<SyncChange> page, String devId, SyncReport report) async {
+  ///
+  /// The photo catch-up applies changes without [advanceCursor] (they are
+  /// not a page of the seq order).
+  Future<void> _applyBatch(List<SyncChange> page, String devId, SyncReport report, {bool advanceCursor = true}) async {
     final touched = <String, Set<String>>{};
     final conflicts = <_Conflict>[];
     final flags = _ApplyFlags();
@@ -1830,10 +2112,12 @@ class SyncService {
           if (!_rejectable(e)) rethrow;
           await db.customStatement('ROLLBACK TO sync_change');
           await db.customStatement('RELEASE sync_change');
+          final payload = c.entity == productPhotoEntity
+              ? SyncConflictPayload.photoRejected(name: await _productName(c.entityId))
+              : SyncConflictPayload.rejected(entity: c.entity, id: c.entityId);
           conflicts
             ..length = conflictMark
-            ..add(_Conflict(SyncConflictKind.rejected, c.entity, c.entityId,
-                SyncConflictPayload.rejected(entity: c.entity, id: c.entityId)));
+            ..add(_Conflict(SyncConflictKind.rejected, c.entity, c.entityId, payload));
           owed.length = owedMark;
           flags.ownNewer = ownNewer;
           report.rejected++;
@@ -1882,8 +2166,10 @@ class SyncService {
       report.conflicts += conflicts.length;
       if (flags.ownNewer) await _set(SyncKeys.reidentifyPending, '1');
       await _set(SyncKeys.hlc, '$hlc');
-      await _set(SyncKeys.pullCursor, '${page.last.seq ?? 0}');
-      await _set(SyncKeys.lastPullAt, '${DateTime.now().millisecondsSinceEpoch}');
+      if (advanceCursor) {
+        await _set(SyncKeys.pullCursor, '${page.last.seq ?? 0}');
+        await _set(SyncKeys.lastPullAt, '${DateTime.now().millisecondsSinceEpoch}');
+      }
     });
     final updates = <TableUpdate>{
       for (final t in touched.keys) TableUpdate(t),
@@ -1912,6 +2198,7 @@ class SyncService {
   Future<_Outcome> _applyOne(SyncChange c, String devId, Map<String, Set<String>> touched, List<_Conflict> conflicts,
       _ApplyFlags flags, List<_Owed> owed) async {
     final isSettings = c.entity == settingsTable;
+    if (c.entity == productPhotoEntity) return _applyPhoto(c, c.deviceId == devId, flags);
     if (!isSettings && !syncedTables.contains(c.entity)) return _Outcome.skipped; // a table this build does not know
     if (isSettings && isLocalSettingKey(c.entityId)) return _Outcome.skipped;
     final own = c.deviceId == devId;
@@ -2073,6 +2360,28 @@ class SyncService {
       await db.customStatement('INSERT INTO sync_outbox (entity, entity_id, op, at) VALUES (?, ?, ?, $sqlNowMs)',
           [table, c.entityId, statColumns.containsKey(table) ? 'stat' : 'upsert']);
     }
+    return _Outcome.applied;
+  }
+
+  /// A product photo from another register (or an own one, see [_applyOne]):
+  /// checked first like a row ([SyncPhoto.fromPayload]; a broken one is
+  /// rejected alone by the caller's savepoint), then the same LWW as a row's
+  /// user part (a newer local photo, pushed or pending, wins), then written
+  /// through the photo store, which refreshes the tiles on screen. Without a
+  /// photo store it is skipped like an unknown entity.
+  Future<_Outcome> _applyPhoto(SyncChange c, bool own, _ApplyFlags flags) async {
+    final port = _photos;
+    if (port == null) return _Outcome.skipped;
+    if (!SyncPhoto.safeId.hasMatch(c.entityId)) throw const _Rejected();
+    final photo = c.op == SyncOp.delete ? null : SyncPhoto.fromPayload(c.payload);
+    if (await _localWins(c, _Part.user)) return _Outcome.skipped;
+    if (photo == null) {
+      await port.remove(c.entityId);
+    } else {
+      await port.store(c.entityId, photo);
+    }
+    await _won(c, const [_Part.user]);
+    if (own) flags.ownNewer = true;
     return _Outcome.applied;
   }
 
@@ -2562,7 +2871,10 @@ class SyncService {
   bool get schedulerRunning => _periodic != null;
 
   void _onLocalWrite(Set<TableUpdate> updates) {
-    if (!updates.any((u) => u.table == settingsTable || syncedTables.contains(u.table))) return;
+    if (!updates.any(
+        (u) => u.table == settingsTable || u.table == productPhotoEntity || syncedTables.contains(u.table))) {
+      return;
+    }
     _debounce?.cancel();
     _debounce = Timer(schedule.debounce, () => unawaited(_tick(onlyIfPending: true)));
   }

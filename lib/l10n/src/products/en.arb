@@ -450,5 +450,11 @@
   "prodLabelPrinterChange": "Change",
   "prodLabelRollHint": "Each sticker prints as its own page of this size. If stickers drift, set the same paper size in the printer's properties (Xprinter etc.).",
   "prodLabelRollHintPhone": "Each sticker prints as its own page of this size. On a phone a label printer only shows up if an Android print service for it is installed; printing from a computer with the printer's driver is easier.",
-  "prodLabelsTotalRoll": "Stickers: {count}"
+  "prodLabelsTotalRoll": "Stickers: {count}",
+  "prodPhotoTake": "Take photo",
+  "prodPhotoErrCameraDenied": "No camera access. Allow DreamPOS to use the camera in the phone settings",
+  "prodPhotoErrNoCamera": "There is no camera app on this device. Choose a photo from the gallery",
+  "prodPhotoErrCamera": "Could not open the camera. Try again",
+  "prodPhotoErrShot": "Could not read the photo. Take it again",
+  "prodPhotoErrShotTooLarge": "The photo is too large: at most {mp} MP and at most {px} pixels on the long side. Lower the resolution in the camera settings and take it again"
 }

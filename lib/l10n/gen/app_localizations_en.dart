@@ -9917,6 +9917,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get prodPhotoTake => 'Take photo';
+
+  @override
+  String get prodPhotoErrCameraDenied =>
+      'No camera access. Allow DreamPOS to use the camera in the phone settings';
+
+  @override
+  String get prodPhotoErrNoCamera =>
+      'There is no camera app on this device. Choose a photo from the gallery';
+
+  @override
+  String get prodPhotoErrCamera => 'Could not open the camera. Try again';
+
+  @override
+  String get prodPhotoErrShot => 'Could not read the photo. Take it again';
+
+  @override
+  String prodPhotoErrShotTooLarge(String mp, String px) {
+    return 'The photo is too large: at most $mp MP and at most $px pixels on the long side. Lower the resolution in the camera settings and take it again';
+  }
+
+  @override
   String get profilesSwitch => 'Switch store';
 
   @override
@@ -16046,6 +16068,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String syncConflictRejectedBody(String entity, String id) {
     return 'A change of record $entity ($id) came from the cloud damaged or from an incompatible app version, so it was skipped. Everything else syncs as usual. Make sure every register runs the same DreamPOS version.';
+  }
+
+  @override
+  String get syncConflictKindPhoto => 'Product photo not synced';
+
+  @override
+  String syncConflictSubjectPhoto(String name) {
+    return 'photo of “$name”';
+  }
+
+  @override
+  String syncConflictPhotoRejectedBody(String name) {
+    return 'The photo of “$name” came from the cloud damaged or from an incompatible app version, so it was skipped: this register keeps its previous photo. Everything else syncs as usual.';
+  }
+
+  @override
+  String syncConflictPhotoNotSentBody(String name) {
+    return 'The photo of “$name” could not be prepared for sending (the file is damaged or unreadable), so it was not sent to the other registers. Choose the product photo again.';
   }
 
   @override

@@ -26,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/sync/sync_harness.dart' show testEmail, testPassword, testEndpoint;
+import '../../design/support/load_dd_fonts.dart';
 import '../../helpers.dart';
 import '../../support/fake_sync_server.dart';
 import '../../ux/harness.dart' show loadUxFonts, screenshotsEnabled, screenshotsLocale, seedDemoStore, uxSizes;
@@ -44,6 +45,7 @@ class _Ux {
 
   static Future<_Ux> start(WidgetTester tester, AppDatabase db, FakeSyncServer server, {User? login}) async {
     await tester.runAsync(loadUxFonts);
+    await tester.runAsync(loadDdFonts); // Dream UI families (Onest/IBMPlexMono)
     final lang = screenshotsLocale;
     final c = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
@@ -273,6 +275,18 @@ void main() {
         await db.into(db.syncConflicts).insert(SyncConflictsCompanion.insert(
               kind: payload.message,
               entity: const Value('products'),
+              entityId: Value(p.id),
+              details: Value(payload.encode()),
+            ));
+      }
+      // Product photos: one broken from the cloud, one that could not be sent.
+      for (final payload in [
+        SyncConflictPayload.photoRejected(name: p.name),
+        SyncConflictPayload.photoNotSent(name: 'Чай чёрный'),
+      ]) {
+        await db.into(db.syncConflicts).insert(SyncConflictsCompanion.insert(
+              kind: SyncConflictKind.rejected,
+              entity: const Value('product_photo'),
               entityId: Value(p.id),
               details: Value(payload.encode()),
             ));

@@ -1,24 +1,37 @@
 // Photo field of the product editor (CSI SCR-CAT-03 «Основное → фото»):
-// preview, «Добавить фото» / «Заменить» / «Удалить». The file comes from
-// file_selector (jpg, jpeg, png, webp); the picker is a provider so tests can
-// inject a fake one. The picked image is checked and downscaled at once (M04
-// `preparePhoto`), stored when the product is saved.
+// preview, «Добавить фото» / «Заменить» / «Снять фото» / «Удалить». The file
+// comes from file_selector (jpg, jpeg, png, webp), the shot from the camera
+// (the owner, 2026-12-05: «невозможно добавить фото товара с камеры»):
+// Android takes it with the system camera app (`DeviceChannel.takePhoto`, as
+// the invoice photo does), a phone's browser with the camera input of the web
+// invoice photo; Windows and a computer's browser have no camera button. The
+// picker and the camera are providers so tests can inject fakes. A picked
+// file or a shot is checked and downscaled at once (M04 `preparePhoto`),
+// stored when the product is saved (and recorded for sync there, like any
+// photo).
 //
 // Every failure gets its own message (dialog failed / file unreadable / too
-// large / not an image) and a `handled` line in the crash log (ПР‑127) with
-// the step and the file name, never the folder path: release builds drop
-// debugPrint, and one generic "could not open the file dialog" for every
-// cause left the owner's "photo froze" report undiagnosable.
+// large / not an image; camera refused / missing / failed, shot unreadable)
+// and a `handled` line in the crash log (ПР‑127) with the step and the file
+// name, never the folder path: release builds drop debugPrint, and one
+// generic "could not open the file dialog" for every cause left the owner's
+// "photo froze" report undiagnosable.
 import 'dart:async';
+import 'dart:io' show File;
 import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/design/design.dart';
 import '../../core/diagnostics/crash_log.dart';
+import '../../core/hardware/camera/device_channel.dart';
+import '../../core/hardware/web_camera.dart';
+import '../../core/platform/platform_info.dart';
 import '../../core/widgets/product_photo.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m04_catalog/application/product_photo_store.dart';
@@ -51,6 +64,15 @@ enum PhotoPickFailure {
 
   /// The file is over [ProductPhotoStore.maxFileBytes].
   tooLarge,
+
+  /// The camera permission was refused (Android).
+  cameraDenied,
+
+  /// There is no camera app on the device.
+  noCamera,
+
+  /// The camera could not be opened (already open, another error).
+  camera,
 }
 
 /// A failed photo pick. [detail] is for the log and never holds the folder
@@ -114,6 +136,96 @@ Future<PickedPhoto?> pickPhotoWithFileSelector(String label) async {
 /// The photo file picker (overridden in tests).
 final productPhotoPickerProvider = Provider<ProductPhotoPicker>((ref) => pickPhotoWithFileSelector);
 
+/// Takes one photo with the camera; null when cancelled. Throws
+/// [PhotoPickException] ([PhotoPickFailure.cameraDenied], [PhotoPickFailure.noCamera],
+/// [PhotoPickFailure.camera]); the returned shot's [PickedPhoto.read] may
+/// throw one too ([PhotoPickFailure.unreadable], [PhotoPickFailure.tooLarge]).
+typedef ProductPhotoCamera = Future<PickedPhoto?> Function();
+
+/// The camera of a platform, or null where there is no camera path (Windows
+/// and other desktops, a computer's browser, the iOS app): no «Снять фото».
+ProductPhotoCamera? productPhotoCameraFor({
+  required bool web,
+  required bool phoneBrowser,
+  required TargetPlatform platform,
+}) {
+  if (web) return phoneBrowser ? takePhotoWithBrowserCamera : null;
+  return platform == TargetPlatform.android ? takePhotoWithDeviceCamera : null;
+}
+
+/// The camera of this device, null when it has none (overridden in tests).
+final productPhotoCameraProvider = Provider<ProductPhotoCamera?>((ref) => productPhotoCameraFor(
+      web: kIsWeb,
+      phoneBrowser: kIsWeb && PlatformInfo.isPhoneBrowser,
+      platform: defaultTargetPlatform,
+    ));
+
+/// Paths and URIs in a message for the log (the Windows user name, the app
+/// folder): replaced with `…`. No lookbehind: Safari before 16.4 refuses the
+/// pattern (the browser build runs this too).
+String scrubPhotoPaths(String text) => text.replaceAllMapped(
+    RegExp(r'''(^|[\s(='"{\[])(?:[A-Za-z][\w+.-]*://|[A-Za-z]:[\\/]|/)[^\s,;)}\]'"]*'''), (m) => '${m[1]}…');
+
+/// Android: the system camera app ([take], `DeviceChannel.takePhoto`; the
+/// invoice photo uses it too). The shot is a JPEG in the app cache; it is
+/// read once and deleted (the photo store keeps its own downscaled copy).
+Future<PickedPhoto?> takePhotoWithDeviceCamera({Future<String?> Function() take = DeviceChannel.takePhoto}) async {
+  final String? path;
+  try {
+    path = await take();
+  } on PlatformException catch (e) {
+    throw PhotoPickException(
+      switch (e.code) {
+        'CAMERA_DENIED' => PhotoPickFailure.cameraDenied,
+        'NO_CAMERA_APP' => PhotoPickFailure.noCamera,
+        _ => PhotoPickFailure.camera,
+      },
+      detail: 'PlatformException(${e.code}, ${scrubPhotoPaths(e.message ?? '')})',
+    );
+  } catch (e) {
+    throw PhotoPickException(PhotoPickFailure.camera, detail: scrubPhotoPaths('$e'));
+  }
+  if (path == null || path.isEmpty) return null; // cancelled
+  final shot = path;
+  final name = p.basename(shot);
+  String clean(Object e) => scrubPhotoPaths('$e'.replaceAll(shot, name));
+  return PickedPhoto.lazy(name, () async {
+    final file = File(shot);
+    try {
+      final length = await file.length();
+      if (length > ProductPhotoStore.maxFileBytes) {
+        throw PhotoPickException(PhotoPickFailure.tooLarge, fileName: name, detail: '$length bytes');
+      }
+      return await file.readAsBytes();
+    } on PhotoPickException {
+      rethrow;
+    } catch (e) {
+      throw PhotoPickException(PhotoPickFailure.unreadable, fileName: name, detail: clean(e));
+    } finally {
+      try {
+        await file.delete();
+      } catch (_) {
+        // a cache file: Android clears it when space runs low
+      }
+    }
+  });
+}
+
+/// A phone's browser: the camera input of the web invoice photo. Called
+/// straight from the button's handler (the browser opens the camera only
+/// during the tap). A browser that never reports a closed camera frees the
+/// button a few seconds after the page is back ([captureWebCameraPhoto]).
+Future<PickedPhoto?> takePhotoWithBrowserCamera() async {
+  final Uint8List? bytes;
+  try {
+    bytes = await captureWebCameraPhoto(cancelAfterReturn: const Duration(seconds: 5));
+  } catch (e) {
+    throw PhotoPickException(PhotoPickFailure.camera, detail: scrubPhotoPaths('$e'));
+  }
+  if (bytes == null || bytes.isEmpty) return null;
+  return PickedPhoto('camera.jpg', bytes);
+}
+
 /// Photo change made in the editor, applied on save.
 sealed class PhotoEdit {
   const PhotoEdit();
@@ -171,24 +283,45 @@ bool _photoDialogOpen = false;
 
 class _ProductPhotoFieldState extends ConsumerState<ProductPhotoField> {
   bool _busy = false;
+
+  /// The running pick is a camera shot (its button shows the spinner).
+  bool _fromCamera = false;
   String? _error;
 
-  Future<void> _pick() async {
+  /// The camera permission was refused: «Открыть настройки» (Android).
+  bool _cameraDenied = false;
+
+  void _pick() {
+    final picker = ref.read(productPhotoPickerProvider);
+    final label = context.l10n.prodPhotoFileTypes;
+    unawaited(_load(() => picker(label), camera: false));
+  }
+
+  void _take() {
+    final camera = ref.read(productPhotoCameraProvider);
+    if (camera != null) unawaited(_load(camera, camera: true));
+  }
+
+  /// Opens the dialog or the camera ([open], called before any `await`: a
+  /// browser opens its camera only during the tap), then reads, checks and
+  /// downscales the photo.
+  Future<void> _load(Future<PickedPhoto?> Function() open, {required bool camera}) async {
     if (_busy || _photoDialogOpen) return;
     final l = context.l10n;
-    final picker = ref.read(productPhotoPickerProvider);
     final log = ref.read(crashLogProvider);
     setState(() {
       _busy = true;
+      _fromCamera = camera;
       _error = null;
+      _cameraDenied = false;
     });
-    var step = 'dialog';
+    var step = camera ? 'open' : 'dialog';
     String? name;
     try {
       final PickedPhoto? picked;
       _photoDialogOpen = true;
       try {
-        picked = await picker(l.prodPhotoFileTypes);
+        picked = await open();
       } finally {
         _photoDialogOpen = false;
       }
@@ -206,12 +339,34 @@ class _ProductPhotoFieldState extends ConsumerState<ProductPhotoField> {
       widget.onChanged(PhotoSet(prepared));
     } catch (e, st) {
       // a localized message; the details go to the crash log (release)
-      debugPrint('Product photo failed ($step): $e');
-      log?.record(e, st, kind: CrashKinds.handled, context: 'product photo: $step');
-      if (mounted) setState(() => _error = _message(l, e, step, name));
+      final where = camera ? 'product photo (camera): $step' : 'product photo: $step';
+      debugPrint('$where failed: $e');
+      log?.record(e, st, kind: CrashKinds.handled, context: where);
+      if (mounted) {
+        setState(() {
+          _error = camera ? _cameraMessage(l, e, step) : _message(l, e, step, name);
+          _cameraDenied = e is PhotoPickException && e.failure == PhotoPickFailure.cameraDenied;
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// The message for a failed camera shot at [step]; never the exception
+  /// text, never the cache file name.
+  static String _cameraMessage(AppLocalizations l, Object e, String step) {
+    String tooLarge() =>
+        l.prodPhotoErrShotTooLarge('${ProductPhotoStore.maxPixels ~/ 1000000}', '${ProductPhotoStore.maxDecodeSide}');
+    return switch (e) {
+      PhotoPickException(failure: PhotoPickFailure.cameraDenied) => l.prodPhotoErrCameraDenied,
+      PhotoPickException(failure: PhotoPickFailure.noCamera) => l.prodPhotoErrNoCamera,
+      PhotoPickException(failure: PhotoPickFailure.camera || PhotoPickFailure.dialog) => l.prodPhotoErrCamera,
+      PhotoPickException(failure: PhotoPickFailure.tooLarge) => tooLarge(),
+      ProductPhotoException(tooLarge: true) => tooLarge(),
+      _ when step == 'open' => l.prodPhotoErrCamera,
+      _ => l.prodPhotoErrShot,
+    };
   }
 
   /// The message for a failure at [step]; never the exception text.
@@ -248,6 +403,7 @@ class _ProductPhotoFieldState extends ConsumerState<ProductPhotoField> {
       null => stored,
     };
     final has = image != null;
+    final camera = ref.watch(productPhotoCameraProvider);
     final preview = SizedBox.square(
       key: const Key('product-photo-preview'),
       dimension: DdSizesTokens.avatarXl * 2,
@@ -263,9 +419,19 @@ class _ProductPhotoFieldState extends ConsumerState<ProductPhotoField> {
         small: true,
         icon: has ? DdIcons.refresh : DdIcons.plus,
         label: has ? l.prodPhotoReplace : l.prodPhotoAdd,
-        loading: _busy,
+        loading: _busy && !_fromCamera,
         onPressed: _busy ? null : _pick,
       ),
+      if (camera != null)
+        PBtn(
+          key: const Key('product-photo-camera'),
+          variant: DdButtonVariant.secondary,
+          small: true,
+          icon: DdIcons.camera,
+          label: l.prodPhotoTake,
+          loading: _busy && _fromCamera,
+          onPressed: _busy ? null : _take,
+        ),
       if (has)
         PBtn(
           key: const Key('product-photo-remove'),
@@ -279,6 +445,16 @@ class _ProductPhotoFieldState extends ConsumerState<ProductPhotoField> {
                   setState(() => _error = null);
                   widget.onChanged(stored == null ? null : const PhotoRemoved());
                 },
+        ),
+      // a refused permission is asked again only from the system settings
+      if (_cameraDenied && !kIsWeb)
+        PBtn(
+          key: const Key('product-photo-camera-settings'),
+          variant: DdButtonVariant.ghost,
+          small: true,
+          icon: DdIcons.settings,
+          label: l.coreScanOpenSettings,
+          onPressed: () => unawaited(DeviceChannel.openAppSettings()),
         ),
     ]);
     return DdField(

@@ -115,7 +115,9 @@ scalars only (no nested objects/arrays), `payload == null` exactly for deletes
 (`invalid_changes`, kind `server`). Duplicate change ids in one batch are sent once.
 
 Chunks of at most **398 changes** (400 writes per commit with the store and device updates;
-Firestore's limit is 500). For each chunk, up to **5 attempts**:
+Firestore's limit is 500) and at most **4 MiB of payload** (`maxCommitBytes`; Firestore
+refuses a commit request over 10 MiB, and a product photo change is ≈ 110 KB). For each
+chunk, up to **5 attempts**:
 1. `beginTransaction` → `batchGet [store, devices/{deviceId}, changes/{id}…]`.
 2. Store missing → `storeNotFound`; device missing → `server` `device_not_registered`.
 3. Change ids already present are skipped (**idempotent**: a re-push after a lost answer
@@ -137,6 +139,23 @@ this), and seqs have no gaps.
 limit max` (`max` clamped to 1…1000). The single-field index on `seq` is automatic; no
 composite index is needed. Each document becomes a `SyncChange` (`changeId` = document id,
 `payload` decoded from the string); a malformed document → `protocol`.
+
+### 3.6 `changesOfEntity(storeId, entity, after, max)` (photo catch-up)
+`runQuery` on parent `stores/{storeId}`: `from changes where entity == <entity> order by
+__name__ asc limit max` (50), the next page `startAt {referenceValue: <last document name>,
+before: false}`. An equality filter ordered by document id is served by the automatic
+single-field index on `entity` — no composite index (`entity == … order by seq` would need
+one, so the order is the document id and the engine relies on LWW, not on the order). Allowed
+by the same rule as the pull (`allow read: if activeMember(storeId)`). Used once per register:
+registers released before photo sync skipped `product_photo` changes and moved their cursor
+past them; the first sync after the update reads them this way (`sync_state.photo_catch_up`).
+
+### Product photos (entity `product_photo`)
+`entityId` = product id; upsert payload `{"data": <base64>, "ext": "jpg", "w", "h"}` — a JPEG
+of at most 400 px on the long side and ≈ 80 KB (≈ 110 KB of base64; the document limit is
+1 MiB). Delete = the photo was removed. A receiver checks base64, a jpg/png/webp signature
+that matches `ext`, at most 1 MiB decoded and 2048 px, and rejects anything else alone (a
+`rejected` conflict). The rules need no change (`payload` is any string).
 
 `batchGet` and `runQuery` stream their results: the JSON array is sent with HTTP 200, and a
 failure after the first results arrives as a last `{"error": {code, status}}` element. Such an

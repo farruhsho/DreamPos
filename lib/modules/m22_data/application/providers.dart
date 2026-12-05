@@ -3,8 +3,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/photo_sync.dart';
 import '../../../core/platform/secret_store.dart';
 import '../../../core/providers.dart';
+import '../../m04_catalog/application/product_photo_sync.dart';
 import '../data/firebase_transport.dart';
 import '../data/sync_service.dart';
 import '../data/transport.dart';
@@ -28,6 +30,14 @@ final syncSchedulerEnabledProvider = Provider<bool>((ref) => !runningInFlutterTe
 final secretStoreProvider =
     Provider<SecretStore>((ref) => runningInFlutterTest ? const PlainSecretStore() : SecretStore.platform());
 
+/// Product photos for the sync engine: M04's photo store (folder natively,
+/// IndexedDB on the web). Null inside `flutter test` unless overridden, like
+/// [syncTransportFactoryProvider]: widget tests drive the engine in a
+/// fake-async zone where file IO never completes; the photo sync tests pass
+/// their own store.
+final syncPhotoPortProvider =
+    Provider<SyncPhotoPort?>((ref) => runningInFlutterTest ? null : ProductPhotoSyncPort(ref.read));
+
 /// The sync engine (one per database). Not configured = does nothing.
 final syncServiceProvider = Provider<SyncService>((ref) {
   final s = SyncService(
@@ -35,6 +45,7 @@ final syncServiceProvider = Provider<SyncService>((ref) {
     transportFactory: ref.watch(syncTransportFactoryProvider),
     schedulerEnabled: ref.watch(syncSchedulerEnabledProvider),
     secrets: ref.watch(secretStoreProvider),
+    photos: ref.watch(syncPhotoPortProvider),
   );
   ref.onDispose(s.dispose);
   return s;

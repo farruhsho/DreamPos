@@ -16493,6 +16493,42 @@ abstract class AppLocalizations {
   /// **'Наклеек: {count}'**
   String prodLabelsTotalRoll(String count);
 
+  /// No description provided for @prodPhotoTake.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снять фото'**
+  String get prodPhotoTake;
+
+  /// No description provided for @prodPhotoErrCameraDenied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к камере. Разрешите DreamPOS пользоваться камерой в настройках телефона'**
+  String get prodPhotoErrCameraDenied;
+
+  /// No description provided for @prodPhotoErrNoCamera.
+  ///
+  /// In ru, this message translates to:
+  /// **'На устройстве нет приложения камеры. Выберите готовое фото из галереи'**
+  String get prodPhotoErrNoCamera;
+
+  /// No description provided for @prodPhotoErrCamera.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть камеру. Попробуйте ещё раз'**
+  String get prodPhotoErrCamera;
+
+  /// No description provided for @prodPhotoErrShot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось прочитать снимок. Снимите ещё раз'**
+  String get prodPhotoErrShot;
+
+  /// No description provided for @prodPhotoErrShotTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снимок слишком большой: нужно не больше {mp} Мп и не больше {px} пикселей по длинной стороне. Уменьшите разрешение в настройках камеры и снимите ещё раз'**
+  String prodPhotoErrShotTooLarge(String mp, String px);
+
   /// No description provided for @profilesSwitch.
   ///
   /// In ru, this message translates to:
@@ -26780,6 +26816,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Изменение записи {entity} ({id}) пришло из облака повреждённым или от несовместимой версии программы, поэтому оно пропущено. Остальные данные синхронизируются как обычно. Проверьте, что на всех кассах установлена одна версия DreamPOS.'**
   String syncConflictRejectedBody(String entity, String id);
+
+  /// No description provided for @syncConflictKindPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото товара не синхронизировано'**
+  String get syncConflictKindPhoto;
+
+  /// No description provided for @syncConflictSubjectPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'фото «{name}»'**
+  String syncConflictSubjectPhoto(String name);
+
+  /// No description provided for @syncConflictPhotoRejectedBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото товара «{name}» пришло из облака повреждённым или от несовместимой версии программы, поэтому оно пропущено: на этой кассе осталось прежнее фото. Остальные данные синхронизируются как обычно.'**
+  String syncConflictPhotoRejectedBody(String name);
+
+  /// No description provided for @syncConflictPhotoNotSentBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото товара «{name}» не удалось подготовить к отправке (файл повреждён или не читается), поэтому на другие кассы оно не отправлено. Выберите фото товара заново.'**
+  String syncConflictPhotoNotSentBody(String name);
 
   /// No description provided for @syncErrEmailExists.
   ///

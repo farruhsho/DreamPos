@@ -15,6 +15,7 @@ import '../../ocr/ocr_page.dart';
 import '../../platform/browser_storage.dart';
 import '../../platform/platform_info.dart';
 import '../ocr/invoice_ocr.dart';
+import 'web_camera_web.dart';
 import 'web_ocr_shared.dart';
 
 export 'web_ocr_shared.dart';
@@ -52,7 +53,9 @@ class WebInvoiceImageSource extends InvoiceImageSource {
 
   @override
   Future<InvoiceImage?> takePhoto() async {
-    final bytes = await _pickWithInput();
+    // the camera input (core/hardware/web_camera.dart), opened at once:
+    // browsers open it only during the tap
+    final bytes = await captureWebCameraPhoto();
     return bytes == null || bytes.isEmpty ? null : _keep(bytes);
   }
 
@@ -76,42 +79,6 @@ class WebInvoiceImageSource extends InvoiceImageSource {
 
   @override
   Future<void> clearPending() async {}
-
-  /// Must be called straight from the button's handler: browsers open a
-  /// file input only during a user gesture.
-  static Future<Uint8List?> _pickWithInput() {
-    final done = Completer<Uint8List?>();
-    final input = web.HTMLInputElement()
-      ..type = 'file'
-      ..accept = 'image/*'
-      ..capture = 'environment'
-      ..style.display = 'none';
-    void finish(Uint8List? v) {
-      if (!done.isCompleted) done.complete(v);
-      input.remove();
-    }
-
-    Future<void> read() async {
-      final file = input.files?.item(0);
-      if (file == null) return finish(null);
-      try {
-        final buf = await file.arrayBuffer().toDart;
-        finish(buf.toDart.asUint8List());
-      } catch (e) {
-        if (!done.isCompleted) done.completeError(e);
-        input.remove();
-      }
-    }
-
-    input.onchange = ((web.Event _) {
-      unawaited(read());
-    }).toJS;
-    // Chrome 113+ / Safari 16.4+ report a closed dialog.
-    input.addEventListener('cancel', ((web.Event _) => finish(null)).toJS);
-    web.document.body!.append(input);
-    input.click();
-    return done.future;
-  }
 
   Future<InvoiceImage> _keep(Uint8List bytes) async {
     final hash = sha256.convert(bytes).toString();

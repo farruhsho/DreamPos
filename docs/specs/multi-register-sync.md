@@ -54,6 +54,17 @@ deliberately differs from the design below, see «Implementation notes» at the 
 - Local-only tables (no triggers): `sync_outbox`, `sync_flags`, `sync_state`, `counters`,
   `notifications` (generated per device), `audit_log`. Audit sync is a known limitation for
   this stage.
+- Product photos (files, not rows; entity `product_photo`, `entity_id` = product id): the
+  photo store (M04 `ProductPhotosNotifier`) records `sync_outbox` itself after a save /
+  replacement (`upsert`) or removal (`delete`) through `AppDatabase.recordPhotoChange` (same
+  `sync_flags.applying` guard as the triggers; only for a product of `products` that is not
+  deleted). The push reads the photo through `SyncPhotoPort` (`lib/core/db/photo_sync.dart`)
+  and re-encodes it as a JPEG ≤ 400 px / ≤ 80 KB **before** the push transaction; batches end
+  at 200 entities or 4 MB of payload. The pull applies a photo with the same LWW and per-change
+  savepoint as a row (a broken payload is rejected alone) and writes it through the port.
+  Registers released before photo sync skip the entity; after their update they read the
+  photo changes of the whole log once (`changesOfEntity`, `sync_state.photo_catch_up`), then
+  queue their own photos the store does not have.
 
 ### 2. Wire format
 A change = `{changeId (uuid), entity, entityId, op: upsert|delete, version (int HLC),

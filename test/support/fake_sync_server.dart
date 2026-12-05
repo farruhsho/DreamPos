@@ -80,11 +80,20 @@ class _State {
   bool offline = false;
   int pushCalls = 0;
   int pullCalls = 0;
+
+  /// Calls of [EntityLogReader.changesOfEntity] (photo catch-up pages).
+  int entityQueries = 0;
+
+  /// Payloads of every push call, in order (bytes of the JSON wire).
+  final pushBytes = <int>[];
+
+  /// `max` of every pull call, in order.
+  final pullMaxes = <int>[];
 }
 
 /// One client view (session) of a shared in-memory server. [client] makes
 /// another view of the same server for another device.
-class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader, ClockSkewSource {
+class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader, ClockSkewSource, EntityLogReader {
   FakeSyncServer() : _s = _State();
   FakeSyncServer._(this._s);
 
@@ -165,6 +174,13 @@ class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader,
   bool get offline => _s.offline;
   int get pushCalls => _s.pushCalls;
   int get pullCalls => _s.pullCalls;
+  int get entityQueries => _s.entityQueries;
+
+  /// JSON bytes of each push call's changes, in order.
+  List<int> get pushBytes => _s.pushBytes;
+
+  /// The page size asked by each pull call, in order.
+  List<int> get pullMaxes => _s.pullMaxes;
   int get maxSeq => _s.seq;
 
   /// Stores [change] for [storeId] as it is, bypassing the push checks (a
@@ -417,8 +433,9 @@ class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader,
       }
     }
     // The wire: JSON.
-    final wire = (jsonDecode(jsonEncode([for (final c in changes) c.toJson()])) as List)
-        .map((e) => SyncChange.fromJson(Map<String, Object?>.from(e as Map)));
+    final json = jsonEncode([for (final c in changes) c.toJson()]);
+    _s.pushBytes.add(json.length);
+    final wire = (jsonDecode(json) as List).map((e) => SyncChange.fromJson(Map<String, Object?>.from(e as Map)));
     var accepted = 0;
     for (final c in wire) {
       if (!_s.changeIds.add(c.changeId)) continue; // on conflict (change_id) do nothing
@@ -447,6 +464,7 @@ class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader,
   Future<PullResult> pull({required String storeId, required int since, int max = 500}) async {
     _net();
     _s.pullCalls++;
+    _s.pullMaxes.add(max);
     final st = _activeMember(storeId);
     if (_s.failNextPull) {
       _s.failNextPull = false;
@@ -459,5 +477,24 @@ class FakeSyncServer implements SyncTransport, StoreRenamer, SubscriptionReader,
       if (out.length >= max) break;
     }
     return PullResult(out);
+  }
+
+  /// Like the Firestore query: the changes of [entity] ordered by change id
+  /// (document id), [after] = the last change id of the previous page.
+  @override
+  Future<EntityLogPage> changesOfEntity(String storeId, String entity, {String? after, int max = 50}) async {
+    _net();
+    _s.entityQueries++;
+    final st = _activeMember(storeId);
+    final all = [
+      for (final c in _s.changes)
+        if (_s.changeStore[c.seq] == st.id && c.entity == entity) c,
+    ]..sort((a, b) => a.changeId.compareTo(b.changeId));
+    final out = <SyncChange>[
+      for (final c in all)
+        if (after == null || c.changeId.compareTo(after) > 0)
+          SyncChange.fromJson(Map<String, Object?>.from(jsonDecode(jsonEncode(c.toJson())) as Map)),
+    ].take(max).toList();
+    return EntityLogPage(out, next: out.length < max ? null : out.last.changeId);
   }
 }

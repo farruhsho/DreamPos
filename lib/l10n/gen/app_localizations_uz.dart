@@ -9931,6 +9931,30 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get prodPhotoTake => 'Suratga olish';
+
+  @override
+  String get prodPhotoErrCameraDenied =>
+      'Kameraga ruxsat yoʻq. Telefon sozlamalarida DreamPOS ga kameradan foydalanishga ruxsat bering';
+
+  @override
+  String get prodPhotoErrNoCamera =>
+      'Qurilmada kamera ilovasi yoʻq. Galereyadan tayyor rasmni tanlang';
+
+  @override
+  String get prodPhotoErrCamera =>
+      'Kamerani ochib boʻlmadi. Qaytadan urinib koʻring';
+
+  @override
+  String get prodPhotoErrShot =>
+      'Suratni oʻqib boʻlmadi. Qaytadan suratga oling';
+
+  @override
+  String prodPhotoErrShotTooLarge(String mp, String px) {
+    return 'Surat juda katta: $mp MP dan va uzun tomoni $px pikseldan oshmasligi kerak. Kamera sozlamalarida rasm oʻlchamini kichraytirib, qaytadan suratga oling';
+  }
+
+  @override
   String get profilesSwitch => 'Do\'konni almashtirish';
 
   @override
@@ -16079,6 +16103,24 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String syncConflictRejectedBody(String entity, String id) {
     return '$entity yozuvining ($id) oʻzgarishi bulutdan buzilgan holda yoki mos kelmaydigan dastur versiyasidan keldi, shuning uchun u oʻtkazib yuborildi. Qolgan maʼlumotlar odatdagidek sinxronlanadi. Barcha kassalarda DreamPOSning bir xil versiyasi oʻrnatilganini tekshiring.';
+  }
+
+  @override
+  String get syncConflictKindPhoto => 'Mahsulot rasmi sinxronlanmadi';
+
+  @override
+  String syncConflictSubjectPhoto(String name) {
+    return '“$name” rasmi';
+  }
+
+  @override
+  String syncConflictPhotoRejectedBody(String name) {
+    return '“$name” mahsulotining rasmi bulutdan buzilgan holda yoki mos kelmaydigan dastur versiyasidan keldi, shuning uchun u oʻtkazib yuborildi: bu kassada avvalgi rasm qoldi. Qolgan maʼlumotlar odatdagidek sinxronlanadi.';
+  }
+
+  @override
+  String syncConflictPhotoNotSentBody(String name) {
+    return '“$name” mahsulotining rasmini yuborishga tayyorlab boʻlmadi (fayl buzilgan yoki oʻqilmaydi), shuning uchun u boshqa kassalarga yuborilmadi. Mahsulot rasmini qaytadan tanlang.';
   }
 
   @override

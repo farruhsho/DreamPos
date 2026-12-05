@@ -45,6 +45,17 @@ const syncedTables = <String>[
 /// `key`), except [localSettingKeys] / [localSettingPrefixes].
 const settingsTable = 'settings';
 
+/// Product photos in the change log (entity `product_photo`, entity_id =
+/// product id). A photo is a file (web build: IndexedDB), not a row, so no
+/// trigger sees it: the photo store records its outbox entry itself through
+/// `AppDatabase.recordPhotoChange` (op `upsert` = saved or replaced,
+/// `delete` = removed) and the engine reads the photo when it pushes
+/// (payload codec: `lib/core/db/photo_sync.dart`). Not a table, so not in
+/// [syncedTables]; registers released before photo sync (1.1.7 and
+/// earlier) skip it like any entity they do not know, and catch up once
+/// after their update (`SyncService`, [productPhotoEntity] backfill).
+const productPhotoEntity = 'product_photo';
+
 /// Tables that never leave the device (no triggers). `notifications` are
 /// generated per device; `audit_log` sync is a known limitation of this stage.
 const localOnlyTables = <String>[
@@ -192,6 +203,9 @@ String _syncedKeyCondition(String row) {
 
 /// Trigger guard: outbox writes are suppressed while `sync_flags.applying = 1`.
 const _notApplying = 'COALESCE((SELECT applying FROM sync_flags WHERE id = 1), 0) = 0';
+
+/// The same guard for outbox writes made outside the triggers (photos).
+const syncNotApplyingSql = _notApplying;
 
 /// Names of every sync trigger (for tests / diagnostics).
 List<String> syncTriggerNames() => [

@@ -9954,6 +9954,29 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get prodPhotoTake => 'Снять фото';
+
+  @override
+  String get prodPhotoErrCameraDenied =>
+      'Нет доступа к камере. Разрешите DreamPOS пользоваться камерой в настройках телефона';
+
+  @override
+  String get prodPhotoErrNoCamera =>
+      'На устройстве нет приложения камеры. Выберите готовое фото из галереи';
+
+  @override
+  String get prodPhotoErrCamera =>
+      'Не удалось открыть камеру. Попробуйте ещё раз';
+
+  @override
+  String get prodPhotoErrShot => 'Не удалось прочитать снимок. Снимите ещё раз';
+
+  @override
+  String prodPhotoErrShotTooLarge(String mp, String px) {
+    return 'Снимок слишком большой: нужно не больше $mp Мп и не больше $px пикселей по длинной стороне. Уменьшите разрешение в настройках камеры и снимите ещё раз';
+  }
+
+  @override
   String get profilesSwitch => 'Сменить магазин';
 
   @override
@@ -16078,6 +16101,24 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String syncConflictRejectedBody(String entity, String id) {
     return 'Изменение записи $entity ($id) пришло из облака повреждённым или от несовместимой версии программы, поэтому оно пропущено. Остальные данные синхронизируются как обычно. Проверьте, что на всех кассах установлена одна версия DreamPOS.';
+  }
+
+  @override
+  String get syncConflictKindPhoto => 'Фото товара не синхронизировано';
+
+  @override
+  String syncConflictSubjectPhoto(String name) {
+    return 'фото «$name»';
+  }
+
+  @override
+  String syncConflictPhotoRejectedBody(String name) {
+    return 'Фото товара «$name» пришло из облака повреждённым или от несовместимой версии программы, поэтому оно пропущено: на этой кассе осталось прежнее фото. Остальные данные синхронизируются как обычно.';
+  }
+
+  @override
+  String syncConflictPhotoNotSentBody(String name) {
+    return 'Фото товара «$name» не удалось подготовить к отправке (файл повреждён или не читается), поэтому на другие кассы оно не отправлено. Выберите фото товара заново.';
   }
 
   @override

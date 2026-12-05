@@ -7870,6 +7870,22 @@
       }
     }
   },
+  "prodPhotoTake": "Снять фото",
+  "prodPhotoErrCameraDenied": "Нет доступа к камере. Разрешите DreamPOS пользоваться камерой в настройках телефона",
+  "prodPhotoErrNoCamera": "На устройстве нет приложения камеры. Выберите готовое фото из галереи",
+  "prodPhotoErrCamera": "Не удалось открыть камеру. Попробуйте ещё раз",
+  "prodPhotoErrShot": "Не удалось прочитать снимок. Снимите ещё раз",
+  "prodPhotoErrShotTooLarge": "Снимок слишком большой: нужно не больше {mp} Мп и не больше {px} пикселей по длинной стороне. Уменьшите разрешение в настройках камеры и снимите ещё раз",
+  "@prodPhotoErrShotTooLarge": {
+    "placeholders": {
+      "mp": {
+        "type": "String"
+      },
+      "px": {
+        "type": "String"
+      }
+    }
+  },
   "profilesSwitch": "Сменить магазин",
   "profilesAdd": "Добавить магазин",
   "profilesTitle": "Магазины на этом устройстве",
@@ -12522,6 +12538,31 @@
         "type": "String"
       },
       "id": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictKindPhoto": "Фото товара не синхронизировано",
+  "syncConflictSubjectPhoto": "фото «{name}»",
+  "@syncConflictSubjectPhoto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictPhotoRejectedBody": "Фото товара «{name}» пришло из облака повреждённым или от несовместимой версии программы, поэтому оно пропущено: на этой кассе осталось прежнее фото. Остальные данные синхронизируются как обычно.",
+  "@syncConflictPhotoRejectedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflictPhotoNotSentBody": "Фото товара «{name}» не удалось подготовить к отправке (файл повреждён или не читается), поэтому на другие кассы оно не отправлено. Выберите фото товара заново.",
+  "@syncConflictPhotoNotSentBody": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }

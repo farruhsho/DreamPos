@@ -59,8 +59,8 @@ class DeviceChannel {
     }
   }
 
-  /// Photo of a printed invoice by the system camera app; the path of the
-  /// JPEG in the app cache, or null when cancelled. Throws a
+  /// Photo by the system camera app (a printed invoice, a product photo);
+  /// the path of the JPEG in the app cache, or null when cancelled. Throws a
   /// [PlatformException] (`CAMERA_DENIED`, `NO_CAMERA_APP`, `BUSY`).
   static Future<String?> takePhoto() async {
     if (!isSupported) return null;

@@ -731,7 +731,7 @@ class _ConflictsCardState extends ConsumerState<_ConflictsCard> {
                     size: DdSizesTokens.avatarMd,
                   ),
                   title: Text(
-                    syncConflictKindLabel(c.kind, l),
+                    ConflictText.labelOf(l, c.kind, c.details),
                     style: dd.type.heading3.copyWith(color: c.resolved ? cs.textSecondary : cs.textPrimary),
                   ),
                   subtitle: Column(
