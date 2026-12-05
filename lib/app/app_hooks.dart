@@ -8,7 +8,7 @@ import '../features/catalog/price_labels.dart' show showPriceLabelsDialog;
 import '../features/catalog/product_editor.dart' show openProductEditor;
 import '../features/catalog/spec_card_dialog.dart' show showSpecCardDialog;
 import '../features/stock/imei_add.dart' show showAddImeiDialog;
-import '../features/stock/imei_capture.dart' show askImeiAtSale, scanImeiAtSale;
+import '../features/stock/imei_capture.dart' show askImeiAtReceipt, askImeiAtSale, scanImeiAtSale;
 import '../features/stock/imei_card.dart' show openImeiCard, openImeiLookup;
 import '../l10n/l10n.dart';
 
@@ -47,6 +47,7 @@ final List<Override> appHookOverrides = [
       addToStock: showAddImeiDialog,
       askAtSale: askImeiAtSale,
       scanAtSale: scanImeiAtSale,
+      askAtReceipt: askImeiAtReceipt,
     );
   }),
 ];

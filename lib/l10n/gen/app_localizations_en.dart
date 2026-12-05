@@ -3277,6 +3277,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imeiNoCostRight => 'Cost hidden';
 
   @override
+  String get imeiPickTitle => 'One IMEI on several products';
+
+  @override
+  String imeiPickMessage(String imei) {
+    return 'IMEI $imei is recorded on several products in stock. Which one are you selling?';
+  }
+
+  @override
+  String get imeiSameElsewhereTitle => 'This IMEI is on another product';
+
+  @override
+  String imeiSameElsewhereConfirm(String imei, String name) {
+    return 'IMEI $imei is already recorded on “$name”, and that phone is in stock. One phone cannot be two products. Record it anyway?';
+  }
+
+  @override
+  String get imeiSameElsewhereOk => 'Record';
+
+  @override
+  String imeiSameElsewhereRefused(String imei) {
+    return 'IMEI $imei not recorded';
+  }
+
+  @override
+  String get imeiWriteoffHint =>
+      'Scan the IMEI of each phone written off: its status becomes “Written off”.';
+
+  @override
+  String get imeiWriteoffSkipHint =>
+      'Without IMEIs the stock goes down, but this product\'s phones with IMEIs will show as “Possibly sold”.';
+
+  @override
+  String get imeiAdjustWarnTitle => 'Phones with IMEIs';
+
+  @override
+  String get imeiAdjustWarnMessage =>
+      'Lowering the stock does not say which phone left: this product\'s phones with IMEIs will show as “Possibly sold”. To write a phone off, use “Write off” and scan its IMEI. Change the stock anyway?';
+
+  @override
+  String imeiLookupAs(String imei) {
+    return 'Searching for IMEI $imei';
+  }
+
+  @override
   String get invReceipt => 'Goods receipt';
 
   @override

@@ -31,13 +31,16 @@ class ImeiCaptureResult {
 }
 
 /// The verdict on one phone's numbers: [error] refuses them, [info]
-/// accepts them with a note; [unitId] = the phone the message is about
-/// («Подробнее» opens its card).
+/// accepts them with a note, [confirm] accepts them only when the user says
+/// so (the question; refused otherwise); [unitId] = the phone the message
+/// is about («Подробнее» opens its card).
 class ImeiCheck {
-  const ImeiCheck.ok([this.info]) : error = null, unitId = null;
-  const ImeiCheck.error(String this.error, {this.unitId}) : info = null;
+  const ImeiCheck.ok([this.info]) : error = null, unitId = null, confirm = null;
+  const ImeiCheck.error(String this.error, {this.unitId}) : info = null, confirm = null;
+  const ImeiCheck.confirm(String this.confirm, {this.unitId}) : error = null, info = null;
   final String? error;
   final String? info;
+  final String? confirm;
   final String? unitId;
 }
 
@@ -155,7 +158,7 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
     if (_used.contains(digits)) return widget.single ? l.imeiInCart(digits) : l.imeiAlreadyInDoc(digits);
     if (!widget.single && _rows.length >= widget.total) return l.imeiAllScanned('${widget.total}');
     if (_dual && !widget.single) {
-      final c = await widget.check(ImeiPair(digits));
+      final c = await _confirmed(await widget.check(ImeiPair(digits)), digits);
       if (!mounted) return null;
       if (c.error != null) {
         _show(error: c.error, unit: c.unitId);
@@ -171,8 +174,19 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
     return _add(ImeiPair(digits));
   }
 
+  /// [c], or — for a [ImeiCheck.confirm] — the user's answer: accepted
+  /// with that note, or refused.
+  Future<ImeiCheck> _confirmed(ImeiCheck c, String digits) async {
+    final question = c.confirm;
+    if (question == null || !mounted) return c;
+    final l = context.l10n;
+    final ok = await confirm(context,
+        title: l.imeiSameElsewhereTitle, message: question, ok: l.imeiSameElsewhereOk, cancel: l.commonCancel);
+    return ok ? ImeiCheck.ok(question) : ImeiCheck.error(l.imeiSameElsewhereRefused(digits), unitId: c.unitId);
+  }
+
   Future<String?> _add(ImeiPair pair) async {
-    final c = await widget.check(pair);
+    final c = await _confirmed(await widget.check(pair), pair.imei1);
     if (!mounted) return null;
     if (c.error != null) {
       _show(error: c.error, unit: c.unitId);
@@ -395,15 +409,23 @@ Future<String?> _soldText(WidgetRef ref, ImeiUnit u, AppLocalizations l) async {
 
 /// The goods receipt / «Добавить IMEI» check of one phone of [productId]:
 /// not in stock already ([addToStock]: and not a phone that left the
-/// stock — that one comes back by a receipt or a return).
+/// stock — that one comes back by a receipt or a return). The same number
+/// on a phone of ANOTHER product that is in stock is asked first (one phone
+/// cannot be two products; v8 warns too, it does not refuse); one that
+/// left is a note.
 ImeiChecker imeiStockCheck(WidgetRef ref, String productId, {bool addToStock = false}) => (pair) async {
       final l = L.current;
       final lookup = ref.read(imeiLookupProvider);
       String? info;
+      ImeiCheck? ask;
       for (final k in pair.keys) {
         for (final h in await lookup.find(k)) {
           if (h.unit.productId != productId) {
-            info ??= l.imeiSameElsewhere(h.productName);
+            if (h.unit.status == ImeiStatus.inStock) {
+              ask ??= ImeiCheck.confirm(l.imeiSameElsewhereConfirm(k, h.productName), unitId: h.unit.id);
+            } else {
+              info ??= l.imeiSameElsewhere(h.productName);
+            }
             continue;
           }
           if (h.unit.status == ImeiStatus.inStock) return ImeiCheck.error(l.errImeiDuplicate(k), unitId: h.unit.id);
@@ -412,7 +434,27 @@ ImeiChecker imeiStockCheck(WidgetRef ref, String productId, {bool addToStock = f
           }
         }
       }
-      return ImeiCheck.ok(info);
+      return ask ?? ImeiCheck.ok(info);
+    };
+
+/// The write-off check of one phone of [productId]: a phone of this product
+/// that is in stock (blocked ones too: a stolen phone may be written off).
+ImeiChecker imeiWriteoffCheck(WidgetRef ref, String productId) => (pair) async {
+      final l = L.current;
+      final key = pair.imei1;
+      final hits = await ref.read(imeiLookupProvider).find(key);
+      final own = hits.where((h) => h.unit.productId == productId).firstOrNull;
+      if (own == null) {
+        final other = hits.firstOrNull;
+        return other == null
+            ? ImeiCheck.error(l.errImeiNotInStock(key))
+            : ImeiCheck.error(l.errImeiOtherProduct(key, other.productName), unitId: other.unit.id);
+      }
+      if (own.unit.status != ImeiStatus.inStock) {
+        return ImeiCheck.error(
+            '${l.errImeiNotInStock(key)}. ${l.imeiStatusLine(imeiStatusLabel(own.unit.status, l))}', unitId: own.unit.id);
+      }
+      return const ImeiCheck.ok();
     };
 
 /// The till's check of one phone of [product]: its unit must be in stock
@@ -456,6 +498,55 @@ ImeiChecker imeiSaleCheck(WidgetRef ref, Product product, {Set<String> sameProdu
 
 // ------------------------------------------------------------------ till
 
+/// [hits]: phones of different products with the IMEI [digits], all in
+/// stock; the one the cashier picks (null: closed).
+Future<ImeiHit?> _pickProductOfImei(BuildContext context, String digits, List<ImeiHit> hits) {
+  final l = context.l10n;
+  return showFormDialog<ImeiHit>(
+    context,
+    title: l.imeiPickTitle,
+    width: 520,
+    child: Builder(builder: (c) {
+      final dd = c.dd;
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s4, DdSpace.s24, DdSpace.s16),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(l.imeiPickMessage(digits), style: dd.type.body.copyWith(color: dd.colors.textSecondary)),
+          const SizedBox(height: DdSpace.s12),
+          for (final (i, h) in hits.indexed)
+            ListTile(
+              key: ValueKey('imei-pick-$i'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: DdSpace.s4),
+              title: Text(h.productName, maxLines: 2, overflow: TextOverflow.ellipsis),
+              subtitle: Text([h.unit.serialNo, ?h.unit.serialNo2].join(' · '),
+                  style: dd.type.monoSm.copyWith(color: dd.colors.textSecondary)),
+              trailing: DdIcon(DdIcons.chevronRight, size: DdSizesTokens.iconSm, color: dd.colors.textTertiary),
+              onTap: () => Navigator.of(c).pop(h),
+            ),
+        ]),
+      );
+    }),
+  );
+}
+
+/// The goods receipt's «Сканируйте IMEI» for [total] phones of [product]
+/// (the hook [ImeiHooks.askAtReceipt]: receiving a purchase order).
+Future<ImeiScanned?> askImeiAtReceipt(BuildContext context, WidgetRef ref, Product product,
+    {required int total, List<(String, String?)> initial = const [], Set<String> taken = const {}}) async {
+  final r = await showImeiCapture(
+    context,
+    productName: product.name,
+    total: total,
+    initial: [for (final (a, b) in initial) ImeiPair(a, b)],
+    taken: taken,
+    allowSkip: true,
+    skipHint: context.l10n.imeiReceiptSkipHint,
+    check: imeiStockCheck(ref, product.id),
+  );
+  if (r == null) return null;
+  return (imeis: [for (final p in r.imeis) (p.imei1, p.imei2)], skipped: r.skipped);
+}
+
 /// The till's «Сканируйте IMEI» for one phone of [product] (the hook
 /// [ImeiHooks.askAtSale]).
 Future<ImeiAtSale?> askImeiAtSale(BuildContext context, WidgetRef ref, Product product,
@@ -494,7 +585,13 @@ Future<ImeiScanAtSale> scanImeiAtSale(BuildContext context, WidgetRef ref, Strin
     if (context.mounted) showError(context, l.imeiInCart(digits));
     return (product: null, imei: null, handled: true);
   }
-  final sellable = hits.where((h) => h.unit.status == ImeiStatus.inStock && !h.unit.isBlocked).firstOrNull;
+  final candidates = hits.where((h) => h.unit.status == ImeiStatus.inStock && !h.unit.isBlocked).toList();
+  // One number on phones of several products (a receipt mistake): the
+  // cashier says which one is sold.
+  final ImeiHit? sellable = candidates.length > 1
+      ? (context.mounted ? await _pickProductOfImei(context, digits, candidates) : null)
+      : candidates.firstOrNull;
+  if (candidates.length > 1 && sellable == null) return (product: null, imei: null, handled: true);
   if (sellable != null) {
     final db = ref.read(databaseProvider);
     final Product? p =

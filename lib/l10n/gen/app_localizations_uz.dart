@@ -1647,7 +1647,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String errImeiSv(String imei) {
-    return '$imei — bu IMEISV (16 ta raqam). 15 raqamli IMEI ni skanerlang';
+    return '$imei — bu IMEISV (16 ta raqam). 15 raqamli IMEIni skanerlang';
   }
 
   @override
@@ -1670,12 +1670,11 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String errImeiRequired(String name) {
-    return '“$name” uchun IMEI ni skanerlang';
+    return '“$name” uchun IMEIni skanerlang';
   }
 
   @override
-  String get errImeiOneUnitPerLine =>
-      'IMEI li qator — bitta telefon: miqdori 1';
+  String get errImeiOneUnitPerLine => 'IMEIli qator — bitta telefon: miqdori 1';
 
   @override
   String errImeiNotInStock(String imei) {
@@ -3003,7 +3002,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get imeiKindInventoryOut => 'Kamomad';
 
   @override
-  String get imeiImplicit => 'IMEI siz kassada yozilgan';
+  String get imeiImplicit => 'IMEIsiz kassada yozilgan';
 
   @override
   String get imeiLookupTitle => 'IMEI boʻyicha bilish';
@@ -3013,7 +3012,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get imeiLookupStart =>
-      'Telefon qutisi yoki yorligʻidagi IMEI ni skanerlang yoki kiriting. IMEI ni telefonning oʻzida koʻrish uchun *#06# tering.';
+      'Telefon qutisi yoki yorligʻidagi IMEIni skanerlang yoki kiriting. IMEIni telefonning oʻzida koʻrish uchun *#06# tering.';
 
   @override
   String get imeiLookupHubHint => 'Telefon sotilganmi, qachon, kimga';
@@ -3025,7 +3024,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get imeiNotFoundMessage =>
-      'Bunday telefon doʻkonning birorta kirimida ham, sotuvida ham yoʻq. Raqamlarni tekshiring yoki oxirgi 4–6 raqam boʻyicha qidiring. Telefon omborda IMEI siz turgan boʻlsa, tovarni oching va “IMEI qoʻshish” ni bosing.';
+      'Bunday telefon doʻkonning birorta kirimida ham, sotuvida ham yoʻq. Raqamlarni tekshiring yoki oxirgi 4–6 raqam boʻyicha qidiring. Telefon omborda IMEIsiz turgan boʻlsa, tovarni oching va “IMEI qoʻshish”ni bosing.';
 
   @override
   String imeiFound(String n) {
@@ -3097,7 +3096,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String imeiUncertainMessage(String tracked, String stock) {
-    return 'Bu tovarning IMEI li telefonlari omborda qoldiqdan koʻp ($tracked va $stock): ayrimlari eski versiyali kassada IMEI siz sotilgan boʻlishi mumkin. Telefon javonda bormi, tekshiring.';
+    return 'Bu tovarning IMEIli telefonlari omborda qoldiqdan koʻp ($tracked va $stock): ayrimlari eski versiyali kassada IMEIsiz sotilgan boʻlishi mumkin. Telefon javonda bormi, tekshiring.';
   }
 
   @override
@@ -3123,7 +3122,7 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
-  String get imeiScanTitle => 'IMEI ni skanerlang';
+  String get imeiScanTitle => 'IMEIni skanerlang';
 
   @override
   String imeiScanProgress(String done, String total) {
@@ -3153,11 +3152,11 @@ class AppLocalizationsUz extends AppLocalizations {
   String get imeiRemove => 'Olib tashlash';
 
   @override
-  String get imeiSkip => 'IMEI siz';
+  String get imeiSkip => 'IMEIsiz';
 
   @override
   String get imeiReceiptSkipHint =>
-      'Bu qatordagi telefonlar IMEI siz kirim qilinadi, bu jurnalga yoziladi. IMEI ni keyinroq qoʻshish mumkin: tovar kartochkasida “IMEI qoʻshish”.';
+      'Bu qatordagi telefonlar IMEIsiz kirim qilinadi, bu jurnalga yoziladi. IMEIni keyinroq qoʻshish mumkin: tovar kartochkasida “IMEI qoʻshish”.';
 
   @override
   String imeiAlreadyInDoc(String imei) {
@@ -3180,7 +3179,7 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
-  String get imeiLineSkipped => 'IMEI siz';
+  String get imeiLineSkipped => 'IMEIsiz';
 
   @override
   String get imeiLineScan => 'IMEI skanerlash';
@@ -3190,7 +3189,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String imeiPostMissingMessage(String names) {
-    return '$names: har bir telefonning IMEI sini skanerlang yoki qator uchun “IMEI siz” ni tanlang.';
+    return '$names: har bir telefonning IMEIsini skanerlang yoki qator uchun “IMEIsiz”ni tanlang.';
   }
 
   @override
@@ -3198,16 +3197,16 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get imeiSaleOfferHint =>
-      'Keyinchalik sotuvni u boʻyicha topish uchun IMEI ni skanerlang.';
+      'Keyinchalik sotuvni u boʻyicha topish uchun IMEIni skanerlang.';
 
   @override
   String imeiSaleSoldAt(String imei, String date, String no) {
-    return 'IMEI $imei $date da sotilgan, chek №$no';
+    return 'IMEI $imei $date kuni sotilgan, chek №$no';
   }
 
   @override
   String imeiSaleNewUnit(String imei, String n) {
-    return 'IMEI $imei sotuvda yoziladi: bu tovarning IMEI siz telefonlari omborda: $n';
+    return 'IMEI $imei sotuvda yoziladi: bu tovarning IMEIsiz telefonlari omborda: $n';
   }
 
   @override
@@ -3224,7 +3223,7 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
-  String get imeiCartSkipped => 'IMEI siz';
+  String get imeiCartSkipped => 'IMEIsiz';
 
   @override
   String get imeiQtyLocked => 'Bitta telefon — bitta qator';
@@ -3242,19 +3241,19 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String imeiAddCounts(String stock, String tracked, String untracked) {
-    return 'Omborda $stock: IMEI bilan $tracked, IMEI siz $untracked';
+    return 'Omborda $stock: IMEI bilan $tracked, IMEIsiz $untracked';
   }
 
   @override
   String get imeiAddHint =>
-      'Omborda turgan telefonlarning IMEI sini skanerlang. Qoldiq oʻzgarmaydi.';
+      'Omborda turgan telefonlarning IMEIsini skanerlang. Qoldiq oʻzgarmaydi.';
 
   @override
-  String get imeiAddOverTitle => 'IMEI siz telefonlardan koʻp';
+  String get imeiAddOverTitle => 'IMEIsiz telefonlardan koʻp';
 
   @override
   String imeiAddOverMessage(String name, String n) {
-    return '“$name” ning IMEI siz telefonlari omborda: $n. Qoldiqdan ortiq IMEI qoʻshilsinmi? Yangi telefonni kirim bilan rasmiylashtiring.';
+    return '“$name”ning IMEIsiz telefonlari omborda: $n. Qoldiqdan ortiq IMEI qoʻshilsinmi? Yangi telefonni kirim bilan rasmiylashtiring.';
   }
 
   @override
@@ -3275,6 +3274,50 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get imeiNoCostRight => 'Tannarx yashirin';
+
+  @override
+  String get imeiPickTitle => 'Bitta IMEI bir nechta tovarda';
+
+  @override
+  String imeiPickMessage(String imei) {
+    return 'IMEI $imei omborda bir nechta tovarda yozilgan. Qaysi birini sotyapsiz?';
+  }
+
+  @override
+  String get imeiSameElsewhereTitle => 'Bu IMEI boshqa tovarda bor';
+
+  @override
+  String imeiSameElsewhereConfirm(String imei, String name) {
+    return 'IMEI $imei “$name” tovarida allaqachon yozilgan va bu telefon omborda. Bitta telefon ikki xil tovar boʻla olmaydi. Baribir yozilsinmi?';
+  }
+
+  @override
+  String get imeiSameElsewhereOk => 'Yozish';
+
+  @override
+  String imeiSameElsewhereRefused(String imei) {
+    return 'IMEI $imei yozilmadi';
+  }
+
+  @override
+  String get imeiWriteoffHint =>
+      'Hisobdan chiqariladigan har bir telefonning IMEIsini skanerlang: uning holati “Hisobdan chiqarilgan” boʻladi.';
+
+  @override
+  String get imeiWriteoffSkipHint =>
+      'IMEIsiz qoldiq kamayadi, lekin bu tovarning IMEIli telefonlari “Sotilgan boʻlishi mumkin” deb koʻrsatiladi.';
+
+  @override
+  String get imeiAdjustWarnTitle => 'IMEIli telefonlar';
+
+  @override
+  String get imeiAdjustWarnMessage =>
+      'Qoldiqni kamaytirish qaysi telefon ketganini aytmaydi: bu tovarning IMEIli telefonlari “Sotilgan boʻlishi mumkin” deb koʻrsatiladi. Telefonni hisobdan chiqarish uchun “Hisobdan chiqarish”ni bosing va uning IMEIsini skanerlang. Baribir qoldiq oʻzgartirilsinmi?';
+
+  @override
+  String imeiLookupAs(String imei) {
+    return 'IMEI $imei boʻyicha qidiruv';
+  }
 
   @override
   String get invReceipt => 'Kirim';

@@ -3284,6 +3284,50 @@ class AppLocalizationsRu extends AppLocalizations {
   String get imeiNoCostRight => 'Себестоимость скрыта';
 
   @override
+  String get imeiPickTitle => 'Один IMEI у нескольких товаров';
+
+  @override
+  String imeiPickMessage(String imei) {
+    return 'IMEI $imei записан у нескольких товаров на складе. Какой продаёте?';
+  }
+
+  @override
+  String get imeiSameElsewhereTitle => 'Этот IMEI уже у другого товара';
+
+  @override
+  String imeiSameElsewhereConfirm(String imei, String name) {
+    return 'IMEI $imei уже записан у товара «$name», и этот телефон на складе. Один телефон не может быть двумя товарами. Всё равно записать?';
+  }
+
+  @override
+  String get imeiSameElsewhereOk => 'Записать';
+
+  @override
+  String imeiSameElsewhereRefused(String imei) {
+    return 'IMEI $imei не записан';
+  }
+
+  @override
+  String get imeiWriteoffHint =>
+      'Отсканируйте IMEI каждого списываемого телефона: его статус станет «Списан».';
+
+  @override
+  String get imeiWriteoffSkipHint =>
+      'Без IMEI остаток уменьшится, но телефоны этого товара с IMEI будут показаны как «Возможно, продан».';
+
+  @override
+  String get imeiAdjustWarnTitle => 'Телефоны с IMEI';
+
+  @override
+  String get imeiAdjustWarnMessage =>
+      'Уменьшение остатка не говорит, какой телефон ушёл: телефоны этого товара с IMEI будут показаны как «Возможно, продан». Чтобы списать телефон, нажмите «Списать» и отсканируйте его IMEI. Всё равно изменить остаток?';
+
+  @override
+  String imeiLookupAs(String imei) {
+    return 'Поиск по IMEI $imei';
+  }
+
+  @override
   String get invReceipt => 'Приход';
 
   @override

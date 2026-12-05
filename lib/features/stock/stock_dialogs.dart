@@ -237,11 +237,45 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
   /// posts, so a repeated press finds the document the first one posted.
   String _commandId = newId();
 
+  /// Command id of each phone's write-off (IMEI unit id → id), kept across
+  /// retries like [_commandId].
+  final _phoneCommands = <String, String>{};
+
   @override
   void dispose() {
     _qty.dispose();
     _comment.dispose();
     super.dispose();
+  }
+
+  /// The phones written off, by IMEI (a phone shop's product with IMEIs):
+  /// their units (each becomes «Списан»); empty when not asked or «Без
+  /// IMEI» (the product's phones with IMEIs then show «Возможно, продан»);
+  /// null when closed or incomplete (told).
+  Future<List<String>?> _askPhones(Product p, double q) async {
+    if (!ref.read(phoneShopProvider) || q < 1 || q != q.roundToDouble()) return const [];
+    final lookup = ref.read(imeiLookupProvider);
+    if (!await lookup.isTracked(p.id) || !mounted) return mounted ? const [] : null;
+    final l = context.l10n;
+    final r = await showImeiCapture(
+      context,
+      title: l.invWriteoff,
+      productName: p.name,
+      total: q.round(),
+      hint: l.imeiWriteoffHint,
+      allowSkip: true,
+      skipHint: l.imeiWriteoffSkipHint,
+      check: imeiWriteoffCheck(ref, p.id),
+    );
+    if (r == null || !mounted) return null;
+    if (r.skipped) return const [];
+    if (r.imeis.length != q.round()) {
+      showError(context, l.errImeiCountMismatch(p.name, '${r.imeis.length}', Qty.format(q)));
+      return null;
+    }
+    return [
+      for (final pair in r.imeis) (await lookup.find(pair.imei1)).firstWhere((h) => h.unit.productId == p.id).unit.id,
+    ];
   }
 
   double? get _q => QtyField.parse(_qty.text);
@@ -273,6 +307,8 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
       return;
     }
     final q = _q!;
+    final phones = await _askPhones(p, q);
+    if (phones == null || !mounted) return;
     final value = lineValue(q, p.costPrice);
     final ok = await confirm(
       context,
@@ -286,12 +322,24 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
     final reason = [_reasonText(l)!, if (_comment.text.trim().isNotEmpty) _comment.text.trim()].join(': ');
     final done = await runGuarded(
       context,
-      () => ref.read(stockServiceProvider).writeOff(
-          productId: p.id,
-          qty: q,
-          reason: reason,
-          userId: _uid(ref),
-          ctx: CommandContext.of(_uid(ref), commandId: _commandId)),
+      () async {
+        if (phones.isEmpty) {
+          await ref.read(stockServiceProvider).writeOff(
+              productId: p.id,
+              qty: q,
+              reason: reason,
+              userId: _uid(ref),
+              ctx: CommandContext.of(_uid(ref), commandId: _commandId));
+          return;
+        }
+        // one write-off per phone: the movement −1 and its IMEI event
+        for (final unitId in phones) {
+          await ref.read(imeiServiceProvider).writeOff(unitId,
+              reason: reason,
+              userId: _uid(ref),
+              ctx: CommandContext.of(_uid(ref), commandId: _phoneCommands.putIfAbsent(unitId, newId)));
+        }
+      },
       success: l.invWrittenOff(Qty.format(q, p.unit), p.name),
     );
     if (!mounted) return;
@@ -300,6 +348,7 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
       if (done) {
         // The next write-off of this form is a new command.
         _commandId = newId();
+        _phoneCommands.clear();
         _qty.clear();
         _comment.clear();
         _reason = null;
@@ -434,6 +483,15 @@ Future<void> showAdjustDialog(BuildContext context, WidgetRef ref, Product p) as
       showError(c, l.invStockUnchanged);
       return;
     }
+    // A phone shop's phone with IMEIs: a lower stock does not say which
+    // phone left (every phone with an IMEI turns «Возможно, продан»).
+    if (n < p.stockQty && ref.read(phoneShopProvider) && await ref.read(imeiLookupProvider).isTracked(p.id)) {
+      if (!c.mounted) return;
+      final go = await confirm(c,
+          title: l.imeiAdjustWarnTitle, message: l.imeiAdjustWarnMessage, ok: l.invAdjustTitle, cancel: l.commonCancel);
+      if (!go) return;
+    }
+    if (!c.mounted) return;
     busy = true;
     final ok = await runGuarded(
       c,

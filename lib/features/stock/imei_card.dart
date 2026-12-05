@@ -413,7 +413,9 @@ class _ImeiLookupPageState extends ConsumerState<ImeiLookupPage> {
     final c = context.dd.colors;
     final q = _q;
     Widget body;
-    final problem = q.length >= ImeiNumber.length ? imeiProblemText(q, l) : null;
+    // 14 digits (no check digit) or an IMEISV (16): the IMEI they stand for
+    final asImei = ImeiNumber.lookupImeiOf(q);
+    final problem = q.length >= ImeiNumber.length && !(q.length == 16 && asImei != null) ? imeiProblemText(q, l) : null;
     if (q.isEmpty) {
       body = DdEmptyState(title: l.imeiLookupTitle, message: l.imeiLookupStart);
     } else if (problem != null) {
@@ -428,12 +430,29 @@ class _ImeiLookupPageState extends ConsumerState<ImeiLookupPage> {
             return DdEmptyState(
               key: const ValueKey('imei-not-found'),
               kind: DdEmptyKind.noResults,
-              title: q.length == ImeiNumber.length ? l.imeiNotFoundTitle(q) : l.commonNothingFound,
+              title: q.length == ImeiNumber.length
+                  ? l.imeiNotFoundTitle(q)
+                  : (q.length == 16 && asImei != null ? l.imeiNotFoundTitle(asImei) : l.commonNothingFound),
               message: l.imeiNotFoundMessage,
             );
           }
-          if (hits.length == 1 && q.length == ImeiNumber.length) return ImeiCardView(unitId: hits.first.unit.id);
+          final exact = q.length == ImeiNumber.length || hits.every((h) => h.matched != 'suffix');
+          final note = asImei != null && exact
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: DdSpace.s8),
+                  child: Text(l.imeiLookupAs(asImei),
+                      key: const ValueKey('imei-lookup-as'),
+                      style: context.dd.type.bodySm.copyWith(color: c.textSecondary)),
+                )
+              : null;
+          if (hits.length == 1 && exact) {
+            final card = ImeiCardView(unitId: hits.first.unit.id);
+            if (note == null) return card;
+            return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch, children: [note, Expanded(child: card)]);
+          }
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            ?note,
             Text(l.imeiFound('${hits.length}'), style: context.dd.type.label.copyWith(color: c.textSecondary)),
             const SizedBox(height: DdSpace.s8),
             Expanded(
@@ -473,12 +492,12 @@ class _ImeiLookupPageState extends ConsumerState<ImeiLookupPage> {
   }
 }
 
-class _HitTile extends StatelessWidget {
+class _HitTile extends ConsumerWidget {
   const _HitTile({required this.hit});
   final ImeiHit hit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final c = context.dd.colors;
     final t = context.dd.type;
@@ -493,7 +512,11 @@ class _HitTile extends StatelessWidget {
       onTap: () => openImeiCard(context, u.id),
       title: Text(hit.productName, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text([u.serialNo, ?u.serialNo2, ?match].join(' · '), style: t.monoSm.copyWith(color: c.textSecondary)),
-      trailing: ImeiStatusPill(status: u.status),
+      // «in stock» only when certain, as on the card (ImeiCard.certain)
+      trailing: ImeiStatusPill(
+          status: u.status,
+          certain: !(u.status == ImeiStatus.inStock &&
+              (ref.watch(imeiAvailabilityProvider(u.productId)).value?.uncertain ?? false))),
     );
   }
 }

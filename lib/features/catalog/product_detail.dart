@@ -487,6 +487,17 @@ class _ImeiSection extends ConsumerWidget {
         key: const ValueKey('product-imei-counts'),
         style: dd.type.body.copyWith(color: c.textSecondary),
       ),
+      if (a != null && a.uncertain) ...[
+        // more phones with an IMEI «in stock» than the stock: some left on a
+        // register without IMEIs (as on the phone's card)
+        const SizedBox(height: DdSpace.s8),
+        DdBanner(
+          key: const ValueKey('product-imei-uncertain'),
+          variant: DdBannerVariant.warning,
+          title: l.imeiUncertainTitle,
+          message: l.imeiUncertainMessage('${a.trackedInStock}', Qty.format(a.stock, p.unit, l)),
+        ),
+      ],
       const SizedBox(height: DdSpace.s4),
       if (units.isEmpty)
         Text(l.imeiNoUnitsYet, style: muted)

@@ -53,6 +53,11 @@ final phoneNameReaderProvider = Provider<PhoneNameReader?>((_) => null);
 /// phone, or «Без IMEI» ([skipped], audited with the sale).
 typedef ImeiAtSale = ({String? imei, bool skipped});
 
+/// What the goods receipt's «Сканируйте IMEI» gave: each phone's IMEI 1
+/// and optional IMEI 2, or «Без IMEI» ([skipped], audited with the
+/// receipt).
+typedef ImeiScanned = ({List<(String, String?)> imeis, bool skipped});
+
 /// What a scan of an IMEI in the till's search field found: the product to
 /// sell with that IMEI, [handled] alone when a warning was already shown
 /// (sold, written off, blocked…), or nothing (not a known IMEI: the search
@@ -71,6 +76,7 @@ class ImeiHooks {
     required this.addToStock,
     required this.askAtSale,
     required this.scanAtSale,
+    required this.askAtReceipt,
   });
 
   /// The card of the phone [unitId] (status, received, sold, history).
@@ -92,6 +98,12 @@ class ImeiHooks {
   /// An IMEI ([digits], checked) scanned into the till's search field.
   final Future<ImeiScanAtSale> Function(BuildContext context, WidgetRef ref, String digits, {Set<String> taken})
       scanAtSale;
+
+  /// The goods receipt's «Сканируйте IMEI» for [total] phones of [product]
+  /// (receiving a purchase order); [initial] already scanned, [taken] =
+  /// IMEIs of the document's other lines. Null when closed.
+  final Future<ImeiScanned?> Function(BuildContext context, WidgetRef ref, Product product,
+      {required int total, List<(String, String?)> initial, Set<String> taken}) askAtReceipt;
 }
 
 final imeiHooksProvider = Provider<ImeiHooks?>((_) => null);

@@ -5513,6 +5513,72 @@ abstract class AppLocalizations {
   /// **'Себестоимость скрыта'**
   String get imeiNoCostRight;
 
+  /// No description provided for @imeiPickTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Один IMEI у нескольких товаров'**
+  String get imeiPickTitle;
+
+  /// No description provided for @imeiPickMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} записан у нескольких товаров на складе. Какой продаёте?'**
+  String imeiPickMessage(String imei);
+
+  /// No description provided for @imeiSameElsewhereTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот IMEI уже у другого товара'**
+  String get imeiSameElsewhereTitle;
+
+  /// No description provided for @imeiSameElsewhereConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} уже записан у товара «{name}», и этот телефон на складе. Один телефон не может быть двумя товарами. Всё равно записать?'**
+  String imeiSameElsewhereConfirm(String imei, String name);
+
+  /// No description provided for @imeiSameElsewhereOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записать'**
+  String get imeiSameElsewhereOk;
+
+  /// No description provided for @imeiSameElsewhereRefused.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} не записан'**
+  String imeiSameElsewhereRefused(String imei);
+
+  /// No description provided for @imeiWriteoffHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканируйте IMEI каждого списываемого телефона: его статус станет «Списан».'**
+  String get imeiWriteoffHint;
+
+  /// No description provided for @imeiWriteoffSkipHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без IMEI остаток уменьшится, но телефоны этого товара с IMEI будут показаны как «Возможно, продан».'**
+  String get imeiWriteoffSkipHint;
+
+  /// No description provided for @imeiAdjustWarnTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефоны с IMEI'**
+  String get imeiAdjustWarnTitle;
+
+  /// No description provided for @imeiAdjustWarnMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уменьшение остатка не говорит, какой телефон ушёл: телефоны этого товара с IMEI будут показаны как «Возможно, продан». Чтобы списать телефон, нажмите «Списать» и отсканируйте его IMEI. Всё равно изменить остаток?'**
+  String get imeiAdjustWarnMessage;
+
+  /// No description provided for @imeiLookupAs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по IMEI {imei}'**
+  String imeiLookupAs(String imei);
+
   /// No description provided for @invReceipt.
   ///
   /// In ru, this message translates to:

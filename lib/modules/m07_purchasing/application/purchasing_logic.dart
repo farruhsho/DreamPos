@@ -16,6 +16,7 @@ import '../../../domain/errors.dart';
 import '../../../domain/posting/document_poster.dart';
 import '../../../domain/posting/command_context.dart';
 import '../domain/receipt_service.dart';
+import '../../m06_stock/domain/imei/imei_number.dart' show ImeiPair;
 import '../../m06_stock/domain/stock_service.dart';
 import '../domain/supplier_service.dart';
 import '../../../l10n/l10n.dart';
@@ -440,12 +441,19 @@ class PoLineInput {
 }
 
 class ReceiveLineInput {
-  const ReceiveLineInput({required this.itemId, required this.qty, this.unitCost});
+  const ReceiveLineInput(
+      {required this.itemId, required this.qty, this.unitCost, this.imeis = const [], this.imeiSkipped = false});
   final String itemId;
   final double qty;
 
   /// Actual invoice cost; null = ordered cost.
   final int? unitCost;
+
+  /// The phones' IMEIs (phone shops: one per unit; checked by the receipt
+  /// poster) and «Без IMEI» chosen for the line (audited), as in a goods
+  /// receipt.
+  final List<ImeiPair> imeis;
+  final bool imeiSkipped;
 }
 
 class ReceiveResult {
@@ -861,7 +869,14 @@ class PurchasingRepo {
         final cost = l.unitCost ?? it.unitCost;
         if (cost < 0) throw BusinessException(L.current.purErrLinePriceNegative(p.name));
         inputs.add(
-          ReceiptLineInput(productId: it.productId, qty: Qty.round(l.qty), unitCost: cost, orderItemId: it.id),
+          ReceiptLineInput(
+            productId: it.productId,
+            qty: Qty.round(l.qty),
+            unitCost: cost,
+            orderItemId: it.id,
+            imeis: l.imeis,
+            imeiSkipped: l.imeiSkipped,
+          ),
         );
       }
       final doc = await receipts.post(

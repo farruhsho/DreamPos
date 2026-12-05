@@ -88,5 +88,16 @@
   "imeiSection": "Телефондордун IMEI",
   "imeiSectionCounts": "Кампада IMEI менен: {stock} ичинен {tracked}",
   "imeiNoUnitsYet": "IMEI азырынча жазыла элек",
-  "imeiNoCostRight": "Өздүк нарк жашырылган"
+  "imeiNoCostRight": "Өздүк нарк жашырылган",
+  "imeiPickTitle": "Бир IMEI бир нече товардо",
+  "imeiPickMessage": "IMEI {imei} кампада бир нече товарда жазылган. Кайсынысын сатып жатасыз?",
+  "imeiSameElsewhereTitle": "Бул IMEI башка товарда бар",
+  "imeiSameElsewhereConfirm": "IMEI {imei} «{name}» товарында жазылган жана бул телефон кампада. Бир телефон эки товар боло албайт. Баары бир жазылсынбы?",
+  "imeiSameElsewhereOk": "Жазуу",
+  "imeiSameElsewhereRefused": "IMEI {imei} жазылган жок",
+  "imeiWriteoffHint": "Эсептен чыгарылуучу ар бир телефондун IMEIсин сканерлеңиз: анын абалы «Эсептен чыгарылган» болот.",
+  "imeiWriteoffSkipHint": "IMEIсиз калдык азаят, бирок бул товардын IMEI менен телефондору «Сатылган болушу мүмкүн» деп көрсөтүлөт.",
+  "imeiAdjustWarnTitle": "IMEI менен телефондор",
+  "imeiAdjustWarnMessage": "Калдыкты азайтуу кайсы телефон кеткенин айтпайт: бул товардын IMEI менен телефондору «Сатылган болушу мүмкүн» деп көрсөтүлөт. Телефонду эсептен чыгаруу үчүн «Эсептен чыгаруу» баскычын басып, анын IMEIсин сканерлеңиз. Баары бир калдык өзгөртүлсүнбү?",
+  "imeiLookupAs": "IMEI {imei} боюнча издөө"
 }

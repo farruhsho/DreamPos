@@ -355,6 +355,13 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     final c = await imeiStockCheck(ref, target.product.id)(ImeiPair(digits));
     if (!mounted) return (handled: true, error: null, line: target);
     if (c.error != null) return (handled: true, error: c.error, line: target);
+    if (c.confirm != null) {
+      // the same number on a phone of another product in stock: asked first
+      final ok = await confirm(context,
+          title: l.imeiSameElsewhereTitle, message: c.confirm!, ok: l.imeiSameElsewhereOk, cancel: l.commonCancel);
+      if (!mounted) return (handled: true, error: null, line: target);
+      if (!ok) return (handled: true, error: l.imeiSameElsewhereRefused(digits), line: target);
+    }
     setState(() {
       target.imeis = [...target.imeis, ImeiPair(digits)];
       target.imeiSkipped = false;

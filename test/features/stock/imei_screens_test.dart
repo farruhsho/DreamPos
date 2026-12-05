@@ -26,14 +26,18 @@ import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/features/catalog/product_detail.dart';
 import 'package:dreampos/features/catalog/products_screen.dart';
 import 'package:dreampos/features/pos/pos_screen.dart';
+import 'package:dreampos/features/purchasing/orders_tab.dart' show showReceiveDialog;
 import 'package:dreampos/features/stock/imei_add.dart';
 import 'package:dreampos/features/stock/imei_card.dart';
 import 'package:dreampos/features/stock/receipt_document.dart';
 import 'package:dreampos/features/stock/receipt_tab.dart';
+import 'package:dreampos/features/stock/stock_dialogs.dart' show showAdjustDialog, showWriteOffDialog;
+import 'package:dreampos/core/widgets/widgets.dart' show QtyField;
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:dreampos/modules/m04_catalog/application/product_photo_store.dart';
 import 'package:dreampos/modules/m06_stock/domain/imei/imei_number.dart';
+import 'package:dreampos/modules/m07_purchasing/application/purchasing_logic.dart';
 import 'package:dreampos/modules/m07_purchasing/domain/receipt_service.dart';
 import 'package:dreampos/modules/m08_pos/application/cart_controller.dart';
 import 'package:dreampos/modules/m08_pos/application/parked_carts.dart' show parkedCartsFileProvider;
@@ -484,5 +488,194 @@ void main() {
     expect(find.byKey(const ValueKey('products-imei-lookup')), findsNothing);
     expect(tester.takeException(), isNull);
     await close(tester, s4);
+  });
+
+  /// A bare page to open dialogs from: its context and ref.
+  Future<(BuildContext, WidgetRef, _Store)> host(WidgetTester tester, {_Store? store}) async {
+    late WidgetRef ref;
+    final s = await pump(tester, Scaffold(body: Consumer(builder: (_, r, _) {
+      ref = r;
+      return const SizedBox();
+    })), store: store);
+    return (tester.element(find.byType(Scaffold)), ref, s);
+  }
+
+  // Review UI-3: receiving a purchase order is a goods receipt with IMEIs.
+  testWidgets('«Принять» on a purchase order asks the IMEIs of a tracked phone like the goods receipt', (tester) async {
+    final (ctx, ref, s) = await host(tester);
+    final order = (await tester.runAsync(() async {
+      final sup = newId();
+      await s.db.into(s.db.suppliers).insert(SuppliersCompanion.insert(id: sup, name: 'Phone Import'));
+      final id = await container.read(purchasingRepoProvider).saveDraftOrder(
+          supplierId: sup, lines: [PoLineInput(productId: s.phone.id, qty: 2, unitCost: 11000000)], userId: s.f.owner.id);
+      return (s.db.select(s.db.purchaseOrders)..where((o) => o.id.equals(id))).getSingle();
+    }))!;
+    unawaited(showReceiveDialog(ctx, order));
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('po-receive-imei-0')), findsOneWidget);
+    // not without the IMEIs
+    await tester.tap(find.text(_l.purReceiveShort).last);
+    await _settle(tester);
+    expect(find.text(_l.imeiPostMissingTitle), findsOneWidget);
+    await tester.tap(find.text(_l.imeiLineScan).last);
+    await _settle(tester);
+    expect(find.text(_l.imeiScanProgress('0', '2')), findsOneWidget);
+    await submit(tester, imeiField, imeiOf(1));
+    expect(find.text(_l.errImeiDuplicate(imeiOf(1))), findsOneWidget, reason: 'already in stock');
+    await submit(tester, imeiField, imeiOf(41));
+    await submit(tester, imeiField, imeiOf(42));
+    await tester.tap(find.byKey(const ValueKey('imei-done')));
+    await _settle(tester);
+    expect(find.text(_l.imeiLineProgress('2', '2')), findsOneWidget);
+    await tester.tap(find.text(_l.purReceiveShort).last);
+    await _settle(tester);
+    expect(find.text(_l.purReceiveConfirmTitle), findsOneWidget);
+    await tester.tap(find.text(_l.purReceiveShort).last);
+    await _settle(tester, 20);
+    final r = (await tester.runAsync(() =>
+        (s.db.select(s.db.goodsReceipts)..where((g) => g.orderId.equals(order.id))).getSingle()))!;
+    for (final x in [imeiOf(41), imeiOf(42)]) {
+      final u = (await tester.runAsync(() => s.unit(s.phone.id, x)))!;
+      expect((u.status, u.firstReceiptDocId), (ImeiStatus.inStock, r.id), reason: x);
+    }
+    expect(tester.takeException(), isNull);
+    await close(tester, s);
+  });
+
+  // Review UI-4: the list and the product card do not claim «На складе»
+  // where the phone's card says «Возможно, продан».
+  testWidgets('more phones with IMEIs in stock than the stock: the list and the product card say so', (tester) async {
+    final s0 = (await tester.runAsync(() async {
+      final s = await _Store.create();
+      // a phone of the product leaves on a register without IMEIs
+      setPhoneShop(s.db, false); // as on a register still on 1.1.8
+      await sellPhone(s.db, s.phone.id, null, cashierId: s.f.owner.id, shiftId: s.f.shift.id, price: 1);
+      setPhoneShop(s.db, true);
+      return s;
+    }))!;
+    final s = await pump(tester, ImeiLookupPage(initialQuery: imeiOf(1).substring(9)), store: s0);
+    expect(find.text(_l.imeiStatusMaybeSold), findsOneWidget);
+    expect(find.text(_l.imeiStatusInStock), findsNothing);
+    await close(tester, s);
+    final s2 = (await tester.runAsync(() async {
+      final s = await _Store.create();
+      setPhoneShop(s.db, false); // as on a register still on 1.1.8
+      await sellPhone(s.db, s.phone.id, null, cashierId: s.f.owner.id, shiftId: s.f.shift.id, price: 1);
+      setPhoneShop(s.db, true);
+      return s;
+    }))!;
+    await pump(tester, Scaffold(body: ProductDetailView(productId: s2.phone.id)), store: s2);
+    expect(find.byKey(const ValueKey('product-imei-uncertain')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await close(tester, s2);
+  });
+
+  // Review F6: the 14 digits printed without the check digit, an IMEISV.
+  testWidgets('«Узнать по IMEI»: 14 digits or an IMEISV find the phone', (tester) async {
+    final s = await pump(tester, const ImeiLookupPage(initialQuery: ''));
+    final field = find.byKey(const ValueKey('imei-lookup-field'));
+    for (final q in [imeiOf(2).substring(0, 14), '${imeiOf(2).substring(0, 14)}07']) {
+      await tester.enterText(field, q);
+      await _settle(tester, 16);
+      expect(find.byKey(const ValueKey('imei-card-status')), findsOneWidget, reason: q);
+      expect(find.text(_l.imeiLookupAs(imeiOf(2))), findsOneWidget, reason: q);
+    }
+    expect(tester.takeException(), isNull);
+    await close(tester, s);
+  });
+
+  // Review UI-6 / F5: one number on phones of two products.
+  testWidgets('one IMEI on two products: the till asks which, the receipt asks before recording it', (tester) async {
+    final s0 = (await tester.runAsync(() async {
+      final s = await _Store.create();
+      final other = await phoneProduct(s.db, 'iPhone 15 (витрина)', price: 11990000);
+      await receivePhones(s.db, other.id, [imeiOf(1)], userId: s.f.owner.id);
+      return s;
+    }))!;
+    final other = (await tester.runAsync(() =>
+        (s0.db.select(s0.db.products)..where((p) => p.name.equals('iPhone 15 (витрина)'))).getSingle()))!;
+    final s = await pump(tester, const PosScreen(), size: const Size(1400, 900), store: s0);
+    await submit(tester, find.byKey(const Key('pos-search')), imeiOf(1));
+    expect(find.text(_l.imeiPickTitle), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('imei-pick-1')));
+    await _settle(tester);
+    final line = container.read(cartProvider).lines.single;
+    expect((line.productId, line.imei), (other.id, imeiOf(1)));
+    expect(tester.takeException(), isNull);
+    await close(tester, s);
+
+    final s2 = await pump(tester, const Scaffold(body: Padding(padding: EdgeInsets.all(16), child: ReceiptTab())));
+    await submit(tester, find.widgetWithText(TextField, _l.invScanLong), _offerCode);
+    await tester.tap(find.byKey(const ValueKey('receipt-imei-1')));
+    await _settle(tester);
+    await submit(tester, imeiField, imeiOf(1));
+    expect(find.text(_l.imeiSameElsewhereTitle), findsOneWidget);
+    await tester.tap(find.text(_l.commonCancel).last);
+    await _settle(tester);
+    expect(find.text(_l.imeiSameElsewhereRefused(imeiOf(1))), findsOneWidget);
+    expect(find.text(_l.imeiScanProgress('0', '1')), findsOneWidget);
+    await submit(tester, imeiField, imeiOf(1));
+    await tester.tap(find.text(_l.imeiSameElsewhereOk).last);
+    await _settle(tester);
+    expect(find.text(_l.imeiSameElsewhereTitle), findsNothing);
+    expect(find.text(_l.imeiScanProgress('1', '1')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('imei-done')));
+    await _settle(tester);
+    expect(find.text(_l.imeiLineProgress('1', '1')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await close(tester, s2);
+  });
+
+  // Review UI-7: the phone written off is named by its IMEI.
+  testWidgets('«Списать» a tracked phone asks its IMEI (it becomes «Списан»); lowering its stock warns',
+      (tester) async {
+    final (ctx, ref, s) = await host(tester);
+    unawaited(showWriteOffDialog(ctx, s.phone));
+    await _settle(tester);
+    await tester.enterText(find.descendant(of: find.byType(QtyField), matching: find.byType(TextField)), '1');
+    await tester.tap(find.text(_l.invReasonDefect));
+    await _settle(tester);
+    await tester.tap(find.text(_l.invWriteoffAction).last);
+    await _settle(tester);
+    expect(find.text(_l.imeiWriteoffHint), findsOneWidget);
+    await submit(tester, imeiField, imeiOf(2));
+    expect(find.byKey(const ValueKey('imei-error-details')), findsOneWidget, reason: 'sold: not in stock');
+    await submit(tester, imeiField, imeiOf(1));
+    await tester.tap(find.byKey(const ValueKey('imei-done')));
+    await _settle(tester);
+    expect(find.text(_l.invWriteoffConfirmTitle), findsOneWidget);
+    await tester.tap(find.text(_l.invWriteoffAction).last);
+    await _settle(tester, 20);
+    expect((await tester.runAsync(() => s.unit(s.phone.id, imeiOf(1))))!.status, ImeiStatus.writtenOff);
+    expect((await tester.runAsync(() => s.f.reload(s.phone)))!.stockQty, 0);
+
+    // the correction of a tracked phone's stock downwards warns first
+    await tester.runAsync(() => ReceiptService(s.db).post(
+        lines: [ReceiptLineInput(productId: s.phone.id, qty: 1, unitCost: 1, imeis: [ImeiPair(imeiOf(43))])],
+        userId: s.f.owner.id));
+    final fresh = (await tester.runAsync(() => s.f.reload(s.phone)))!;
+    unawaited(showAdjustDialog(ctx, ref, fresh));
+    await _settle(tester);
+    await tester.enterText(find.descendant(of: find.byType(QtyField), matching: find.byType(TextField)), '0');
+    await tester.enterText(find.byType(TextField).last, 'пересчёт'); // the reason
+    await tester.tap(find.text(_l.commonSave).last);
+    await _settle(tester);
+    expect(find.text(_l.imeiAdjustWarnTitle), findsOneWidget);
+    await tester.tap(find.text(_l.commonCancel).last);
+    await _settle(tester);
+    expect((await tester.runAsync(() => s.f.reload(s.phone)))!.stockQty, 1);
+    expect(tester.takeException(), isNull);
+    await close(tester, s);
+  });
+
+  // Review UI-5: Uzbek suffixes are written together with «IMEI».
+  test('uz texts attach the suffixes to «IMEI» (IMEIsiz, IMEIni, IMEIli)', () {
+    final uz = L.of('uz');
+    for (final t in [uz.imeiSkip, uz.imeiLineSkipped, uz.imeiCartSkipped, uz.imeiScanTitle, uz.errImeiRequired('x'),
+      uz.errImeiOneUnitPerLine, uz.imeiImplicit, uz.imeiAddHint, uz.imeiSaleSoldAt('1', '2', '3')]) {
+      expect(t, isNot(matches(RegExp(r'IMEI (siz|ni|li|sini)\b'))), reason: t);
+    }
+    expect(uz.imeiSkip, 'IMEIsiz');
+    expect(uz.imeiSaleSoldAt('1', '05.12.2026', '7'), contains('05.12.2026 kuni sotilgan'));
   });
 }

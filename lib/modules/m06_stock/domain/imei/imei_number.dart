@@ -94,6 +94,31 @@ abstract final class ImeiNumber {
     return ImeiPair(a, b);
   }
 
+  /// [fourteen] digits (an IMEI without its check digit) with the Luhn
+  /// check digit added.
+  static String withCheckDigit(String fourteen) {
+    var sum = 0;
+    for (var i = 0; i < fourteen.length; i++) {
+      var d = fourteen.codeUnitAt(fourteen.length - 1 - i) - 0x30;
+      if (i.isEven) {
+        d *= 2;
+        if (d > 9) d -= 9;
+      }
+      sum += d;
+    }
+    return '$fourteen${(10 - sum % 10) % 10}';
+  }
+
+  /// The IMEI a lookup input may stand for besides itself: 14 digits (an
+  /// IMEI printed without its check digit) → with it; 16 digits (an IMEISV:
+  /// the IMEI's first 14 digits + a software version) → those 14 with the
+  /// check digit. Null for anything else.
+  static String? lookupImeiOf(String raw) {
+    final s = strip(raw);
+    if (!_digits.hasMatch(s) || (s.length != 14 && s.length != 16)) return null;
+    return withCheckDigit(s.substring(0, 14));
+  }
+
   /// The last [n] digits of an IMEI typed partly (for the «last digits»
   /// search): digits only, 4..14 of them, else null.
   static String? suffixQuery(String raw, {int min = 4}) {

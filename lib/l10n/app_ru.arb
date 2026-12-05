@@ -2574,6 +2574,48 @@
   },
   "imeiNoUnitsYet": "IMEI ещё не записаны",
   "imeiNoCostRight": "Себестоимость скрыта",
+  "imeiPickTitle": "Один IMEI у нескольких товаров",
+  "imeiPickMessage": "IMEI {imei} записан у нескольких товаров на складе. Какой продаёте?",
+  "@imeiPickMessage": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiSameElsewhereTitle": "Этот IMEI уже у другого товара",
+  "imeiSameElsewhereConfirm": "IMEI {imei} уже записан у товара «{name}», и этот телефон на складе. Один телефон не может быть двумя товарами. Всё равно записать?",
+  "@imeiSameElsewhereConfirm": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiSameElsewhereOk": "Записать",
+  "imeiSameElsewhereRefused": "IMEI {imei} не записан",
+  "@imeiSameElsewhereRefused": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiWriteoffHint": "Отсканируйте IMEI каждого списываемого телефона: его статус станет «Списан».",
+  "imeiWriteoffSkipHint": "Без IMEI остаток уменьшится, но телефоны этого товара с IMEI будут показаны как «Возможно, продан».",
+  "imeiAdjustWarnTitle": "Телефоны с IMEI",
+  "imeiAdjustWarnMessage": "Уменьшение остатка не говорит, какой телефон ушёл: телефоны этого товара с IMEI будут показаны как «Возможно, продан». Чтобы списать телефон, нажмите «Списать» и отсканируйте его IMEI. Всё равно изменить остаток?",
+  "imeiLookupAs": "Поиск по IMEI {imei}",
+  "@imeiLookupAs": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
   "invReceipt": "Приход",
   "invMoveReceiptReversal": "Сторно прихода",
   "invWriteoff": "Списание",

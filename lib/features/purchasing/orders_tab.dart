@@ -11,7 +11,10 @@ import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/pickers.dart';
+import '../../core/widgets/product_hooks.dart';
 import '../../core/widgets/widgets.dart';
+import '../../modules/m06_stock/application/imei_providers.dart' show ImeiPair, ImeiPrompt, ImeiRules, imeiTrackedProductsProvider;
+import '../../modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
 import '../../modules/m07_purchasing/domain/receipt_service.dart' show ReceiptStatus;
 import '../../modules/m06_stock/application/inventory_logic.dart' show receiptStatusLabels;
 import '../stock/receipt_document.dart';
@@ -1338,6 +1341,15 @@ class _RecLine {
   final TextEditingController cost;
   double get q => QtyField.parse(qty.text) ?? 0;
   int get c => Money.parse(cost.text) ?? 0;
+
+  /// IMEIs scanned for the phones of this line (phone shops): one per unit.
+  List<(String, String?)> imeis = const [];
+
+  /// «Без IMEI» chosen for this line (audited with the receipt).
+  bool imeiSkipped = false;
+
+  /// Units the line needs IMEIs for (the quantity, whole).
+  int get units => q <= 0 ? 0 : q.round();
 }
 
 class _ReceiveForm extends ConsumerStatefulWidget {
@@ -1348,6 +1360,39 @@ class _ReceiveForm extends ConsumerStatefulWidget {
 }
 
 class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
+  /// «IMEI: 3 из 5» / «Без IMEI» / «Сканировать IMEI» of line [i]: opens the
+  /// scan dialog (as on the goods receipt).
+  Widget _imeiButton(BuildContext context, int i, _RecLine line) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final missing = _imeiMissing(line);
+    final done = line.imeis.length;
+    final total = line.units;
+    final complete = total > 0 && done == total;
+    final label = line.imeiSkipped
+        ? l.imeiLineSkipped
+        : (done == 0 && !missing ? l.imeiLineScan : l.imeiLineProgress('$done', '$total'));
+    final color = line.imeiSkipped
+        ? c.textSecondary
+        : complete
+            ? c.successText
+            : (missing ? c.warningText : c.primaryText);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        key: ValueKey('po-receive-imei-$i'),
+        onPressed: line.q <= 0 ? null : () => _scanImeis(line),
+        style: TextButton.styleFrom(
+          foregroundColor: color,
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: DdSpace.s4),
+        ),
+        icon: DdIcon(complete ? DdIcons.checkCircle : DdIcons.scan, size: DdSizesTokens.iconSm, color: color),
+        label: Text(label),
+      ),
+    );
+  }
+
   final _key = GlobalKey<FormState>();
   List<_RecLine>? _lines;
   final _invoice = TextEditingController();
@@ -1383,6 +1428,49 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
     super.dispose();
   }
 
+  // ------------------------------------------------------------------ IMEI
+
+  /// What the form asks about the IMEIs of [p] (phone shops only, as the
+  /// goods receipt does).
+  ImeiPrompt _imeiPrompt(Product? p) {
+    if (p == null || ref.read(imeiHooksProvider) == null) return ImeiPrompt.none;
+    return ImeiRules.atReceipt(
+      phoneShop: ref.read(phoneShopProvider),
+      tracked: (ref.read(imeiTrackedProductsProvider).value ?? const {}).contains(p.id),
+      looksLikePhone: ref.read(phoneNameReaderProvider)?.call(p.name) != null,
+    );
+  }
+
+  /// A received line whose IMEIs block the receipt: a tracked phone (the
+  /// shop records its IMEIs) or a line scanned only partly, without «Без
+  /// IMEI».
+  bool _imeiMissing(_RecLine x) {
+    if (x.q <= 0 || x.imeiSkipped || _imeiPrompt(x.product) == ImeiPrompt.none) return false;
+    final required = (ref.read(imeiTrackedProductsProvider).value ?? const {}).contains(x.product!.id);
+    return (required || x.imeis.isNotEmpty) && x.imeis.length != x.units;
+  }
+
+  /// «Сканировать IMEI» of [line]: the scan dialog for its quantity.
+  Future<void> _scanImeis(_RecLine line) async {
+    final hooks = ref.read(imeiHooksProvider);
+    final p = line.product;
+    if (hooks == null || p == null) return;
+    final total = line.units < 1 ? 1 : line.units;
+    final r = await hooks.askAtReceipt(context, ref, p,
+        total: total,
+        initial: line.imeis.take(total).toList(),
+        taken: {
+          for (final x in _lines ?? const <_RecLine>[])
+            if (x != line)
+              for (final (a, b) in x.imeis) ...[a, ?b],
+        });
+    if (r == null || !mounted) return;
+    setState(() {
+      line.imeiSkipped = r.skipped;
+      line.imeis = r.skipped ? const [] : r.imeis;
+    });
+  }
+
   Future<void> _submit() async {
     final lines = _lines!;
     if (_busy || !_key.currentState!.validate()) return;
@@ -1390,6 +1478,19 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
     final active = lines.where((l) => l.q > 0).toList();
     if (active.isEmpty) {
       showError(context, loc.purReceiveEnterQty);
+      return;
+    }
+    // Phones: every IMEI scanned, or «Без IMEI» chosen for the line.
+    final missing = active.where(_imeiMissing).toList();
+    if (missing.isNotEmpty) {
+      final scan = await confirm(
+        context,
+        title: loc.imeiPostMissingTitle,
+        message: loc.imeiPostMissingMessage(missing.map((x) => x.product?.name ?? '—').join(', ')),
+        ok: loc.imeiLineScan,
+        cancel: loc.commonClose,
+      );
+      if (scan && mounted) await _scanImeis(missing.first);
       return;
     }
     final value = active.fold<int>(0, (s, l) => s + (l.q * l.c).round());
@@ -1409,7 +1510,16 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
           .read(purchasingRepoProvider)
           .receiveOrderDoc(
             widget.o.id,
-            [for (final l in active) ReceiveLineInput(itemId: l.item.id, qty: l.q, unitCost: l.c)],
+            [
+              for (final l in active)
+                ReceiveLineInput(
+                  itemId: l.item.id,
+                  qty: l.q,
+                  unitCost: l.c,
+                  imeis: l.imeis.length == l.units ? [for (final (a, b) in l.imeis) ImeiPair(a, b)] : const [],
+                  imeiSkipped: l.imeiSkipped,
+                ),
+            ],
             userId: ref.read(sessionProvider)?.user.id,
             supplierInvoice: _invoice.text,
           );
@@ -1438,6 +1548,9 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
       return SizedBox(height: 240, child: DdEmptyState(title: loc.purAllReceived));
     }
     final sup = ref.watch(purSupplierProvider(widget.o.supplierId)).value;
+    // IMEI prompts follow the store feature and the tracked products.
+    ref.watch(phoneShopProvider);
+    ref.watch(imeiTrackedProductsProvider);
     final value = lines.fold<int>(0, (s, l) => s + (l.q * l.c).round());
     final waiting = lines.fold<double>(0, (s, l) => s + remainingQty(l.item));
     final receiving = lines.fold<double>(0, (s, l) => s + l.q);
@@ -1586,14 +1699,21 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
                                   overflow: TextOverflow.ellipsis,
                                   style: t.bodyStrong.copyWith(color: c.textPrimary),
                                 ),
-                                subtitle: Text(
-                                  [
-                                    loc.purOrderedRest(Qty.format(l.item.qty, unit), Qty.format(rest, unit)),
-                                    if (changed)
-                                      '${loc.invWasPrice(Money.format(l.item.unitCost))} · '
-                                          '${pct >= 0 ? '+' : ''}${pct.toStringAsFixed(0)}%',
-                                  ].join(' · '),
-                                  style: t.bodySm.copyWith(color: changed ? c.warningText : c.textTertiary),
+                                subtitle: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      [
+                                        loc.purOrderedRest(Qty.format(l.item.qty, unit), Qty.format(rest, unit)),
+                                        if (changed)
+                                          '${loc.invWasPrice(Money.format(l.item.unitCost))} · '
+                                              '${pct >= 0 ? '+' : ''}${pct.toStringAsFixed(0)}%',
+                                      ].join(' · '),
+                                      style: t.bodySm.copyWith(color: changed ? c.warningText : c.textTertiary),
+                                    ),
+                                    if (_imeiPrompt(l.product) != ImeiPrompt.none) _imeiButton(context, i, l),
+                                  ],
                                 ),
                                 qty: qty,
                                 cost: cost,

@@ -88,5 +88,16 @@
   "imeiSection": "Phone IMEIs",
   "imeiSectionCounts": "In stock with IMEI: {tracked} of {stock}",
   "imeiNoUnitsYet": "No IMEIs recorded yet",
-  "imeiNoCostRight": "Cost hidden"
+  "imeiNoCostRight": "Cost hidden",
+  "imeiPickTitle": "One IMEI on several products",
+  "imeiPickMessage": "IMEI {imei} is recorded on several products in stock. Which one are you selling?",
+  "imeiSameElsewhereTitle": "This IMEI is on another product",
+  "imeiSameElsewhereConfirm": "IMEI {imei} is already recorded on “{name}”, and that phone is in stock. One phone cannot be two products. Record it anyway?",
+  "imeiSameElsewhereOk": "Record",
+  "imeiSameElsewhereRefused": "IMEI {imei} not recorded",
+  "imeiWriteoffHint": "Scan the IMEI of each phone written off: its status becomes “Written off”.",
+  "imeiWriteoffSkipHint": "Without IMEIs the stock goes down, but this product's phones with IMEIs will show as “Possibly sold”.",
+  "imeiAdjustWarnTitle": "Phones with IMEIs",
+  "imeiAdjustWarnMessage": "Lowering the stock does not say which phone left: this product's phones with IMEIs will show as “Possibly sold”. To write a phone off, use “Write off” and scan its IMEI. Change the stock anyway?",
+  "imeiLookupAs": "Searching for IMEI {imei}"
 }

@@ -88,5 +88,16 @@
   "imeiSection": "IMEI телефонов",
   "imeiSectionCounts": "С IMEI на складе: {tracked} из {stock}",
   "imeiNoUnitsYet": "IMEI ещё не записаны",
-  "imeiNoCostRight": "Себестоимость скрыта"
+  "imeiNoCostRight": "Себестоимость скрыта",
+  "imeiPickTitle": "Один IMEI у нескольких товаров",
+  "imeiPickMessage": "IMEI {imei} записан у нескольких товаров на складе. Какой продаёте?",
+  "imeiSameElsewhereTitle": "Этот IMEI уже у другого товара",
+  "imeiSameElsewhereConfirm": "IMEI {imei} уже записан у товара «{name}», и этот телефон на складе. Один телефон не может быть двумя товарами. Всё равно записать?",
+  "imeiSameElsewhereOk": "Записать",
+  "imeiSameElsewhereRefused": "IMEI {imei} не записан",
+  "imeiWriteoffHint": "Отсканируйте IMEI каждого списываемого телефона: его статус станет «Списан».",
+  "imeiWriteoffSkipHint": "Без IMEI остаток уменьшится, но телефоны этого товара с IMEI будут показаны как «Возможно, продан».",
+  "imeiAdjustWarnTitle": "Телефоны с IMEI",
+  "imeiAdjustWarnMessage": "Уменьшение остатка не говорит, какой телефон ушёл: телефоны этого товара с IMEI будут показаны как «Возможно, продан». Чтобы списать телефон, нажмите «Списать» и отсканируйте его IMEI. Всё равно изменить остаток?",
+  "imeiLookupAs": "Поиск по IMEI {imei}"
 }

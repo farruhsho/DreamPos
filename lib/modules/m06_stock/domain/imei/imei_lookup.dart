@@ -179,10 +179,12 @@ class ImeiLookup {
   final AppDatabase db;
 
   /// Units whose IMEI 1, IMEI 2 or corrected former number is [query]
-  /// (15 digits), or — for 4..14 digits — whose IMEI 1 / IMEI 2 ends with
-  /// them. Live units only, at most [limit].
+  /// (15 digits; 14 digits = an IMEI without its check digit, 16 = an
+  /// IMEISV: [ImeiNumber.lookupImeiOf]), or — for 4..14 digits — whose
+  /// IMEI 1 / IMEI 2 ends with them. Live units only, at most [limit].
   Future<List<ImeiHit>> find(String query, {int limit = 50}) async {
-    final s = ImeiNumber.strip(query);
+    final raw = ImeiNumber.strip(query);
+    final s = raw.length == ImeiNumber.length ? raw : (ImeiNumber.lookupImeiOf(raw) ?? raw);
     if (s.length == ImeiNumber.length) {
       final rows = await db.customSelect(
           'SELECT u.id, p.name AS product_name, '
@@ -191,9 +193,10 @@ class ImeiLookup {
           'AND (u.serial_key = ?1 OR u.serial_key_2 = ?1 OR u.serial_key_prev = ?1) '
           'ORDER BY u.created_at, u.id LIMIT ?2',
           variables: [Variable.withString(s), Variable.withInt(limit)]).get();
-      return _hits(rows);
+      // 14 digits found nothing as an IMEI: they may still be the last 14
+      if (rows.isNotEmpty || raw.length != 14) return _hits(rows);
     }
-    final suffix = ImeiNumber.suffixQuery(s);
+    final suffix = ImeiNumber.suffixQuery(raw);
     if (suffix == null) return const [];
     final rows = await db.customSelect(
         "SELECT u.id, p.name AS product_name, 'suffix' AS matched "

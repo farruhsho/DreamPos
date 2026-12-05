@@ -417,4 +417,17 @@ void main() {
     expect((u3.status, u3.unitCost, u3.firstReceiptDocId), (ImeiStatus.inStock, 310000, r2.id));
     expect((await ImeiLookup(db).card(u.id))!.received!.docId, r3.id);
   });
+
+  // Review F6.
+  test('lookup: 14 digits (no check digit), an IMEISV, and 14 last digits', () async {
+    final p = await phoneProduct(db, 'Phone');
+    await receivePhones(db, p.id, [a], userId: f.owner.id);
+    final look = ImeiLookup(db);
+    expect(ImeiNumber.lookupImeiOf(a.substring(0, 14)), a);
+    expect(ImeiNumber.lookupImeiOf('${a.substring(0, 14)}01'), a);
+    expect((await look.find(a.substring(0, 14))).single.matched, 'imei1');
+    expect((await look.find('${a.substring(0, 14)}01')).single.matched, 'imei1');
+    final tail = (await look.find(a.substring(1))).single;
+    expect((tail.unit.serialKey, tail.matched), (a, 'suffix'), reason: '14 digits that are the end of the IMEI');
+  });
 }

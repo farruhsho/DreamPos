@@ -3270,6 +3270,50 @@ class AppLocalizationsKy extends AppLocalizations {
   String get imeiNoCostRight => 'Өздүк нарк жашырылган';
 
   @override
+  String get imeiPickTitle => 'Бир IMEI бир нече товардо';
+
+  @override
+  String imeiPickMessage(String imei) {
+    return 'IMEI $imei кампада бир нече товарда жазылган. Кайсынысын сатып жатасыз?';
+  }
+
+  @override
+  String get imeiSameElsewhereTitle => 'Бул IMEI башка товарда бар';
+
+  @override
+  String imeiSameElsewhereConfirm(String imei, String name) {
+    return 'IMEI $imei «$name» товарында жазылган жана бул телефон кампада. Бир телефон эки товар боло албайт. Баары бир жазылсынбы?';
+  }
+
+  @override
+  String get imeiSameElsewhereOk => 'Жазуу';
+
+  @override
+  String imeiSameElsewhereRefused(String imei) {
+    return 'IMEI $imei жазылган жок';
+  }
+
+  @override
+  String get imeiWriteoffHint =>
+      'Эсептен чыгарылуучу ар бир телефондун IMEIсин сканерлеңиз: анын абалы «Эсептен чыгарылган» болот.';
+
+  @override
+  String get imeiWriteoffSkipHint =>
+      'IMEIсиз калдык азаят, бирок бул товардын IMEI менен телефондору «Сатылган болушу мүмкүн» деп көрсөтүлөт.';
+
+  @override
+  String get imeiAdjustWarnTitle => 'IMEI менен телефондор';
+
+  @override
+  String get imeiAdjustWarnMessage =>
+      'Калдыкты азайтуу кайсы телефон кеткенин айтпайт: бул товардын IMEI менен телефондору «Сатылган болушу мүмкүн» деп көрсөтүлөт. Телефонду эсептен чыгаруу үчүн «Эсептен чыгаруу» баскычын басып, анын IMEIсин сканерлеңиз. Баары бир калдык өзгөртүлсүнбү?';
+
+  @override
+  String imeiLookupAs(String imei) {
+    return 'IMEI $imei боюнча издөө';
+  }
+
+  @override
   String get invReceipt => 'Кириш';
 
   @override
