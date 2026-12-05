@@ -12,7 +12,9 @@ import 'package:dreampos/app/router.dart';
 import 'package:dreampos/core/money.dart';
 import 'package:dreampos/core/platform/platform_providers.dart';
 import 'package:dreampos/core/providers.dart';
+import 'package:dreampos/core/design/design.dart' show DdStatCard;
 import 'package:dreampos/features/platform/platform_shell.dart';
+import 'package:dreampos/features/platform/platform_widgets.dart' show PlatformBlockedBadge;
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:dreampos/modules/m22_data/data/transport.dart';
 import 'package:flutter/material.dart';
@@ -149,8 +151,9 @@ void main() {
 
       // Row 2: stores by status, accounts and super admins.
       expect(_figure(tester, 'platform-kpi-trial'), '1');
-      expect(_figure(tester, 'platform-kpi-active'), '4');
-      expect(find.descendant(of: find.byKey(const ValueKey('platform-kpi-active')), matching: find.text('из них пилот: 1')),
+      // «Активные»: the stores of the tab it opens; the pilot beside them.
+      expect(_figure(tester, 'platform-kpi-active'), '3');
+      expect(find.descendant(of: find.byKey(const ValueKey('platform-kpi-active')), matching: find.text('ещё в пилоте: 1')),
           findsOneWidget);
       expect(_figure(tester, 'platform-stat-blocked-stores'), '1');
       expect(_figure(tester, 'platform-stat-profiles'), '5');
@@ -207,6 +210,48 @@ void main() {
     await app.dispose();
   });
 
+  testWidgets("every tile's figure is what the list it opens shows (1440)", (tester) async {
+    final (w, ids) = (await tester.runAsync(seedPlatformRich))!;
+    final app = await _console(tester, w);
+    final stores = [...ids.values, w.marketId!, w.testStoreId!, w.blockedStoreId!];
+    // How many of [keys] are on the page.
+    int shown(Iterable<String> keys) => keys.where((k) => find.byKey(ValueKey(k)).evaluate().isNotEmpty).length;
+    String stat(String key) {
+      final card = tester.widget<DdStatCard>(find.byKey(ValueKey(key)));
+      return [card.value, ?card.unit].join(' ');
+    }
+
+    final opened = <String, String Function()>{
+      'platform-kpi-pending': () => '${shown([for (final id in stores) 'platform-store-$id'])}',
+      'platform-kpi-need-payment': () => '${shown([for (final id in stores) 'platform-subs-row-$id'])}',
+      'platform-kpi-ending': () => '${shown([for (final id in stores) 'platform-subs-row-$id'])}',
+      'platform-kpi-this-month': () => stat('platform-payments-kpi-amount'),
+      'platform-kpi-monthly': () => stat('platform-income-kpi-estimate'),
+      'platform-kpi-trial': () => '${shown([for (final id in stores) 'platform-store-$id'])}',
+      'platform-kpi-active': () => '${shown([for (final id in stores) 'platform-store-$id'])}',
+      'platform-stat-blocked-stores': () => '${shown([for (final id in stores) 'platform-store-$id'])}',
+      'platform-stat-profiles': () => '${shown([for (final u in w.uids.values) 'platform-user-$u'])}',
+      'platform-stat-blocked-profiles': () => '${[
+            for (final u in w.uids.values)
+              if (find.byKey(ValueKey('platform-user-$u')).evaluate().isNotEmpty &&
+                  find
+                      .descendant(of: find.byKey(ValueKey('platform-user-$u')), matching: find.byType(PlatformBlockedBadge))
+                      .evaluate()
+                      .isNotEmpty)
+                u,
+          ].length}',
+      'platform-stat-admins': () => '${shown([for (final u in w.uids.values) 'platform-admin-$u'])}',
+    };
+    for (final e in opened.entries) {
+      final figure = _figure(tester, e.key);
+      await app.tapKey(e.key, 12);
+      expect(find.byKey(const ValueKey('platform-overview')), findsNothing, reason: e.key);
+      expect(e.value(), figure, reason: '${e.key}: the tile says $figure');
+      await app.overview();
+    }
+    await app.dispose();
+  });
+
   testWidgets('lists: waiting for confirmation, ending within 7 days, overdue; «Все» and rows open the right place',
       (tester) async {
     final (w, ids) = (await tester.runAsync(seedPlatformRich))!;
@@ -244,7 +289,8 @@ void main() {
       expect(row('need-payment', ids['grace']!), findsOneWidget);
       expect(tester.getTopLeft(row('need-payment', ids['expired']!)).dy,
           lessThan(tester.getTopLeft(row('need-payment', ids['grace']!)).dy));
-      expect(find.descendant(of: row('need-payment', ids['grace']!), matching: find.textContaining('день 4 просрочки')),
+      // Overdue as a count of whole days (not «день 0» on the first day).
+      expect(find.descendant(of: row('need-payment', ids['grace']!), matching: find.textContaining('просрочено 4 дн.')),
           findsOneWidget);
       expect(find.descendant(of: row('need-payment', ids['expired']!), matching: find.textContaining(_uzs(250000))),
           findsOneWidget, reason: 'its last payment');

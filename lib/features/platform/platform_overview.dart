@@ -6,8 +6,9 @@
 //    within 7 days, received this month (with last month), and «≈ в месяц
 //    по последним оплатам». Every tile opens the list behind its number
 //    already filtered (through [platformNavProvider]).
-//  * Row 2, smaller: trials, active + pilot, blocked stores, and the
-//    accounts / super admins counts of [platformOverviewProvider].
+//  * Row 2, smaller: trials, active (the pilot count beside it), blocked
+//    stores, and the accounts / super admins counts of
+//    [platformOverviewProvider].
 //  * What to act on today: stores waiting for confirmation (their tills do
 //    not sell until the owner confirms them, «Подтвердить» right here),
 //    terms ending within 7 days («Продлить», «Записать оплату») and stores
@@ -77,7 +78,8 @@ class PlatformOverviewPage extends ConsumerWidget {
       PlatformHead(title: l.platformTabOverview, subtitle: snap == null ? null : _facts(l, snap, now)),
     ];
     if (snap == null) {
-      if (async.hasError) {
+      // «Повторить» after a failed first read: the skeletons while it runs.
+      if (async.hasError && !async.isLoading) {
         children.add(PlatformErrorBox(async.error!, onRetry: retry));
       } else {
         children.addAll([
@@ -149,8 +151,8 @@ class PlatformOverviewPage extends ConsumerWidget {
     final needPay = (counts[StoreBucket.grace] ?? 0) + (counts[StoreBucket.expired] ?? 0);
     return [
       l.platformOverviewStores(snap.rows.length),
-      if (pending > 0) l.platformMenuCountPending('$pending'),
-      if (needPay > 0) l.platformMenuCountNeedPayment('$needPay'),
+      if (pending > 0) l.platformMenuCountPending(pending),
+      if (needPay > 0) l.platformMenuCountNeedPayment(needPay),
       platformDataAt(l, snap.fetchedAt),
     ].join(' · ');
   }
@@ -285,14 +287,16 @@ class _KpiRow extends ConsumerWidget {
           onTap: () => nav().openStores(StoreBucket.trial),
         ),
       ),
+      // The figure is what the tab it opens lists («Активные»); the pilot
+      // stores (no term, their own tab) are named beside it.
       _GridItem(
         child: _StatTile(
           key: const ValueKey('platform-kpi-active'),
           small: true,
-          label: l.platformOverviewActivePilot,
-          value: '${active + pilot}',
+          label: l.platformBucketActive,
+          value: '$active',
           icon: DdIcons.checkCircle,
-          caption: l.platformOverviewPilotCount('$pilot'),
+          caption: pilot > 0 ? l.platformOverviewPilotAside('$pilot') : null,
           loading: loading,
           onTap: () => nav().openStores(StoreBucket.active),
         ),
@@ -782,8 +786,11 @@ class _EndingCard extends ConsumerWidget {
     final l = context.l10n;
     final c = context.dd.colors;
     final shown = rows.take(_maxRows).toList();
+    // The date «осталось N дн.» counts to: the paid term of an active
+    // store, the trial of a store in trial (not the later of the two).
     String ends(PlatformStoreRow r) {
-      final e = r.subscription?.endsAt;
+      final s = r.subscription;
+      final e = r.bucketAt(now) == StoreBucket.trial ? s?.trialUntil : s?.paidUntil;
       return e == null ? '—' : formatDate(e.toLocal());
     }
 
@@ -901,7 +908,8 @@ class _NeedPaymentCard extends ConsumerWidget {
       );
     }
 
-    String overdue(PlatformStoreRow r) => l.platformOverviewOverdueDay('${r.daysOverdueAt(now) ?? 0}');
+    // A count of whole days («просрочено 4 дн.»), as «Подписки» says it.
+    String overdue(PlatformStoreRow r) => l.platformSubsOverdue('${r.daysOverdueAt(now) ?? 0}');
     String paidOn(PlatformPayment p) => formatDate((p.paidAt ?? p.createdAt ?? now).toLocal());
 
     Widget pay(PlatformStoreRow r) => OutlinedButton(

@@ -6319,13 +6319,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformNavUpdates => 'Updates';
 
   @override
-  String platformMenuCountPending(String count) {
-    return '$count awaiting confirmation';
+  String platformMenuCountPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count awaiting confirmation',
+      one: '$count awaiting confirmation',
+    );
+    return '$_temp0';
   }
 
   @override
-  String platformMenuCountNeedPayment(String count) {
-    return '$count need payment';
+  String platformMenuCountNeedPayment(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count need payment',
+      one: '$count needs payment',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6507,6 +6519,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String platformAgoDays(String n) {
     return '$n d ago';
   }
+
+  @override
+  String get platformOpUnsurePayment =>
+      'The connection to the cloud broke during the write: the payment may have been saved. Check “Payments” on the store card before entering it again.';
+
+  @override
+  String get platformOpUnsureExtend =>
+      'The connection to the cloud broke during the write: the extension may have been saved. Check the subscription history on the store card before extending again.';
+
+  @override
+  String get platformApproveSaving => 'Confirming the store…';
 
   @override
   String platformMoneyPaymentsCount(int count) {
@@ -6799,14 +6822,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformOverviewTrials => 'Trials';
 
   @override
-  String get platformOverviewActivePilot => 'Active and pilot';
-
-  @override
-  String platformOverviewPilotCount(String count) {
-    return 'pilot: $count';
-  }
-
-  @override
   String get platformOverviewEndingTitle => 'Ending in the next 7 days';
 
   @override
@@ -6823,11 +6838,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformOverviewColLastPayment => 'Last payment';
-
-  @override
-  String platformOverviewOverdueDay(String days) {
-    return 'day $days overdue';
-  }
 
   @override
   String get platformOverviewNoPayments => 'no payments';
@@ -6896,6 +6906,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String platformOverviewPilotAside(String count) {
+    return 'plus on pilot: $count';
+  }
+
+  @override
   String platformRegistryStoresCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6951,13 +6966,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformRegistryStatusPending => 'Not confirmed';
 
   @override
-  String platformRegistryDaysLeft(String days) {
-    return '$days days left';
+  String platformRegistryDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '$days day left',
+    );
+    return '$_temp0';
   }
 
   @override
-  String platformRegistryDaysOverdue(String days) {
-    return '$days days overdue';
+  String platformRegistryDaysOverdue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days overdue',
+      one: '$days day overdue',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7066,10 +7093,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get platformSubsRemindHint =>
-      'There are no automatic reminders: SMS and e-mail need a server. Contact them yourself: the payment contact is on the store card.';
-
-  @override
   String get platformSubsColUntil => 'Term until';
 
   @override
@@ -7170,6 +7193,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformSubsCsvMonthly => '≈ a month by the last payment';
+
+  @override
+  String get platformSubsRemindOwnerHint =>
+      'There are no automatic reminders: SMS and e-mail need a server. Contact them yourself: the owner\'s e-mail is in the row and on the store card.';
 
   @override
   String posNotFound(String code) {

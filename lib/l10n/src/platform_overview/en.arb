@@ -10,15 +10,12 @@
   "platformOverviewDelta": "{value}%",
   "platformOverviewMonthly": "≈ per month from the latest payments",
   "platformOverviewTrials": "Trials",
-  "platformOverviewActivePilot": "Active and pilot",
-  "platformOverviewPilotCount": "pilot: {count}",
   "platformOverviewEndingTitle": "Ending in the next 7 days",
   "platformOverviewEndingEmpty": "No term ends in the next 7 days",
   "platformOverviewNeedPaymentEmpty": "No overdue payments",
   "platformOverviewColEnds": "Ends on",
   "platformOverviewColLeft": "Left",
   "platformOverviewColLastPayment": "Last payment",
-  "platformOverviewOverdueDay": "day {days} overdue",
   "platformOverviewNoPayments": "no payments",
   "platformOverviewLastPaymentLine": "last payment: {date} · {amount}",
   "platformOverviewCreatedAgo": "created {ago}",
@@ -29,5 +26,6 @@
   "platformOverviewShowAll": "Show all ({count})",
   "platformOverviewDays": "{days} d",
   "platformOverviewLeft": "{days} d left",
-  "platformOverviewWaits": "waiting {days} d"
+  "platformOverviewWaits": "waiting {days} d",
+  "platformOverviewPilotAside": "plus on pilot: {count}"
 }

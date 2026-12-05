@@ -115,20 +115,32 @@ String _statusLine(AppLocalizations l, PlatformStoreRow r, StoreBucket b, DateTi
   final extra = switch (b) {
     StoreBucket.pending => null,
     StoreBucket.pilot => l.platformSubNoTerm,
-    StoreBucket.grace || StoreBucket.expired => overdue == null ? null : l.platformRegistryDaysOverdue('$overdue'),
+    StoreBucket.grace || StoreBucket.expired => overdue == null ? null : l.platformRegistryDaysOverdue(overdue),
     StoreBucket.blocked => reason.isEmpty ? null : l.platformReasonValue(reason),
-    _ => days == null ? null : l.platformRegistryDaysLeft('$days'),
+    _ => days == null ? null : l.platformRegistryDaysLeft(days),
   };
   return [?tariff, ?extra].join(' · ');
 }
 
 /// The end of the term the «Оплачено до» column shows, and whether it is a
-/// trial («пробный период»).
+/// trial («пробный период»): the date the days of the status line count
+/// from — the running trial or paid term, else (grace, expired, blocked)
+/// the end of the term, the later of the paid term and the trial
+/// ([StoreSubscription.endsAt]).
 ({DateTime? at, bool trial}) _term(PlatformStoreRow r, StoreBucket b) {
   final s = r.subscription;
   if (s == null) return (at: null, trial: false);
-  final trial = b == StoreBucket.trial || (s.paidUntil == null && s.trialUntil != null);
-  return (at: trial ? s.trialUntil : s.paidUntil, trial: trial);
+  switch (b) {
+    case StoreBucket.trial:
+      return (at: s.trialUntil, trial: true);
+    case StoreBucket.active || StoreBucket.pilot || StoreBucket.pending:
+      if (s.paidUntil == null && s.trialUntil != null) return (at: s.trialUntil, trial: true);
+      return (at: s.paidUntil, trial: false);
+    case StoreBucket.grace || StoreBucket.expired || StoreBucket.blocked:
+      final p = s.paidUntil, t = s.trialUntil;
+      final trial = t != null && (p == null || t.isAfter(p));
+      return (at: s.endsAt, trial: trial);
+  }
 }
 
 /// End of the running or last term for «По оставшимся дням»: overdue stores
@@ -391,7 +403,7 @@ class _PlatformRegistryPageState extends ConsumerState<PlatformRegistryPage> {
           title: l.platformTabStores,
           subtitle: [
             l.platformRegistryStoresCount(snap.rows.length),
-            if (pending > 0) l.platformMenuCountPending('$pending'),
+            if (pending > 0) l.platformMenuCountPending(pending),
             platformDataAt(l, snap.fetchedAt),
           ].join(' · '),
           actions: [

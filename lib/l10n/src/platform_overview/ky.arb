@@ -10,15 +10,12 @@
   "platformOverviewDelta": "{value} %",
   "platformOverviewMonthly": "Акыркы төлөмдөр боюнча ≈ айына",
   "platformOverviewTrials": "Сынактагылар",
-  "platformOverviewActivePilot": "Активдүү жана пилот",
-  "platformOverviewPilotCount": "анын ичинен пилот: {count}",
   "platformOverviewEndingTitle": "Жакынкы 7 күндө бүтөт",
   "platformOverviewEndingEmpty": "Жакынкы 7 күндө эч бир мөөнөт бүтпөйт",
   "platformOverviewNeedPaymentEmpty": "Мөөнөтү өткөн төлөмдөр жок",
   "platformOverviewColEnds": "Бүтүү күнү",
   "platformOverviewColLeft": "Калды",
   "platformOverviewColLastPayment": "Акыркы төлөм",
-  "platformOverviewOverdueDay": "кечигүүнүн {days}-күнү",
   "platformOverviewNoPayments": "төлөмдөр болгон эмес",
   "platformOverviewLastPaymentLine": "акыркы төлөм: {date} · {amount}",
   "platformOverviewCreatedAgo": "түзүлгөн: {ago}",
@@ -29,5 +26,6 @@
   "platformOverviewShowAll": "Баарын көрсөтүү ({count})",
   "platformOverviewDays": "{days} күн",
   "platformOverviewLeft": "{days} күн калды",
-  "platformOverviewWaits": "{days} күн күтүүдө"
+  "platformOverviewWaits": "{days} күн күтүүдө",
+  "platformOverviewPilotAside": "дагы пилотто: {count}"
 }

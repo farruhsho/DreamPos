@@ -6050,7 +6050,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformSubStatus => 'Holat';
 
   @override
-  String get platformSubPaidUntil => 'Toʻlangan sana';
+  String get platformSubPaidUntil => 'Toʻlov muddati';
 
   @override
   String get platformSubTrialUntil => 'Sinov muddati';
@@ -6324,13 +6324,23 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformNavUpdates => 'Yangilanishlar';
 
   @override
-  String platformMenuCountPending(String count) {
-    return '$count ta tasdiqlashni kutmoqda';
+  String platformMenuCountPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ta doʻkon tasdiqlashni kutmoqda',
+    );
+    return '$_temp0';
   }
 
   @override
-  String platformMenuCountNeedPayment(String count) {
-    return '$count ta toʻlov kutmoqda';
+  String platformMenuCountNeedPayment(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ta doʻkon toʻlashi kerak',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6514,6 +6524,17 @@ class AppLocalizationsUz extends AppLocalizations {
   String platformAgoDays(String n) {
     return '$n kun oldin';
   }
+
+  @override
+  String get platformOpUnsurePayment =>
+      'Yozish paytida bulut bilan aloqa uzildi: toʻlov saqlangan boʻlishi mumkin. Uni qayta kiritishdan oldin doʻkon kartasidagi “Toʻlovlar” boʻlimini tekshiring.';
+
+  @override
+  String get platformOpUnsureExtend =>
+      'Yozish paytida bulut bilan aloqa uzildi: uzaytirish saqlangan boʻlishi mumkin. Qayta uzaytirishdan oldin doʻkon kartasidagi obuna tarixini tekshiring.';
+
+  @override
+  String get platformApproveSaving => 'Doʻkon tasdiqlanmoqda…';
 
   @override
   String platformMoneyPaymentsCount(int count) {
@@ -6803,14 +6824,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformOverviewTrials => 'Sinovdagilar';
 
   @override
-  String get platformOverviewActivePilot => 'Faol va pilot';
-
-  @override
-  String platformOverviewPilotCount(String count) {
-    return 'shundan pilot: $count';
-  }
-
-  @override
   String get platformOverviewEndingTitle => 'Yaqin 7 kunda tugaydi';
 
   @override
@@ -6829,11 +6842,6 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get platformOverviewColLastPayment => 'Oxirgi toʻlov';
-
-  @override
-  String platformOverviewOverdueDay(String days) {
-    return 'kechikishning $days-kuni';
-  }
 
   @override
   String get platformOverviewNoPayments => 'toʻlovlar boʻlmagan';
@@ -6902,6 +6910,11 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String platformOverviewPilotAside(String count) {
+    return 'yana pilotda: $count';
+  }
+
+  @override
   String platformRegistryStoresCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6956,13 +6969,23 @@ class AppLocalizationsUz extends AppLocalizations {
   String get platformRegistryStatusPending => 'Tasdiq kutmoqda';
 
   @override
-  String platformRegistryDaysLeft(String days) {
-    return 'yana $days kun';
+  String platformRegistryDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'yana $days kun',
+    );
+    return '$_temp0';
   }
 
   @override
-  String platformRegistryDaysOverdue(String days) {
-    return '$days kun qarz';
+  String platformRegistryDaysOverdue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days kun qarz',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7071,10 +7094,6 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
-  String get platformSubsRemindHint =>
-      'Avtomatik eslatmalar yoʻq: SMS va e-mail uchun server kerak. Oʻzingiz bogʻlaning: toʻlov uchun aloqa doʻkon kartasida.';
-
-  @override
   String get platformSubsColUntil => 'Muddat';
 
   @override
@@ -7175,6 +7194,10 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get platformSubsCsvMonthly => 'Oxirgi toʻlov boʻyicha oyiga ≈';
+
+  @override
+  String get platformSubsRemindOwnerHint =>
+      'Avtomatik eslatmalar yoʻq: SMS va e-mail uchun server kerak. Oʻzingiz bogʻlaning: egasining e-maili qatorda va doʻkon kartasida.';
 
   @override
   String posNotFound(String code) {

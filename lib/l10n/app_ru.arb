@@ -5069,19 +5069,19 @@
   "platformNavPayments": "Оплаты",
   "platformNavIncome": "Поступления",
   "platformNavUpdates": "Обновления",
-  "platformMenuCountPending": "{count} ждут подтверждения",
+  "platformMenuCountPending": "{count, plural, one{{count} ждёт подтверждения} few{{count} ждут подтверждения} many{{count} ждут подтверждения} other{{count} ждут подтверждения}}",
   "@platformMenuCountPending": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
-  "platformMenuCountNeedPayment": "{count} требуют оплаты",
+  "platformMenuCountNeedPayment": "{count, plural, one{{count} требует оплаты} few{{count} требуют оплаты} many{{count} требуют оплаты} other{{count} требуют оплаты}}",
   "@platformMenuCountNeedPayment": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -5213,6 +5213,9 @@
       }
     }
   },
+  "platformOpUnsurePayment": "Связь с облаком оборвалась во время записи: оплата могла сохраниться. Проверьте «Оплаты» в карточке магазина, прежде чем вводить её снова.",
+  "platformOpUnsureExtend": "Связь с облаком оборвалась во время записи: продление могло сохраниться. Проверьте историю подписки в карточке магазина, прежде чем продлевать снова.",
+  "platformApproveSaving": "Подтверждаем магазин…",
   "platformMoneyPaymentsCount": "{count, plural, one{{count} оплата} few{{count} оплаты} many{{count} оплат} other{{count} оплаты}}",
   "@platformMoneyPaymentsCount": {
     "placeholders": {
@@ -5381,29 +5384,12 @@
   },
   "platformOverviewMonthly": "≈ в месяц по последним оплатам",
   "platformOverviewTrials": "Пробные",
-  "platformOverviewActivePilot": "Активные и пилот",
-  "platformOverviewPilotCount": "из них пилот: {count}",
-  "@platformOverviewPilotCount": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "platformOverviewEndingTitle": "Заканчивается в ближайшие 7 дней",
   "platformOverviewEndingEmpty": "В ближайшие 7 дней ни один срок не заканчивается",
   "platformOverviewNeedPaymentEmpty": "Просроченных оплат нет",
   "platformOverviewColEnds": "Заканчивается",
   "platformOverviewColLeft": "Осталось",
   "platformOverviewColLastPayment": "Последняя оплата",
-  "platformOverviewOverdueDay": "день {days} просрочки",
-  "@platformOverviewOverdueDay": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
   "platformOverviewNoPayments": "оплат не было",
   "platformOverviewLastPaymentLine": "последняя оплата: {date} · {amount}",
   "@platformOverviewLastPaymentLine": {
@@ -5481,6 +5467,14 @@
       }
     }
   },
+  "platformOverviewPilotAside": "ещё в пилоте: {count}",
+  "@platformOverviewPilotAside": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "platformRegistryStoresCount": "{count, plural, one{{count} магазин} few{{count} магазина} many{{count} магазинов} other{{count} магазина}}",
   "@platformRegistryStoresCount": {
     "placeholders": {
@@ -5513,19 +5507,19 @@
   "platformRegistryColHealth": "Здоровье",
   "platformRegistryColUpload": "Выгрузка",
   "platformRegistryStatusPending": "Ждёт подтверждения",
-  "platformRegistryDaysLeft": "ещё {days} дн.",
+  "platformRegistryDaysLeft": "{days, plural, other{ещё {days} дн.}}",
   "@platformRegistryDaysLeft": {
     "placeholders": {
       "days": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
-  "platformRegistryDaysOverdue": "{days} дн. долга",
+  "platformRegistryDaysOverdue": "{days, plural, other{{days} дн. долга}}",
   "@platformRegistryDaysOverdue": {
     "placeholders": {
       "days": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -5639,7 +5633,6 @@
       }
     }
   },
-  "platformSubsRemindHint": "Автоматических напоминаний нет: SMS и e-mail требуют сервера. Свяжитесь сами: контакт для оплаты в карточке магазина.",
   "platformSubsColUntil": "Срок до",
   "platformSubsColTrialUntil": "Пробный до",
   "platformSubsColGraceEnd": "Конец льготы",
@@ -5727,6 +5720,7 @@
   "platformSubsCsvLastAmount": "Сумма последней оплаты",
   "platformSubsCsvCurrency": "Валюта",
   "platformSubsCsvMonthly": "≈ в месяц по последней оплате",
+  "platformSubsRemindOwnerHint": "Автоматических напоминаний нет: SMS и e-mail требуют сервера. Свяжитесь сами: e-mail владельца — в строке и в карточке магазина.",
   "posNotFound": "Не найдено: {code}",
   "@posNotFound": {
     "placeholders": {

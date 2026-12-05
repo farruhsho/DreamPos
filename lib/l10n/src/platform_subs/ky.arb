@@ -7,7 +7,6 @@
   "platformSubsTabTrial": "Сынактагылар",
   "platformSubsRemindTitle": "Бүгүн кимге эскертүү керек: {names}",
   "platformSubsRemindMore": "дагы {count}",
-  "platformSubsRemindHint": "Автоматтык эскертүүлөр жок: SMS жана e-mail үчүн сервер керек. Өзүңүз байланышыңыз: төлөм үчүн байланыш дүкөндүн карточкасында.",
   "platformSubsColUntil": "Мөөнөтү",
   "platformSubsColTrialUntil": "Сынак бүтөт",
   "platformSubsColGraceEnd": "Жеңилдик бүтөт",
@@ -35,5 +34,6 @@
   "platformSubsCsvDaysOverdue": "Кечиккен күндөр",
   "platformSubsCsvLastAmount": "Акыркы төлөмдүн суммасы",
   "platformSubsCsvCurrency": "Валюта",
-  "platformSubsCsvMonthly": "Акыркы төлөм боюнча айына ≈"
+  "platformSubsCsvMonthly": "Акыркы төлөм боюнча айына ≈",
+  "platformSubsRemindOwnerHint": "Автоматтык эскертүүлөр жок: SMS жана e-mail үчүн сервер керек. Өзүңүз байланышыңыз: ээсинин e-mail дареги сапта жана дүкөндүн карточкасында."
 }

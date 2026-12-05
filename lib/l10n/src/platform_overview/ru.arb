@@ -10,15 +10,12 @@
   "platformOverviewDelta": "{value} %",
   "platformOverviewMonthly": "≈ в месяц по последним оплатам",
   "platformOverviewTrials": "Пробные",
-  "platformOverviewActivePilot": "Активные и пилот",
-  "platformOverviewPilotCount": "из них пилот: {count}",
   "platformOverviewEndingTitle": "Заканчивается в ближайшие 7 дней",
   "platformOverviewEndingEmpty": "В ближайшие 7 дней ни один срок не заканчивается",
   "platformOverviewNeedPaymentEmpty": "Просроченных оплат нет",
   "platformOverviewColEnds": "Заканчивается",
   "platformOverviewColLeft": "Осталось",
   "platformOverviewColLastPayment": "Последняя оплата",
-  "platformOverviewOverdueDay": "день {days} просрочки",
   "platformOverviewNoPayments": "оплат не было",
   "platformOverviewLastPaymentLine": "последняя оплата: {date} · {amount}",
   "platformOverviewCreatedAgo": "создан {ago}",
@@ -29,5 +26,6 @@
   "platformOverviewShowAll": "Показать все ({count})",
   "platformOverviewDays": "{days} дн.",
   "platformOverviewLeft": "осталось {days} дн.",
-  "platformOverviewWaits": "ждёт {days} дн."
+  "platformOverviewWaits": "ждёт {days} дн.",
+  "platformOverviewPilotAside": "ещё в пилоте: {count}"
 }

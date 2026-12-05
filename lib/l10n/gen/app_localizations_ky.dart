@@ -6319,13 +6319,23 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformNavUpdates => 'Жаңыртуулар';
 
   @override
-  String platformMenuCountPending(String count) {
-    return '$count ырастоону күтүүдө';
+  String platformMenuCountPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дүкөн ырастоону күтүүдө',
+    );
+    return '$_temp0';
   }
 
   @override
-  String platformMenuCountNeedPayment(String count) {
-    return '$count төлөм күтүүдө';
+  String platformMenuCountNeedPayment(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дүкөн төлөшү керек',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6508,6 +6518,17 @@ class AppLocalizationsKy extends AppLocalizations {
   String platformAgoDays(String n) {
     return '$n күн мурун';
   }
+
+  @override
+  String get platformOpUnsurePayment =>
+      'Жазуу учурунда булут менен байланыш үзүлдү: төлөм сакталып калышы мүмкүн. Аны кайра киргизүүдөн мурун дүкөндүн карточкасындагы «Төлөмдөр» бөлүмүн текшериңиз.';
+
+  @override
+  String get platformOpUnsureExtend =>
+      'Жазуу учурунда булут менен байланыш үзүлдү: узартуу сакталып калышы мүмкүн. Кайра узартуудан мурун дүкөндүн карточкасындагы жазылуу тарыхын текшериңиз.';
+
+  @override
+  String get platformApproveSaving => 'Дүкөн ырасталууда…';
 
   @override
   String platformMoneyPaymentsCount(int count) {
@@ -6796,14 +6817,6 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformOverviewTrials => 'Сынактагылар';
 
   @override
-  String get platformOverviewActivePilot => 'Активдүү жана пилот';
-
-  @override
-  String platformOverviewPilotCount(String count) {
-    return 'анын ичинен пилот: $count';
-  }
-
-  @override
   String get platformOverviewEndingTitle => 'Жакынкы 7 күндө бүтөт';
 
   @override
@@ -6821,11 +6834,6 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get platformOverviewColLastPayment => 'Акыркы төлөм';
-
-  @override
-  String platformOverviewOverdueDay(String days) {
-    return 'кечигүүнүн $days-күнү';
-  }
 
   @override
   String get platformOverviewNoPayments => 'төлөмдөр болгон эмес';
@@ -6894,6 +6902,11 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String platformOverviewPilotAside(String count) {
+    return 'дагы пилотто: $count';
+  }
+
+  @override
   String platformRegistryStoresCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6949,13 +6962,23 @@ class AppLocalizationsKy extends AppLocalizations {
   String get platformRegistryStatusPending => 'Ырастоо күтүүдө';
 
   @override
-  String platformRegistryDaysLeft(String days) {
-    return 'дагы $days күн';
+  String platformRegistryDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'дагы $days күн',
+    );
+    return '$_temp0';
   }
 
   @override
-  String platformRegistryDaysOverdue(String days) {
-    return '$days күн карыз';
+  String platformRegistryDaysOverdue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days күн карыз',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7064,10 +7087,6 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
-  String get platformSubsRemindHint =>
-      'Автоматтык эскертүүлөр жок: SMS жана e-mail үчүн сервер керек. Өзүңүз байланышыңыз: төлөм үчүн байланыш дүкөндүн карточкасында.';
-
-  @override
   String get platformSubsColUntil => 'Мөөнөтү';
 
   @override
@@ -7168,6 +7187,10 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get platformSubsCsvMonthly => 'Акыркы төлөм боюнча айына ≈';
+
+  @override
+  String get platformSubsRemindOwnerHint =>
+      'Автоматтык эскертүүлөр жок: SMS жана e-mail үчүн сервер керек. Өзүңүз байланышыңыз: ээсинин e-mail дареги сапта жана дүкөндүн карточкасында.';
 
   @override
   String posNotFound(String code) {

@@ -260,8 +260,8 @@
   "platformNavPayments": "Төлөмдөр",
   "platformNavIncome": "Түшүүлөр",
   "platformNavUpdates": "Жаңыртуулар",
-  "platformMenuCountPending": "{count} ырастоону күтүүдө",
-  "platformMenuCountNeedPayment": "{count} төлөм күтүүдө",
+  "platformMenuCountPending": "{count, plural, other{{count} дүкөн ырастоону күтүүдө}}",
+  "platformMenuCountNeedPayment": "{count, plural, other{{count} дүкөн төлөшү керек}}",
   "platformMenuOpen": "Менюну ачуу",
   "platformMenuClose": "Менюну жабуу",
   "platformRoleOwner": "Платформанын ээси",
@@ -313,5 +313,8 @@
   "platformAgoJustNow": "жаңы эле",
   "platformAgoMinutes": "{n} мүн. мурун",
   "platformAgoHours": "{n} саат мурун",
-  "platformAgoDays": "{n} күн мурун"
+  "platformAgoDays": "{n} күн мурун",
+  "platformOpUnsurePayment": "Жазуу учурунда булут менен байланыш үзүлдү: төлөм сакталып калышы мүмкүн. Аны кайра киргизүүдөн мурун дүкөндүн карточкасындагы «Төлөмдөр» бөлүмүн текшериңиз.",
+  "platformOpUnsureExtend": "Жазуу учурунда булут менен байланыш үзүлдү: узартуу сакталып калышы мүмкүн. Кайра узартуудан мурун дүкөндүн карточкасындагы жазылуу тарыхын текшериңиз.",
+  "platformApproveSaving": "Дүкөн ырасталууда…"
 }

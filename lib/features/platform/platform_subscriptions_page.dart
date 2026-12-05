@@ -292,13 +292,16 @@ class _PlatformSubscriptionsPageState extends ConsumerState<PlatformSubscription
       ];
       subtitle = [
         l.platformSubsConfirmed('$confirmed'),
-        l.platformMenuCountNeedPayment('${snap.needingPayment(now).length}'),
+        l.platformMenuCountNeedPayment(snap.needingPayment(now).length),
         if (money.isNotEmpty) l.platformSubsMonthly(money.join(' + ')),
         platformDataAt(l, snap.fetchedAt),
       ].join(' · ');
     }
 
     final error = async.hasError ? async.error : null;
+    // «Повторить» after a failed first read: the rows load (not the old
+    // error) while it runs.
+    final retrying = snap == null && async.isLoading;
     return PlatformScrollPage(
       key: const ValueKey('platform-subs'),
       children: [
@@ -307,15 +310,15 @@ class _PlatformSubscriptionsPageState extends ConsumerState<PlatformSubscription
           subtitle: subtitle,
           actions: [PlatformExportButton(onPressed: snap == null ? null : () => _export(snap, tab, now))],
         ),
-        if (error != null && snap == null)
+        if (error != null && snap == null && !retrying)
           PlatformErrorBox(error, onRetry: () => ref.invalidate(platformSnapshotProvider))
         else ...[
-          if (error != null) ...[
+          if (error != null && snap != null) ...[
             if (platformIsOffline(error))
               DdBanner(
                 key: const ValueKey('platform-subs-offline'),
                 variant: DdBannerVariant.warning,
-                message: l.platformCloudOfflineAt(platformTime(snap!.fetchedAt)),
+                message: l.platformCloudOfflineAt(platformTime(snap.fetchedAt)),
                 actions: [DdBannerAction(label: l.commonRetry, onPressed: () => ref.invalidate(platformSnapshotProvider))],
               )
             else
@@ -383,7 +386,7 @@ class _RemindBanner extends StatelessWidget {
       variant: DdBannerVariant.info,
       icon: Icons.notifications_none_outlined,
       title: l.platformSubsRemindTitle('$list$more'),
-      message: l.platformSubsRemindHint,
+      message: l.platformSubsRemindOwnerHint,
     );
   }
 }
@@ -509,7 +512,7 @@ class _SubsList extends StatelessWidget {
               cells: pendingTab
                   ? [
                       _StoreCell(row: r, now: now),
-                      _TermCell(row: r, now: now),
+                      _TermCell(row: r, now: now, created: true),
                       PlatformNum('${r.devices.length}'),
                       actions(r, table: true),
                     ]
@@ -608,19 +611,22 @@ class _TwoLines extends StatelessWidget {
 }
 
 /// «Срок до»: the end of the term with what is left / overdue (or how long
-/// a store has waited for confirmation).
+/// a store has waited for confirmation). [created]: the column is «Создан»
+/// (the «Ожидают подтверждения» tab).
 class _TermCell extends StatelessWidget {
-  const _TermCell({required this.row, required this.now});
+  const _TermCell({required this.row, required this.now, this.created = false});
   final PlatformStoreRow row;
   final DateTime now;
+  final bool created;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final t = _termOf(l, row, now);
-    // A store waiting for confirmation: when it was created.
+    // A store waiting for confirmation has no term: when it was created
+    // under «Создан», «—» (with «ждёт N дн.») under «Срок до».
     final title = row.pending
-        ? (_date(row.store.createdAt) ?? '—')
+        ? (created ? (_date(row.store.createdAt) ?? '—') : '—')
         : t.noTerm
             ? l.platformSubNoTerm
             : (_date(t.until) ?? '—');
@@ -738,7 +744,8 @@ class _RowActions extends StatelessWidget {
             child: label(l.platformSubExtend),
           );
     if (!table) {
-      // A phone: one line, the primary on the right taking the room.
+      // Under the text of a card (always there, whatever the width: see
+      // [_SubsCard]): one line, the primary on the right taking the room.
       return Row(children: [extend, const SizedBox(width: DdSpace.s8), Expanded(child: pay)]);
     }
     return Row(
@@ -810,6 +817,9 @@ class _SubsCard extends StatelessWidget {
     return PlatformRowCard(
       key: ValueKey('platform-subs-row-${r.id}'),
       onTap: () => openPlatformStore(context, r.id),
+      // The cards are chosen for a phone or a narrow pane (a tablet
+      // between 600 and ~750 px): the buttons always go under the text.
+      compact: true,
       trailing: actions ?? const PlatformChevron(),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

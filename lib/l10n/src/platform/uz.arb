@@ -182,7 +182,7 @@
   "platformSubNone": "Obuna yoʻq: doʻkon «Pilot» sifatida ishlaydi — hammasi yoqilgan, muddatsiz.",
   "platformSubTariff": "Tarif",
   "platformSubStatus": "Holat",
-  "platformSubPaidUntil": "Toʻlangan sana",
+  "platformSubPaidUntil": "Toʻlov muddati",
   "platformSubTrialUntil": "Sinov muddati",
   "platformSubNoTerm": "Muddatsiz",
   "platformSubGraceDays": "Imtiyozli muddat, kun",
@@ -260,8 +260,8 @@
   "platformNavPayments": "Toʻlovlar",
   "platformNavIncome": "Tushumlar",
   "platformNavUpdates": "Yangilanishlar",
-  "platformMenuCountPending": "{count} ta tasdiqlashni kutmoqda",
-  "platformMenuCountNeedPayment": "{count} ta toʻlov kutmoqda",
+  "platformMenuCountPending": "{count, plural, other{{count} ta doʻkon tasdiqlashni kutmoqda}}",
+  "platformMenuCountNeedPayment": "{count, plural, other{{count} ta doʻkon toʻlashi kerak}}",
   "platformMenuOpen": "Menyuni ochish",
   "platformMenuClose": "Menyuni yopish",
   "platformRoleOwner": "Platforma egasi",
@@ -313,5 +313,8 @@
   "platformAgoJustNow": "hozirgina",
   "platformAgoMinutes": "{n} daqiqa oldin",
   "platformAgoHours": "{n} soat oldin",
-  "platformAgoDays": "{n} kun oldin"
+  "platformAgoDays": "{n} kun oldin",
+  "platformOpUnsurePayment": "Yozish paytida bulut bilan aloqa uzildi: toʻlov saqlangan boʻlishi mumkin. Uni qayta kiritishdan oldin doʻkon kartasidagi “Toʻlovlar” boʻlimini tekshiring.",
+  "platformOpUnsureExtend": "Yozish paytida bulut bilan aloqa uzildi: uzaytirish saqlangan boʻlishi mumkin. Qayta uzaytirishdan oldin doʻkon kartasidagi obuna tarixini tekshiring.",
+  "platformApproveSaving": "Doʻkon tasdiqlanmoqda…"
 }

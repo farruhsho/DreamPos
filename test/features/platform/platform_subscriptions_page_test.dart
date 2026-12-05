@@ -156,13 +156,25 @@ void main() {
     // Nobody is reminded automatically: the banner names whom to contact.
     final remind = find.byKey(const ValueKey('platform-subs-remind'));
     expect(find.descendant(of: remind, matching: find.textContaining('Бутик «Ипак йули», Кафе «Чинар»')), findsOneWidget);
-    expect(find.descendant(of: remind, matching: find.textContaining('контакт для оплаты в карточке магазина')),
+    // Whom to contact: the owner's e-mail (in the row), not the platform's
+    // own «Контакт для оплаты».
+    expect(find.descendant(of: remind, matching: find.textContaining('e-mail владельца — в строке и в карточке магазина')),
         findsOneWidget);
+    expect(find.descendant(of: remind, matching: find.textContaining('Контакт для оплаты')), findsNothing);
+    expect(find.descendant(of: app.row(ids['expired']!), matching: find.textContaining(platformClientEmail)), findsOneWidget);
     // The table: overdue days, the end of the grace days, the last payment.
     expect(find.text('просрочено 25 дн.'), findsOneWidget);
     expect(find.text('просрочено 4 дн.'), findsOneWidget);
-    // The fixture's stores keep selling after the grace days (the default).
-    expect(find.text('продажи после: да'), findsNWidgets(2));
+    // After the grace days the expired store has stopped selling (the
+    // fixture confirms it with sellWhenExpired off, as the console does);
+    // the grace store would keep selling.
+    expect(find.descendant(of: app.row(ids['expired']!), matching: find.text('продажи после: нет')), findsOneWidget);
+    expect(find.descendant(of: app.row(ids['expired']!), matching: find.text('продажи после: да')), findsNothing);
+    expect(find.descendant(of: app.row(ids['grace']!), matching: find.text('продажи после: да')), findsOneWidget);
+    // Stopped selling is red; the grace store's note has no tone.
+    final stopped = tester.widget<Text>(
+        find.descendant(of: app.row(ids['expired']!), matching: find.text('продажи после: нет')));
+    expect(stopped.style?.fontWeight, FontWeight.w600);
     expect(find.byKey(ValueKey('platform-subs-pay-${ids['grace']}')), findsOneWidget);
     expect(find.byKey(ValueKey('platform-subs-extend-${ids['grace']}')), findsOneWidget);
 
@@ -319,7 +331,12 @@ void main() {
     expect(lines.first, startsWith('Магазин;ID магазина;Владелец;Тариф;Статус;Оплачено до'));
     expect(lines[1], startsWith('Бутик «Ипак йули»;${ids['expired']};$platformClientEmail;Бизнес;Истекла;'));
     expect(lines[1], contains(';25;'));
-    expect(lines[1], contains(';Да;'));
+    // «Продажи после»: the expired store stopped selling, the grace one sells.
+    final header = lines.first.split(';');
+    final selling = header.indexOf('Продажи после окончания');
+    expect(selling, greaterThan(0), reason: lines.first);
+    expect(lines[1].split(';')[selling], 'Нет');
+    expect(lines[2].split(';')[selling], 'Да');
     expect(lines[2], startsWith('Кафе «Чинар»;${ids['grace']};'));
     expect(find.textContaining('Выгружено строк: 2'), findsOneWidget);
 

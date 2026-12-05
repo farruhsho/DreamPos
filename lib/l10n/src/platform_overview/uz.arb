@@ -10,15 +10,12 @@
   "platformOverviewDelta": "{value} %",
   "platformOverviewMonthly": "Oxirgi toʻlovlar boʻyicha ≈ oyiga",
   "platformOverviewTrials": "Sinovdagilar",
-  "platformOverviewActivePilot": "Faol va pilot",
-  "platformOverviewPilotCount": "shundan pilot: {count}",
   "platformOverviewEndingTitle": "Yaqin 7 kunda tugaydi",
   "platformOverviewEndingEmpty": "Yaqin 7 kunda hech bir muddat tugamaydi",
   "platformOverviewNeedPaymentEmpty": "Muddati oʻtgan toʻlovlar yoʻq",
   "platformOverviewColEnds": "Tugash sanasi",
   "platformOverviewColLeft": "Qoldi",
   "platformOverviewColLastPayment": "Oxirgi toʻlov",
-  "platformOverviewOverdueDay": "kechikishning {days}-kuni",
   "platformOverviewNoPayments": "toʻlovlar boʻlmagan",
   "platformOverviewLastPaymentLine": "oxirgi toʻlov: {date} · {amount}",
   "platformOverviewCreatedAgo": "yaratilgan: {ago}",
@@ -29,5 +26,6 @@
   "platformOverviewShowAll": "Hammasini koʻrsatish ({count})",
   "platformOverviewDays": "{days} kun",
   "platformOverviewLeft": "{days} kun qoldi",
-  "platformOverviewWaits": "{days} kun kutmoqda"
+  "platformOverviewWaits": "{days} kun kutmoqda",
+  "platformOverviewPilotAside": "yana pilotda: {count}"
 }

@@ -266,8 +266,8 @@
   "platformNavPayments": "Оплаты",
   "platformNavIncome": "Поступления",
   "platformNavUpdates": "Обновления",
-  "platformMenuCountPending": "{count} ждут подтверждения",
-  "platformMenuCountNeedPayment": "{count} требуют оплаты",
+  "platformMenuCountPending": "{count, plural, one{{count} ждёт подтверждения} few{{count} ждут подтверждения} many{{count} ждут подтверждения} other{{count} ждут подтверждения}}",
+  "platformMenuCountNeedPayment": "{count, plural, one{{count} требует оплаты} few{{count} требуют оплаты} many{{count} требуют оплаты} other{{count} требуют оплаты}}",
   "platformMenuOpen": "Открыть меню",
   "platformMenuClose": "Закрыть меню",
   "platformRoleOwner": "Владелец платформы",
@@ -319,5 +319,8 @@
   "platformAgoJustNow": "только что",
   "platformAgoMinutes": "{n} мин назад",
   "platformAgoHours": "{n} ч назад",
-  "platformAgoDays": "{n} дн. назад"
+  "platformAgoDays": "{n} дн. назад",
+  "platformOpUnsurePayment": "Связь с облаком оборвалась во время записи: оплата могла сохраниться. Проверьте «Оплаты» в карточке магазина, прежде чем вводить её снова.",
+  "platformOpUnsureExtend": "Связь с облаком оборвалась во время записи: продление могло сохраниться. Проверьте историю подписки в карточке магазина, прежде чем продлевать снова.",
+  "platformApproveSaving": "Подтверждаем магазин…"
 }

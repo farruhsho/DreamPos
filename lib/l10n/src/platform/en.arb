@@ -260,8 +260,8 @@
   "platformNavPayments": "Payments",
   "platformNavIncome": "Income",
   "platformNavUpdates": "Updates",
-  "platformMenuCountPending": "{count} awaiting confirmation",
-  "platformMenuCountNeedPayment": "{count} need payment",
+  "platformMenuCountPending": "{count, plural, one{{count} awaiting confirmation} other{{count} awaiting confirmation}}",
+  "platformMenuCountNeedPayment": "{count, plural, one{{count} needs payment} other{{count} need payment}}",
   "platformMenuOpen": "Open menu",
   "platformMenuClose": "Close menu",
   "platformRoleOwner": "Platform owner",
@@ -313,5 +313,8 @@
   "platformAgoJustNow": "just now",
   "platformAgoMinutes": "{n} min ago",
   "platformAgoHours": "{n} h ago",
-  "platformAgoDays": "{n} d ago"
+  "platformAgoDays": "{n} d ago",
+  "platformOpUnsurePayment": "The connection to the cloud broke during the write: the payment may have been saved. Check “Payments” on the store card before entering it again.",
+  "platformOpUnsureExtend": "The connection to the cloud broke during the write: the extension may have been saved. Check the subscription history on the store card before extending again.",
+  "platformApproveSaving": "Confirming the store…"
 }

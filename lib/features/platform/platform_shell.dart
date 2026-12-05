@@ -361,8 +361,8 @@ class PlatformMenu extends ConsumerWidget {
         touch: drawer,
         count: counts[s],
         countLabel: switch (s) {
-          PlatformSection.stores => l.platformMenuCountPending('${counts[s] ?? 0}'),
-          PlatformSection.subscriptions => l.platformMenuCountNeedPayment('${counts[s] ?? 0}'),
+          PlatformSection.stores => l.platformMenuCountPending(counts[s] ?? 0),
+          PlatformSection.subscriptions => l.platformMenuCountNeedPayment(counts[s] ?? 0),
           _ => null,
         },
         onTap: () => onSelect(s),

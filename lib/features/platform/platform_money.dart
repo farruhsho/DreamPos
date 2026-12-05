@@ -486,7 +486,9 @@ Widget _firstLoad(BuildContext context, WidgetRef ref, AsyncValue<PlatformSnapsh
       key: key,
       children: [
         PlatformHead(title: title, actions: actions),
-        if (async.hasError)
+        // «Повторить» after a failed first read: the rows load (not the old
+        // error) while it runs.
+        if (async.hasError && !async.isLoading)
           PlatformErrorBox(async.error!, onRetry: () => ref.invalidate(platformSnapshotProvider))
         else
           const PlatformListCard(children: [PlatformLoadingRows()]),
@@ -1025,7 +1027,7 @@ class _StorePickerDialogState extends State<_StorePickerDialog> {
           TextButton(
             key: const ValueKey('platform-payments-pick-pending'),
             onPressed: () => Navigator.pop(context, const _OpenPending()),
-            child: Text(l.platformMenuCountPending('${widget.pending}')),
+            child: Text(l.platformMenuCountPending(widget.pending)),
           ),
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l.commonCancel)),
       ],

@@ -7,7 +7,6 @@
   "platformSubsTabTrial": "Пробные",
   "platformSubsRemindTitle": "Кому напомнить сегодня: {names}",
   "platformSubsRemindMore": "и ещё {count}",
-  "platformSubsRemindHint": "Автоматических напоминаний нет: SMS и e-mail требуют сервера. Свяжитесь сами: контакт для оплаты в карточке магазина.",
   "platformSubsColUntil": "Срок до",
   "platformSubsColTrialUntil": "Пробный до",
   "platformSubsColGraceEnd": "Конец льготы",
@@ -35,5 +34,6 @@
   "platformSubsCsvDaysOverdue": "Просрочено дней",
   "platformSubsCsvLastAmount": "Сумма последней оплаты",
   "platformSubsCsvCurrency": "Валюта",
-  "platformSubsCsvMonthly": "≈ в месяц по последней оплате"
+  "platformSubsCsvMonthly": "≈ в месяц по последней оплате",
+  "platformSubsRemindOwnerHint": "Автоматических напоминаний нет: SMS и e-mail требуют сервера. Свяжитесь сами: e-mail владельца — в строке и в карточке магазина."
 }

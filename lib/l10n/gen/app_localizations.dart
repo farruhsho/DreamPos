@@ -10598,14 +10598,14 @@ abstract class AppLocalizations {
   /// No description provided for @platformMenuCountPending.
   ///
   /// In ru, this message translates to:
-  /// **'{count} ждут подтверждения'**
-  String platformMenuCountPending(String count);
+  /// **'{count, plural, one{{count} ждёт подтверждения} few{{count} ждут подтверждения} many{{count} ждут подтверждения} other{{count} ждут подтверждения}}'**
+  String platformMenuCountPending(int count);
 
   /// No description provided for @platformMenuCountNeedPayment.
   ///
   /// In ru, this message translates to:
-  /// **'{count} требуют оплаты'**
-  String platformMenuCountNeedPayment(String count);
+  /// **'{count, plural, one{{count} требует оплаты} few{{count} требуют оплаты} many{{count} требуют оплаты} other{{count} требуют оплаты}}'**
+  String platformMenuCountNeedPayment(int count);
 
   /// No description provided for @platformMenuOpen.
   ///
@@ -10918,6 +10918,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{n} дн. назад'**
   String platformAgoDays(String n);
+
+  /// No description provided for @platformOpUnsurePayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Связь с облаком оборвалась во время записи: оплата могла сохраниться. Проверьте «Оплаты» в карточке магазина, прежде чем вводить её снова.'**
+  String get platformOpUnsurePayment;
+
+  /// No description provided for @platformOpUnsureExtend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Связь с облаком оборвалась во время записи: продление могло сохраниться. Проверьте историю подписки в карточке магазина, прежде чем продлевать снова.'**
+  String get platformOpUnsureExtend;
+
+  /// No description provided for @platformApproveSaving.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтверждаем магазин…'**
+  String get platformApproveSaving;
 
   /// No description provided for @platformMoneyPaymentsCount.
   ///
@@ -11393,18 +11411,6 @@ abstract class AppLocalizations {
   /// **'Пробные'**
   String get platformOverviewTrials;
 
-  /// No description provided for @platformOverviewActivePilot.
-  ///
-  /// In ru, this message translates to:
-  /// **'Активные и пилот'**
-  String get platformOverviewActivePilot;
-
-  /// No description provided for @platformOverviewPilotCount.
-  ///
-  /// In ru, this message translates to:
-  /// **'из них пилот: {count}'**
-  String platformOverviewPilotCount(String count);
-
   /// No description provided for @platformOverviewEndingTitle.
   ///
   /// In ru, this message translates to:
@@ -11440,12 +11446,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Последняя оплата'**
   String get platformOverviewColLastPayment;
-
-  /// No description provided for @platformOverviewOverdueDay.
-  ///
-  /// In ru, this message translates to:
-  /// **'день {days} просрочки'**
-  String platformOverviewOverdueDay(String days);
 
   /// No description provided for @platformOverviewNoPayments.
   ///
@@ -11512,6 +11512,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'ждёт {days} дн.'**
   String platformOverviewWaits(String days);
+
+  /// No description provided for @platformOverviewPilotAside.
+  ///
+  /// In ru, this message translates to:
+  /// **'ещё в пилоте: {count}'**
+  String platformOverviewPilotAside(String count);
 
   /// No description provided for @platformRegistryStoresCount.
   ///
@@ -11606,14 +11612,14 @@ abstract class AppLocalizations {
   /// No description provided for @platformRegistryDaysLeft.
   ///
   /// In ru, this message translates to:
-  /// **'ещё {days} дн.'**
-  String platformRegistryDaysLeft(String days);
+  /// **'{days, plural, other{ещё {days} дн.}}'**
+  String platformRegistryDaysLeft(int days);
 
   /// No description provided for @platformRegistryDaysOverdue.
   ///
   /// In ru, this message translates to:
-  /// **'{days} дн. долга'**
-  String platformRegistryDaysOverdue(String days);
+  /// **'{days, plural, other{{days} дн. долга}}'**
+  String platformRegistryDaysOverdue(int days);
 
   /// No description provided for @platformRegistryTrial.
   ///
@@ -11783,12 +11789,6 @@ abstract class AppLocalizations {
   /// **'и ещё {count}'**
   String platformSubsRemindMore(String count);
 
-  /// No description provided for @platformSubsRemindHint.
-  ///
-  /// In ru, this message translates to:
-  /// **'Автоматических напоминаний нет: SMS и e-mail требуют сервера. Свяжитесь сами: контакт для оплаты в карточке магазина.'**
-  String get platformSubsRemindHint;
-
   /// No description provided for @platformSubsColUntil.
   ///
   /// In ru, this message translates to:
@@ -11956,6 +11956,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'≈ в месяц по последней оплате'**
   String get platformSubsCsvMonthly;
+
+  /// No description provided for @platformSubsRemindOwnerHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автоматических напоминаний нет: SMS и e-mail требуют сервера. Свяжитесь сами: e-mail владельца — в строке и в карточке магазина.'**
+  String get platformSubsRemindOwnerHint;
 
   /// No description provided for @posNotFound.
   ///

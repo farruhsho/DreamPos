@@ -6327,13 +6327,29 @@ class AppLocalizationsRu extends AppLocalizations {
   String get platformNavUpdates => 'Обновления';
 
   @override
-  String platformMenuCountPending(String count) {
-    return '$count ждут подтверждения';
+  String platformMenuCountPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ждут подтверждения',
+      many: '$count ждут подтверждения',
+      few: '$count ждут подтверждения',
+      one: '$count ждёт подтверждения',
+    );
+    return '$_temp0';
   }
 
   @override
-  String platformMenuCountNeedPayment(String count) {
-    return '$count требуют оплаты';
+  String platformMenuCountNeedPayment(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count требуют оплаты',
+      many: '$count требуют оплаты',
+      few: '$count требуют оплаты',
+      one: '$count требует оплаты',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6515,6 +6531,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String platformAgoDays(String n) {
     return '$n дн. назад';
   }
+
+  @override
+  String get platformOpUnsurePayment =>
+      'Связь с облаком оборвалась во время записи: оплата могла сохраниться. Проверьте «Оплаты» в карточке магазина, прежде чем вводить её снова.';
+
+  @override
+  String get platformOpUnsureExtend =>
+      'Связь с облаком оборвалась во время записи: продление могло сохраниться. Проверьте историю подписки в карточке магазина, прежде чем продлевать снова.';
+
+  @override
+  String get platformApproveSaving => 'Подтверждаем магазин…';
 
   @override
   String platformMoneyPaymentsCount(int count) {
@@ -6816,14 +6843,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get platformOverviewTrials => 'Пробные';
 
   @override
-  String get platformOverviewActivePilot => 'Активные и пилот';
-
-  @override
-  String platformOverviewPilotCount(String count) {
-    return 'из них пилот: $count';
-  }
-
-  @override
   String get platformOverviewEndingTitle => 'Заканчивается в ближайшие 7 дней';
 
   @override
@@ -6841,11 +6860,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get platformOverviewColLastPayment => 'Последняя оплата';
-
-  @override
-  String platformOverviewOverdueDay(String days) {
-    return 'день $days просрочки';
-  }
 
   @override
   String get platformOverviewNoPayments => 'оплат не было';
@@ -6914,6 +6928,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String platformOverviewPilotAside(String count) {
+    return 'ещё в пилоте: $count';
+  }
+
+  @override
   String platformRegistryStoresCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6971,13 +6990,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get platformRegistryStatusPending => 'Ждёт подтверждения';
 
   @override
-  String platformRegistryDaysLeft(String days) {
-    return 'ещё $days дн.';
+  String platformRegistryDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'ещё $days дн.',
+    );
+    return '$_temp0';
   }
 
   @override
-  String platformRegistryDaysOverdue(String days) {
-    return '$days дн. долга';
+  String platformRegistryDaysOverdue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days дн. долга',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7086,10 +7115,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get platformSubsRemindHint =>
-      'Автоматических напоминаний нет: SMS и e-mail требуют сервера. Свяжитесь сами: контакт для оплаты в карточке магазина.';
-
-  @override
   String get platformSubsColUntil => 'Срок до';
 
   @override
@@ -7190,6 +7215,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get platformSubsCsvMonthly => '≈ в месяц по последней оплате';
+
+  @override
+  String get platformSubsRemindOwnerHint =>
+      'Автоматических напоминаний нет: SMS и e-mail требуют сервера. Свяжитесь сами: e-mail владельца — в строке и в карточке магазина.';
 
   @override
   String posNotFound(String code) {
