@@ -60,7 +60,8 @@ class SpecStickerPlan {
   double get textPt => 6.5 * k;
   double get pricePt => 15 * k;
   double get storePt => specStickerMinPt * k;
-  static const lineHeight = 1.2;
+  /// Line height of the bundled Roboto, with room to spare.
+  static const lineHeight = 1.3;
   double get barcodeHeight => 9 * PdfPageFormat.mm * math.min(k, 1.4);
 
   static SpecStickerPlan of({
@@ -76,7 +77,7 @@ class SpecStickerPlan {
     bool showBarcode = true,
   }) {
     final wMm = widthPt / PdfPageFormat.mm, hMm = heightPt / PdfPageFormat.mm;
-    final k = math.min(wMm / 58, hMm / 30).clamp(1.0, 1.4);
+    final k = math.min(wMm / 58, hMm / 30).clamp(1.0, 1.25);
     final pad = 1.5 * PdfPageFormat.mm;
     final inner = widthPt - 2 * pad;
     var left = heightPt - 2 * pad;
@@ -87,7 +88,7 @@ class SpecStickerPlan {
         model: model, k: k, pad: pad, modelLines: 1, badgeLine: null, rows: const [], price: null, barcode: null, store: null, warranty: null);
     final modelLines = math.min(2, lines(model, plan0.modelPt, bold: true));
     left -= modelLines * plan0.modelPt * lineHeight;
-    if (price != null) left -= plan0.pricePt * 1.1 + 1;
+    if (price != null) left -= plan0.pricePt * lineHeight + 1;
     final badgeLine = badges.isEmpty ? null : badges.map((b) => b.$2).join(' · ');
     if (badgeLine != null) {
       final n = math.min(2, lines(badgeLine, plan0.textPt, bold: true));
@@ -200,17 +201,25 @@ pw.Widget _sticker(SpecStickerPlan plan, double w, double h, pw.ThemeData th) {
       pw.Text(plan.model, maxLines: plan.modelLines, overflow: pw.TextOverflow.clip, style: bold.copyWith(fontSize: plan.modelPt)),
       if (plan.badgeLine != null)
         pw.Text(plan.badgeLine!, maxLines: 2, overflow: pw.TextOverflow.clip, style: bold.copyWith(fontSize: plan.textPt)),
-      for (final r in plan.rows)
-        pw.RichText(
-          maxLines: 1,
-          overflow: pw.TextOverflow.clip,
-          text: pw.TextSpan(style: text, children: [
-            pw.TextSpan(text: '${r.key}: ', style: bold.copyWith(fontSize: plan.textPt)),
-            pw.TextSpan(text: r.value),
+      // The rows take the height left and are clipped there, so the price
+      // below always prints.
+      pw.Expanded(
+        child: pw.ClipRect(
+          child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+            for (final r in plan.rows)
+              pw.RichText(
+                maxLines: 1,
+                overflow: pw.TextOverflow.clip,
+                text: pw.TextSpan(style: text, children: [
+                  pw.TextSpan(text: '${r.key}: ', style: bold.copyWith(fontSize: plan.textPt)),
+                  pw.TextSpan(text: r.value),
+                ]),
+              ),
+            if (plan.warranty != null)
+              pw.Text(plan.warranty!, maxLines: 1, overflow: pw.TextOverflow.clip, style: text),
           ]),
         ),
-      if (plan.warranty != null) pw.Text(plan.warranty!, maxLines: 1, overflow: pw.TextOverflow.clip, style: text),
-      pw.Spacer(),
+      ),
       if (plan.price != null)
         pw.FittedBox(
           fit: pw.BoxFit.scaleDown,

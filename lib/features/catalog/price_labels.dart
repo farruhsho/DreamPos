@@ -134,7 +134,9 @@ pw.Page stickerPdfPage(StickerPage sp, pw.ThemeData theme, pw.Widget sticker) =>
       pageFormat: sp.page,
       theme: theme,
       margin: pw.EdgeInsets.zero,
-      build: (_) => sp.turned ? pw.Transform.rotateBox(angle: math.pi / 2, child: sticker) : sticker,
+      // Laid out at its own size first (unconstrained), then turned: a
+      // turned page's constraints would squeeze it into the page's width.
+      build: (_) => sp.turned ? pw.Transform.rotateBox(angle: math.pi / 2, unconstrained: true, child: sticker) : sticker,
     );
 
 /// Picks a symbology the scanner will read back as the same code.
@@ -226,16 +228,71 @@ Future<Uint8List> buildPriceLabelsPdf(
         pw.Text(L.printable(specs.join(' · ')),
             maxLines: 2, style: pw.TextStyle(fontSize: fs(small ? 5.5 : 7, 6.5))),
     ];
-    final price = pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
-      pw.Expanded(
-        child: pw.FittedBox(
-          fit: pw.BoxFit.scaleDown,
-          alignment: pw.Alignment.centerLeft,
-          child: pw.Text('${Money.format(p.price, c: currency)}$perUnit',
-              style: pw.TextStyle(fontSize: fs(big ? 30 : (small ? 14 : 20), small ? 12 : 17), fontWeight: pw.FontWeight.bold)),
-        ),
-      ),
-    ]);
+    // A sticker never shrinks its text below 6 pt (the A4 grid scales the
+    // block down instead): the lines are counted for the height the price
+    // and the barcode leave; the store name goes first, then the specs, then
+    // a second name line (owner, 2026-12-06: a long name came out as dust).
+    // Every part of a sticker has an explicit height (the price and the
+    // code rows are boxes of their own), so the lines counted here are the
+    // lines drawn.
+    var stickerTop = top;
+    final priceText = '${Money.format(p.price, c: currency)}$perUnit';
+    var priceFs = fs(big ? 30 : (small ? 14 : 20), small ? 12 : 17);
+    var codeH = bc != null ? stickerCode : fs(6, 6) * 1.3;
+    if (roll != null) {
+      const lh = 1.25; // line height of the bundled Roboto (1.17) with room to spare
+      final innerW = w - 2 * pad;
+      // A long price gets smaller type instead of a shrunk box.
+      final priceW = priceText.length * priceFs * 0.62;
+      if (priceW > innerW) priceFs = math.max(innerW / (priceText.length * 0.62), 6);
+      final nameFs0 = fs(8, 8);
+      var left = h - 2 * pad - priceFs * lh - 1 - codeH;
+      // The name keeps one line at least: the barcode gives up height first
+      // (never below 6 mm of bars and digits).
+      if (left < nameFs0 * lh && bc != null) {
+        codeH = math.max(17, codeH - (nameFs0 * lh - left));
+        left = h - 2 * pad - priceFs * lh - 1 - codeH;
+      }
+      int need(String s, double size, {bool bold = false}) =>
+          math.max(1, (s.length * size * (bold ? 0.6 : 0.55) / innerW).ceil());
+      final name = phone?.model ?? p.name;
+      final nameFs = nameFs0, specFs = fs(6.5, 6.5), storeFs = fs(6, 6);
+      final nameLines =
+          math.max(1, math.min(math.min(2, need(name, nameFs, bold: true)), (left / (nameFs * lh)).floor()));
+      left -= nameLines * nameFs * lh;
+      final specText = L.printable(specs.join(' · '));
+      final specLines =
+          specs.isEmpty ? 0 : math.max(0, math.min(math.min(2, need(specText, specFs)), (left / (specFs * lh)).floor()));
+      left -= specLines * specFs * lh;
+      final store = storeName != null && storeName.isNotEmpty && left >= storeFs * lh;
+      stickerTop = [
+        if (store) pw.Text(storeName, maxLines: 1, overflow: pw.TextOverflow.clip, style: pw.TextStyle(fontSize: storeFs)),
+        pw.Text(name,
+            maxLines: nameLines,
+            overflow: pw.TextOverflow.clip,
+            style: pw.TextStyle(fontSize: nameFs, fontWeight: pw.FontWeight.bold)),
+        if (specLines > 0)
+          pw.Text(specText, maxLines: specLines, overflow: pw.TextOverflow.clip, style: pw.TextStyle(fontSize: specFs)),
+      ];
+    }
+    final price = roll != null
+        ? pw.SizedBox(
+            height: priceFs * 1.25,
+            child: pw.FittedBox(
+              fit: pw.BoxFit.scaleDown,
+              alignment: pw.Alignment.bottomLeft,
+              child: pw.Text(priceText, style: pw.TextStyle(fontSize: priceFs, fontWeight: pw.FontWeight.bold)),
+            ),
+          )
+        : pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+            pw.Expanded(
+              child: pw.FittedBox(
+                fit: pw.BoxFit.scaleDown,
+                alignment: pw.Alignment.centerLeft,
+                child: pw.Text(priceText, style: pw.TextStyle(fontSize: priceFs, fontWeight: pw.FontWeight.bold)),
+              ),
+            ),
+          ]);
     final code = pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
       if (bc != null)
         pw.Expanded(
@@ -244,7 +301,7 @@ Future<Uint8List> buildPriceLabelsPdf(
             data: p.barcode!,
             // A sticker: a fixed share of its height (bars a scanner reads
             // at the till, ≈ 5 mm and more even on 30 × 20).
-            height: roll != null ? stickerCode : fs(big ? 34 : (small ? 18 : 24), 20),
+            height: roll != null ? codeH : fs(big ? 34 : (small ? 18 : 24), 20),
             drawText: true,
             textStyle: pw.TextStyle(font: th.defaultTextStyle.font, fontSize: fs(small ? 5 : 6, 6)),
           ),
@@ -275,7 +332,14 @@ Future<Uint8List> buildPriceLabelsPdf(
       // label dropped the barcode row without a word (a long name on a
       // sticker or the medium A4 grid).
       child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
-        pw.Expanded(
+        if (roll != null)
+          pw.Expanded(
+            child: pw.ClipRect(
+              child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: stickerTop),
+            ),
+          )
+        else
+          pw.Expanded(
           child: pw.LayoutBuilder(
             builder: (_, box) => box == null || box.maxHeight < 1
                 ? pw.SizedBox()
@@ -291,7 +355,7 @@ Future<Uint8List> buildPriceLabelsPdf(
         ),
         price,
         pw.SizedBox(height: roll != null ? 1 : 2),
-        code,
+        if (roll != null) pw.SizedBox(height: codeH, child: code) else code,
       ]),
     );
   }
