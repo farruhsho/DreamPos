@@ -43,9 +43,12 @@ final receiptDraftToOpenProvider = NotifierProvider<ReceiptDraftToOpen, ReceiptD
 /// Opens [d]: in the review page while some line has no product (it cannot
 /// be posted yet), else in the receipt form of «Склад».
 Future<void> openReceiptDraft(BuildContext context, WidgetRef ref, ReceiptDraft d) async {
-  // The draft's own products, read now (deleted ones too, like the full
-  // map): the full map is loaded only while a screen watches it.
-  final products = await watchProductsById(ref.read(databaseProvider), InvIds(d.lines.map((l) => l.productId))).first;
+  // The full product map while a screen watches it (the drafts list does);
+  // else the draft's own products, read now (deleted ones too, like the
+  // map): stock screens no longer load every product.
+  final loaded = ref.read(invProductMapProvider).value;
+  final products =
+      loaded ?? await watchProductsById(ref.read(databaseProvider), InvIds(d.lines.map((l) => l.productId))).first;
   if (!context.mounted) return;
   final unmatched = d.lines.any((l) => l.productId == null || !products.containsKey(l.productId));
   if (unmatched) {
