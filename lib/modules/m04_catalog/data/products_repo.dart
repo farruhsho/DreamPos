@@ -197,24 +197,29 @@ class ProductsRepo {
     return sel.map((r) => {for (final e in counts.entries) e.key: r.read(e.value) ?? 0}).watchSingle();
   }
 
+  /// The list's order: [ProductQuery.sort], then name, then id.
+  List<OrderingTerm> _order($ProductsTable p, ProductQuery q) {
+    final mode = q.descending ? OrderingMode.desc : OrderingMode.asc;
+    return [
+      switch (q.sort) {
+        ProductSort.name => OrderingTerm(expression: p.name, mode: mode),
+        ProductSort.price => OrderingTerm(expression: p.price, mode: mode),
+        ProductSort.stock => OrderingTerm(expression: p.stockQty, mode: mode),
+        ProductSort.margin => OrderingTerm(
+            expression: const CustomExpression<double>(
+                'CASE WHEN price > 0 THEN (price - cost_price) * 1.0 / price ELSE -1 END'),
+            mode: mode),
+        ProductSort.updated => OrderingTerm(expression: p.updatedAt, mode: mode),
+        ProductSort.created => OrderingTerm(expression: p.createdAt, mode: mode),
+      },
+      OrderingTerm.asc(p.name),
+      OrderingTerm.asc(p.id),
+    ];
+  }
+
   SimpleSelectStatement<$ProductsTable, Product> _select(ProductQuery q) {
     final sel = db.select(db.products)..where((p) => _where(p, q));
-    final mode = q.descending ? OrderingMode.desc : OrderingMode.asc;
-    sel.orderBy([
-      (p) => switch (q.sort) {
-            ProductSort.name => OrderingTerm(expression: p.name, mode: mode),
-            ProductSort.price => OrderingTerm(expression: p.price, mode: mode),
-            ProductSort.stock => OrderingTerm(expression: p.stockQty, mode: mode),
-            ProductSort.margin => OrderingTerm(
-                expression: const CustomExpression<double>(
-                    'CASE WHEN price > 0 THEN (price - cost_price) * 1.0 / price ELSE -1 END'),
-                mode: mode),
-            ProductSort.updated => OrderingTerm(expression: p.updatedAt, mode: mode),
-            ProductSort.created => OrderingTerm(expression: p.createdAt, mode: mode),
-          },
-      (p) => OrderingTerm.asc(p.name),
-      (p) => OrderingTerm.asc(p.id),
-    ]);
+    sel.orderBy([for (final t in _order(db.products, q)) (_) => t]);
     if (q.limit > 0) sel.limit(q.limit);
     return sel;
   }
@@ -222,15 +227,20 @@ class ProductsRepo {
   Stream<List<Product>> watchProducts(ProductQuery q) => _select(q).watch();
   Future<List<Product>> listProducts(ProductQuery q) => _select(q).get();
 
-  /// Ids of every product matching [q] (its order and page ignored), read
-  /// without the rows: «Выбрать все» over the whole catalog needs only the
-  /// ids, and 20,000 full rows took half a second to load.
+  /// Ids of every product matching [q] in the list's order (its page
+  /// ignored), read without the rows: «Выбрать все» over the whole catalog
+  /// needs only the ids, and 20,000 full rows took half a second to load. The filter is
+  /// the list's own ([_where]) as SQL; the ids are read from the plain rows
+  /// (drift's typed results cost about 10 µs per row, 20 times the query).
   Future<List<String>> matchingIds(ProductQuery q) async {
-    final p = db.products;
-    final sel = db.selectOnly(p)
-      ..addColumns([p.id])
-      ..where(_where(p, q));
-    return [for (final r in await sel.get()) r.read(p.id)!];
+    final ctx = GenerationContext.fromDb(db)..buffer.write('SELECT id FROM products WHERE ');
+    _where(db.products, q).writeInto(ctx);
+    // in the list's order, like the rows «Выбрать все» used to read
+    ctx.buffer.write(' ');
+    OrderBy(_order(db.products, q)).writeInto(ctx);
+    final rows =
+        await db.customSelect(ctx.sql, variables: ctx.introducedVariables, readsFrom: {db.products}).get();
+    return [for (final r in rows) r.read<String>('id')];
   }
 
   Stream<int> watchCount(ProductQuery q) {

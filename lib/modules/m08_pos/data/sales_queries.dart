@@ -242,11 +242,14 @@ Future<SaleDetail?> loadSaleDetail(AppDatabase db, String saleId) async {
   );
 }
 
-/// Re-loads the detail whenever any related table changes.
+/// Re-loads the detail whenever a table [loadSaleDetail] reads changes.
 Stream<SaleDetail?> watchSaleDetail(AppDatabase db, String saleId) => db
     .customSelect(
       'SELECT 1',
-      readsFrom: {db.sales, db.saleItems, db.salePayments, db.returns, db.returnItems, db.customers},
+      readsFrom: {
+        db.sales, db.saleItems, db.salePayments, db.returns, db.returnItems, db.customers,
+        db.users, db.products, db.shifts,
+      },
     )
     .watch()
     .asyncMap((_) => loadSaleDetail(db, saleId));

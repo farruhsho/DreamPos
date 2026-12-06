@@ -15,11 +15,15 @@ import 'package:dreampos/core/widgets/pickers.dart';
 import 'package:dreampos/features/pos/pos_providers.dart';
 import 'package:dreampos/modules/m04_catalog/data/products_repo.dart';
 import 'package:dreampos/modules/m04_catalog/domain/product_logic.dart';
+import 'package:dreampos/modules/m06_stock/application/imei_providers.dart' show imeiChangesProvider;
+import 'package:dreampos/modules/m08_pos/data/sales_queries.dart' show watchSaleDetail;
+import 'package:dreampos/modules/m22_data/application/backup_service.dart';
 import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart' show InvIds, invProductMapProvider, invProductsByIdProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:path/path.dart' as p;
 
 import '../core/sync/sync_harness.dart';
 import '../helpers.dart';
@@ -138,9 +142,11 @@ void main() {
         const ProductQuery(addedDays: 7),
         ProductQuery(gap: ProductGap.noPhoto, withPhoto: perfPhotoIds(s)),
         const ProductQuery(stock: StockFilter.out),
+        const ProductQuery(sort: ProductSort.price, descending: true),
+        const ProductQuery(sort: ProductSort.margin),
       ]) {
         final all = await repo.listProducts(q.unlimited);
-        expect(await repo.matchingIds(q), unorderedEquals(all.map((p) => p.id)));
+        expect(await repo.matchingIds(q), [for (final p in all) p.id]);
       }
     });
   });
@@ -150,11 +156,14 @@ void main() {
       final db = memoryDb();
       addTearDown(db.close);
       await seedPerfStore(db, size: const PerfSize(products: 600, categories: 10, sales: 20, imeiUnits: 5, syncedOutbox: 5));
-      // ties (one name many times), digits in names / SKUs / barcodes, NULLs
+      // ties (one name many times), digits in names / SKUs / barcodes, NULLs;
+      // half of them in a category of their own
+      await db.into(db.categories).insert(CategoriesCompanion.insert(id: 'cat-ties', name: 'Чехлы'));
       for (var i = 0; i < 12; i++) {
         await db.into(db.products).insert(ProductsCompanion.insert(
             id: newId(),
             name: i.isEven ? 'Чехол 12 Pro' : 'чехол 12 pro',
+            categoryId: Value(i % 2 == 0 ? 'cat-ties' : null),
             price: 1,
             sku: Value(i % 3 == 0 ? null : 'A12-$i'),
             barcode: Value(i % 4 == 0 ? null : '4601234$i')));
@@ -186,6 +195,15 @@ void main() {
                 .get();
             final now = await read(posProductsProvider(posFilter(query: q, sort: sort, limit: limit)).future);
             expect([for (final p in now) p.id], [for (final p in old) p.id], reason: '"$q" $sort limit $limit');
+            // with a category: the query as it was
+            final oldCat = await (db.select(db.products)
+                  ..where((p) => where(p) & p.categoryId.isIn(const ['cat-ties']))
+                  ..orderBy([(p) => OrderingTerm(expression: p.name, mode: desc ? OrderingMode.desc : OrderingMode.asc)])
+                  ..limit(limit))
+                .get();
+            final nowCat =
+                await read(posProductsProvider(posFilter(query: q, categoryId: 'cat-ties', sort: sort, limit: limit)).future);
+            expect([for (final p in nowCat) p.id], [for (final p in oldCat) p.id], reason: 'category "$q" $sort $limit');
           }
         }
         final oldCount = await (db.selectOnly(db.products)
@@ -326,6 +344,104 @@ void main() {
       hold.complete();
       await tx;
       expect((await db.select(db.products).get()).length, 2, reason: 'a read after the commit sees it');
+    });
+  });
+
+  group('reader pool (the app connection on a file)', () {
+    late Directory dir;
+    late AppDatabase db;
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('dreampos_pool2');
+      db = AppDatabase(openNativeConnection(File('${dir.path}/app.sqlite')));
+    });
+    tearDown(() async {
+      await db.close();
+      await dir.delete(recursive: true);
+    });
+
+    test('a backup is taken and scrubbed (ATTACH … DETACH on one connection)', () async {
+      await db.customStatement("INSERT INTO sync_state (key, value) VALUES ('refresh_token', 'secret'), ('store_id', 's1')");
+      final svc = BackupService(db, () async => Directory(p.join(dir.path, 'Documents')),
+          dbPath: () async => p.join(dir.path, 'app.sqlite'));
+      final info = await svc.create();
+      final copy = AppDatabase(NativeDatabase(info.file));
+      addTearDown(copy.close);
+      final keys = [for (final r in await copy.customSelect('SELECT key FROM sync_state').get()) r.read<String>('key')];
+      expect(keys, ['store_id'], reason: 'the refresh token is not in the backup');
+    });
+
+    test('a write made only in a nested transaction reaches live queries after the commit', () async {
+      final seen = <int>[];
+      final sub = db
+          .customSelect('SELECT COUNT(*) AS n FROM products', readsFrom: {db.products})
+          .watchSingle()
+          .listen((r) => seen.add(r.read<int>('n')));
+      addTearDown(sub.cancel);
+      await pumpEventQueue();
+      await db.transaction(() async {
+        await db.transaction(() async {
+          await db.into(db.products).insert(ProductsCompanion.insert(id: newId(), name: 'Кефир', price: 1));
+        });
+        // the outer block goes on (a posting writes its lines after the stock)
+        await db.customSelect('SELECT 1').get();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      for (var i = 0; i < 50 && (seen.isEmpty || seen.last != 1); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(seen.last, 1, reason: 'seen $seen');
+    });
+
+    test('a read queued behind cancelled live queries still runs', () async {
+      final pool = AppDatabase(openNativeConnection(File('${dir.path}/two.sqlite'), readPool: 2));
+      addTearDown(pool.close);
+      await pool.customSelect('SELECT 1').get();
+      String slow(int n) => 'WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < $n) '
+          'SELECT COUNT(*) AS n FROM c';
+      for (var round = 0; round < 3; round++) {
+        // two slow live queries (~0.3 s) take both readers …
+        final subs = [
+          for (final n in [3000000 + round, 3000100 + round])
+            pool.customSelect(slow(n), readsFrom: {pool.products}).watch().listen((_) {}),
+        ];
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        // … are cancelled (their table changed) while a scan waits for a reader
+        pool.notifyUpdates({const TableUpdate('products')});
+        final scan = findByCode(pool, 'none');
+        expect(await scan.timeout(const Duration(seconds: 20)), isNull);
+        for (final s in subs) {
+          await s.cancel();
+        }
+      }
+    });
+  });
+
+  group('live screens told by their own tables', () {
+    test('the sale detail and the IMEI card re-read when a person or product they show changes', () async {
+      final db = memoryDb();
+      addTearDown(db.close);
+      final s = await seedPerfStore(db, size: PerfSize.small);
+      var details = 0;
+      final sub = watchSaleDetail(db, s.saleIds.first).listen((_) => details++);
+      addTearDown(sub.cancel);
+      final c = ProviderContainer(overrides: [databaseProvider.overrideWithValue(db)]);
+      addTearDown(c.dispose);
+      var ticks = 0;
+      final imei = c.listen(imeiChangesProvider, (_, _) => ticks++);
+      addTearDown(imei.close);
+      await pumpEventQueue();
+      for (final t in ['users', 'products', 'shifts']) {
+        final before = details;
+        db.notifyUpdates({TableUpdate(t)});
+        await pumpEventQueue();
+        expect(details, greaterThan(before), reason: 'sale detail after $t');
+      }
+      for (final t in ['customers', 'suppliers', 'registers', 'users', 'sale_items', 'stock_movements']) {
+        final before = ticks;
+        db.notifyUpdates({TableUpdate(t)});
+        await pumpEventQueue();
+        expect(ticks, greaterThan(before), reason: 'IMEI card after $t');
+      }
     });
   });
 

@@ -50,13 +50,16 @@ final movementsProvider = StreamProvider.family<List<StockMovement>, MovementQue
   return sel.watch();
 });
 
-/// The products of the movements of [q] and the filter's product (deleted
-/// ones too, live): the names and the current stock line. Built on the
-/// movements, so a new movement keeps the names on screen while its
-/// product is read.
-final movementProductsProvider = StreamProvider.autoDispose.family<Map<String, Product>, MovementQuery>((ref, q) {
-  final ids = ref.watch(movementsProvider(q).select((v) => InvIds([q.productId, ...?v.value?.map((m) => m.productId)])));
-  return watchProductsById(ref.watch(databaseProvider), ids);
+/// The movements of [q] with their products and the filter's product
+/// (deleted ones too, live): the names, units and the current stock line.
+/// A new list comes with its products, and the previous pair stays on
+/// screen while they are read, so a row never shows without its name.
+typedef MovementRows = ({List<StockMovement> list, Map<String, Product> products});
+
+final movementRowsProvider = StreamProvider.autoDispose.family<MovementRows, MovementQuery>((ref, q) async* {
+  final list = await ref.watch(movementsProvider(q).future);
+  yield* watchProductsById(ref.watch(databaseProvider), InvIds([q.productId, ...list.map((m) => m.productId)]))
+      .map((products) => (list: list, products: products));
 });
 
 enum _Period {
@@ -124,10 +127,11 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
     final c = context.dd.colors;
     final t = context.dd.type;
     final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
-    final products = ref.watch(movementProductsProvider(_query)).value ?? const {};
+    final q = _query;
+    final rows = ref.watch(movementRowsProvider(q));
+    final products = rows.value?.products ?? const <String, Product>{};
     final users = ref.watch(invUserNamesProvider).value ?? const {};
     final receiptNumbers = ref.watch(goodsReceiptNumbersProvider).value ?? const <String, String>{};
-    final q = _query;
     // Filter-bar select (`dd-select--sm`): no visible label, as in the
     // canvas; «Все типы» names the filter, the label is for screen readers.
     final typeField = Semantics(
@@ -218,9 +222,10 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
           DdFilterBar(child: filters),
           Expanded(
             child: AsyncView(
-              value: ref.watch(movementsProvider(q)),
+              value: rows,
               onRetry: () => ref.invalidate(movementsProvider(q)),
-              data: (list) {
+              data: (pair) {
+                final list = pair.list;
                 if (list.isEmpty) {
                   return DdEmptyState(
                     kind: DdEmptyKind.noResults,

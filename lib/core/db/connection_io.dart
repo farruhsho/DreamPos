@@ -7,6 +7,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 
 import 'db_location.dart';
+import 'read_pool.dart';
 import 'sql_functions.dart';
 
 /// Reader isolates of the app database (see [openNativeConnection]).
@@ -31,8 +32,24 @@ QueryExecutor openAppConnection() => DatabaseConnection.delayed(Future(() async 
 /// and never wait for the writer, so lookups stay at their own cost.
 /// A read outside a transaction sees every write that completed before it
 /// was started (autocommit: each SELECT takes a fresh snapshot).
-DatabaseConnection openNativeConnection(File file, {int readPool = appReadPool}) =>
-    NativeDatabase.createBackgroundConnection(file, setup: setupAppConnection, readPool: readPool);
+///
+/// The pool is [ReadPoolExecutor] (drift 2.31's own pool starts queued reads
+/// in the wrong zone, see there). Nested transactions are children of the
+/// enclosing one (`AppDatabase.transaction`), so live queries re-read only
+/// after the outermost commit.
+DatabaseConnection openNativeConnection(File file, {int readPool = appReadPool}) {
+  final writer = NativeDatabase.createBackgroundConnection(file, setup: setupAppConnection);
+  if (readPool == 0) return writer;
+  return DatabaseConnection(
+    ReadPoolExecutor(
+      write: writer.executor,
+      reads: [
+        for (var i = 0; i < readPool; i++) NativeDatabase.createBackgroundConnection(file, setup: setupAppConnection).executor,
+      ],
+    ),
+    streamQueries: writer.streamQueries,
+  );
+}
 
 /// Run on every connection of the app database (each on its own isolate,
 /// so it must not capture state): the Unicode `like` / `lower` / `upper`,

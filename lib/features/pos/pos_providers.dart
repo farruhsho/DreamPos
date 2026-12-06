@@ -187,7 +187,10 @@ final posProductsProvider = StreamProvider.autoDispose.family<List<Product>, Pro
   final db = ref.watch(databaseProvider);
   final cats = await _categoryIds(ref, f.categoryId);
   final sel = db.select(db.products)..where((p) => _productWhere(p, f, cats));
-  final searching = f.query.trim().isNotEmpty;
+  // A typed search without a category: the name index's order, read by a
+  // sort ([nameOrderOfSearch]). With a category SQLite reads the category
+  // index and sorts anyway: the query stays as it was.
+  final searching = f.query.trim().isNotEmpty && cats == null;
   List<OrderClauseGenerator<$ProductsTable>> byName({required bool desc}) => searching
       ? [for (final t in nameOrderOfSearch('products', descending: desc)) (_) => t]
       : [(p) => desc ? OrderingTerm.desc(p.name) : OrderingTerm.asc(p.name)];

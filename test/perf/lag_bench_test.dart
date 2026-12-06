@@ -267,6 +267,7 @@ void main() {
     await b.sync.joinStore(info.id);
     await b.syncNow();
     await seedPerfStore(bDb, size: store.size, seed: 11);
+    await b.openShift();
     await a.openShift();
     final goods = [for (var i = 0; i < 30; i++) await a.product('Товар A$i', qty: 1000)];
     await a.syncNow();
@@ -302,6 +303,19 @@ void main() {
       }
       final r = await pull;
       final ms = sw.elapsedMilliseconds;
+      // a payment at this till while the next page is applied (a write:
+      // it waits for the page's transaction)
+      for (var s = 0; s < 50; s++) {
+        await a.sell(goods[s % goods.length].id, 1);
+      }
+      await a.syncNow();
+      final pull2 = b.syncNow();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      final pay = Stopwatch()..start();
+      await b.sell(goods.first.id, 1);
+      final payMs = pay.elapsedMilliseconds;
+      await pull2;
+      _out('  a payment during the next pull: $payMs ms');
       scans.sort();
       _out('  scans during the pull: ${scans.length}, slowest ${(scans.last / 1000).toStringAsFixed(1)} ms, '
           'median ${(scans[scans.length ~/ 2] / 1000).toStringAsFixed(1)} ms');

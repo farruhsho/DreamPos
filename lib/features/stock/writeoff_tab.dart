@@ -24,10 +24,14 @@ final _recentWriteOffsProvider = StreamProvider<List<StockMovement>>((ref) {
       .watch();
 });
 
-/// The products of the write-offs listed (deleted ones too, live).
-final _writeOffProductsProvider = StreamProvider.autoDispose<Map<String, Product>>((ref) {
-  final ids = ref.watch(_recentWriteOffsProvider.select((v) => InvIds([...?v.value?.map((m) => m.productId)])));
-  return watchProductsById(ref.watch(databaseProvider), ids);
+/// The write-offs listed with their products (deleted ones too, live): a
+/// new list comes with its products, and the previous pair stays on screen
+/// while they are read, so a row never shows without its name.
+final _writeOffRowsProvider =
+    StreamProvider.autoDispose<({List<StockMovement> list, Map<String, Product> products})>((ref) async* {
+  final list = await ref.watch(_recentWriteOffsProvider.future);
+  yield* watchProductsById(ref.watch(databaseProvider), InvIds(list.map((m) => m.productId)))
+      .map((products) => (list: list, products: products));
 });
 
 /// «Списание» ↔ STK-16 (form card) + STK-15 (journal of recent write-offs).
@@ -77,10 +81,10 @@ class _Recent extends ConsumerWidget {
     final c = context.dd.colors;
     final t = context.dd.type;
     final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
-    final products = ref.watch(_writeOffProductsProvider).value ?? const {};
+    final value = ref.watch(_writeOffRowsProvider);
+    final products = value.value?.products ?? const <String, Product>{};
     final users = ref.watch(invUserNamesProvider).value ?? const {};
-    final value = ref.watch(_recentWriteOffsProvider);
-    final list = value.value ?? const <StockMovement>[];
+    final list = value.value?.list ?? const <StockMovement>[];
     final total = list.fold<int>(0, (s, m) => s + lineValue(-m.qty, m.unitCost));
     return DdListCard(
       child: Column(
@@ -105,7 +109,8 @@ class _Recent extends ConsumerWidget {
           ),
           AsyncView(
             value: value,
-            data: (list) {
+            data: (pair) {
+              final list = pair.list;
               if (list.isEmpty) {
                 return DdEmptyState(title: l.invNoWriteoffs30);
               }
