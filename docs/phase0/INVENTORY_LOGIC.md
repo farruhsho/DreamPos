@@ -2312,7 +2312,8 @@ OP‑M07‑17; ниже — только обозначения и уточне�
 `track_stock`, `allow_negative_stock`; `stock_movements` (`sale`, `return`, `receipt`, `receipt_reversal`, `writeoff`,
 `adjustment`, `inventory`; `transfer` не пишется; `ref_type`/`ref_id`; `unit_cost`); `inventory_counts`/`items`
 (`expected_qty`, `counted_qty`, `unit_cost`); `goods_receipts`/`items` (без склада, без НДС); серийный номер — только
-текст `warranty_claims.serial_number`; партий, маркировки, резервов, перемещений нет.
+текст `warranty_claims.serial_number` (с выпуска 1.x с учётом IMEI — ещё таблицы `imei_units`, `imei_events`,
+E5_SCHEMA_FREEZE Р‑41); партий, маркировки, резервов, перемещений нет.
 
 ### 14.2 Отображение
 
@@ -2330,6 +2331,8 @@ OP‑M07‑17; ниже — только обозначения и уточне�
 | незавершённая гарантийная заявка | статус сохраняется | замена в v8 — после предпроверки `effectId('warranty_replacement', claim_id)` (ПР‑ИЛ‑28, §10.4); поздно пришедшее v7‑проведение ловит И‑12 |
 | проведённая инвентаризация | `diff_qty` = `qty` движения `effectId('inventory_count', item.id)` (0, если не было), `book_qty_at_count = counted − diff` | M6 |
 | `warranty_claims.serial_number` | не переносится в `serial_units` (нет движений и склада); сопоставление — вручную при включении серийного учёта | |
+| `imei_units` (1.x с IMEI) | `serial_units` с тем же `id`, `variant_id = product_id`; `tracking` товара остаётся `none` | шаг 10а, E5_SCHEMA_FREEZE Р‑41, Р‑42 |
+| `imei_events` (1.x с IMEI) | `serial_unit_events` с тем же `id`, `warehouse_id = MAIN`; неявные факты 1.x (аннулирование и возврат кассой 1.1.8) — явными событиями; движениям `serial_unit_id` не ставится | шаг 10а, Р‑41 |
 
 ### 14.3 Сохранение стоимости запаса и отрицательные остатки (ПР‑ИЛ‑19)
 
@@ -2353,7 +2356,7 @@ OP‑M07‑17; ниже — только обозначения и уточне�
 ### 14.4 Проверки после миграции (склад)
 
 Схема §4.6: I‑M1 (склады), I‑M3/I‑M3a (движения сохранены, добавленные — ровно задуманные), I‑M4 (остаток =
-`stock_qty`), I‑M5 (стоимость, с поправкой ПР‑ИЛ‑19), I‑M9 (строки приходов); затем И‑1…И‑9, И‑11 и И‑12 этого
+`stock_qty`), I‑M5 (стоимость, с поправкой ПР‑ИЛ‑19), I‑M9 (строки приходов), I‑M15 (IMEI 1.x, если они есть в файле); затем И‑1…И‑9, И‑11 и И‑12 этого
 документа (`verifyAll`; И‑10 — на устройстве с GL). Любое расхождение — `MigrationFailure`, откат.
 
 ### 14.5 Ввод начальных остатков новой организации (ПР‑ИЛ‑12)

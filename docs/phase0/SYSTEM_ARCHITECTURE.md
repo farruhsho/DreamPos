@@ -1800,7 +1800,7 @@ service cloud.firestore {
       return ['customers', 'customer_ledger', 'gift_cards', 'gift_card_ledger', 'installment_plans',
               'installment_schedule', 'installment_allocations', 'promo_code_redemptions', 'approval_requests',
               'approval_consumptions',
-              'serial_units', 'batches', 'marking_codes', 'marking_code_events', 'stock_movements',
+              'serial_units', 'serial_unit_events', 'batches', 'marking_codes', 'marking_code_events', 'stock_movements',
               'supplier_ledger', 'audit_log', 'customer_orders', 'customer_order_items', 'sync_conflicts',
               'customer_order_payments', 'returns', 'return_items', 'return_refunds', 'exchanges']   // P-7
         .concat(prof == 'backoffice'
