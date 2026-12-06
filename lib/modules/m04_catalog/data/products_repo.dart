@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/database.dart';
+import '../../../core/db/text_search.dart';
 import '../../../core/money.dart';
 import '../../../core/providers.dart';
 import '../../../domain/errors.dart';
@@ -165,9 +166,12 @@ class ProductsRepo {
     }
     final s = likeSafe(q.search.trim());
     if (s.isNotEmpty) {
-      Expression<bool> m = p.barcode.equals(s) | p.sku.like('%$s%') | p.barcode.like('%$s%');
-      for (final v in caseVariants(s)) {
-        m = m | p.name.like('%$v%') | p.sku.like('%$v%');
+      // The rows of `barcode = s OR sku LIKE %s% OR barcode LIKE %s%` and of
+      // `name / sku LIKE %v%` for every case variant: `like` ignores case,
+      // so each test is asked once ([likeVariants] starts with s itself).
+      Expression<bool> m = p.barcode.equals(s) | likeContains(p.barcode, s);
+      for (final v in likeVariants(s)) {
+        m = m | likeContains(p.name, v) | likeContains(p.sku, v);
       }
       w = w & m;
     }
@@ -217,6 +221,17 @@ class ProductsRepo {
 
   Stream<List<Product>> watchProducts(ProductQuery q) => _select(q).watch();
   Future<List<Product>> listProducts(ProductQuery q) => _select(q).get();
+
+  /// Ids of every product matching [q] (its order and page ignored), read
+  /// without the rows: «Выбрать все» over the whole catalog needs only the
+  /// ids, and 20,000 full rows took half a second to load.
+  Future<List<String>> matchingIds(ProductQuery q) async {
+    final p = db.products;
+    final sel = db.selectOnly(p)
+      ..addColumns([p.id])
+      ..where(_where(p, q));
+    return [for (final r in await sel.get()) r.read(p.id)!];
+  }
 
   Stream<int> watchCount(ProductQuery q) {
     final c = db.products.id.count();

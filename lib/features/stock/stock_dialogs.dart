@@ -366,7 +366,7 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
     final reasons = writeOffReasonsOf(l);
     final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
     // Live product (stock may change while the form is open).
-    final live = _p == null ? null : ref.watch(invProductMapProvider).value?[_p!.id] ?? _p;
+    final live = _p == null ? null : ref.watch(invProductsByIdProvider(InvIds([_p!.id]))).value?[_p!.id] ?? _p;
     final q = _q;
     final picker = widget.pickProduct != null;
     return Form(

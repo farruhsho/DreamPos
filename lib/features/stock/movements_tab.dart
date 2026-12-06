@@ -50,6 +50,15 @@ final movementsProvider = StreamProvider.family<List<StockMovement>, MovementQue
   return sel.watch();
 });
 
+/// The products of the movements of [q] and the filter's product (deleted
+/// ones too, live): the names and the current stock line. Built on the
+/// movements, so a new movement keeps the names on screen while its
+/// product is read.
+final movementProductsProvider = StreamProvider.autoDispose.family<Map<String, Product>, MovementQuery>((ref, q) {
+  final ids = ref.watch(movementsProvider(q).select((v) => InvIds([q.productId, ...?v.value?.map((m) => m.productId)])));
+  return watchProductsById(ref.watch(databaseProvider), ids);
+});
+
 enum _Period {
   today,
   week,
@@ -115,7 +124,7 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
     final c = context.dd.colors;
     final t = context.dd.type;
     final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
-    final products = ref.watch(invProductMapProvider).value ?? const {};
+    final products = ref.watch(movementProductsProvider(_query)).value ?? const {};
     final users = ref.watch(invUserNamesProvider).value ?? const {};
     final receiptNumbers = ref.watch(goodsReceiptNumbersProvider).value ?? const <String, String>{};
     final q = _query;

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n.dart';
 import '../barcode/scan_code.dart';
 import '../db/database.dart';
+import '../db/text_search.dart';
 import '../money.dart';
 import '../providers.dart';
 import '../design/design.dart';
@@ -18,13 +19,14 @@ Future<List<Product>> searchProducts(AppDatabase db, String query, {int limit = 
   final sel = db.select(db.products)
     ..where((p) => p.deletedAt.isNull() & p.isActive.equals(true));
   if (q.isNotEmpty) {
-    final like = '%${q.replaceAll('%', '').replaceAll('_', '')}%';
-    sel.where((p) =>
-        p.name.like(like) | p.sku.equals(q) | p.barcode.equals(q) | p.sku.like(like));
+    // name / sku LIKE '%s%' (s without wildcards), sku or barcode = q
+    final s = q.replaceAll('%', '').replaceAll('_', '');
+    sel.where((p) => likeContains(p.name, s) | p.sku.equals(q) | p.barcode.equals(q) | likeContains(p.sku, s));
+    sel.orderBy([for (final t in nameOrderOfSearch('products')) (_) => t]);
+  } else {
+    sel.orderBy([(p) => OrderingTerm.asc(p.name)]);
   }
-  sel
-    ..orderBy([(p) => OrderingTerm.asc(p.name)])
-    ..limit(limit);
+  sel.limit(limit);
   return sel.get();
 }
 
@@ -35,21 +37,30 @@ Future<List<Product>> searchProducts(AppDatabase db, String query, {int limit = 
 Future<Product?> findByCode(AppDatabase db, String code) async {
   final c = code.trim();
   if (c.isEmpty) return null;
-  final list = await (db.select(db.products)
-        ..where((p) => p.deletedAt.isNull() & (p.barcode.equals(c) | p.sku.equals(c)))
-        ..limit(1))
-      .get();
-  if (list.isNotEmpty) return list.first;
-  final others = scanCodeCandidates(c).where((x) => x != c).toList();
-  if (others.isEmpty) return null;
-  final hits = await (db.select(db.products)
-        ..where((p) => p.deletedAt.isNull() & (p.barcode.isIn(others) | p.sku.isIn(others))))
-      .get();
-  for (final o in others) {
-    final hit = hits.where((p) => p.barcode == o || p.sku == o).firstOrNull;
+  final exact = await productWithCode(db, c);
+  if (exact != null) return exact;
+  for (final o in scanCodeCandidates(c)) {
+    if (o == c) continue;
+    final hit = await productWithCode(db, o);
     if (hit != null) return hit;
   }
   return null;
+}
+
+/// The product (not deleted) whose barcode or SKU is [code]; of several,
+/// the first in table order — the row `barcode = ? OR sku = ? LIMIT 1` gets
+/// from its scan. Each side is looked up through its own index
+/// (`ux_products_barcode`, `ix_products_sku`): the OR form cannot use the
+/// partial barcode index and read every product on every scan.
+Future<Product?> productWithCode(AppDatabase db, String code) async {
+  final rows = await db.customSelect(
+    'SELECT * FROM products WHERE rowid = (SELECT MIN(r) FROM ('
+    'SELECT rowid AS r FROM products WHERE barcode = ?1 AND deleted_at IS NULL '
+    'UNION ALL SELECT rowid AS r FROM products WHERE sku = ?1 AND deleted_at IS NULL))',
+    variables: [Variable.withString(code)],
+    readsFrom: {db.products},
+  ).get();
+  return rows.isEmpty ? null : db.products.map(rows.first.data);
 }
 
 /// Product by id (deleted ones too: a just-created product is never deleted).

@@ -244,7 +244,7 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
     final l = context.l10n;
     final c = context.dd.colors;
     final t = context.dd.type;
-    final products = ref.watch(invProductMapProvider).value ?? const <String, Product>{};
+    final products = ref.watch(goodsReceiptProductsProvider(r.id)).value ?? const <String, Product>{};
     final suppliers = ref.watch(invSupplierNamesProvider).value ?? const <String, String>{};
     final users = ref.watch(invUserNamesProvider).value ?? const <String, String>{};
     final orderNumber = r.orderId == null ? null : ref.watch(invOrderNumberProvider(r.orderId!)).value;

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/db/database.dart';
+import '../../core/db/text_search.dart';
 import '../../core/db/db_location.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
@@ -172,8 +173,9 @@ Expression<bool> _productWhere($ProductsTable p, ProductFilter f, Set<String>? c
   if (f.inStock) w = w & (p.trackStock.equals(false) | p.stockQty.isBiggerThanValue(0));
   final q = f.query.trim();
   if (q.isNotEmpty) {
-    final like = '%${q.replaceAll('%', '').replaceAll('_', '')}%';
-    w = w & (p.name.like(like) | p.sku.like(like) | p.barcode.equals(q) | p.barcode.like('$q%'));
+    // name / sku LIKE '%s%' (s without wildcards), barcode = q or LIKE 'q%'
+    final s = q.replaceAll('%', '').replaceAll('_', '');
+    w = w & (likeContains(p.name, s) | likeContains(p.sku, s) | p.barcode.equals(q) | likePrefix(p.barcode, q));
   }
   return w;
 }
@@ -185,10 +187,14 @@ final posProductsProvider = StreamProvider.autoDispose.family<List<Product>, Pro
   final db = ref.watch(databaseProvider);
   final cats = await _categoryIds(ref, f.categoryId);
   final sel = db.select(db.products)..where((p) => _productWhere(p, f, cats));
+  final searching = f.query.trim().isNotEmpty;
+  List<OrderClauseGenerator<$ProductsTable>> byName({required bool desc}) => searching
+      ? [for (final t in nameOrderOfSearch('products', descending: desc)) (_) => t]
+      : [(p) => desc ? OrderingTerm.desc(p.name) : OrderingTerm.asc(p.name)];
   sel
     ..orderBy(switch (f.sort) {
-      PosSort.nameAsc => [(p) => OrderingTerm.asc(p.name)],
-      PosSort.nameDesc => [(p) => OrderingTerm.desc(p.name)],
+      PosSort.nameAsc => byName(desc: false),
+      PosSort.nameDesc => byName(desc: true),
       PosSort.priceAsc => [(p) => OrderingTerm.asc(p.price), (p) => OrderingTerm.asc(p.name)],
       PosSort.priceDesc => [(p) => OrderingTerm.desc(p.price), (p) => OrderingTerm.asc(p.name)],
     })

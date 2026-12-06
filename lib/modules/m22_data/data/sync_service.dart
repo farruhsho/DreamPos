@@ -2406,6 +2406,10 @@ class SyncService {
   /// not a page of the seq order).
   Future<void> _applyBatch(List<SyncChange> page, String devId, SyncReport report, {bool advanceCursor = true}) async {
     final touched = <String, Set<String>>{};
+    // Tables written without an id in [touched] (an update of `updated_at`
+    // only, a hard delete): their live queries are told as well.
+    final written = <String>{};
+    var changed = const <AggregateMismatch>[];
     final conflicts = <_Conflict>[];
     final flags = _ApplyFlags();
     final owed = <_Owed>[];
@@ -2423,7 +2427,7 @@ class SyncService {
         _Outcome outcome;
         try {
           if (c.version < 0 || c.version > maxSyncVersion) throw const _Rejected();
-          outcome = await _applyOne(c, devId, touched, conflicts, flags, owed);
+          outcome = await _applyOne(c, devId, touched, written, conflicts, flags, owed);
           await db.customStatement('RELEASE sync_change');
         } on Object catch (e) {
           if (!_rejectable(e)) rethrow;
@@ -2473,7 +2477,7 @@ class SyncService {
       report.parked = deferred.length;
       await _trimDraftOrderLines(touched);
       await _enqueueOwed(owed);
-      final changed = await SyncAggregates.recompute(db, touched);
+      changed = await SyncAggregates.recompute(db, touched);
       conflicts.addAll(await _negativeConflicts(changed));
       conflicts.addAll(await _returnConflicts(touched));
       conflicts.addAll(await _voidRedeemConflicts(touched));
@@ -2491,10 +2495,14 @@ class SyncService {
         await _set(SyncKeys.lastPullAt, '${DateTime.now().millisecondsSinceEpoch}');
       }
     });
+    // Only the tables this part wrote: a page of this register's own echoes
+    // (every change skipped) or of photos wakes no product, sale or report
+    // query on screen — each of them reads thousands of rows again.
     final updates = <TableUpdate>{
       for (final t in touched.keys) TableUpdate(t),
-      // recompute may have changed owners of touched children
-      for (final t in cachedColumns.keys) TableUpdate(t),
+      for (final t in written) TableUpdate(t),
+      // caches recompute rewrote (the owners of touched children)
+      for (final m in changed) TableUpdate(m.table),
       if (flags.settingsChanged) const TableUpdate(settingsTable),
       if (conflicts.isNotEmpty) ...{const TableUpdate('notifications'), const TableUpdate('sync_conflicts')},
     };
@@ -2515,8 +2523,8 @@ class SyncService {
   /// One remote change. Own changes go through the same LWW: normally the
   /// local row already has that version and they are skipped; a newer one
   /// means this file was restored or copied ([_ApplyFlags.ownNewer]).
-  Future<_Outcome> _applyOne(SyncChange c, String devId, Map<String, Set<String>> touched, List<_Conflict> conflicts,
-      _ApplyFlags flags, List<_Owed> owed) async {
+  Future<_Outcome> _applyOne(SyncChange c, String devId, Map<String, Set<String>> touched, Set<String> written,
+      List<_Conflict> conflicts, _ApplyFlags flags, List<_Owed> owed) async {
     final isSettings = c.entity == settingsTable;
     if (c.entity == productPhotoEntity) return _applyPhoto(c, c.deviceId == devId, flags, conflicts);
     if (!isSettings && !syncedTables.contains(c.entity)) return _Outcome.skipped; // a table this build does not know
@@ -2546,7 +2554,7 @@ class SyncService {
         }
         flags.settingsChanged = true;
       } else {
-        await _applyDelete(c, touched);
+        await _applyDelete(c, touched, written);
       }
       await _won(c, const [_Part.user]);
       if (own) flags.ownNewer = true;
@@ -2650,14 +2658,19 @@ class SyncService {
       }
     }
     final upd = data['updated_at'];
+    final localUpd = row['updated_at'];
+    // The latest write anywhere (independent of the order of arrival); a
+    // local value that is already as late stays as it is, so nothing is
+    // written for it (this register's own echoes come back on every pull).
+    final laterUpd = upd != null && !(upd is int && localUpd is int && upd <= localUpd);
     final assignments = [
       for (final k in set.keys) '"$k" = ?',
-      // The latest write anywhere (independent of the order of arrival).
-      if (upd != null) 'updated_at = max(updated_at, ?)',
+      if (laterUpd) 'updated_at = max(updated_at, ?)',
     ];
     if (assignments.isNotEmpty) {
       await db.customStatement('UPDATE $table SET ${assignments.join(', ')} WHERE id = ?',
-          [...set.values, ?upd, c.entityId]);
+          [...set.values, if (laterUpd) upd, c.entityId]);
+      written.add(table);
     }
     if (changedLocal != null) touched.putIfAbsent(table, () => {}).add(changedLocal);
     if (set.isNotEmpty) touched.putIfAbsent(table, () => {}).add(c.entityId);
@@ -2666,7 +2679,6 @@ class SyncService {
         (statWin && await _pendingAt(table, c.entityId, _Part.stat) != null);
     await _won(c, [if (userWin) _Part.user, if (statWin) _Part.stat]);
     if (own) flags.ownNewer = true;
-    final localUpd = row['updated_at'];
     if (hadPending &&
         upd is int &&
         localUpd is int &&
@@ -2869,7 +2881,7 @@ class SyncService {
     'purchase_order_items': [(table: 'goods_receipt_items', column: 'order_item_id')],
   };
 
-  Future<void> _applyDelete(SyncChange c, Map<String, Set<String>> touched) async {
+  Future<void> _applyDelete(SyncChange c, Map<String, Set<String>> touched, Set<String> written) async {
     final table = c.entity;
     if (!await _exists(table, c.entityId)) return;
     // Resolve cache owners while the row still exists.
@@ -2904,6 +2916,7 @@ class SyncService {
       }
     }
     await db.customStatement('DELETE FROM $table WHERE id = ?', [c.entityId]);
+    written.add(table);
   }
 
   /// Draft purchase orders are saved as a whole line set (new line rows,

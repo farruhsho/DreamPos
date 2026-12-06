@@ -2,7 +2,9 @@
 // few document writes that have no dedicated domain service (stocktake
 // drafts). Receipt documents are posted/reversed by ReceiptService; all stock
 // changes go through StockService.
+import 'package:collection/collection.dart' show ListEquality;
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/database.dart';
@@ -81,9 +83,51 @@ final invProductsProvider = StreamProvider<List<Product>>((ref) {
 });
 
 /// Every product including deleted ones, by id (journals reference old rows).
+/// It reads every product again on each write to `products` — after every
+/// sale: a screen that shows a few products watches [invProductsByIdProvider]
+/// or a provider built on [watchProductsById] instead.
 final invProductMapProvider = StreamProvider<Map<String, Product>>((ref) {
   final db = ref.watch(databaseProvider);
   return db.select(db.products).watch().map((l) => {for (final p in l) p.id: p});
+});
+
+/// A set of product ids as a provider key: sorted, without repeats or
+/// empty ids, compared by value.
+@immutable
+class InvIds {
+  InvIds(Iterable<String?> ids) : ids = List.unmodifiable({for (final id in ids) if (id != null && id.isNotEmpty) id}.toList()..sort());
+
+  final List<String> ids;
+
+  @override
+  bool operator ==(Object other) => other is InvIds && const ListEquality<String>().equals(other.ids, ids);
+
+  @override
+  int get hashCode => const ListEquality<String>().hash(ids);
+}
+
+/// The products [ids] by id, deleted ones too (like [invProductMapProvider]),
+/// live. For the products one screen shows (a form's product, a document's
+/// lines, the movements listed): reading all 20,000 products again after
+/// every sale took about a third of a second on a fast PC, seconds on a
+/// phone.
+Stream<Map<String, Product>> watchProductsById(AppDatabase db, InvIds ids) {
+  if (ids.ids.isEmpty) return Stream.value(const <String, Product>{});
+  return (db.select(db.products)..where((p) => p.id.isIn(ids.ids)))
+      .watch()
+      .map((l) => {for (final p in l) p.id: p});
+}
+
+/// [watchProductsById] as a provider (see [InvIds]).
+final invProductsByIdProvider = StreamProvider.autoDispose.family<Map<String, Product>, InvIds>(
+    (ref, ids) => watchProductsById(ref.watch(databaseProvider), ids));
+
+/// The products of the lines of goods receipt [receiptId] (live). Built on
+/// the lines, so a new line keeps the names on screen while its product is
+/// read (the provider reloads in place, with its last value).
+final goodsReceiptProductsProvider = StreamProvider.autoDispose.family<Map<String, Product>, String>((ref, receiptId) {
+  final ids = ref.watch(goodsReceiptItemsProvider(receiptId).select((v) => InvIds([...?v.value?.map((i) => i.productId)])));
+  return watchProductsById(ref.watch(databaseProvider), ids);
 });
 
 final invCategoriesProvider = StreamProvider<List<Category>>((ref) {

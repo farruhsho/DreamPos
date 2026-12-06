@@ -5,3 +5,5 @@
 tags:
   golden:
     description: Pixel goldens of Dream UI components; rendered on Windows.
+  bench:
+    description: Lag benchmarks on a pilot-sized store (test/perf/); skipped unless DREAMPOS_BENCH=1.

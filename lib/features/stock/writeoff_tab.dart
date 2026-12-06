@@ -24,6 +24,12 @@ final _recentWriteOffsProvider = StreamProvider<List<StockMovement>>((ref) {
       .watch();
 });
 
+/// The products of the write-offs listed (deleted ones too, live).
+final _writeOffProductsProvider = StreamProvider.autoDispose<Map<String, Product>>((ref) {
+  final ids = ref.watch(_recentWriteOffsProvider.select((v) => InvIds([...?v.value?.map((m) => m.productId)])));
+  return watchProductsById(ref.watch(databaseProvider), ids);
+});
+
 /// «Списание» ↔ STK-16 (form card) + STK-15 (journal of recent write-offs).
 class WriteOffTab extends ConsumerWidget {
   const WriteOffTab({super.key});
@@ -71,7 +77,7 @@ class _Recent extends ConsumerWidget {
     final c = context.dd.colors;
     final t = context.dd.type;
     final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
-    final products = ref.watch(invProductMapProvider).value ?? const {};
+    final products = ref.watch(_writeOffProductsProvider).value ?? const {};
     final users = ref.watch(invUserNamesProvider).value ?? const {};
     final value = ref.watch(_recentWriteOffsProvider);
     final list = value.value ?? const <StockMovement>[];
