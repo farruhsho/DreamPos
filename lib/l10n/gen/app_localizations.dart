@@ -17186,7 +17186,7 @@ abstract class AppLocalizations {
   /// No description provided for @prodLabelRollHint.
   ///
   /// In ru, this message translates to:
-  /// **'Каждая наклейка печатается отдельной страницей этого размера. Если наклейки сдвигаются, в свойствах принтера (Xprinter и др.) поставьте такой же размер бумаги.'**
+  /// **'На компьютере размер наклейки берётся из настроек самого принтера: «Принтеры» → Xprinter → «Настройки печати» → размер бумаги = размер вашей этикетки (например, 58 × 30 мм). Поставьте его один раз — тогда наклейка печатается ровно по этикетке.'**
   String get prodLabelRollHint;
 
   /// No description provided for @prodLabelRollHintPhone.
@@ -17254,6 +17254,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось напечатать на «{printer}». Проверьте, что принтер включён и подключён, или нажмите «Сменить»'**
   String prodLabelPrintFailed(String printer);
+
+  /// Sticker printing (label printer): prodSpecStickerTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Характеристики на наклейке'**
+  String get prodSpecStickerTitle;
+
+  /// Sticker printing (label printer): prodStickerContent
+  ///
+  /// In ru, this message translates to:
+  /// **'Что печатать на наклейке'**
+  String get prodStickerContent;
+
+  /// Sticker printing (label printer): prodStickerPrice
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена'**
+  String get prodStickerPrice;
+
+  /// Sticker printing (label printer): prodStickerSpecs
+  ///
+  /// In ru, this message translates to:
+  /// **'Характеристики'**
+  String get prodStickerSpecs;
+
+  /// Sticker printing (label printer): prodSpecStickerOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'На наклейку'**
+  String get prodSpecStickerOpen;
 
   /// No description provided for @profilesSwitch.
   ///

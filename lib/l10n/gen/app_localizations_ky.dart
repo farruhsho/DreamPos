@@ -10342,7 +10342,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get prodLabelRollHint =>
-      'Ар бир чаптама ушул өлчөмдөгү өзүнчө барак болуп басылат. Чаптамалар жылса, принтердин касиеттеринде (Xprinter ж.б.) ошол эле кагаз өлчөмүн коюңуз.';
+      'Компьютерде чаптаманын өлчөмү принтердин өз жөндөөлөрүнөн алынат: «Принтерлер» → Xprinter → «Басып чыгаруу жөндөөлөрү» → кагаздын өлчөмү = этикеткаңыздын өлчөмү (мисалы, 58 × 30 мм). Аны бир жолу коюңуз — ошондо чаптама так этикеткага басылат.';
 
   @override
   String get prodLabelRollHintPhone =>
@@ -10391,6 +10391,21 @@ class AppLocalizationsKy extends AppLocalizations {
   String prodLabelPrintFailed(String printer) {
     return '«$printer» принтеринде басып чыгаруу мүмкүн болгон жок. Принтер күйгүзүлүп, туташканын текшериңиз же «Алмаштыруу» баскычын басыңыз';
   }
+
+  @override
+  String get prodSpecStickerTitle => 'Чаптамада мүнөздөмөлөр';
+
+  @override
+  String get prodStickerContent => 'Чаптамага эмне басылсын';
+
+  @override
+  String get prodStickerPrice => 'Баа';
+
+  @override
+  String get prodStickerSpecs => 'Мүнөздөмөлөр';
+
+  @override
+  String get prodSpecStickerOpen => 'Чаптамага';
 
   @override
   String get profilesSwitch => 'Дүкөндү алмаштыруу';

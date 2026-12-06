@@ -448,7 +448,7 @@
   "prodLabelPrinterIs": "Печать сразу на: {printer}",
   "prodLabelPrinterPick": "Выбрать принтер",
   "prodLabelPrinterChange": "Сменить",
-  "prodLabelRollHint": "Каждая наклейка печатается отдельной страницей этого размера. Если наклейки сдвигаются, в свойствах принтера (Xprinter и др.) поставьте такой же размер бумаги.",
+  "prodLabelRollHint": "На компьютере размер наклейки берётся из настроек самого принтера: «Принтеры» → Xprinter → «Настройки печати» → размер бумаги = размер вашей этикетки (например, 58 × 30 мм). Поставьте его один раз — тогда наклейка печатается ровно по этикетке.",
   "prodLabelRollHintPhone": "Каждая наклейка печатается отдельной страницей этого размера. На телефоне принтер наклеек виден, только если для него установлена служба печати Android; проще печатать с компьютера, где установлен драйвер принтера.",
   "prodLabelsTotalRoll": "Наклеек: {count}",
   "prodPhotoTake": "Снять фото",
@@ -459,5 +459,25 @@
   "prodPhotoErrShotTooLarge": "Снимок слишком большой: нужно не больше {mp} Мп и не больше {px} пикселей по длинной стороне. Уменьшите разрешение в настройках камеры и снимите ещё раз",
   "prodLabelsIntroRoll": "Товаров: {count}. Каждая наклейка — отдельная страница своего размера.",
   "prodLabelPrinterGone": "Принтер «{printer}» не найден на этом компьютере — выберите принтер в окне печати",
-  "prodLabelPrintFailed": "Не удалось напечатать на «{printer}». Проверьте, что принтер включён и подключён, или нажмите «Сменить»"
+  "prodLabelPrintFailed": "Не удалось напечатать на «{printer}». Проверьте, что принтер включён и подключён, или нажмите «Сменить»",
+  "prodSpecStickerTitle": "Характеристики на наклейке",
+  "@prodSpecStickerTitle": {
+    "description": "Sticker printing (label printer): prodSpecStickerTitle"
+  },
+  "prodStickerContent": "Что печатать на наклейке",
+  "@prodStickerContent": {
+    "description": "Sticker printing (label printer): prodStickerContent"
+  },
+  "prodStickerPrice": "Цена",
+  "@prodStickerPrice": {
+    "description": "Sticker printing (label printer): prodStickerPrice"
+  },
+  "prodStickerSpecs": "Характеристики",
+  "@prodStickerSpecs": {
+    "description": "Sticker printing (label printer): prodStickerSpecs"
+  },
+  "prodSpecStickerOpen": "На наклейку",
+  "@prodSpecStickerOpen": {
+    "description": "Sticker printing (label printer): prodSpecStickerOpen"
+  }
 }

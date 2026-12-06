@@ -45,6 +45,11 @@ class _FakeBackend extends LabelPrintBackend {
   final calls = <String>[];
   PdfPageFormat? format;
   Uint8List? bytes;
+  bool? sticker;
+
+  /// The page the printer reports from its own settings (null: the format
+  /// asked for).
+  PdfPageFormat? printerPage;
 
   @override
   Future<bool> canPickPrinter() async {
@@ -59,18 +64,21 @@ class _FakeBackend extends LabelPrintBackend {
   Future<Printer?> pickPrinter(BuildContext context) async => picked;
 
   @override
-  Future<bool> printDirect(Printer printer, Uint8List bytes, PdfPageFormat format, String name) async {
+  Future<bool> printDirect(Printer printer, PdfForPage build, PdfPageFormat format, String name,
+      {bool sticker = false}) async {
     calls.add('direct:${printer.url}');
     this.format = format;
-    this.bytes = bytes;
+    this.sticker = sticker;
+    bytes = await build(printerPage ?? format);
     return direct == null ? true : direct!();
   }
 
   @override
-  Future<bool> printWithDialog(Uint8List bytes, PdfPageFormat format, String name) async {
+  Future<bool> printWithDialog(PdfForPage build, PdfPageFormat format, String name, {bool sticker = false}) async {
     calls.add('dialog');
     this.format = format;
-    this.bytes = bytes;
+    this.sticker = sticker;
+    bytes = await build(printerPage ?? format);
     return true;
   }
 }

@@ -10348,7 +10348,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prodLabelRollHint =>
-      'Each sticker prints as its own page of this size. If stickers drift, set the same paper size in the printer\'s properties (Xprinter etc.).';
+      'On a computer the sticker size comes from the printer\'s own settings: Printers → Xprinter → Printing preferences → paper size = your label size (for example 58 × 30 mm). Set it once and every sticker prints exactly on the label.';
 
   @override
   String get prodLabelRollHintPhone =>
@@ -10395,6 +10395,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String prodLabelPrintFailed(String printer) {
     return 'Could not print to “$printer”. Check that the printer is on and connected, or press “Change”';
   }
+
+  @override
+  String get prodSpecStickerTitle => 'Details on a sticker';
+
+  @override
+  String get prodStickerContent => 'What to print on the sticker';
+
+  @override
+  String get prodStickerPrice => 'Price';
+
+  @override
+  String get prodStickerSpecs => 'Details';
+
+  @override
+  String get prodSpecStickerOpen => 'On a sticker';
 
   @override
   String get profilesSwitch => 'Switch store';

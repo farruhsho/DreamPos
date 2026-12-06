@@ -1,3 +1,7 @@
+import 'dart:io' show Platform;
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +21,7 @@ import '../../modules/m04_catalog/domain/phone_specs.dart';
 import '../../modules/m04_catalog/domain/product_logic.dart';
 import 'phone_specs_ui.dart' show phoneSpecLabelSets, phoneSpecParts;
 import 'product_ui.dart';
+import 'spec_sticker_pdf.dart' show buildSpecStickersPdf;
 import '../../modules/m04_catalog/data/products_repo.dart';
 
 /// A4 label grid presets.
@@ -53,9 +58,14 @@ class LabelRoll {
     LabelRoll(30, 20),
     LabelRoll(40, 30),
     LabelRoll(50, 30),
+    LabelRoll(58, 30),
     LabelRoll(58, 40),
     LabelRoll(60, 40),
   ];
+
+  /// The size the dialog starts with: the owner's roll (2026-12-06, «у меня
+  /// сейчас наклейка 30x58»: 58 mm across, 30 mm high).
+  static const standard = LabelRoll(58, 30);
 
   /// What a custom size may be.
   static const minMm = 20.0;
@@ -87,6 +97,46 @@ class LabelRoll {
   int get hashCode => Object.hash(widthMm, heightMm);
 }
 
+/// How stickers of the chosen size go onto the page the printer reports.
+///
+/// On Windows a sticker prints with the label printer's own settings
+/// (`usePrinterSettings`): printing 5.14.3 otherwise builds its own page and,
+/// for a sticker wider than tall (every preset), forces landscape with width
+/// and height swapped, so a label printer printed it turned, shrunk or off
+/// the label (owner, 2026-12-06: «очень фигово выходит по размерам
+/// наклейки»). The printer then reports its page in `onLayout`:
+///  * a label (both sides 15–120 mm) the chosen size turned (40 × 30 chosen,
+///    the driver set to 30 × 40): the sticker is drawn turned on that page;
+///  * any other label size: the stickers are laid out at the printer's size
+///    (what the printer really feeds wins over what was picked);
+///  * no page, or a sheet (A4, Letter, 4 × 6"): the chosen size.
+typedef StickerPage = ({LabelRoll roll, bool turned, PdfPageFormat page});
+
+StickerPage stickerPage(LabelRoll chosen, PdfPageFormat? printer) {
+  final asChosen = (roll: chosen, turned: false, page: chosen.format);
+  if (printer == null) return asChosen;
+  final w = printer.width / PdfPageFormat.mm, h = printer.height / PdfPageFormat.mm;
+  bool label(double v) => v >= 15 && v <= LabelRoll.maxMm;
+  if (!label(w) || !label(h)) return asChosen;
+  bool near(double a, double b) => (a - b).abs() <= 1.5;
+  if (near(w, chosen.widthMm) && near(h, chosen.heightMm)) return asChosen;
+  if (chosen.widthMm != chosen.heightMm && near(w, chosen.heightMm) && near(h, chosen.widthMm)) {
+    return (roll: chosen, turned: true, page: PdfPageFormat(printer.width, printer.height, marginAll: 0));
+  }
+  double mm(double v) => (v * 2).round() / 2; // half millimetres
+  final r = LabelRoll(mm(w), mm(h));
+  return (roll: r, turned: false, page: r.format);
+}
+
+/// One sticker page of [sp]: [sticker] (laid out at `sp.roll`), turned a
+/// quarter when the printer's page is the sticker turned.
+pw.Page stickerPdfPage(StickerPage sp, pw.ThemeData theme, pw.Widget sticker) => pw.Page(
+      pageFormat: sp.page,
+      theme: theme,
+      margin: pw.EdgeInsets.zero,
+      build: (_) => sp.turned ? pw.Transform.rotateBox(angle: math.pi / 2, child: sticker) : sticker,
+    );
+
 /// Picks a symbology the scanner will read back as the same code.
 pw.Barcode? labelBarcode(String? code) {
   if (code == null || code.isEmpty) return null;
@@ -113,11 +163,13 @@ pw.Barcode? labelBarcode(String? code) {
 /// [showSpecs]: a phone named by the chips (1.1.6) prints its model and,
 /// under it, memory, RAM and colour ([labelPhoneSpecs]); other products
 /// print as before. [specLabels]: the UI languages to read names in
-/// (default all, the current first).
+/// (default all, the current first). [printerPage]: the page the label
+/// printer reports ([stickerPage]); stickers only.
 Future<Uint8List> buildPriceLabelsPdf(
   List<Product> products, {
   LabelLayout layout = LabelLayout.medium,
   LabelRoll? roll,
+  PdfPageFormat? printerPage,
   int copies = 1,
   bool showBarcode = true,
   bool showSpecs = true,
@@ -131,6 +183,10 @@ Future<Uint8List> buildPriceLabelsPdf(
   // Printed labels are read by customers: store receipt language.
   final pl = L.receipt;
   final doc = pw.Document(theme: th, title: L.printable(pl.prodPriceLabels), author: 'DreamPOS');
+  final sp = roll == null ? null : stickerPage(roll, printerPage);
+  roll = sp?.roll;
+  // A thermal label printer prints black only: greys come out dotted.
+  final muted = roll == null ? PdfColors.grey700 : PdfColors.black;
   final labels = [for (final p in products) for (var i = 0; i < copies; i++) p];
   final d = date ?? DateTime.now();
   final dateStr = formatDate(d);
@@ -143,7 +199,8 @@ Future<Uint8List> buildPriceLabelsPdf(
   final small = roll == null ? layout == LabelLayout.small : roll.heightMm < 25;
   // A sticker: type sizes follow its size (40 × 30 mm = 1).
   final k = roll == null ? 1.0 : (roll.widthMm / 40 < roll.heightMm / 30 ? roll.widthMm / 40 : roll.heightMm / 30).clamp(0.7, 2.0);
-  double fs(double grid, double sticker) => roll == null ? grid : sticker * k;
+  // A thermal head prints nothing smaller than 6 pt readably.
+  double fs(double grid, double sticker) => roll == null ? grid : math.max(sticker * k, 6);
   // A sticker's barcode (bars and digits): 38 % of the sticker's height
   // inside the padding, at least 17 pt (6 mm).
   final stickerCode = roll == null ? 0.0 : ((h - 3 * PdfPageFormat.mm) * 0.38).clamp(17.0, 48.0);
@@ -157,7 +214,7 @@ Future<Uint8List> buildPriceLabelsPdf(
     final pad = roll != null ? 1.5 * PdfPageFormat.mm : (small ? 3.0 : 5.0);
     final top = <pw.Widget>[
       if (storeName != null && storeName.isNotEmpty && !small)
-        pw.Text(storeName, maxLines: 1, style: pw.TextStyle(fontSize: fs(6, 5), color: PdfColors.grey700)),
+        pw.Text(storeName, maxLines: 1, style: pw.TextStyle(fontSize: fs(6, 6), color: muted)),
       pw.Text(phone?.model ?? p.name,
           // A sticker: two lines at most (the barcode needs the height).
           maxLines: roll != null || small ? 2 : 3,
@@ -167,7 +224,7 @@ Future<Uint8List> buildPriceLabelsPdf(
         for (final s in specs) pw.Text(L.printable(s), maxLines: 1, style: const pw.TextStyle(fontSize: 9))
       else if (specs.isNotEmpty)
         pw.Text(L.printable(specs.join(' · ')),
-            maxLines: 2, style: pw.TextStyle(fontSize: fs(small ? 5.5 : 7, small ? 5 : 6.5))),
+            maxLines: 2, style: pw.TextStyle(fontSize: fs(small ? 5.5 : 7, 6.5))),
     ];
     final price = pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
       pw.Expanded(
@@ -189,17 +246,17 @@ Future<Uint8List> buildPriceLabelsPdf(
             // at the till, ≈ 5 mm and more even on 30 × 20).
             height: roll != null ? stickerCode : fs(big ? 34 : (small ? 18 : 24), 20),
             drawText: true,
-            textStyle: pw.TextStyle(font: th.defaultTextStyle.font, fontSize: fs(small ? 5 : 6, 5)),
+            textStyle: pw.TextStyle(font: th.defaultTextStyle.font, fontSize: fs(small ? 5 : 6, 6)),
           ),
         )
       else
         pw.Expanded(
           child: pw.Text(p.sku == null ? '' : L.printable(pl.prodSkuShort(p.sku!)),
-              style: pw.TextStyle(fontSize: fs(6, 5.5))),
+              style: pw.TextStyle(fontSize: fs(6, 6))),
         ),
       if (!(roll != null && small)) ...[
         pw.SizedBox(width: 4),
-        pw.Text(dateStr, style: pw.TextStyle(fontSize: fs(5.5, 4.5), color: PdfColors.grey700)),
+        pw.Text(dateStr, style: pw.TextStyle(fontSize: fs(5.5, 6), color: muted)),
       ],
     ]);
     return pw.Container(
@@ -239,9 +296,9 @@ Future<Uint8List> buildPriceLabelsPdf(
     );
   }
 
-  if (roll != null) {
+  if (sp != null) {
     for (final p in labels) {
-      doc.addPage(pw.Page(pageFormat: roll.format, theme: th, margin: pw.EdgeInsets.zero, build: (_) => label(p)));
+      doc.addPage(stickerPdfPage(sp, th, label(p)));
     }
     return doc.save();
   }
@@ -257,7 +314,12 @@ Future<Uint8List> buildPriceLabelsPdf(
   return doc.save();
 }
 
-/// How labels reach the printer (overridden in tests).
+/// The PDF for the page the printer reports (stickers: [stickerPage]).
+typedef PdfForPage = Future<Uint8List> Function(PdfPageFormat page);
+
+/// How labels reach the printer (overridden in tests). [sticker]: a label
+/// printer's sticker roll — on Windows it prints with the printer's own
+/// paper settings, and [build] gets the page the printer reports.
 abstract class LabelPrintBackend {
   const LabelPrintBackend();
 
@@ -269,7 +331,7 @@ abstract class LabelPrintBackend {
   Future<Printer?> pickPrinter(BuildContext context);
 
   /// Prints straight to [printer] at [format] (no dialog).
-  Future<bool> printDirect(Printer printer, Uint8List bytes, PdfPageFormat format, String name);
+  Future<bool> printDirect(Printer printer, PdfForPage build, PdfPageFormat format, String name, {bool sticker = false});
 
   /// Whether [printer] (remembered on this device) is still installed: a
   /// renamed or removed printer makes a direct print wait for ever
@@ -278,7 +340,7 @@ abstract class LabelPrintBackend {
   Future<bool> printerAvailable(Printer printer) async => true;
 
   /// The system print dialog, starting at [format].
-  Future<bool> printWithDialog(Uint8List bytes, PdfPageFormat format, String name);
+  Future<bool> printWithDialog(PdfForPage build, PdfPageFormat format, String name, {bool sticker = false});
 }
 
 class _PrintingBackend extends LabelPrintBackend {
@@ -297,9 +359,14 @@ class _PrintingBackend extends LabelPrintBackend {
   @override
   Future<Printer?> pickPrinter(BuildContext context) => Printing.pickPrinter(context: context);
 
+  /// Stickers on Windows: the label printer's own page (see [stickerPage]).
+  static bool _printerSettings(bool sticker) => sticker && !kIsWeb && Platform.isWindows;
+
   @override
-  Future<bool> printDirect(Printer printer, Uint8List bytes, PdfPageFormat format, String name) async =>
-      Printing.directPrintPdf(printer: printer, onLayout: (_) async => bytes, name: name, format: format);
+  Future<bool> printDirect(Printer printer, PdfForPage build, PdfPageFormat format, String name,
+          {bool sticker = false}) async =>
+      Printing.directPrintPdf(
+          printer: printer, onLayout: build, name: name, format: format, usePrinterSettings: _printerSettings(sticker));
 
   @override
   Future<bool> printerAvailable(Printer printer) async {
@@ -311,8 +378,8 @@ class _PrintingBackend extends LabelPrintBackend {
   }
 
   @override
-  Future<bool> printWithDialog(Uint8List bytes, PdfPageFormat format, String name) =>
-      Printing.layoutPdf(onLayout: (_) async => bytes, name: name, format: format);
+  Future<bool> printWithDialog(PdfForPage build, PdfPageFormat format, String name, {bool sticker = false}) =>
+      Printing.layoutPdf(onLayout: build, name: name, format: format, usePrinterSettings: _printerSettings(sticker));
 }
 
 final labelPrintBackendProvider = Provider<LabelPrintBackend>((ref) => const _PrintingBackend());
@@ -323,17 +390,28 @@ abstract final class LabelPrefs {
   static const mode = 'labels.mode'; // 'a4' | 'roll'
   static const layout = 'labels.layout'; // LabelLayout.name
   static const roll = 'labels.roll'; // LabelRoll.key
+  static const content = 'labels.content'; // 'price' | 'specs'
   static const printerUrl = 'labels.printer_url';
   static const printerName = 'labels.printer_name';
 }
 
-/// Options dialog + print preview for price labels of [ids].
-Future<void> showPriceLabelsDialog(BuildContext context, Set<String> ids) =>
-    showFormDialog<void>(context, title: context.l10n.prodPrintLabelsTitle, width: 520, child: _LabelsDialog(ids: ids));
+/// What a sticker carries: the price tag, or the characteristics
+/// ([buildSpecStickersPdf]).
+enum StickerContent { price, specs }
+
+/// Options dialog + print preview for price labels of [ids]. [specs]: opens
+/// on the label printer's roll with the characteristics sticker («Печать
+/// характеристик» → «На наклейку»).
+Future<void> showPriceLabelsDialog(BuildContext context, Set<String> ids, {bool specs = false}) => showFormDialog<void>(
+    context,
+    title: specs ? context.l10n.prodSpecStickerTitle : context.l10n.prodPrintLabelsTitle,
+    width: 520,
+    child: _LabelsDialog(ids: ids, specs: specs));
 
 class _LabelsDialog extends ConsumerStatefulWidget {
-  const _LabelsDialog({required this.ids});
+  const _LabelsDialog({required this.ids, this.specs = false});
   final Set<String> ids;
+  final bool specs;
   @override
   ConsumerState<_LabelsDialog> createState() => _LabelsDialogState();
 }
@@ -346,11 +424,14 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
   bool _busy = false;
 
   /// A sticker roll of a label printer instead of an A4 sheet.
-  bool _roll = false;
-  LabelRoll _size = const LabelRoll(40, 30);
+  late bool _roll = widget.specs;
+  LabelRoll _size = LabelRoll.standard;
   bool _custom = false;
-  final _w = TextEditingController(text: '40');
-  final _h = TextEditingController(text: '30');
+  final _w = TextEditingController(text: LabelRoll._n(LabelRoll.standard.widthMm));
+  final _h = TextEditingController(text: LabelRoll._n(LabelRoll.standard.heightMm));
+
+  /// What the stickers carry (a roll only; an A4 sheet prints price tags).
+  late StickerContent _content = widget.specs ? StickerContent.specs : StickerContent.price;
 
   /// The label printer chosen on this device (desktop), printed to
   /// without the dialog.
@@ -387,7 +468,10 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
         _printer = Printer(url: url, name: prefs.getString(LabelPrefs.printerName));
       }
       if (_touched) return;
-      _roll = prefs.getString(LabelPrefs.mode) == 'roll';
+      _roll = widget.specs || prefs.getString(LabelPrefs.mode) == 'roll';
+      if (!widget.specs && prefs.getString(LabelPrefs.content) == StickerContent.specs.name) {
+        _content = StickerContent.specs;
+      }
       _layout = LabelLayout.values.where((v) => v.name == prefs!.getString(LabelPrefs.layout)).firstOrNull ?? _layout;
       final r = LabelRoll.parse(prefs.getString(LabelPrefs.roll));
       if (r != null) {
@@ -416,6 +500,7 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
       await prefs.setString(LabelPrefs.mode, _roll ? 'roll' : 'a4');
       await prefs.setString(LabelPrefs.layout, _layout.name);
       await prefs.setString(LabelPrefs.roll, _size.key);
+      if (_roll) await prefs.setString(LabelPrefs.content, _content.name);
       if (_printer != null) {
         await prefs.setString(LabelPrefs.printerUrl, _printer!.url);
         await prefs.setString(LabelPrefs.printerName, _printer!.name);
@@ -463,29 +548,43 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
     try {
       final products = await ref.read(productsRepoProvider).byIds(widget.ids);
       final store = ref.read(settingProvider('store_name'));
-      final bytes = await buildPriceLabelsPdf(products,
-          layout: _layout, roll: roll, copies: copies, showBarcode: _barcode, showSpecs: _specs, storeName: store);
+      final specs = roll != null && _content == StickerContent.specs;
+      // Built for the page the printer reports (stickers: its own label
+      // size, [stickerPage]); an A4 sheet ignores it.
+      Future<Uint8List> build(PdfPageFormat page) => specs
+          ? buildSpecStickersPdf(products,
+              roll: roll, printerPage: page, copies: copies, showBarcode: _barcode, storeName: store)
+          : buildPriceLabelsPdf(products,
+              layout: _layout,
+              roll: roll,
+              printerPage: roll == null ? null : page,
+              copies: copies,
+              showBarcode: _barcode,
+              showSpecs: _specs,
+              storeName: store);
       await _save();
       final backend = ref.read(labelPrintBackendProvider);
       final format = roll?.format ?? PdfPageFormat.a4;
+      final name = specs ? l.prodSpecs : l.prodPriceLabels;
+      final sticker = roll != null;
       final printer = _printer;
       if (roll != null && printer != null && _canPick && !await backend.printerAvailable(printer)) {
         // Renamed or removed since it was chosen: the print dialog instead.
         await _forgetPrinter();
         if (mounted) showError(context, l.prodLabelPrinterGone(printer.name));
-        await backend.printWithDialog(bytes, format, l.prodPriceLabels);
+        await backend.printWithDialog(build, format, name, sticker: sticker);
       } else if (roll != null && printer != null && _canPick) {
         // The label printer chosen on this computer: no dialog. A job the
         // printer refuses (or never answers) keeps this dialog open.
         final ok = await backend
-            .printDirect(printer, bytes, format, l.prodPriceLabels)
+            .printDirect(printer, build, format, name, sticker: sticker)
             .timeout(Duration(seconds: 60 + products.length * copies), onTimeout: () => false);
         if (!ok) {
           if (mounted) showError(context, l.prodLabelPrintFailed(printer.name));
           return;
         }
       } else {
-        await backend.printWithDialog(bytes, format, l.prodPriceLabels);
+        await backend.printWithDialog(build, format, name, sticker: sticker);
       }
       if (mounted) Navigator.pop(context);
     } catch (e) {
@@ -575,6 +674,26 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
             ]);
           }),
         ] else ...[
+          // What goes on the sticker: the price tag or the characteristics.
+          Text(l.prodStickerContent, style: dd.type.label.copyWith(color: c.textPrimary)),
+          const SizedBox(height: DdSpace.s8),
+          SegmentedButton<StickerContent>(
+            key: const ValueKey('labels-content'),
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                  value: StickerContent.price,
+                  icon: const DdIcon(DdIcons.tag, size: DdSizesTokens.iconSm),
+                  label: Text(l.prodStickerPrice, key: const ValueKey('labels-content-price'))),
+              ButtonSegment(
+                  value: StickerContent.specs,
+                  icon: const DdIcon(DdIcons.fileText, size: DdSizesTokens.iconSm),
+                  label: Text(l.prodStickerSpecs, key: const ValueKey('labels-content-specs'))),
+            ],
+            selected: {_content},
+            onSelectionChanged: (v) => _choose(() => _content = v.first),
+          ),
+          const SizedBox(height: DdSpace.s12),
           Text(l.prodLabelRollSize, style: dd.type.label.copyWith(color: c.textPrimary)),
           const SizedBox(height: DdSpace.s8),
           Wrap(spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
@@ -677,6 +796,7 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
           const SizedBox(width: DdSpace.s8),
           Expanded(child: Text(l.prodPrintBarcode, style: dd.type.body.copyWith(color: c.textPrimary))),
         ]),
+        if (!(_roll && _content == StickerContent.specs)) ...[
         const SizedBox(height: DdSpace.s8),
         Row(children: [
           DdSwitch(
@@ -687,6 +807,7 @@ class _LabelsDialogState extends ConsumerState<_LabelsDialog> {
           const SizedBox(width: DdSpace.s8),
           Expanded(child: Text(l.prodPrintSpecs, style: dd.type.body.copyWith(color: c.textPrimary))),
         ]),
+        ],
         if (_busy)
           Padding(
             padding: const EdgeInsets.only(top: DdSpace.s8),

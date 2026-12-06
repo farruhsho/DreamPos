@@ -10384,7 +10384,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get prodLabelRollHint =>
-      'Каждая наклейка печатается отдельной страницей этого размера. Если наклейки сдвигаются, в свойствах принтера (Xprinter и др.) поставьте такой же размер бумаги.';
+      'На компьютере размер наклейки берётся из настроек самого принтера: «Принтеры» → Xprinter → «Настройки печати» → размер бумаги = размер вашей этикетки (например, 58 × 30 мм). Поставьте его один раз — тогда наклейка печатается ровно по этикетке.';
 
   @override
   String get prodLabelRollHintPhone =>
@@ -10432,6 +10432,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String prodLabelPrintFailed(String printer) {
     return 'Не удалось напечатать на «$printer». Проверьте, что принтер включён и подключён, или нажмите «Сменить»';
   }
+
+  @override
+  String get prodSpecStickerTitle => 'Характеристики на наклейке';
+
+  @override
+  String get prodStickerContent => 'Что печатать на наклейке';
+
+  @override
+  String get prodStickerPrice => 'Цена';
+
+  @override
+  String get prodStickerSpecs => 'Характеристики';
+
+  @override
+  String get prodSpecStickerOpen => 'На наклейку';
 
   @override
   String get profilesSwitch => 'Сменить магазин';

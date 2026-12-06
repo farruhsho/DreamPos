@@ -8304,7 +8304,7 @@
   },
   "prodLabelPrinterPick": "Выбрать принтер",
   "prodLabelPrinterChange": "Сменить",
-  "prodLabelRollHint": "Каждая наклейка печатается отдельной страницей этого размера. Если наклейки сдвигаются, в свойствах принтера (Xprinter и др.) поставьте такой же размер бумаги.",
+  "prodLabelRollHint": "На компьютере размер наклейки берётся из настроек самого принтера: «Принтеры» → Xprinter → «Настройки печати» → размер бумаги = размер вашей этикетки (например, 58 × 30 мм). Поставьте его один раз — тогда наклейка печатается ровно по этикетке.",
   "prodLabelRollHintPhone": "Каждая наклейка печатается отдельной страницей этого размера. На телефоне принтер наклеек виден, только если для него установлена служба печати Android; проще печатать с компьютера, где установлен драйвер принтера.",
   "prodLabelsTotalRoll": "Наклеек: {count}",
   "@prodLabelsTotalRoll": {
@@ -8353,6 +8353,26 @@
         "type": "String"
       }
     }
+  },
+  "prodSpecStickerTitle": "Характеристики на наклейке",
+  "@prodSpecStickerTitle": {
+    "description": "Sticker printing (label printer): prodSpecStickerTitle"
+  },
+  "prodStickerContent": "Что печатать на наклейке",
+  "@prodStickerContent": {
+    "description": "Sticker printing (label printer): prodStickerContent"
+  },
+  "prodStickerPrice": "Цена",
+  "@prodStickerPrice": {
+    "description": "Sticker printing (label printer): prodStickerPrice"
+  },
+  "prodStickerSpecs": "Характеристики",
+  "@prodStickerSpecs": {
+    "description": "Sticker printing (label printer): prodStickerSpecs"
+  },
+  "prodSpecStickerOpen": "На наклейку",
+  "@prodSpecStickerOpen": {
+    "description": "Sticker printing (label printer): prodSpecStickerOpen"
   },
   "profilesSwitch": "Сменить магазин",
   "profilesAdd": "Добавить магазин",

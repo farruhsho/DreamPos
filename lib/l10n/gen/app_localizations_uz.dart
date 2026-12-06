@@ -10361,7 +10361,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get prodLabelRollHint =>
-      'Har bir yorliq shu oʻlchamdagi alohida sahifa boʻlib chop etiladi. Yorliqlar siljisa, printer xususiyatlarida (Xprinter va b.) xuddi shunday qogʻoz oʻlchamini tanlang.';
+      'Kompyuterda yorliq oʻlchami printerning oʻz sozlamalaridan olinadi: «Printerlar» → Xprinter → «Chop etish sozlamalari» → qogʻoz oʻlchami = yorligʻingiz oʻlchami (masalan, 58 × 30 mm). Uni bir marta qoʻying — shunda yorliq aynan etiketkaga chop etiladi.';
 
   @override
   String get prodLabelRollHintPhone =>
@@ -10410,6 +10410,21 @@ class AppLocalizationsUz extends AppLocalizations {
   String prodLabelPrintFailed(String printer) {
     return '“$printer” printerida chop etib boʻlmadi. Printer yoqilgan va ulanganini tekshiring yoki “Oʻzgartirish”ni bosing';
   }
+
+  @override
+  String get prodSpecStickerTitle => 'Yorliqda xususiyatlar';
+
+  @override
+  String get prodStickerContent => 'Yorliqqa nima chop etilsin';
+
+  @override
+  String get prodStickerPrice => 'Narx';
+
+  @override
+  String get prodStickerSpecs => 'Xususiyatlar';
+
+  @override
+  String get prodSpecStickerOpen => 'Yorliqqa';
 
   @override
   String get profilesSwitch => 'Do\'konni almashtirish';

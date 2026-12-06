@@ -17,6 +17,7 @@ import '../../core/widgets/widgets.dart';
 import '../../l10n/l10n.dart';
 import '../../modules/m04_catalog/application/product_photo_store.dart';
 import '../../modules/m04_catalog/domain/spec_card.dart';
+import 'price_labels.dart' show showPriceLabelsDialog;
 import 'product_ui.dart';
 import 'spec_card_pdf.dart';
 
@@ -206,6 +207,22 @@ class _SpecCardDialogState extends ConsumerState<_SpecCardDialog> {
         const SizedBox(height: DdSpace.s20),
         Wrap(alignment: WrapAlignment.end, spacing: DdSpace.s8, runSpacing: DdSpace.s8, children: [
           PBtn(variant: DdButtonVariant.ghost, onPressed: () => Navigator.pop(context), label: l.commonCancel),
+          // The same characteristics on a label printer's sticker (58 × 30 …).
+          PBtn(
+            key: const ValueKey('spec-card-sticker'),
+            variant: DdButtonVariant.secondary,
+            onPressed: _busy
+                ? null
+                : () {
+                    final ids = {for (final p in widget.products) p.id};
+                    final nav = Navigator.of(context);
+                    final host = nav.context;
+                    nav.pop();
+                    showPriceLabelsDialog(host, ids, specs: true);
+                  },
+            icon: DdIcons.tag,
+            label: l.prodSpecStickerOpen,
+          ),
           PBtn(
             key: const ValueKey('spec-card-preview'),
             variant: DdButtonVariant.secondary,

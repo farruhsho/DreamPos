@@ -448,7 +448,7 @@
   "prodLabelPrinterIs": "Prints straight to: {printer}",
   "prodLabelPrinterPick": "Choose printer",
   "prodLabelPrinterChange": "Change",
-  "prodLabelRollHint": "Each sticker prints as its own page of this size. If stickers drift, set the same paper size in the printer's properties (Xprinter etc.).",
+  "prodLabelRollHint": "On a computer the sticker size comes from the printer's own settings: Printers → Xprinter → Printing preferences → paper size = your label size (for example 58 × 30 mm). Set it once and every sticker prints exactly on the label.",
   "prodLabelRollHintPhone": "Each sticker prints as its own page of this size. On a phone a label printer only shows up if an Android print service for it is installed; printing from a computer with the printer's driver is easier.",
   "prodLabelsTotalRoll": "Stickers: {count}",
   "prodPhotoTake": "Take photo",
@@ -459,5 +459,10 @@
   "prodPhotoErrShotTooLarge": "The photo is too large: at most {mp} MP and at most {px} pixels on the long side. Lower the resolution in the camera settings and take it again",
   "prodLabelsIntroRoll": "Products: {count}. Each sticker prints as its own page of its size.",
   "prodLabelPrinterGone": "Printer “{printer}” was not found on this computer — choose a printer in the print dialog",
-  "prodLabelPrintFailed": "Could not print to “{printer}”. Check that the printer is on and connected, or press “Change”"
+  "prodLabelPrintFailed": "Could not print to “{printer}”. Check that the printer is on and connected, or press “Change”",
+  "prodSpecStickerTitle": "Details on a sticker",
+  "prodStickerContent": "What to print on the sticker",
+  "prodStickerPrice": "Price",
+  "prodStickerSpecs": "Details",
+  "prodSpecStickerOpen": "On a sticker"
 }
