@@ -104,10 +104,10 @@ CRM, лояльность, долги и рассрочки, финансы, GL,
 | ПР‑БД1‑10 | ПИН‑хэши — в `user_pin_credentials` **по филиалам** (раздел `branch_*`), а не в `users` | канон §22.12: хэши не попадают на кассы чужих филиалов; канон §11 |
 | ПР‑БД1‑10a | Модель доступа сведена с USER_ROLES_AND_PERMISSIONS.md (§1.18): `user_roles` = роль × филиал (NULL = все) + срок действия; право — `permission_key` + `params_json`; персональные исключения — `user_permission_overrides` (`limit`/`deny`); `approval_requests` — раздел `org`, погашение — `approval_consumptions` | смысл прав и лимитов задаёт документ ролей, имена и типы колонок — эта схема |
 | ПР‑БД1‑11 | Инвентаризация: журнал подсчётов `inventory_count_entries` + проведение разницей `counted − book_qty_at_count` | канон §22.7 (затирание движений); несколько устройств считают одну инвентаризацию |
-| ПР‑БД1‑12 | Статус серийной единицы и кода маркировки — **кэш**, выводимый из журналов (`stock_movements`, `marking_code_events`) | двойная продажа видна как конфликт журнала, а не теряется в LWW |
+| ПР‑БД1‑12 | Статус серийной единицы и кода маркировки — **кэш**, выводимый из журналов (`stock_movements`, `marking_code_events`; у товара с `tracking = none` — `serial_unit_events`, §3.4.6а) | двойная продажа видна как конфликт журнала, а не теряется в LWW |
 | ПР‑БД1‑13 | Серийные номера/коды маркировки строк документов — общая связка `document_line_units` | одна модель для прихода, перемещения, списания, возврата поставщику (и продаж — часть 2) |
 | ПР‑БД1‑14 | Для документов с несколькими писателями (перемещение, заказ поставщику, запрос согласования, резерв) — **ранг статуса**: более поздний этап жизненного цикла побеждает независимо от версии; обратных переходов в ранжированных статусах нет (отклонение — статус `rejected`, исправление — новый черновик) | обобщение `stickyStatus`/`initialStatus` D-025 |
-| ПР‑БД1‑15 | v8 = **новая эпоха облака**: устройство владельца **сначала** замораживает старый `stores/{id}` (одной транзакцией ставит `migratedTo` при `stores/{id}.nextSeq ==` свой `pull_cursor`; не совпало — pull до головы и повтор), **затем** выполняет локальную миграцию и выгружает полный снимок в разделы; смешанные версии схемы в одной организации запрещены (порядок — ч.2 §6.9 п. 3, §8.4; самоконтроль SYNC‑5, DEVELOPMENT_ROADMAP ПР‑RM‑08) | старые изменения v7 не содержат склада/варианта; «апкастинг» журнала не нужен; при заморозке после выгрузки изменения, которые кассы v7 отправили в старый журнал во время миграции лидера, терялись бы |
+| ПР‑БД1‑15 | v8 = **новая эпоха облака**: устройство владельца **сначала** замораживает старый `stores/{id}` (одной транзакцией ставит `migratedTo` при `stores/{id}.nextSeq ==` свой `pull_cursor`; не совпало — pull до головы и повтор), **затем** выполняет локальную миграцию и выгружает полный снимок в разделы; смешанные версии схемы в одной организации запрещены (порядок — ч.2 §6.9 п. 3, §8.4; самоконтроль SYNC‑5, DEVELOPMENT_ROADMAP ПР‑RM‑08); перед заморозкой — догрузка `imei_*` по сущности в файл лидера, pull до головы применяет и `imei_units`/`imei_events` (E5_SCHEMA_FREEZE Р‑43) | старые изменения v7 не содержат склада/варианта; «апкастинг» журнала не нужен; при заморозке после выгрузки изменения, которые кассы v7 отправили в старый журнал во время миграции лидера, терялись бы |
 | ПР‑БД1‑16 | Существующие колонки **не переименовываются** (синонимы задокументированы: `user_id` ≙ `created_by`, `completed_at` ≙ `posted_at`); перенесённые данные удаляются только пересборкой таблицы в миграции | меньше изменений кода и риска |
 | ПР‑БД1‑17 | Один **транзитный склад организации** (`type = transit`, `branch_id = NULL`, раздел `org`) | обе стороны перемещения видят товар «в пути» |
 | ПР‑БД1‑18 | Серия нумерации = **код устройства** (D-025, `device_code`); `registers.code` = код серии первого устройства кассы | сохраняет гарантию «нет совпадений номеров офлайн» |
@@ -1540,7 +1540,8 @@ norm(нового name)`**, конфликт `unique_brand` (механизм `_
   - `tracking = serial` или `marking = datamatrix` ⇒ единица вида `count` без дробей (`serial_unit`: «Серийный и
     маркированный товар учитывается в штуках»);
   - смена `tracking`, `marking`, `type`, `unit` при наличии остатков или движений запрещена (`tracking_locked`: «Нельзя
-    изменить вид учёта: по товару есть остатки или движения»);
+    изменить вид учёта: по товару есть остатки или движения»); исключение — перевод `none → serial` товара с
+    единицами из 1.x (Э8, E5_SCHEMA_FREEZE Р‑42 п. 5);
   - удаление — только без движений и документов, иначе архив [ЕСТЬ поведение, R4 §3.2].
 - **Изменение vs v7:** пересборка таблицы (удаление 8 колонок, у `price` нет значения по умолчанию — ADD/DROP без
   пересборки невозможен), + 10 колонок (§4.4 M4).
@@ -2112,11 +2113,39 @@ S (`naturalId('stock_norm', warehouse_id, variant_id)`); `warehouse_id` FK NN; `
   предупреждение.
 - **cachedColumns:** `status, warehouse_id, last_doc_type, last_doc_id, last_moved_at`.
 - **Изменение vs v7:** единственный серийный номер — свободный текст `warranty_claims.serial_number` (R1 §6.6).
+  Выпуск 1.x с учётом IMEI (схема остаётся 7) добавляет таблицы `imei_units` (колонки и значения — как здесь, кроме
+  `variant_id` и `warehouse_id`) и `imei_events` (события документов). Шаг миграции 10а копирует их сюда и в
+  `serial_unit_events` (§3.4.6а) с теми же id; кэш выводится заново, движениям v7 `serial_unit_id` не ставится
+  (E5_SCHEMA_FREEZE Р‑41…Р‑43).
 
 > ⚠ Вопрос к канону (статусы серийной единицы): у статуса `returned` в каноне §6 нет определения (возврат покупателем
 > возвращает единицу на склад, т. е. `in_stock`), а в маркировке «возврат» означает возврат покупателя. Рекомендация:
 > вместо неоднозначного `returned` — `returned_to_supplier` (и для серийных единиц, и для кодов маркировки, §3.4.7);
 > добавить `receipt_reversed` (приход сторнирован) и `unknown` (движения не видны устройству или журнал противоречив).
+
+##### 3.4.6а `serial_unit_events` — журнал событий IMEI товара без серийного учёта [НОВОЕ] (E5_SCHEMA_FREEZE Р‑41, Р‑42)
+
+Класс J, раздел `org` (как `serial_units`: поиск IMEI и вывод статуса в любом филиале), только добавление, в
+`appendOnlyTables` (§4.7 п. 2). В `journals.byDoc` не входит: у журнала нет `lines_rev`/`line_no`, проверка §1.9 п. 4 к нему
+не применяется, сторно и аннулирование порт IMEI пишет отдельными событиями. Пишет порт
+учёта IMEI 2.0 в транзакции документа; шаг миграции 10а копирует сюда строки `imei_events` выпуска 1.x с их id. Журнал
+ведётся только для товаров с `tracking = none`; у товара с `tracking = serial` единица идёт через движения (§3.4.1).
+
+Колонки: S; `id` — детерминированный ключ события (у строк 1.x — их id; формула для новых событий — по договорённости с
+1.x, межлинейный тест); `serial_unit_id` FK→`serial_units` NN; `kind` ENUM NN — слова `stock_movements.type`
+(договорённость 1.x: `receipt`, `receipt_reversal`, `sale`, `sale_void`, `return`, `writeoff`, `inventory`); `qty` INTEGER
+NN, ±1; `warehouse_id` FK→`warehouses` NN; `doc_type` TEXT NN (имена `DocTypes`); `doc_id`, `doc_line_id` TEXT NULL
+(мягкие ссылки); `sort_order` INTEGER NN 0; `movement_id` TEXT NULL (движение v7, только у строк 1.x); `effect_at` TS NN;
+`user_id` FK→`users` NULL; `device_code` TEXT NULL. Индексы: `ix_sue_unit` (`serial_unit_id`, `effect_at`); `ix_sue_doc`
+(`doc_type`, `doc_id`).
+
+**Вывод статуса** единицы товара с `tracking = none` — по таблице §3.4.6, где вместо движений с `serial_unit_id` берутся
+события журнала: Σ`qty` по складам и вид последнего события по (`effect_at`, `created_at`, `id`). Событие `writeoff` с
+`doc_type = warranty_claims` (выдача взамен) читается как `warranty_replacement`, то есть `sold`. Единица такого товара
+может начаться с расхода: IMEI впервые записан при продаже, выдаче взамен или списании телефона из остатка без IMEI. Если
+первое событие единицы имеет `qty = −1`, вывод считает перед ним +1 на складе этого события; две продажи без прихода
+по‑прежнему дают Σ < 0 и `serial_double_sale`. То же правило — в выводе выпуска 1.x (межлинейный тест). Кэш пересчитывает
+`SyncAggregates` при применении событий, как `marking_codes` по `marking_code_events`; V20 (§8.5) сверяет по тому же выводу.
 
 ##### 3.4.7 `marking_codes`, `marking_code_events` — коды маркировки DataMatrix [НОВОЕ] (M05, M25)
 
@@ -3241,11 +3270,12 @@ number HAVING COUNT(*) > 1 LIMIT 1` пусто — `DROP INDEX ix_<t>_code_numbe
 | I‑M12 | перенесённые ключи настроек присутствуют в новых местах с теми же значениями; в `settings` нет локальных ключей | сравнение со снимком ключей |
 | I‑M13 | `PRAGMA foreign_key_check` пуст; `PRAGMA quick_check` = `ok` | PRAGMA |
 | I‑M14 | `SyncAggregates.verifyAll` (v8) пуст | [ЕСТЬ] механизм |
+| I‑M15 | IMEI 1.x перенесены (E5_SCHEMA_FREEZE Р‑41): `imei_units` и `serial_units` совпадают по `id` и колонкам, которые копирует Р‑41 п. 2, кэш (`status`, `warehouse_id`, `last_*`) не сравнивается; `imei_events` и `serial_unit_events` — по всем колонкам события; включая удалённые строки; расхождение статуса 1.x с выводом — конфликт, не I‑M15; без `imei_units` — пусто | `EXCEPT` в обе стороны |
 
 **Тесты миграции** (по образцу [ЕСТЬ] `test/core/sync/migration_v5_test.dart`, который мигрирует реальный файл v4):
 фикстура v7 с демо‑данными и краевыми случаями (висячие ссылки, дубли SKU, отрицательный остаток, сторнированный приход,
 проведённая инвентаризация, отменённая оплата поставщику, гарантийная замена, неизвестная роль, неизвестная единица) →
-инварианты I‑M1…I‑M14; **идемпотентность** (повторный запуск шага — без изменений); **детерминизм** (две копии одного
+инварианты I‑M1…I‑M15; **идемпотентность** (повторный запуск шага — без изменений); **детерминизм** (две копии одного
 файла v7, смигрированные как «две кассы», дают одинаковые синхронизируемые строки — `dump`/`dumpDiff` [ЕСТЬ]
 `test/core/sync/sync_harness.dart`); полумигрированный файл.
 
@@ -3258,7 +3288,7 @@ number HAVING COUNT(*) > 1 LIMIT 1` пусто — `DROP INDEX ix_<t>_code_numbe
    categories, brands, units,
    products, product_variants, attributes, attribute_values, attribute_value_sets, product_axes, variant_attribute_values,
    product_attribute_values, unit_conversions, barcodes, price_list_items, price_revaluations, price_revaluation_items,
-   kit_components, label_templates, suppliers, product_suppliers, batches, serial_units, marking_codes, stock_norms,
+   kit_components, label_templates, suppliers, product_suppliers, batches, serial_units, serial_unit_events, marking_codes, stock_norms,
    purchase_orders, purchase_order_items, goods_receipts, goods_receipt_items, supplier_returns, supplier_return_items,
    supplier_payments, supplier_adjustments, supplier_ledger, stock_transfers, stock_transfer_items, inventory_counts,
    inventory_count_items, inventory_count_entries, write_offs, write_off_items, cost_adjustments, cost_adjustment_items,
@@ -3268,7 +3298,7 @@ number HAVING COUNT(*) > 1 LIMIT 1` пусто — `DROP INDEX ix_<t>_code_numbe
 
 | Константа | Добавить | Убрать |
 |---|---|---|
-| `appendOnlyTables` | `price_list_items`, `marking_code_events`, `inventory_count_entries`, `approval_consumptions` (+ [ЕСТЬ] `stock_movements`, `supplier_ledger`). **Смысл меняется:** в v7 константа объявлена, но нигде не используется (`_applyOne` сливает все таблицы LWW, `sync_service.dart:1605-1640`); в v8 `_applyOne` для этих таблиц сохраняет LWW по `id` и пишет конфликт `effect_mismatch` при отличии содержимого (§1.9); после страницы — проверка набора эффектов проведённых документов (`double_post_revisions`, §1.9 п. 4). Новая константа `firstWriteWinsTables` (`audit_log`) — §1.9 п. 5, §5.12 | `goods_receipt_items` (черновики приходов правятся; механизм `lines_rev`) |
+| `appendOnlyTables` | `price_list_items`, `marking_code_events`, `inventory_count_entries`, `approval_consumptions`, `serial_unit_events` (G7a, §3.4.6а) (+ [ЕСТЬ] `stock_movements`, `supplier_ledger`). **Смысл меняется:** в v7 константа объявлена, но нигде не используется (`_applyOne` сливает все таблицы LWW, `sync_service.dart:1605-1640`); в v8 `_applyOne` для этих таблиц сохраняет LWW по `id` и пишет конфликт `effect_mismatch` при отличии содержимого (§1.9); после страницы — проверка набора эффектов проведённых документов (`double_post_revisions`, §1.9 п. 4). Новая константа `firstWriteWinsTables` (`audit_log`) — §1.9 п. 5, §5.12 | `goods_receipt_items` (черновики приходов правятся; механизм `lines_rev`) |
 | `cachedColumns` | `suppliers{balance_base}`, `serial_units{status, warehouse_id, last_doc_type, last_doc_id, last_moved_at}`, `marking_codes{status, warehouse_id, last_event_at}`, `inventory_count_items{counted_qty}` | `products{stock_qty}` |
 | `statColumns` | `product_variants{last_cost, last_receipt_at}`, `product_suppliers{last_price, last_price_at}`, `user_pin_credentials{failed_attempts, locked_until, lock_level}`, `marking_codes{last_check_at, last_check_result, last_check_ref}` + все новые кэш‑колонки | `products{stock_qty, cost_price}`, `users{failed_pin_attempts, locked_until}` |
 | `stickyStatus` | `supplier_payments` `cancelled` (+ `cancelled_at`, `cancel_reason`, `cancelled_by`); `reversed` у `write_offs`, `cost_adjustments`, `supplier_returns`, `price_revaluations`, `supplier_adjustments`, `inventory_counts` (+ [ЕСТЬ] `completed`) | — |
@@ -3774,6 +3804,7 @@ erDiagram
 
 | Ключ | Область | Тип / по умолчанию | Смысл |
 |---|---|---|---|
+| `pos_phone_shop` | `settings` | bool / 0 | Магазин телефонов: подсказка «Сканируйте IMEI» для товара, похожего на телефон по названию (E5_SCHEMA_FREEZE Р‑41 п. 10, Р‑42 п. 3). Шаг миграции 10а ставит 1, если в файле есть `imei_units`; перенос Э6 берёт `phone_shop` подписки 1.x; в реестр Р‑33 — в G7a |
 | `scheduler_device_id` | `settings` | TEXT / NULL | Единственное устройство, выполняющее задания по расписанию без Cloud Functions: сгорание бонусов (§5.3.9), пеня (§5.4.2), повторяющиеся расходы (§5.5.12). Детерминированные id исключают дубли, но сумма сгорания/пени зависит от полноты данных исполнителя, поэтому второй исполнитель не допускается: остальные устройства задания не запускают. NULL — задания не выполняются, владельцу показывается «Назначьте устройство для заданий по расписанию (Настройки → Организация)». Снятие истёкших резервов — локальное задание части 1 (§3.4.9) |
 | `gl_enabled` | `device_settings` | bool / 1 на устройствах без кассы и на устройствах профиля `backoffice` (в т. ч. ПК кассы, где по PIN работает бэк‑офис — типичный магазин с одним компьютером, SA §2); 0 на кассах профиля `pos` | Строить ли `gl_entries` на этом устройстве (§5.6.2). Переключатель «Учёт (GL) на этом устройстве» — экран устройств (SCR‑SET‑11, право `org.devices.manage` — USER_ROLES_AND_PERMISSIONS №7; `settings.change` — код аудита, а не право) с оценкой роста базы (~+25 %, §7.6) и времени перестройки (самоконтроль р.1 OWN‑6) |
 | `subscribe_all_branches` | `device_settings` | bool / 1 для устройства профиля `backoffice`, привязанного человеком с областью «все филиалы»; иначе 0 | Устройство скачивает **все** разделы филиалов своей области, а не только свой (исключение к правилу канона §3 «касса скачивает `org` + свой филиал» — поправка канона и SA §3, [РЕШЕНИЕ ВЛАДЕЛЬЦА]; рекомендуется принять). При 0 дашборд «Все филиалы» показывает чужие филиалы из снимка `daily_summaries`/`stock_snapshots` с временем (OWN‑6) |
@@ -8136,7 +8167,7 @@ sequenceDiagram
 | V17 | Свёртка | кэш = `ledger_checkpoints` + Σ строк после `through_ts` | пересчёт |
 | V18 | Склад (часть 1) | `stock_balances` = Σ `stock_movements` | по части 1 |
 | V19 | Сальдо поставщиков | `suppliers.balance` = Σ `supplier_ledger.amount`, `balance_base` = Σ `amount_base` (вне миграции — тот же инвариант, что I‑M8 части 1) | пересчёт кэша |
-| V20 | Серийные единицы | `serial_units.status` и `warehouse_id` = вывод из движений единицы (§3.4.6) | пересчёт кэша; конфликт `serial_state` при противоречии |
+| V20 | Серийные единицы | `serial_units.status` и `warehouse_id` = вывод из движений единицы (§3.4.6); у товара с `tracking = none` — вывод по `serial_unit_events` (§3.4.6а) | пересчёт кэша; конфликт `serial_state` при противоречии |
 | V21 | Строки‑кэши документов | аннулированный чек: `sales.refunded_total = total`, `sale_items.returned_qty = qty` (§5.1.2); иначе `refunded_total` = Σ `returns.total`, `returned_qty` = Σ `return_items.qty` только по возвратам `posted` (пересчёт не возвращает кэш аннулированного чека в 0); `stock_transfer_items.qty_*` = Σ шагов `document_steps` (§3.4.10); `purchase_order_items.received_qty` = Σ приходов (I‑M9 части 1) | пересчёт кэша |
 
 #### §8.6. Откат и отчёт миграции
