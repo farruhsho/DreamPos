@@ -42,8 +42,12 @@ import 'update_check.dart';
 
 export 'update_check.dart';
 
-/// Starts the installer [exe] with [args] (detached; tests inject a fake).
+/// Starts the installer [exe] with [args] (through the helper; tests inject
+/// a fake).
 typedef InstallerStarter = Future<void> Function(String exe, List<String> args);
+
+/// [Process.start] as the update helper uses it (tests inject a fake).
+typedef ProcessStarter = Future<Process> Function(String exe, List<String> args, {ProcessStartMode mode});
 
 /// Runs a process to its end (tests inject a fake).
 typedef ProcessRunner = Future<ProcessResult> Function(String exe, List<String> args);
@@ -372,13 +376,18 @@ class Updater {
   /// prompt (another %APPDATA%, the DPAPI token unreadable).
   static const relaunchScript = r'''
 param([string]$Setup, [string]$SetupArgs, [string]$App, [string]$AppId, [int]$OldPid = 0)
+# What happened, for support: dreampos-update.log next to this script.
+$log = Join-Path $PSScriptRoot 'dreampos-update.log'
+function Write-UpdateLog([string]$m) { try { "$(Get-Date -Format o) $m" | Out-File -FilePath $log -Append -Encoding utf8 } catch { } }
+Write-UpdateLog "start: setup=$Setup app=$App pid=$OldPid"
 $ok = $false
 try {
   $p = Start-Process -FilePath $Setup -ArgumentList $SetupArgs -Verb RunAs -PassThru -ErrorAction Stop
   $null = $p.Handle  # keeps ExitCode readable after the exit
   $p.WaitForExit()
   $ok = ($p.ExitCode -eq 0)
-} catch { }
+  Write-UpdateLog "installer exit code $($p.ExitCode)"
+} catch { Write-UpdateLog "installer not started: $($_.Exception.Message)" }
 $target = $App
 if ($ok) {
   foreach ($root in @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall')) {
@@ -390,25 +399,61 @@ if ($ok) {
 # The till that started this script must be gone first (never two copies
 # on one database); it exits within seconds of starting the helper.
 if ($OldPid -gt 0) { try { Wait-Process -Id $OldPid -Timeout 60 -ErrorAction SilentlyContinue } catch { } }
-Start-Process -FilePath $target
+try { Start-Process -FilePath $target -ErrorAction Stop; Write-UpdateLog "started $target" } catch { Write-UpdateLog "till not started: $($_.Exception.Message)" }
 ''';
 
-  static Future<void> _defaultStart(String exe, List<String> args) async {
-    final script = File(p.join(p.dirname(exe), 'dreampos-update.ps1'));
-    await script.writeAsString(relaunchScript, flush: true);
-    await Process.start(
-      'powershell.exe',
-      [
+  /// How the helper is started. Never [ProcessStartMode.detached]: a
+  /// `powershell.exe` started with DETACHED_PROCESS (no console) ends while
+  /// its console host starts, before it runs a line (Windows 11, Windows
+  /// PowerShell 5.1: event 40961 «starting the console», never 40962). Up to
+  /// 1.1.8 the till then closed, nothing was installed and nothing started
+  /// the till again (owner, 2026-12-06: «при нажатии обновить выкидывает и
+  /// не обновляется»). A normal start survives the till's exit: Windows
+  /// does not end a child with its parent.
+  static const helperStartMode = ProcessStartMode.normal;
+
+  /// The helper is still running this long after its start: it waits for
+  /// the installer and then for the till to exit, so an earlier end means it
+  /// did not start properly. The till then stays open and shows the error
+  /// instead of closing.
+  static const helperGrace = Duration(seconds: 2);
+
+  /// `powershell.exe` arguments of the helper [script] for the installer
+  /// [exe] with [args], the running till [app] and its process id [oldPid].
+  static List<String> helperArgs(String script, String exe, List<String> args, {required String app, required int oldPid}) => [
         '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden',
-        '-File', script.path,
+        '-File', script,
         '-Setup', exe,
         '-SetupArgs', args.join(' '),
-        '-App', Platform.resolvedExecutable,
+        '-App', app,
         '-AppId', installerAppId,
-        '-OldPid', '$pid',
-      ],
-      mode: ProcessStartMode.detached,
+        '-OldPid', '$oldPid',
+      ];
+
+  static Future<void> _defaultStart(String exe, List<String> args) => startHelper(exe, args);
+
+  /// Writes [relaunchScript] next to the installer [exe] and starts it
+  /// ([helperStartMode]). Throws a [ProcessException] when the helper ends
+  /// within [grace] (it did not start properly: the caller keeps the till
+  /// open and shows the error).
+  static Future<void> startHelper(String exe, List<String> args,
+      {ProcessStarter start = Process.start, Duration grace = helperGrace, String? app, int? oldPid}) async {
+    final script = File(p.join(p.dirname(exe), 'dreampos-update.ps1'));
+    await script.writeAsString(relaunchScript, flush: true);
+    final helper = await start(
+      'powershell.exe',
+      helperArgs(script.path, exe, args, app: app ?? Platform.resolvedExecutable, oldPid: oldPid ?? pid),
+      mode: helperStartMode,
     );
+    // The helper writes nothing; its pipes are drained so it can never wait
+    // on a full pipe, and end with the till.
+    unawaited(helper.stdout.drain<void>().catchError((_) {}));
+    unawaited(helper.stderr.drain<void>().catchError((_) {}));
+    unawaited(helper.stdin.close().catchError((_) {}));
+    final code = await helper.exitCode.then<int?>((c) => c).timeout(grace, onTimeout: () => null);
+    if (code != null) {
+      throw ProcessException('powershell.exe', const [], 'update helper ended at once (exit code $code)', code);
+    }
   }
 
   /// Opens the Android page «Install unknown apps» of DreamPOS (after the
