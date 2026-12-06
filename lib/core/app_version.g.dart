@@ -3,10 +3,10 @@
 // SA ПР‑131: the version comes only from pubspec.yaml.
 
 /// Application version (SemVer, `version:` of pubspec.yaml without the build).
-const String kAppVersion = '1.1.8';
+const String kAppVersion = '1.1.9';
 
 /// Build number (`+B` of pubspec.yaml).
-const int kAppBuild = 10;
+const int kAppBuild = 11;
 
 /// Sync wire protocol spoken by this build.
 const int kSyncProto = 1;
