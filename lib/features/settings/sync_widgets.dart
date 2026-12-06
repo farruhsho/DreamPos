@@ -171,8 +171,7 @@ class SyncSignInForm extends ConsumerStatefulWidget {
   final String? signUpIntro;
 
   /// Label of the registration segment (default `syncAuthModeSignUp`
-  /// «Создать аккаунт владельца»; the platform console registers any
-  /// cloud account).
+  /// «Создать аккаунт владельца»).
   final String? signUpModeLabel;
 
   /// A sign-in or registration is in flight (true) or over (false): the

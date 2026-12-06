@@ -133,6 +133,11 @@ void main() {
     expect(find.byKey(const ValueKey('login-platform')), findsOneWidget);
     await app.tapKey('login-platform');
     expect(find.text('Вход в консоль платформы'), findsOneWidget);
+    // Sign-in only: no registration of a new account here (owner, 2026-12-04).
+    expect(find.byKey(const ValueKey('sync-auth-mode')), findsNothing);
+    expect(find.byKey(const ValueKey('sync-auth-sign-up')), findsNothing);
+    expect(find.byKey(const ValueKey('sync-auth-to-sign-up')), findsNothing);
+    expect(find.text('Создать аккаунт'), findsNothing);
     // Project and key come prefilled from the shop's sync settings.
     expect(tester.widget<TextField>(find.descendant(of: find.byKey(const ValueKey('sync-project-id')), matching: find.byType(TextField))).controller!.text,
         emuProject);
