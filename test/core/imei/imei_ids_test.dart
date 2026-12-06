@@ -104,11 +104,13 @@ void main() {
         docId: 'sale-1',
         docLineId: saleLine,
         effectAt: 100);
-    final voided = implicitImeiFacts([sale], sales: {'sale-1': (status: 'voided', updatedAt: 200)}, firstReturns: const {});
+    final voided = implicitImeiFacts([sale], sales: {'sale-1': (status: 'voided', updatedAt: 200)}, lineReturns: const {});
     expect(voided.single.id, '4b849ef8-ca23-5f1f-bf8c-55afbb8dd557');
     final returned = implicitImeiFacts([sale],
         sales: {'sale-1': (status: 'returned', updatedAt: 200)},
-        firstReturns: {saleLine: (returnId: 'return-1', returnItemId: returnLine, createdAt: 300, restock: false)});
+        lineReturns: {
+          saleLine: [(returnId: 'return-1', returnItemId: returnLine, createdAt: 300, restock: false)]
+        });
     expect(returned.map((f) => f.id), ['00efbde1-634c-55bb-b4ee-7e715297d31f', '5af67ea3-8599-53f4-9c7d-988d7de77ebd']);
   });
 }

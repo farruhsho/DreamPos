@@ -106,8 +106,8 @@ class ImeiLedger {
   final AppDatabase db;
 
   /// Applies [spec]: the unit (when [ImeiEventSpec.create] and it is not
-  /// there), the event (once: a pulled copy of it is kept), then the unit's
-  /// cached status ([SyncAggregates.recompute]).
+  /// there), the event (once: a pulled copy of it is kept) stamped by
+  /// [stampOf], then the unit's cached status ([SyncAggregates.recompute]).
   Future<void> write(ImeiEventSpec spec) async {
     final now = DateTime.now();
     final draft = spec.create;
@@ -141,7 +141,7 @@ class ImeiLedger {
             docLineId: spec.docLineId,
             sortOrder: Value(spec.sortOrder),
             movementId: Value(spec.movementId),
-            effectAt: spec.effectAt,
+            effectAt: await stampOf(spec),
             userId: Value(spec.userId),
             deviceCode: Value(await db.deviceCode()),
             createdAt: Value(now),
@@ -151,6 +151,36 @@ class ImeiLedger {
     await SyncAggregates.recompute(db, {
       'imei_units': [spec.serialUnitId],
     });
+  }
+
+  /// The `effect_at` of the event of [spec] (not written yet): never before
+  /// a live event of its unit here, in history order ([sortImeiFacts]).
+  /// [ImeiEventSpec.effectAt] when it is later than all of them; else, when
+  /// this register's clock is behind the one that stamped them (pulled from
+  /// another register), the second of the latest of them when its kind
+  /// sorts after theirs there ([imeiKindRank]), or the next second. The
+  /// event follows them: a sale or write-off needs the phone in stock here,
+  /// a void its sale, a reversal its receipt. Stamped before them, a sale
+  /// would read as the opening of a phone sold before IMEIs (imei_state.dart)
+  /// and the phone as in stock. The events of one document (a registration
+  /// and its sale, a return and its write-off) keep one second.
+  Future<DateTime> stampOf(ImeiEventSpec spec) async {
+    final own = spec.effectAt.millisecondsSinceEpoch ~/ 1000; // drift stores seconds
+    final rows = await db.customSelect(
+        'SELECT effect_at, kind, qty FROM imei_events WHERE serial_unit_id = ? AND deleted_at IS NULL AND effect_at >= ?',
+        variables: [Variable.withString(spec.serialUnitId), Variable.withInt(own)]).get();
+    var latest = own, rank = -1;
+    for (final r in rows) {
+      final at = r.read<int>('effect_at'), k = imeiKindRank(r.read<String>('kind'), r.read<int>('qty'));
+      if (at > latest) {
+        (latest, rank) = (at, k);
+      } else if (at == latest && k > rank) {
+        rank = k;
+      }
+    }
+    final after = imeiKindRank(spec.kind, spec.qty) > rank;
+    if (latest == own && after) return spec.effectAt;
+    return DateTime.fromMillisecondsSinceEpoch((after ? latest : latest + 1) * 1000);
   }
 
   // ------------------------------------------------------------------ reads

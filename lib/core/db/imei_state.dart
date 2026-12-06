@@ -16,23 +16,41 @@
 //
 // The rule is order-independent where it matters (two registers offline):
 //  * history order = by `effect_at`, then the natural order of kinds within
-//    one second (in → sale → void/return → write-off), then the id
-//    ([sortImeiFacts]). «First» and «latest» below mean this order.
-//  * the opening: a unit may start with an «out». When the FIRST fact (in
-//    history order, before any pairing) has qty < 0, the phone was in stock
-//    before its IMEI was recorded (the IMEI first seen at its sale; v8
-//    writes no +1 for it), so an opening +1 counts before that fact. The
-//    opening is read exactly as the registration below (`legacy_manual`
-//    +1), which is what 1.x writes with such a sale: a unit that starts with
-//    a sale and one that starts with a registration and that sale derive
-//    the same in every history. Two sales with no receipt still end at
-//    net −1 (sold twice); a sale that is voided or returned leaves the phone
-//    in stock (the opening stays, the sale and its reversal cancel).
+//    one second (in → sale → void/return → write-off, [imeiKindRank]), then
+//    the id ([sortImeiFacts]). «First» and «latest» below mean this order.
+//  * an event is never stamped before a fact it follows. The writer (M06
+//    `ImeiLedger.stampOf`) stamps each event after the live events of its
+//    unit on its register: at its own moment when that is later than all of
+//    them; else (the register's clock is behind the clock that stamped them,
+//    another register's) in the second of the latest of them when its kind
+//    sorts after theirs in that second ([imeiKindRank]), or one second
+//    later. A sale or write-off needs the phone in stock there, a void its
+//    sale, a reversal its receipt, so what it follows is always there.
+//    Implicit facts are stamped not before their sale ([implicitImeiFacts]).
+//    Without it, a sale stamped before the receipt of its phone would read
+//    as the opening below: a sold phone in stock, sellable again.
 //  * a reversal cancels what it reverses, one for one: a receipt reversal
 //    its receipt (same receipt), a void its sale (same sale), a return the
-//    sale it takes back (`returns.sale_id`). Neither counts any more: a
-//    voided or returned sale is never «the sale» of the phone, also when
-//    the clocks of two registers put it last.
+//    sale it takes back (`returns.sale_id`). Each reversal, in history
+//    order, takes the first fact it reverses that is not taken yet. Neither
+//    counts any more: a voided or returned sale is never «the sale» of the
+//    phone, also when the clocks of two registers put it last.
+//  * the opening: a unit may start with an «out». When the first fact in
+//    history order that is not a reversal that cancelled a fact (above) has
+//    qty < 0, the phone was in stock before its IMEI was recorded (the IMEI
+//    first seen at its sale; v8 writes no +1 for it), so an opening +1
+//    counts before that fact. A cancelled sale is such a first fact (a
+//    voided first sale opens); a reversal is not, wherever a clock put it (a
+//    void stamped before its sale does not block the opening, a receipt
+//    reversal stamped before its receipt does not open). The opening is read
+//    exactly as the registration below (`legacy_manual` +1), which is what
+//    1.x writes with such a sale: a unit that starts with a sale and one
+//    that starts with a registration and that sale derive the same. Two
+//    sales with no receipt still end at net −1 (sold twice); a sale that is
+//    voided or returned leaves the phone in stock (the opening stays, the
+//    sale and its reversal cancel). 1.x writes the registration with such a
+//    sale, so on 1.x data a unit opens only while its +1 has not arrived
+//    yet (a pull page with the sale but not the registration).
 //  * net = the opening + Σ qty of the facts that count. net ≥ 1 →
 //    `in_stock`.
 //  * net ≤ 0 → the status of the latest «out» fact that counts: sale →
@@ -162,14 +180,8 @@ class ImeiFact {
   /// A phone from before IMEIs registered (`legacy_manual` +1).
   bool get registration => qty > 0 && docType == ImeiDocType.legacyManual;
 
-  /// Order of kinds within one second: in → sale → void / return → out.
-  int get rank => switch (kind) {
-        ImeiEventKind.sale => 1,
-        ImeiEventKind.saleVoid || ImeiEventKind.return_ => 2,
-        ImeiEventKind.writeoff || ImeiEventKind.receiptReversal => 3,
-        ImeiEventKind.inventory => qty < 0 ? 3 : 0,
-        _ => 0,
-      };
+  /// Order of kinds within one second ([imeiKindRank]).
+  int get rank => imeiKindRank(kind, qty);
 
   @override
   String toString() => 'ImeiFact($kind ${qty > 0 ? '+' : ''}$qty $docType:$docId at $effectAt${implicit ? ' implicit' : ''})';
@@ -208,8 +220,9 @@ class ImeiDerived {
   /// `serial_double_receipt`.
   final bool doubleIn;
 
-  /// The unit starts with an «out» (its first fact has qty < 0): an opening
-  /// +1 counts before it (see the file header).
+  /// The unit starts with an «out» (its first fact that is not a reversal
+  /// that cancelled a fact has qty < 0): an opening +1 counts before it (see
+  /// the file header).
   final bool opened;
 
   /// Ids of the facts that do not count: reversals with what they reversed,
@@ -232,6 +245,16 @@ class ImeiDerived {
       };
 }
 
+/// Order of the kinds of facts within one second: in (0) → sale (1) →
+/// void / return (2) → write-off, receipt reversal, inventory shortage (3).
+int imeiKindRank(String kind, int qty) => switch (kind) {
+      ImeiEventKind.sale => 1,
+      ImeiEventKind.saleVoid || ImeiEventKind.return_ => 2,
+      ImeiEventKind.writeoff || ImeiEventKind.receiptReversal => 3,
+      ImeiEventKind.inventory => qty < 0 ? 3 : 0,
+      _ => 0,
+    };
+
 /// [facts] in history order (see the file header).
 List<ImeiFact> sortImeiFacts(Iterable<ImeiFact> facts) => facts.toList()
   ..sort((a, b) {
@@ -246,11 +269,9 @@ List<ImeiFact> sortImeiFacts(Iterable<ImeiFact> facts) => facts.toList()
 ImeiDerived deriveImeiState(Iterable<ImeiFact> facts) {
   final sorted = sortImeiFacts(facts);
   if (sorted.isEmpty) return const ImeiDerived(status: ImeiStatus.unknown, net: 0);
-  // The opening: the unit starts with an «out» (decided on the history as
-  // it is, before any pairing).
-  final opened = sorted.first.qty < 0;
   // Reversals cancel what they reverse, one for one.
   final inactive = <String>{};
+  final reversals = <String>{}; // the reversals that cancelled a fact
   for (final r in sorted) {
     final bool Function(ImeiFact)? reverses = switch (r.kind) {
       ImeiEventKind.receiptReversal => (f) => f.kind == ImeiEventKind.receipt && f.docId == r.docId,
@@ -265,10 +286,17 @@ ImeiDerived deriveImeiState(Iterable<ImeiFact> facts) {
         inactive
           ..add(f.id)
           ..add(r.id);
+        reversals.add(r.id);
         break;
       }
     }
   }
+  // The opening: the unit starts with an «out». Decided after the pairing,
+  // on the first fact that is not a reversal that cancelled a fact (a
+  // reversal never comes before what it reverses: stamped there by a clock
+  // behind, it neither opens nor blocks the opening). A sale it cancelled
+  // still decides.
+  final opened = sorted.firstWhere((f) => !reversals.contains(f.id)).qty < 0;
   // The opening is the first fact and a registration in every respect: it
   // counts +1 and holds the phone until something goes out.
   var net = opened ? 1 : 0;
@@ -344,30 +372,61 @@ ImeiDerived deriveImeiState(Iterable<ImeiFact> facts) {
 /// `sales.status` and `sales.updated_at` (epoch seconds).
 typedef ImeiSaleRow = ({String status, int updatedAt});
 
-/// The first return of a sale line (by `returns.created_at`, then id), as
-/// [implicitImeiFacts] reads it: `returns.id`, `return_items.id`,
-/// `returns.created_at` (epoch seconds), `returns.restock`.
+/// A return of a sale line, as [implicitImeiFacts] reads it: `returns.id`,
+/// `return_items.id`, `returns.created_at` (epoch seconds),
+/// `returns.restock`.
 typedef ImeiLineReturn = ({String returnId, String returnItemId, int createdAt, bool restock});
 
-/// The implicit facts of the units of [explicit] (their live `imei_events`
-/// rows as facts, returns with [ImeiFact.returnOfSaleId] set when the return
-/// row is here), from the plain document rows: [sales] by `sales.id` (the
-/// sales of the sale events; a sale missing here gives nothing) and
-/// [firstReturns] by `sale_items.id` (the first return of each sale line).
-/// Pure. For each sale event (`sale` of doc type `sales`) of a unit whose
-/// sale no explicit void (same sale) or return (of that sale) of the same
-/// unit reverses:
+/// The first of [returns] of one sale line: by `returns.created_at`, then
+/// `returns.id`, then `return_items.id` (null when none).
+ImeiLineReturn? firstImeiLineReturn(Iterable<ImeiLineReturn> returns) {
+  ImeiLineReturn? first;
+  for (final r in returns) {
+    if (first == null) {
+      first = r;
+      continue;
+    }
+    var c = r.createdAt.compareTo(first.createdAt);
+    if (c == 0) c = r.returnId.compareTo(first.returnId);
+    if (c == 0) c = r.returnItemId.compareTo(first.returnItemId);
+    if (c < 0) first = r;
+  }
+  return first;
+}
+
+/// The implicit facts of the units of [explicit], from the plain document
+/// rows. Pure. Its inputs (what [loadImeiFacts] reads; the v8 import reads
+/// the same rows of the v7 file):
+///  * [explicit]: the LIVE `imei_events` rows of the units
+///    (`deleted_at IS NULL`; a deleted event is no fact), as facts. A
+///    `return` takes back the sale of its return row
+///    ([ImeiFact.returnOfSaleId] = `returns.sale_id`; null when that row is
+///    not here).
+///  * [sales]: the `sales` row (status, `updated_at`) of each sale event's
+///    sale, by `sales.id`, whether or not deleted. A sale missing here gives
+///    nothing.
+///  * [lineReturns]: every live return of each sale line of a sale event
+///    (`return_items` and their `returns`, both `deleted_at IS NULL`), by
+///    `return_items.sale_item_id`, in any order: the first one counts
+///    ([firstImeiLineReturn]).
+/// For each sale event (`sale` of doc type `sales`) of a unit whose sale no
+/// explicit void (same sale) or return (of that sale) of the same unit
+/// reverses:
 ///  * sale `voided` → `sale_void` +1 (`sales`, the sale, the sale line) at
 ///    the sale's `updated_at`;
 ///  * else, when its sale line has a return → `return` +1 (`returns`, the
-///    return, the return line, taking back the sale) at the return's
+///    first return, its return line, taking back the sale) at the return's
 ///    `created_at`; without restock also `writeoff` −1 (same return and
 ///    line, same moment).
-/// Each with the id its event would have ([imeiEventId]); none whose id is
-/// already an explicit event (a real event of the same document counts, the
-/// implicit one does not).
+/// A reversal never comes before the sale it reverses: when the clock of
+/// the old register put it earlier, it is stamped at the sale event's
+/// `effect_at` (as M06 `ImeiLedger.write` stamps the events of this build).
+/// Each with the id its event would have ([imeiEventId]), and null
+/// `movement_id`, `user_id`, `device_code`; none whose id is already an
+/// explicit event (a real event of the same document counts, the implicit
+/// one does not).
 List<ImeiFact> implicitImeiFacts(Iterable<ImeiFact> explicit,
-    {required Map<String, ImeiSaleRow> sales, required Map<String, ImeiLineReturn> firstReturns}) {
+    {required Map<String, ImeiSaleRow> sales, required Map<String, Iterable<ImeiLineReturn>> lineReturns}) {
   final ids = <String>{};
   // Explicit reversals per (unit, sale): voided, returned.
   final voided = <(String, String)>{}, returned = <(String, String)>{};
@@ -387,6 +446,8 @@ List<ImeiFact> implicitImeiFacts(Iterable<ImeiFact> explicit,
     if (sale == null) continue;
     final unit = s.serialUnitId;
     if (voided.contains((unit, s.docId)) || returned.contains((unit, s.docId))) continue;
+    // not before the sale it reverses
+    int after(int at) => at < s.effectAt ? s.effectAt : at;
     if (sale.status == 'voided') {
       add(ImeiFact(
         id: imeiEventId(ImeiDocType.sales, s.docLineId, unit, ImeiEventKind.saleVoid),
@@ -396,12 +457,12 @@ List<ImeiFact> implicitImeiFacts(Iterable<ImeiFact> explicit,
         docType: ImeiDocType.sales,
         docId: s.docId,
         docLineId: s.docLineId,
-        effectAt: sale.updatedAt,
+        effectAt: after(sale.updatedAt),
         implicit: true,
       ));
       continue;
     }
-    final r = firstReturns[s.docLineId];
+    final r = firstImeiLineReturn(lineReturns[s.docLineId] ?? const []);
     if (r == null) continue;
     add(ImeiFact(
       id: imeiEventId(ImeiDocType.returns, r.returnItemId, unit, ImeiEventKind.return_),
@@ -411,7 +472,7 @@ List<ImeiFact> implicitImeiFacts(Iterable<ImeiFact> explicit,
       docType: ImeiDocType.returns,
       docId: r.returnId,
       docLineId: r.returnItemId,
-      effectAt: r.createdAt,
+      effectAt: after(r.createdAt),
       implicit: true,
       returnOfSaleId: s.docId,
     ));
@@ -424,7 +485,7 @@ List<ImeiFact> implicitImeiFacts(Iterable<ImeiFact> explicit,
         docType: ImeiDocType.returns,
         docId: r.returnId,
         docLineId: r.returnItemId,
-        effectAt: r.createdAt,
+        effectAt: after(r.createdAt),
         implicit: true,
       ));
     }
@@ -435,9 +496,9 @@ List<ImeiFact> implicitImeiFacts(Iterable<ImeiFact> explicit,
 const _chunk = 500;
 
 /// The facts of [unitIds] (null: every unit), per unit id: the live
-/// `imei_events` rows plus their [implicitImeiFacts]. Reads the rows only:
-/// the events, the sales of their sale events, the first return of each of
-/// their sale lines.
+/// `imei_events` rows plus their [implicitImeiFacts]. Reads the rows only
+/// (the inputs that rule names): the live events, the sales of their sale
+/// events, the live returns of each of their sale lines.
 Future<Map<String, List<ImeiFact>>> loadImeiFacts(AppDatabase db, Set<String>? unitIds) async {
   const select = 'SELECT e.id, e.serial_unit_id, e.kind, e.qty, e.doc_type, e.doc_id, e.doc_line_id, e.effect_at, '
       'e.sort_order, e.movement_id, e.user_id, e.device_code, '
@@ -481,33 +542,31 @@ Future<Map<String, List<ImeiFact>>> loadImeiFacts(AppDatabase db, Set<String>? u
       sales[f.docId] = (status: status, updatedAt: r.read<int>('sale_at'));
     }
   }
-  // The first return of each sale line of a sale event whose sale is here.
+  // The live returns of each sale line of a sale event whose sale is here.
   final lines = {
     for (final f in explicit)
       if (f.kind == ImeiEventKind.sale && f.docType == ImeiDocType.sales && sales.containsKey(f.docId)) f.docLineId,
   }.toList();
-  final firstReturns = <String, ImeiLineReturn>{};
+  final lineReturns = <String, List<ImeiLineReturn>>{};
   for (var i = 0; i < lines.length; i += _chunk) {
     final part = lines.sublist(i, i + _chunk > lines.length ? lines.length : i + _chunk);
     final rr = await db.customSelect(
         'SELECT ri.sale_item_id, ri.id AS item_id, r.id AS return_id, r.created_at, r.restock '
         'FROM return_items ri JOIN returns r ON r.id = ri.return_id '
         'WHERE ri.deleted_at IS NULL AND r.deleted_at IS NULL '
-        'AND ri.sale_item_id IN (${List.filled(part.length, '?').join(', ')}) ORDER BY r.created_at, r.id',
+        'AND ri.sale_item_id IN (${List.filled(part.length, '?').join(', ')})',
         variables: [for (final id in part) Variable.withString(id)]).get();
     for (final x in rr) {
-      firstReturns.putIfAbsent(
-          x.read<String>('sale_item_id'),
-          () => (
-                returnId: x.read<String>('return_id'),
-                returnItemId: x.read<String>('item_id'),
-                createdAt: x.read<int>('created_at'),
-                restock: x.read<int>('restock') != 0,
-              ));
+      lineReturns.putIfAbsent(x.read<String>('sale_item_id'), () => []).add((
+        returnId: x.read<String>('return_id'),
+        returnItemId: x.read<String>('item_id'),
+        createdAt: x.read<int>('created_at'),
+        restock: x.read<int>('restock') != 0,
+      ));
     }
   }
   final out = <String, List<ImeiFact>>{};
-  for (final f in [...explicit, ...implicitImeiFacts(explicit, sales: sales, firstReturns: firstReturns)]) {
+  for (final f in [...explicit, ...implicitImeiFacts(explicit, sales: sales, lineReturns: lineReturns)]) {
     out.putIfAbsent(f.serialUnitId, () => []).add(f);
   }
   return out;

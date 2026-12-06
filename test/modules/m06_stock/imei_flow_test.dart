@@ -474,6 +474,84 @@ void main() {
     await expectLater(sellPhone(db, p.id, a, cashierId: f.owner.id, shiftId: f.shift.id), _refused(ErrorCodes.serialAlreadySold));
   });
 
+  // 2.0 alignment review F1 / F2: this register's clock is behind the one
+  // that stamped the facts of a phone (pulled from another register). Each
+  // IMEI event is stamped after the live facts of its unit here
+  // (ImeiLedger.write): in their second when its kind sorts after theirs,
+  // else one second later. Stamped before them, a sale, write-off or
+  // reversal would be the unit's first fact and read as the opening of a
+  // phone sold before IMEIs (imei_state.dart): a sold phone in stock.
+  test('a clock behind the facts here: sale, write-off, reversal, void, sale again, buy-back are stamped after them',
+      () async {
+    final p = await phoneProduct(db, 'Phone');
+    await receivePhones(db, p.id, [a, b], userId: f.owner.id);
+    final r2 = await receivePhones(db, p.id, [c], userId: f.owner.id);
+    final ua = imeiUnitId(p.id, a), ub = imeiUnitId(p.id, b), uc = imeiUnitId(p.id, c);
+    // the receipts as pulled from a register whose clock is 2 min ahead
+    await db.withSyncSuppressed(() async {
+      await db.customStatement('UPDATE imei_events SET effect_at = effect_at + 120');
+      await SyncAggregates.recompute(db, {
+        'imei_units': [ua, ub, uc],
+      });
+    });
+    final received = (await events(ua)).single.effectAt;
+    Future<ImeiEvent> eventOf(String unitId, String kind, String docId) async =>
+        (await events(unitId)).singleWhere((e) => e.kind == kind && e.docId == docId);
+
+    final s = await sellPhone(db, p.id, a, cashierId: f.owner.id, shiftId: f.shift.id);
+    expect((await unit(p.id, a)).status, ImeiStatus.sold);
+    expect((await eventOf(ua, 'sale', s.sale.id)).effectAt, received, reason: 'the receipt\'s second, after it by kind');
+    await expectLater(sellPhone(db, p.id, a, cashierId: f.owner.id, shiftId: f.shift.id), _refused(ErrorCodes.serialAlreadySold));
+    await ImeiService(db).writeOff(ub, reason: 'брак', userId: f.owner.id);
+    expect((await unit(p.id, b)).status, ImeiStatus.writtenOff);
+    await ReceiptService(db).reverse(r2.id, reason: 'ошибка', userId: f.owner.id);
+    expect((await unit(p.id, c)).status, ImeiStatus.receiptReversed);
+    // voided, then sold again: a sale sorts before a void in one second, so
+    // the second sale is stamped one second after the void
+    await SaleService(db).voidSale(s.sale.id, userId: f.owner.id, reason: 'ошибка', shiftId: f.shift.id);
+    expect((await unit(p.id, a)).status, ImeiStatus.inStock);
+    expect((await eventOf(ua, 'sale_void', s.sale.id)).effectAt, received);
+    final again = await sellPhone(db, p.id, a, cashierId: f.owner.id, shiftId: f.shift.id);
+    expect(((await unit(p.id, a)).status, (await unit(p.id, a)).soldSaleId), (ImeiStatus.sold, again.sale.id));
+    expect((await eventOf(ua, 'sale', again.sale.id)).effectAt, received.add(const Duration(seconds: 1)));
+    // bought back with a receipt: in stock, no «received twice»
+    final back = await receivePhones(db, p.id, [a], userId: f.owner.id);
+    expect((await eventOf(ua, 'receipt', back.id)).effectAt, received.add(const Duration(seconds: 2)));
+    final d = deriveImeiState((await loadImeiFacts(db, {ua}))[ua]!);
+    expect((d.status, d.net, d.doubleIn, d.opened), (ImeiStatus.inStock, 1, false, false));
+    // every fact follows the one before it in history order
+    expect([for (final x in sortImeiFacts((await loadImeiFacts(db, {ua}))[ua]!)) x.kind],
+        ['receipt', 'sale', 'sale_void', 'sale', 'receipt']);
+  });
+
+  test('a unit that starts with its sale, voided / returned by a clock behind the sale: in stock, sold again',
+      () async {
+    final p = await phoneProduct(db, 'Phone', stock: 2);
+    // sold on a register whose clock is 2 min ahead of this one
+    final ahead = DateTime.now().add(const Duration(minutes: 2));
+    final s1 = await sellPhone(db, p.id, a, cashierId: f.owner.id, shiftId: f.shift.id, now: ahead);
+    final s2 = await sellPhone(db, p.id, b, cashierId: f.owner.id, shiftId: f.shift.id, now: ahead);
+    final ua = imeiUnitId(p.id, a), ub = imeiUnitId(p.id, b);
+    // as v8 writes them: without the registration
+    await db.withSyncSuppressed(() async {
+      await db.customStatement("DELETE FROM imei_events WHERE doc_type = 'legacy_manual'");
+      await SyncAggregates.recompute(db, {
+        'imei_units': [ua, ub],
+      });
+    });
+    await SaleService(db).voidSale(s1.sale.id, userId: f.owner.id, reason: 'ошибка', shiftId: f.shift.id);
+    await SaleService(db).returnItems(
+        saleId: s2.sale.id, lines: [ReturnLineInput(await itemOf(s2.sale.id), 1)], refundMethod: 'cash', userId: f.owner.id,
+        shiftId: f.shift.id);
+    for (final (k, id) in [(a, ua), (b, ub)]) {
+      final facts = sortImeiFacts((await loadImeiFacts(db, {id}))[id]!);
+      expect(facts.first.kind, 'sale', reason: 'the reversal is stamped after its sale');
+      expect((await unit(p.id, k)).status, ImeiStatus.inStock, reason: k);
+      final again = await sellPhone(db, p.id, k, cashierId: f.owner.id, shiftId: f.shift.id);
+      expect((await unit(p.id, k)).soldSaleId, again.sale.id, reason: k);
+    }
+  });
+
   test('implicit facts are the events this build writes for the same document: same id, kind, qty, document', () async {
     final p = await phoneProduct(db, 'Phone');
     await receivePhones(db, p.id, [a, b, c], userId: f.owner.id);
@@ -495,17 +573,19 @@ void main() {
       for (final r in await db.customSelect('SELECT id, status, updated_at FROM sales').get())
         r.read<String>('id'): (status: r.read<String>('status'), updatedAt: r.read<int>('updated_at')),
     };
-    final firstReturns = {
+    final lineReturns = {
       for (final r in await db
           .customSelect('SELECT ri.sale_item_id, ri.id AS item_id, r.id AS return_id, r.created_at, r.restock '
               'FROM return_items ri JOIN returns r ON r.id = ri.return_id')
           .get())
-        r.read<String>('sale_item_id'): (
-          returnId: r.read<String>('return_id'),
-          returnItemId: r.read<String>('item_id'),
-          createdAt: r.read<int>('created_at'),
-          restock: r.read<int>('restock') != 0,
-        ),
+        r.read<String>('sale_item_id'): [
+          (
+            returnId: r.read<String>('return_id'),
+            returnItemId: r.read<String>('item_id'),
+            createdAt: r.read<int>('created_at'),
+            restock: r.read<int>('restock') != 0,
+          )
+        ],
     };
     final expected = {
       a: [ImeiEventKind.saleVoid],
@@ -516,11 +596,12 @@ void main() {
       final id = imeiUnitId(p.id, k);
       final real = all[id]!;
       final kept = [for (final e in real) if (e.kind == ImeiEventKind.receipt || e.kind == ImeiEventKind.sale) e];
-      final implicit = implicitImeiFacts(kept, sales: sales, firstReturns: firstReturns);
+      final implicit = implicitImeiFacts(kept, sales: sales, lineReturns: lineReturns);
       expect(implicit.map((i) => i.kind), expected[k], reason: k);
       for (final i in implicit) {
         final e = real.singleWhere((e) => e.id == i.id, orElse: () => throw StateError('no real event ${i.id}'));
-        expect((i.kind, i.qty, i.docType, i.docId, i.docLineId, i.implicit), (e.kind, e.qty, e.docType, e.docId, e.docLineId, true));
+        expect((i.kind, i.qty, i.docType, i.docId, i.docLineId, i.effectAt, i.implicit),
+            (e.kind, e.qty, e.docType, e.docId, e.docLineId, e.effectAt, true));
       }
       expect({for (final i in implicit) i.id}, {for (final e in real) if (!kept.contains(e)) e.id});
       expect(deriveImeiState([...kept, ...implicit]).status, deriveImeiState(real).status);

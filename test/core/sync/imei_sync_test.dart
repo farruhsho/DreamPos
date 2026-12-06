@@ -14,6 +14,7 @@ import 'package:dreampos/core/registries/error_codes.g.dart';
 import 'package:dreampos/domain/errors.dart';
 import 'package:dreampos/modules/m06_stock/domain/imei/imei_lookup.dart';
 import 'package:dreampos/modules/m06_stock/domain/imei/imei_number.dart';
+import 'package:dreampos/modules/m06_stock/domain/imei/imei_service.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
 import 'package:dreampos/modules/m22_data/data/sync_service.dart';
 import 'package:dreampos/modules/m22_data/data/transport.dart';
@@ -47,6 +48,15 @@ void main() {
       (await d.db.customSelect('SELECT value FROM sync_state WHERE key = ?', variables: [Variable.withString(key)])
               .getSingleOrNull())
           ?.read<String>('value');
+
+  /// [d]'s IMEI events as a register whose clock is [seconds] ahead stamped
+  /// them (before the push: it sends the rows as they are).
+  Future<void> stampedAhead(SyncDevice d, int seconds) => d.db.withSyncSuppressed(() async {
+        await d.db.customStatement('UPDATE imei_events SET effect_at = effect_at + $seconds');
+        await SyncAggregates.recompute(d.db, {
+          'imei_units': [for (final u in await d.db.select(d.db.imeiUnits).get()) u.id],
+        });
+      });
 
   /// What a register on 1.1.8 holds after pulling past IMEI changes: none
   /// of the rows, no versions, no catch-up key (the cursor is past them).
@@ -362,15 +372,14 @@ void main() {
     final x = imeiOf(49);
     await receivePhones(a.db, p.id, [x], userId: a.userId);
     await syncAll(devs);
-    // B's sale is the latest by the clocks (and its void is stamped before
-    // it). Both sales are stamped after the receipt: a sale stamped before
-    // the receipt of its phone reads as a phone sold from the stock before
-    // IMEIs (the opening, imei_state.dart; imei_state_test).
+    // Both clocks are behind the receipt's: the sales are stamped after the
+    // facts of the phone each register has (ImeiLedger.write), not before
+    // the receipt (where a sale would read as the opening, imei_state.dart).
     final now = DateTime.now();
     final sa = await sellPhone(a.db, p.id, x,
-        cashierId: a.userId, shiftId: a.shift!.id, now: now.add(const Duration(minutes: 1)));
+        cashierId: a.userId, shiftId: a.shift!.id, now: now.subtract(const Duration(minutes: 2)));
     final sb = await sellPhone(b.db, p.id, x,
-        cashierId: b.userId, shiftId: b.shift!.id, now: now.add(const Duration(minutes: 2)));
+        cashierId: b.userId, shiftId: b.shift!.id, now: now.subtract(const Duration(minutes: 1)));
     await b.sales.voidSale(sb.sale.id, userId: b.userId, reason: 'ошибка', shiftId: b.shift!.id);
     await syncAll(devs);
     for (final d in devs) {
@@ -379,6 +388,138 @@ void main() {
       expect((await ImeiLookup(d.db).card(u.id))!.sold!.docId, sa.sale.id, reason: d.name);
       expect(await SyncAggregates.verifyAll(d.db), isEmpty);
     }
+  });
+
+  // 2.0 alignment review F1: a register whose clock is behind the one that
+  // received the phone (each within the server's clock-skew limit). Its
+  // sale is stamped after the receipt it has, so it never reads as the
+  // opening of a phone sold before IMEIs (a sold phone shown in stock and
+  // sold again, a double sale not surfaced).
+  test('B, its clock 2 min behind A, sells the phone A received: sold at once, not sold again, sold everywhere',
+      () async {
+    final [a, b] = devs;
+    final p = await a.product('iPhone 15', qty: 0);
+    final x = imeiOf(51), y = imeiOf(52);
+    await receivePhones(a.db, p.id, [x, y], userId: a.userId);
+    await syncAll(devs);
+    await sellPhone(b.db, p.id, x,
+        cashierId: b.userId, shiftId: b.shift!.id, now: DateTime.now().subtract(const Duration(minutes: 2)));
+    expect((await unit(b, p.id, x))!.status, ImeiStatus.sold);
+    await expectLater(sellPhone(b.db, p.id, x, cashierId: b.userId, shiftId: b.shift!.id),
+        throwsA(isA<BusinessException>().having((e) => e.code, 'code', ErrorCodes.serialAlreadySold)));
+    await syncAll(devs);
+    for (final d in devs) {
+      expect((await unit(d, p.id, x))!.status, ImeiStatus.sold, reason: d.name);
+      expect((await unit(d, p.id, y))!.status, ImeiStatus.inStock, reason: d.name);
+      expect((await d.productById(p.id)).stockQty, 1, reason: d.name);
+      expect(await conflicts(d), isEmpty, reason: d.name);
+    }
+    expect(dumpDiff(await dump(a.db), await dump(b.db)), isNull);
+  });
+
+  test('A and B sell one phone offline, B 2 min behind the receipt: the double sale is surfaced', () async {
+    final [a, b] = devs;
+    final p = await a.product('iPhone 15', qty: 0);
+    final x = imeiOf(53);
+    await receivePhones(a.db, p.id, [x], userId: a.userId);
+    await syncAll(devs);
+    await sellPhone(a.db, p.id, x, cashierId: a.userId, shiftId: a.shift!.id);
+    await sellPhone(b.db, p.id, x,
+        cashierId: b.userId, shiftId: b.shift!.id, now: DateTime.now().subtract(const Duration(minutes: 2)));
+    await syncAll(devs);
+    for (final d in devs) {
+      expect((await unit(d, p.id, x))!.status, ImeiStatus.sold, reason: d.name);
+      expect(await conflicts(d), contains(ConflictKinds.serialDoubleSale), reason: d.name);
+    }
+    expect(dumpDiff(await dump(a.db), await dump(b.db)), isNull);
+  });
+
+  test('B, its clock behind A\'s receipts, writes off one phone and reverses the receipt of another', () async {
+    final [a, b] = devs;
+    final p = await a.product('iPhone 15', qty: 0);
+    final x = imeiOf(54), y = imeiOf(55);
+    await receivePhones(a.db, p.id, [x], userId: a.userId);
+    final ry = await receivePhones(a.db, p.id, [y], userId: a.userId);
+    await stampedAhead(a, 120);
+    await syncAll(devs);
+    final ux = imeiUnitId(p.id, x), uy = imeiUnitId(p.id, y);
+    await ImeiService(b.db).writeOff(ux, reason: 'брак', userId: b.userId);
+    await b.receipts.reverse(ry.id, reason: 'ошибка', userId: b.userId);
+    for (final (id, kind) in [(ux, ImeiEventKind.writeoff), (uy, ImeiEventKind.receiptReversal)]) {
+      final evs = await (b.db.select(b.db.imeiEvents)..where((e) => e.serialUnitId.equals(id))).get();
+      expect(evs.singleWhere((e) => e.kind == kind).effectAt, evs.singleWhere((e) => e.kind == 'receipt').effectAt,
+          reason: '$kind: in the second of the receipt, after it by kind');
+    }
+    await syncAll(devs);
+    for (final d in devs) {
+      expect((await unit(d, p.id, x))!.status, ImeiStatus.writtenOff, reason: d.name);
+      expect((await unit(d, p.id, y))!.status, ImeiStatus.receiptReversed, reason: d.name);
+      expect((await d.productById(p.id)).stockQty, 0, reason: d.name);
+      expect(await conflicts(d), isEmpty, reason: d.name);
+    }
+    expect(dumpDiff(await dump(a.db), await dump(b.db)), isNull);
+  });
+
+  // A void / return stamped before its sale: on 1.x the unit sold at the till
+  // starts with its registration; the v8 form of the same journal (no
+  // registration) derives the same, wherever the clocks put the return.
+  test('A sells a phone from before IMEIs with its clock 2 min ahead, B returns it: in stock everywhere, sells again',
+      () async {
+    final [a, b] = devs;
+    final p = await a.product('Galaxy S24', qty: 1); // a phone without IMEI
+    await syncAll(devs);
+    final x = imeiOf(56);
+    final sale = await sellPhone(a.db, p.id, x,
+        cashierId: a.userId, shiftId: a.shift!.id, now: DateTime.now().add(const Duration(minutes: 2)));
+    await syncAll(devs);
+    final item = await (b.db.select(b.db.saleItems)..where((i) => i.saleId.equals(sale.sale.id))).getSingle();
+    await b.sales.returnItems(
+        saleId: sale.sale.id, lines: [ReturnLineInput(item.id, 1)], refundMethod: 'card', userId: b.userId,
+        shiftId: b.shift!.id);
+    final ux = imeiUnitId(p.id, x);
+    final evs = await (b.db.select(b.db.imeiEvents)..where((e) => e.serialUnitId.equals(ux))).get();
+    final soldAt = evs.singleWhere((e) => e.kind == 'sale').effectAt;
+    expect(evs.singleWhere((e) => e.kind == 'return').effectAt, soldAt, reason: 'in the second of the sale, after it');
+    await syncAll(devs);
+    for (final d in devs) {
+      expect((await unit(d, p.id, x))!.status, ImeiStatus.inStock, reason: d.name);
+      // the v8 form: no registration; also with the return at B's own clock
+      final facts = [
+        for (final f in (await loadImeiFacts(d.db, {ux}))[ux]!)
+          if (f.docType != ImeiDocType.legacyManual) f,
+      ];
+      final early = [
+        for (final f in facts)
+          f.kind == ImeiEventKind.return_
+              ? ImeiFact(
+                  id: f.id,
+                  serialUnitId: f.serialUnitId,
+                  kind: f.kind,
+                  qty: f.qty,
+                  docType: f.docType,
+                  docId: f.docId,
+                  docLineId: f.docLineId,
+                  effectAt: f.effectAt - 120,
+                  returnOfSaleId: f.returnOfSaleId)
+              : f,
+      ];
+      for (final h in [facts, early]) {
+        final v8 = deriveImeiState(h);
+        expect((v8.status, v8.net, v8.opened, v8.doubleIn), (ImeiStatus.inStock, 1, true, false), reason: d.name);
+      }
+    }
+    await sellPhone(b.db, p.id, x, cashierId: b.userId, shiftId: b.shift!.id);
+    await syncAll(devs);
+    for (final d in devs) {
+      expect((await unit(d, p.id, x))!.status, ImeiStatus.sold, reason: d.name);
+      expect(await conflicts(d), isEmpty, reason: d.name);
+    }
+    // the IMEI rows converge (the sales row B returned keeps each register's
+    // own updated_at under this skew: last writer by the clock, not IMEI)
+    Future<Map<String, List<Map<String, Object?>>>> imeiRows(SyncDevice d) async =>
+        {for (final e in (await dump(d.db)).entries) if (e.key.startsWith('imei_')) e.key: e.value};
+    expect((await imeiRows(a)).keys, containsAll(['imei_units', 'imei_events']));
+    expect(dumpDiff(await imeiRows(a), await imeiRows(b)), isNull);
   });
 
   // Review N2: a remote hard delete of an event recomputes its unit.
