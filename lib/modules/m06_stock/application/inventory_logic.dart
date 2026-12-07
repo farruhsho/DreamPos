@@ -132,7 +132,10 @@ typedef RowsWithProducts<T> = ({List<T> list, Map<String, Product> products});
 /// shown without its name; a list naming the same products goes out at
 /// once. A provider built on it stays AsyncData while the lists change (no
 /// reload, no loading frame, the scroll position stays), like a provider of
-/// the list alone.
+/// the list alone. A change of the products goes out with the LATEST list,
+/// never the one that started their query (a sale writes a movement of a
+/// product already listed and its stock in one commit: the products come
+/// last and must not bring the old list back).
 Stream<RowsWithProducts<T>> withProducts<T>(
     AppDatabase db, Stream<List<T>> rows, Iterable<String?> Function(List<T> list) idsOf) {
   late final StreamController<RowsWithProducts<T>> out;
@@ -140,9 +143,13 @@ Stream<RowsWithProducts<T>> withProducts<T>(
   StreamSubscription<Map<String, Product>>? productsSub;
   InvIds? ids;
   Map<String, Product>? products;
+  // The last list [rows] gave; its ids are always those of [productsSub]
+  // (a list naming other products replaces the subscription first).
+  late List<T> latest;
   out = StreamController<RowsWithProducts<T>>(
     onListen: () {
       rowsSub = rows.listen((list) {
+        latest = list;
         final next = InvIds(idsOf(list));
         final known = products;
         if (next == ids && known != null) {
@@ -154,7 +161,7 @@ Stream<RowsWithProducts<T>> withProducts<T>(
         unawaited(productsSub?.cancel());
         productsSub = watchProductsById(db, next).listen((p) {
           products = p;
-          out.add((list: list, products: p));
+          out.add((list: latest, products: p));
         }, onError: out.addError);
       }, onError: out.addError);
     },

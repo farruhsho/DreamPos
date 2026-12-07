@@ -132,14 +132,43 @@ class _SaleSuccessDialogState extends ConsumerState<SaleSuccessDialog> {
     final change = widget.result.changeDue;
     final l = context.l10n;
     const tab = [FontFeature.tabularFigures()];
-    Widget kv(String label, String value, {Color? color}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: DdSpace.s2),
-      child: Row(children: [
-        Expanded(child: Text(label, style: dd.type.posBody.copyWith(color: c.textSecondary))),
-        const SizedBox(width: DdSpace.s12),
-        Text(value, style: dd.type.posBody.copyWith(color: color ?? c.textPrimary, fontFeatures: tab)),
-      ]),
-    );
+    // A label and its amount on one line. An amount that would leave the
+    // label under 40 % of the line (a phone's price on a phone: «12 990 000
+    // сум» in a 228 px row squeezed «Итого по чеку» to 0 px, its letters in
+    // a column) goes under the label, at the end, scaled down only if wider
+    // than the whole line.
+    Widget kv(String label, String value, {Color? color, Key? key}) {
+      final labelText = Text(label, style: dd.type.posBody.copyWith(color: c.textSecondary));
+      final valueStyle = dd.type.posBody.copyWith(color: color ?? c.textPrimary, fontFeatures: tab);
+      final valueText = Text(value, key: key, maxLines: 1, softWrap: false, style: valueStyle);
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: DdSpace.s2),
+        child: LayoutBuilder(builder: (context, box) {
+          final tp = TextPainter(
+            text: TextSpan(text: value, style: valueStyle),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+            maxLines: 1,
+          )..layout();
+          final valueWidth = tp.width;
+          tp.dispose();
+          if (valueWidth + DdSpace.s12 <= box.maxWidth * 0.6) {
+            return Row(children: [
+              Expanded(child: labelText),
+              const SizedBox(width: DdSpace.s12),
+              valueText,
+            ]);
+          }
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            labelText,
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FittedBox(fit: BoxFit.scaleDown, child: valueText),
+            ),
+          ]);
+        }),
+      );
+    }
     return Focus(
       onKeyEvent: _onKey,
       child: PosAlertDialog(
@@ -181,7 +210,7 @@ class _SaleSuccessDialogState extends ConsumerState<SaleSuccessDialog> {
               border: Border.all(color: c.borderDefault),
             ),
             child: Column(children: [
-              kv(l.posReceiptTotalLabel, Money.format(sale.total)),
+              kv(l.posReceiptTotalLabel, Money.format(sale.total), key: const Key('success-total')),
               if (sale.discountTotal > 0) kv(l.commonDiscount, '−${Money.format(sale.discountTotal)}'),
               if (sale.bonusEarned > 0)
                 kv(l.posBonusEarnedLabel, '+${Money.format(sale.bonusEarned)}', color: c.moneyPositive),
