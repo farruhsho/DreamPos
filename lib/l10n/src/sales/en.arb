@@ -166,5 +166,6 @@
   "salesVoidComment": "Comment",
   "salesVoidCommentRequired": "A comment is required for “Other”",
   "salesVoidPinNext": "A cashier voids with a manager PIN — it opens next",
-  "salesVoidKeep": "Keep the receipt"
+  "salesVoidKeep": "Keep the receipt",
+  "salesReceiptShare": "Share"
 }

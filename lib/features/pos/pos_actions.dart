@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
+import '../../core/hardware/camera/camera_scan.dart' show ScanFeedback, ScanFeedbackKind;
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
@@ -46,6 +47,11 @@ String? giftSaleMenuHint({required bool canSell, required bool hasShift, AppLoca
 
 /// Outcome of Enter in the scanner field.
 enum ScanOutcome { added, notFound, failed, cancelled }
+
+/// What a code read by the phone camera did ([PosActions.cameraScan]): the
+/// answer for the scanner page, and whether the code waits until the camera
+/// closes ([later]: it needs a question).
+typedef PosCameraScan = ({ScanFeedback feedback, bool later});
 
 class PosActions {
   PosActions(this.context, this.ref, {this.refocus, this.onSold});
@@ -213,6 +219,73 @@ class PosActions {
     }
     _err(_l.posProductNotFound(input.code));
     return ScanOutcome.notFound;
+  }
+
+  // ------------------------------------------------------------ camera
+
+  /// A code read by the phone camera, which stays open (continuous scanning,
+  /// the goods receipt does the same). A plain product — one match, whole
+  /// units, no IMEI to ask — goes into the receipt at once (+1, or N with
+  /// «N*код»); the scanner page beeps and shows it with «+1» / «Кол-во…».
+  /// A code that needs a question (a weight, an IMEI, a choice between
+  /// products) never opens a dialog on top of the camera: `later` is true
+  /// and the till runs it through [submitSearch] after the camera closes.
+  /// Refused while a payment is open and when a shift is required but not
+  /// open (the page says why).
+  Future<PosCameraScan> cameraScan(String code) async {
+    final l = _l;
+    PosCameraScan now(ScanFeedback fb) => (feedback: fb, later: false);
+    PosCameraScan later(String message) => (feedback: ScanFeedback(ScanFeedbackKind.info, message), later: true);
+    if (_paying) return now(ScanFeedback.error(l.posScanRefusedIn(l.commonPayment)));
+    if (!posCanSell(ref)) return now(ScanFeedback.error(l.posShiftNotOpenSell));
+    final input = parseScanInput(code);
+    if (input == null) return now(ScanFeedback.error(l.posBadMultiplier));
+    // a phone's IMEI (phone shops): sold? which product? — asked afterwards
+    if (ref.read(imeiHooksProvider) != null && ref.read(phoneShopProvider) && ImeiNumber.isValid(input.code)) {
+      return later(l.posCameraLaterCode(ImeiNumber.strip(input.code)));
+    }
+    var p = await findByCode(_db, input.code);
+    if (p == null && !looksLikeBarcode(input.code)) {
+      final found = await searchProducts(_db, input.code, limit: 2);
+      if (found.length > 1) return later(l.posCameraLaterChoice(input.code));
+      p = found.firstOrNull;
+    }
+    if (p == null) return now(ScanFeedback.unknown(l.posProductNotFound(input.code)));
+    if (!p.isActive || p.deletedAt != null) return now(ScanFeedback.error(l.posProductInactive(p.name)));
+    final fractional = Qty.isFractional(p.unit);
+    if (!fractional && await _imeiPrompt(p) != ImeiPrompt.none) return later(l.posCameraLaterImei(p.name));
+    if (fractional && !input.hasMultiplier) return later(l.posCameraLaterWeight(p.name));
+    return now(_cameraAdd(p, input.qty));
+  }
+
+  /// Adds [qty] of [p] for the camera and describes its line.
+  ScanFeedback _cameraAdd(Product p, double qty) {
+    if (_paying) return ScanFeedback.error(_l.posScanRefusedIn(_l.commonPayment));
+    final err = _cart.addProduct(p, qty: qty);
+    if (err != null) return ScanFeedback.error(err);
+    lastAdded = qty;
+    return _cameraLine(p, added: qty);
+  }
+
+  /// The receipt line of [p] for the scanner page: «+1 Хлеб · в чеке 3 шт»
+  /// ([added]) or «Хлеб · в чеке 3 шт», with «+1» and «Кол-во…».
+  ScanFeedback _cameraLine(Product p, {double? added}) {
+    final l = _l;
+    final line = _state.lines.where((x) => x.productId == p.id && x.imei == null && !x.imeiSkipped).firstOrNull;
+    if (line == null) return ScanFeedback.error(l.posLineNotFound);
+    final total = Qty.format(line.qty, p.unit, l);
+    return ScanFeedback.ok(
+      added == null ? l.posCameraInCart(p.name, total) : l.posCameraAdded(Qty.format(added), p.name, total),
+      qty: line.qty,
+      unit: p.unit,
+      // «+1» of a weighed product would be a kilogram: «Кол-во…» only
+      onPlusOne: Qty.isFractional(p.unit) ? null : () async => _cameraAdd(p, 1),
+      onSetQty: (q) async {
+        if (_paying) return ScanFeedback.error(_l.posScanRefusedIn(_l.commonPayment));
+        final err = _cart.setQty(line.key, q);
+        return err != null ? ScanFeedback.error(err) : _cameraLine(p);
+      },
+    );
   }
 
   // ------------------------------------------------------------ lines

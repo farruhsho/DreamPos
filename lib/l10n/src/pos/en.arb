@@ -293,5 +293,15 @@
   "posScannerInactive": "Window inactive — scans won’t arrive",
   "posScannerLast": "Scan {code} → +{qty}",
   "posSearchHintCode": "Name or code",
-  "posScanMissedInactive": "Scans were not received while the window was inactive — check the receipt"
+  "posScanMissedInactive": "Scans were not received while the window was inactive — check the receipt",
+  "posCameraScan": "Scan",
+  "posCameraTitle": "Scan into the receipt",
+  "posCameraAdded": "+{added} {name} · {total} in the receipt",
+  "posCameraInCart": "{name} · {total} in the receipt",
+  "posCameraLaterWeight": "{name}: the weight is asked when you close the camera",
+  "posCameraLaterImei": "{name}: the IMEI is asked when you close the camera",
+  "posCameraLaterCode": "IMEI {code}: checked when you close the camera",
+  "posCameraLaterChoice": "“{code}”: several products — choose one when you close the camera",
+  "posShareReceipt": "Share receipt",
+  "posShareFailed": "Could not share the receipt: {error}"
 }

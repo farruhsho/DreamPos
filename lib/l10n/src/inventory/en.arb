@@ -376,5 +376,6 @@
   "invReviewSaveDraft": "Save draft",
   "invReviewCreateDraft": "Create receipt draft",
   "invReviewUnmatchedLeft": "Choose a product for every line ({n} left) or save the draft",
-  "invReviewAddByScanner": "Add lines with the scanner"
+  "invReviewAddByScanner": "Add lines with the scanner",
+  "invHubSellHint": "The till on the phone: scan with the camera, take payment, receipt"
 }

@@ -376,5 +376,6 @@
   "invReviewSaveDraft": "Сохранить черновик",
   "invReviewCreateDraft": "Создать черновик прихода",
   "invReviewUnmatchedLeft": "Выберите товар для всех строк (осталось {n}) или сохраните черновик",
-  "invReviewAddByScanner": "Добавить строки сканером"
+  "invReviewAddByScanner": "Добавить строки сканером",
+  "invHubSellHint": "Касса на телефоне: товар камерой, оплата, чек"
 }

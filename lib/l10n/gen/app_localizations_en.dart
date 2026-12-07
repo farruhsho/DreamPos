@@ -4711,6 +4711,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invReviewAddByScanner => 'Add lines with the scanner';
 
   @override
+  String get invHubSellHint =>
+      'The till on the phone: scan with the camera, take payment, receipt';
+
+  @override
   String get mktTitle => 'Marketing';
 
   @override
@@ -8758,6 +8762,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get posScanMissedInactive =>
       'Scans were not received while the window was inactive — check the receipt';
+
+  @override
+  String get posCameraScan => 'Scan';
+
+  @override
+  String get posCameraTitle => 'Scan into the receipt';
+
+  @override
+  String posCameraAdded(String added, String name, String total) {
+    return '+$added $name · $total in the receipt';
+  }
+
+  @override
+  String posCameraInCart(String name, String total) {
+    return '$name · $total in the receipt';
+  }
+
+  @override
+  String posCameraLaterWeight(String name) {
+    return '$name: the weight is asked when you close the camera';
+  }
+
+  @override
+  String posCameraLaterImei(String name) {
+    return '$name: the IMEI is asked when you close the camera';
+  }
+
+  @override
+  String posCameraLaterCode(String code) {
+    return 'IMEI $code: checked when you close the camera';
+  }
+
+  @override
+  String posCameraLaterChoice(String code) {
+    return '“$code”: several products — choose one when you close the camera';
+  }
+
+  @override
+  String get posShareReceipt => 'Share receipt';
+
+  @override
+  String posShareFailed(String error) {
+    return 'Could not share the receipt: $error';
+  }
 
   @override
   String get prodRoundNearest => 'To nearest';
@@ -12993,6 +13041,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salesVoidKeep => 'Keep the receipt';
+
+  @override
+  String get salesReceiptShare => 'Share';
 
   @override
   String get settingsTitle => 'Settings';

@@ -166,5 +166,6 @@
   "salesVoidComment": "Комментарий",
   "salesVoidCommentRequired": "Для «Другое» комментарий обязателен",
   "salesVoidPinNext": "Аннулирование у кассира — с PIN менеджера, он откроется следующим шагом",
-  "salesVoidKeep": "Не аннулировать"
+  "salesVoidKeep": "Не аннулировать",
+  "salesReceiptShare": "Поделиться"
 }

@@ -67,14 +67,15 @@ class _Session extends SessionNotifier {
   Session? build() => Session(user);
 }
 
-/// A camera that "sees" [code].
+/// A camera that "sees" [code]; [feedback]: what the scanner page showed.
 class _Camera extends CameraScanner {
   String? code;
+  final feedback = <ScanFeedback>[];
   @override
   Future<String?> scanOne(BuildContext context, {String? title}) async => code;
   @override
   Future<void> scanMany(BuildContext context, {required ScanHandler onCode, String? title}) async {
-    if (code != null) await onCode(code!);
+    if (code != null) feedback.add(await onCode(code!));
   }
 }
 
@@ -308,6 +309,35 @@ void main() {
     expect((await tester.runAsync(() => s.unit(s.phone.id, imeiOf(1))))!.status, ImeiStatus.sold);
     final text = (await tester.runAsync(() => ReceiptData.load(s.db, sold.sale.id)))!.toText();
     expect(text, contains(_l.corePrintImei(imeiOf(1))));
+    expect(tester.takeException(), isNull);
+    await close(tester, s);
+  });
+
+  // Selling from the phone: the camera never asks on top of itself; the
+  // IMEI of a tracked phone is asked (and scanned) once it has closed.
+  testWidgets('phone till: the camera reads the box barcode, the IMEI is asked after it closes; '
+      'a sold phone scanned by its IMEI is explained after it closes', (tester) async {
+    final s = await pump(tester, const PosScreen(), size: const Size(390, 844), hasCamera: true);
+    CartState cart() => container.read(cartProvider);
+
+    camera.code = _phoneCode;
+    await tester.tap(find.byKey(const Key('pos-camera-bar')));
+    await _settle(tester);
+    expect(camera.feedback.single.kind, ScanFeedbackKind.info);
+    expect(camera.feedback.single.message, _l.posCameraLaterImei(_phoneName));
+    expect(find.text(_l.imeiSaleRequiredHint), findsOneWidget);
+    await submit(tester, imeiField, imeiOf(1));
+    expect(cart().lines.single.imei, imeiOf(1));
+    expect(cart().lines.single.productId, s.phone.id);
+
+    camera.code = imeiOf(2);
+    await tester.tap(find.byKey(const Key('pos-camera')));
+    await _settle(tester);
+    expect(camera.feedback.last.message, _l.posCameraLaterCode(imeiOf(2)));
+    expect(find.text(_l.imeiSaleWarnTitle), findsOneWidget);
+    await tester.tap(find.text(_l.commonClose).last);
+    await _settle(tester);
+    expect(cart().lines, hasLength(1));
     expect(tester.takeException(), isNull);
     await close(tester, s);
   });

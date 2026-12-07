@@ -42,6 +42,7 @@ class PosSearchBar extends StatelessWidget {
     this.error,
     this.busy = false,
     this.scanner,
+    this.onCamera,
   });
 
   final TextEditingController controller;
@@ -54,6 +55,10 @@ class PosSearchBar extends StatelessWidget {
 
   /// The scanner indicator at the right of the field; null: none.
   final PosScanIndicator? scanner;
+
+  /// The phone camera button at the right of the field (where a camera
+  /// scanner exists); null: none.
+  final VoidCallback? onCamera;
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +91,9 @@ class PosSearchBar extends StatelessWidget {
       key: const Key('pos-search'),
       controller: controller,
       focusNode: focusNode,
-      autofocus: true,
+      // a phone would pop its keyboard up on every visit: the camera and the
+      // picker are its input; the desktop field takes the scanner and typing
+      autofocus: posIsDesktop,
       textInputAction: TextInputAction.done,
       style: dd.type.posBody.copyWith(color: c.textPrimary),
       decoration: posInputDecoration(
@@ -103,6 +110,15 @@ class PosSearchBar extends StatelessWidget {
           listenable: controller,
           builder: (_, _) {
             Widget? trailing;
+            final camera = onCamera == null
+                ? null
+                : PosIconButton(
+                    key: const Key('pos-camera'),
+                    icon: DdIcons.camera,
+                    tooltip: context.l10n.coreScanWithCamera,
+                    onPressed: onCamera,
+                    size: DdSizesTokens.controlLg,
+                  );
             if (controller.text.isNotEmpty) {
               trailing = Padding(
                 padding: const EdgeInsetsDirectional.only(end: DdSpace.s4),
@@ -119,12 +135,13 @@ class PosSearchBar extends StatelessWidget {
                 child: Center(widthFactor: 1, child: PosKbd('F2')),
               );
             }
-            if (scanner == null) return trailing ?? const SizedBox.shrink();
+            if (scanner == null && camera == null) return trailing ?? const SizedBox.shrink();
             return Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _ScanIndicatorView(scanner, compact: dotOnly, maxWidth: indicatorWidth),
-                trailing ?? const SizedBox(width: DdSpace.s12),
+                if (scanner != null) _ScanIndicatorView(scanner, compact: dotOnly, maxWidth: indicatorWidth),
+                ?camera,
+                trailing ?? SizedBox(width: camera == null ? DdSpace.s12 : DdSpace.s4),
               ],
             );
           },

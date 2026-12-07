@@ -293,5 +293,15 @@
   "posScannerInactive": "Окно не активно — скан не дойдёт",
   "posScannerLast": "Скан {code} → +{qty}",
   "posSearchHintCode": "Название или код",
-  "posScanMissedInactive": "Пока окно было не активно, сканы не принимались — проверьте чек"
+  "posScanMissedInactive": "Пока окно было не активно, сканы не принимались — проверьте чек",
+  "posCameraScan": "Сканировать",
+  "posCameraTitle": "Сканирование в чек",
+  "posCameraAdded": "+{added} {name} · в чеке {total}",
+  "posCameraInCart": "{name} · в чеке {total}",
+  "posCameraLaterWeight": "{name}: вес спросим, когда закроете камеру",
+  "posCameraLaterImei": "{name}: IMEI спросим, когда закроете камеру",
+  "posCameraLaterCode": "IMEI {code}: проверим, когда закроете камеру",
+  "posCameraLaterChoice": "«{code}»: несколько товаров — выберете, когда закроете камеру",
+  "posShareReceipt": "Поделиться чеком",
+  "posShareFailed": "Не удалось поделиться чеком: {error}"
 }

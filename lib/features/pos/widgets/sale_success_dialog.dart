@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/doc_number.dart';
 import '../../../core/money.dart';
+import '../../../modules/m08_pos/application/providers.dart' show receiptSharerProvider;
 import '../../../modules/m08_pos/application/receipt.dart';
 import '../../../core/providers.dart';
 import '../../../core/design/design.dart';
@@ -13,7 +14,9 @@ import '../../../modules/m08_pos/domain/sale_service.dart';
 import '../pos_providers.dart';
 import 'pos_ui.dart';
 
-/// Shown after a successful checkout: big change due, print, new sale.
+/// Shown after a successful checkout: big change due, print, new sale; on a
+/// phone also «Поделиться чеком» (the receipt PDF in the share sheet, for a
+/// till without a printer).
 ///
 /// The cashier often scans the next customer's first item while this dialog
 /// is still open. Typed characters are collected instead of being lost; Enter
@@ -44,6 +47,7 @@ class SaleSuccessDialog extends ConsumerStatefulWidget {
 class _SaleSuccessDialogState extends ConsumerState<SaleSuccessDialog> {
   bool _printing = false;
   bool _printed = false;
+  bool _sharing = false;
   final _typed = StringBuffer();
 
   @override
@@ -105,6 +109,18 @@ class _SaleSuccessDialogState extends ConsumerState<SaleSuccessDialog> {
       if (mounted) showError(context, context.l10n.posPrintFailed(errorText(e)));
     } finally {
       if (mounted) setState(() => _printing = false);
+    }
+  }
+
+  Future<void> _share() async {
+    if (_sharing) return;
+    setState(() => _sharing = true);
+    try {
+      await ref.read(receiptSharerProvider)(ref.read(databaseProvider), widget.result.sale.id);
+    } catch (e) {
+      if (mounted) showError(context, context.l10n.posShareFailed(errorText(e)));
+    } finally {
+      if (mounted) setState(() => _sharing = false);
     }
   }
 
@@ -196,7 +212,21 @@ class _SaleSuccessDialogState extends ConsumerState<SaleSuccessDialog> {
               onPressed: _close,
             ),
             const SizedBox(height: DdSpace.s8),
+            if (receiptShareSupported) ...[
+              DdButton(
+                key: const Key('success-share'),
+                label: l.posShareReceipt,
+                ddIcon: DdIcons.share,
+                variant: DdButtonVariant.secondary,
+                size: DdButtonSize.pos,
+                block: true,
+                loading: _sharing,
+                onPressed: _sharing ? null : _share,
+              ),
+              const SizedBox(height: DdSpace.s8),
+            ],
             DdButton(
+              key: const Key('success-print'),
               label: _printed ? l.posPrintAgain : l.posPrintReceipt,
               variant: DdButtonVariant.secondary,
               size: DdButtonSize.pos,

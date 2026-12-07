@@ -4713,6 +4713,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get invReviewAddByScanner => 'Qatorlarni skaner bilan qoʻshish';
 
   @override
+  String get invHubSellHint =>
+      'Telefondagi kassa: tovar kamera bilan, toʻlov, chek';
+
+  @override
   String get mktTitle => 'Marketing';
 
   @override
@@ -8758,6 +8762,50 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get posScanMissedInactive =>
       'Oyna faol boʻlmaganida skanlar qabul qilinmadi — chekni tekshiring';
+
+  @override
+  String get posCameraScan => 'Skanerlash';
+
+  @override
+  String get posCameraTitle => 'Chekka skanerlash';
+
+  @override
+  String posCameraAdded(String added, String name, String total) {
+    return '+$added $name · chekda $total';
+  }
+
+  @override
+  String posCameraInCart(String name, String total) {
+    return '$name · chekda $total';
+  }
+
+  @override
+  String posCameraLaterWeight(String name) {
+    return '$name: vaznini kamerani yopganingizdan keyin soʻraymiz';
+  }
+
+  @override
+  String posCameraLaterImei(String name) {
+    return '$name: IMEI raqamini kamerani yopganingizdan keyin soʻraymiz';
+  }
+
+  @override
+  String posCameraLaterCode(String code) {
+    return 'IMEI $code: kamerani yopganingizdan keyin tekshiramiz';
+  }
+
+  @override
+  String posCameraLaterChoice(String code) {
+    return '“$code”: bir nechta mahsulot — kamerani yopganingizdan keyin tanlaysiz';
+  }
+
+  @override
+  String get posShareReceipt => 'Chekni yuborish';
+
+  @override
+  String posShareFailed(String error) {
+    return 'Chekni yuborib boʻlmadi: $error';
+  }
 
   @override
   String get prodRoundNearest => 'Eng yaqiniga';
@@ -13014,6 +13062,9 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get salesVoidKeep => 'Bekor qilmaslik';
+
+  @override
+  String get salesReceiptShare => 'Yuborish';
 
   @override
   String get settingsTitle => 'Sozlamalar';

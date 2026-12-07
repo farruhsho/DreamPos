@@ -293,5 +293,15 @@
   "posScannerInactive": "Терезе активдүү эмес — скан жетпейт",
   "posScannerLast": "Скан {code} → +{qty}",
   "posSearchHintCode": "Аталыш же код",
-  "posScanMissedInactive": "Терезе активдүү эмес кезде скандар кабыл алынган жок — чекти текшериңиз"
+  "posScanMissedInactive": "Терезе активдүү эмес кезде скандар кабыл алынган жок — чекти текшериңиз",
+  "posCameraScan": "Сканерлөө",
+  "posCameraTitle": "Чекке сканерлөө",
+  "posCameraAdded": "+{added} {name} · чекте {total}",
+  "posCameraInCart": "{name} · чекте {total}",
+  "posCameraLaterWeight": "{name}: салмагын камераны жапканда сурайбыз",
+  "posCameraLaterImei": "{name}: IMEI номерин камераны жапканда сурайбыз",
+  "posCameraLaterCode": "IMEI {code}: камераны жапканда текшеребиз",
+  "posCameraLaterChoice": "«{code}»: бир нече товар — камераны жапканда тандайсыз",
+  "posShareReceipt": "Чекти жөнөтүү",
+  "posShareFailed": "Чекти жөнөтүү мүмкүн болгон жок: {error}"
 }

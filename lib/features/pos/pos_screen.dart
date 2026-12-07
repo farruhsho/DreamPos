@@ -7,6 +7,12 @@
 // still keeps focus on desktop for typing names and codes by hand; the
 // indicator at its right says the scanner is ready (or that the window is
 // not active, so scans go elsewhere).
+// Phone (Android, iOS, a phone browser with a camera): the camera is the
+// main input — a button in the search field, a large «Сканировать» in the
+// cart bar and on the receipt page. It stays open; plain products go into the
+// receipt at once, codes that need a question are asked after it closes
+// ([PosActions.cameraScan]). The search field never takes the focus by
+// itself there (no keyboard popping up).
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' hide Category;
@@ -15,6 +21,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
+import '../../core/hardware/camera/camera_scan.dart';
 import '../../core/hardware/hid_scan_listener.dart';
 import '../../core/hardware/scan_config.dart';
 import '../../core/hardware/scan_tone.dart';
@@ -75,8 +82,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   /// Codes waiting for their turn; `fromField`: Enter in the search field
   /// (the field is focused again afterwards), not the scanner hook; `scan`:
-  /// read by the scanner (shown under the indicator), not typed.
-  final _scanQueue = <({String text, bool fromField, bool scan})>[];
+  /// read by the scanner (shown under the indicator), not typed; `camera`:
+  /// read by the phone camera and left for after it closed (a weight, an
+  /// IMEI, a choice): a code that is not added stays in the search field,
+  /// unfocused, so the picker shows what it found.
+  final _scanQueue = <({String text, bool fromField, bool scan, bool camera})>[];
+
+  /// The phone camera is open (one at a time).
+  bool _cameraOpen = false;
 
   /// Window-level scanner hook: scans with the focus anywhere (§7.5).
   late final _scanner = HidScanListener(active: _scannerActive, onScan: _onScan);
@@ -162,7 +175,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _query = '';
       _scanError = null;
     });
-    _searchFocus.requestFocus();
+    // not on a phone: the keyboard would pop up
+    if (_isDesktop) _searchFocus.requestFocus();
   }
 
   /// Enter in the scanner field. The field is cleared at once and codes are
@@ -176,7 +190,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     }
     _debounce?.cancel();
     _search.clear();
-    await _runQueue((text: text, fromField: true, scan: scan));
+    await _runQueue((text: text, fromField: true, scan: scan, camera: false));
   }
 
   // ------------------------------------------------------------ scanner
@@ -213,7 +227,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       setState(() => _query = '');
     }
     _putBack = null;
-    _runQueue((text: multiplier ? '$typed$code' : code, fromField: false, scan: true));
+    _runQueue((text: multiplier ? '$typed$code' : code, fromField: false, scan: true, camera: false));
   }
 
   /// Whether [route] is the top route of its navigator and of every
@@ -283,7 +297,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   /// Looks the codes up one at a time. A scan from the hook leaves the focus
   /// where it is (no on-screen keyboard) and the search field as it is.
-  Future<void> _runQueue(({String text, bool fromField, bool scan}) item) async {
+  Future<void> _runQueue(({String text, bool fromField, bool scan, bool camera}) item) async {
     _scanQueue.add(item);
     if (_busy) return;
     setState(() {
@@ -292,7 +306,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     });
     var refocus = false;
     while (_scanQueue.isNotEmpty) {
-      final (:text, :fromField, :scan) = _scanQueue.removeAt(0);
+      final (:text, :fromField, :scan, :camera) = _scanQueue.removeAt(0);
       refocus |= fromField;
       ScanOutcome outcome;
       final actions = fromField ? _actions(context) : PosActions(context, ref);
@@ -309,7 +323,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       }
       // Put the text back (selected) unless the cashier already typed or
       // scanned something new: the next scan simply replaces it.
-      if (fromField && _search.text.isEmpty && _scanQueue.isEmpty) {
+      if ((fromField || camera) && _search.text.isEmpty && _scanQueue.isEmpty) {
         _search.text = _putBack = text;
         _search.selection = TextSelection(baseOffset: 0, extentOffset: text.length);
         _query = text;
@@ -340,13 +354,62 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       if (_isDesktop) {
         _onSubmitted(f.text, scan: true);
       } else if (f.text.trim().isNotEmpty) {
-        _runQueue((text: f.text.trim(), fromField: false, scan: true));
+        _runQueue((text: f.text.trim(), fromField: false, scan: true, camera: false));
       }
     } else {
       _search.text = f.text;
       _search.selection = TextSelection.collapsed(offset: f.text.length);
       _onSearchChanged(f.text);
       _searchFocus.requestFocus();
+    }
+  }
+
+  // ------------------------------------------------------------ camera
+
+  /// The phone camera, continuous: each plain product goes into the receipt
+  /// while it stays open; codes that need a question are asked after it
+  /// closes, one by one through the scan queue (never a dialog on top of the
+  /// camera). Not while paying; not without an open shift when one is
+  /// required (the toast says why and offers to open it).
+  Future<void> _openCamera() async {
+    if (_cameraOpen || !mounted) return;
+    final l = context.l10n;
+    if (PosActions.paying) {
+      _refuseScan();
+      return;
+    }
+    if (!ref.read(posCanSellProvider)) {
+      final canOpen = ref.read(sessionProvider)?.can(Perm.openCloseShift) ?? false;
+      playScanRefusal();
+      ddShowToast(
+        context,
+        message: canOpen ? l.posShiftNotOpenSell : l.posShiftNotOpenAskManager,
+        tone: DdTone.warning,
+        duration: const Duration(seconds: 4),
+        actionLabel: canOpen ? l.posOpenShift : null,
+        onAction: canOpen ? () => _actions(context).openShift() : null,
+      );
+      return;
+    }
+    final later = <String>[];
+    _cameraOpen = true;
+    try {
+      await ref.read(cameraScannerProvider).scanMany(
+        context,
+        title: l.posCameraTitle,
+        onCode: (code) async {
+          if (!mounted) return ScanFeedback.error(l.posScanRefused);
+          final r = await PosActions(context, ref).cameraScan(code);
+          if (r.later) later.add(code.trim());
+          return r.feedback;
+        },
+      );
+    } finally {
+      _cameraOpen = false;
+    }
+    if (!mounted) return;
+    for (final code in later) {
+      _runQueue((text: code, fromField: false, scan: true, camera: true));
     }
   }
 
@@ -487,6 +550,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   Widget build(BuildContext context) {
     final canSell = ref.watch(posCanSellProvider);
     final session = ref.watch(sessionProvider);
+    final camera = ref.watch(cameraScanSupportProvider);
     // keep settings (currency!) loaded
     ref.watch(settingsProvider);
     ref.listen(posScanForwardProvider, (_, next) => _onForwardedScan(next));
@@ -509,6 +573,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               error: _scanError,
               busy: _busy,
               scanner: PosScanIndicator(windowActive: _windowActive, last: _lastScan),
+              onCamera: camera ? _openCamera : null,
             ),
             filter: posFilter(
               query: _query,
@@ -563,7 +628,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 ),
               ],
             ),
-            bottomNavigationBar: wide ? null : _CartBottomBar(onOpen: _openCartPage),
+            bottomNavigationBar: wide
+                ? null
+                : _CartBottomBar(onOpen: _openCartPage, onCamera: camera ? _openCamera : null),
           );
         },
       ),
@@ -571,7 +638,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   Future<void> _openCartPage() async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _CartPage()));
+    final camera = ref.read(cameraScanSupportProvider);
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => _CartPage(onCamera: camera ? _openCamera : null)));
     _refocus();
   }
 }
@@ -783,10 +852,15 @@ class _ShiftBanner extends StatelessWidget {
 }
 
 /// Phone cart bar (`pm-cartbar`): receipt icon with count, positions and
-/// sum, and the «Чек» button that opens the receipt page.
+/// sum, and the «Чек» button that opens the receipt page; with a camera a
+/// full-width «Сканировать» under them (the phone's main input, at the
+/// thumb).
 class _CartBottomBar extends ConsumerWidget {
-  const _CartBottomBar({required this.onOpen});
+  const _CartBottomBar({required this.onOpen, this.onCamera});
   final VoidCallback onOpen;
+
+  /// Opens the camera; null: no camera scanner here.
+  final VoidCallback? onCamera;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -795,6 +869,7 @@ class _CartBottomBar extends ConsumerWidget {
     final cart = ref.watch(cartProvider);
     final quote = ref.watch(cartQuoteProvider).value;
     final total = quote?.total ?? cart.grossTotal;
+    final camera = onCamera;
     return Material(
       color: c.surface,
       shape: Border(top: BorderSide(color: c.borderDefault)),
@@ -802,75 +877,97 @@ class _CartBottomBar extends ConsumerWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(DdSpace.s8, DdSpace.s8, DdSpace.s12, DdSpace.s8),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: InkWell(
-                  onTap: onOpen,
-                  borderRadius: DdRadius.borderLg,
-                  child: SizedBox(
-                    height: DdSizesTokens.touchPos,
-                    child: Row(
-                      children: [
-                        const SizedBox(width: DdSpace.s8),
-                        Stack(
-                          clipBehavior: Clip.none,
+              Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      onTap: onOpen,
+                      borderRadius: DdRadius.borderLg,
+                      child: SizedBox(
+                        height: DdSizesTokens.touchPos,
+                        child: Row(
                           children: [
-                            Container(
-                              width: DdSizesTokens.avatarLg,
-                              height: DdSizesTokens.avatarLg,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(color: c.surface2, borderRadius: DdRadius.borderMd),
-                              child: DdIcon(DdIcons.receiptText, size: DdSizesTokens.iconMd, color: c.textSecondary),
+                            const SizedBox(width: DdSpace.s8),
+                            Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Container(
+                                  width: DdSizesTokens.avatarLg,
+                                  height: DdSizesTokens.avatarLg,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(color: c.surface2, borderRadius: DdRadius.borderMd),
+                                  child: DdIcon(DdIcons.receiptText, size: DdSizesTokens.iconMd, color: c.textSecondary),
+                                ),
+                                if (cart.isNotEmpty)
+                                  PositionedDirectional(
+                                    top: -DdSpace.s6,
+                                    end: -DdSpace.s6,
+                                    child: PosCountBadge(cart.lines.length),
+                                  ),
+                              ],
                             ),
-                            if (cart.isNotEmpty)
-                              PositionedDirectional(
-                                top: -DdSpace.s6,
-                                end: -DdSpace.s6,
-                                child: PosCountBadge(cart.lines.length),
+                            const SizedBox(width: DdSpace.s12),
+                            Expanded(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    cart.isEmpty
+                                        ? context.l10n.posCartEmpty
+                                        : context.l10n.posTotalPositions('${cart.lines.length}'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: dd.type.caption.copyWith(color: c.textTertiary),
+                                  ),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Text(
+                                      Money.format(total),
+                                      key: const Key('bottom-total'),
+                                      style: dd.type.posPrice.copyWith(color: c.textPrimary),
+                                    ),
+                                  ),
+                                ],
                               ),
+                            ),
+                            DdIcon(DdIcons.chevronUp, size: DdSizesTokens.iconMd, color: c.textTertiary),
+                            const SizedBox(width: DdSpace.s8),
                           ],
                         ),
-                        const SizedBox(width: DdSpace.s12),
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                cart.isEmpty
-                                    ? context.l10n.posCartEmpty
-                                    : context.l10n.posTotalPositions('${cart.lines.length}'),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: dd.type.caption.copyWith(color: c.textTertiary),
-                              ),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: AlignmentDirectional.centerStart,
-                                child: Text(
-                                  Money.format(total),
-                                  key: const Key('bottom-total'),
-                                  style: dd.type.posPrice.copyWith(color: c.textPrimary),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        DdIcon(DdIcons.chevronUp, size: DdSizesTokens.iconMd, color: c.textTertiary),
-                        const SizedBox(width: DdSpace.s8),
-                      ],
+                      ),
                     ),
                   ),
+                  const SizedBox(width: DdSpace.s8),
+                  DdButton(
+                    key: const Key('pos-open-cart'),
+                    label: context.l10n.commonReceipt,
+                    // the camera is the filled one when there is one
+                    variant: camera == null ? DdButtonVariant.primary : DdButtonVariant.secondary,
+                    size: DdButtonSize.pos,
+                    onPressed: onOpen,
+                  ),
+                ],
+              ),
+              if (camera != null) ...[
+                const SizedBox(height: DdSpace.s8),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: DdSpace.s4),
+                  child: DdButton(
+                    key: const Key('pos-camera-bar'),
+                    label: context.l10n.posCameraScan,
+                    ddIcon: DdIcons.camera,
+                    size: DdButtonSize.pos,
+                    block: true,
+                    onPressed: camera,
+                  ),
                 ),
-              ),
-              const SizedBox(width: DdSpace.s8),
-              DdButton(
-                key: const Key('pos-open-cart'),
-                label: context.l10n.commonReceipt,
-                size: DdButtonSize.pos,
-                onPressed: onOpen,
-              ),
+              ],
             ],
           ),
         ),
@@ -880,9 +977,12 @@ class _CartBottomBar extends ConsumerWidget {
 }
 
 /// Phone receipt page (POS-10-phone-cart): back, «Чек» + positions,
-/// parked receipts and the receipt menu.
+/// «Сканировать» (with a camera), parked receipts and the receipt menu.
 class _CartPage extends ConsumerWidget {
-  const _CartPage();
+  const _CartPage({this.onCamera});
+
+  /// Opens the till's camera; null: no camera scanner here.
+  final VoidCallback? onCamera;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -909,16 +1009,35 @@ class _CartPage extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l.commonReceipt, style: dd.type.heading3.copyWith(color: c.textPrimary)),
+            // one line each: «Сканировать» leaves little room on a 360 phone
+            Text(
+              l.commonReceipt,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: dd.type.heading3.copyWith(color: c.textPrimary),
+            ),
             Text(
               cart.isEmpty ? l.posCartEmpty : l.posPositions('${cart.lines.length}'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: dd.type.caption.copyWith(color: c.textTertiary),
             ),
           ],
         ),
         // Two clear targets instead of four look-alike icons: parked carts
-        // (with a count) and a labelled menu for the rarer actions.
+        // (with a count) and a labelled menu for the rarer actions; before
+        // them the camera, labelled (the phone's main input).
         actions: [
+          if (onCamera case final camera?) ...[
+            DdButton(
+              key: const Key('pos-cart-camera'),
+              label: l.posCameraScan,
+              ddIcon: DdIcons.camera,
+              size: DdButtonSize.lg,
+              onPressed: camera,
+            ),
+            const SizedBox(width: DdSpace.s4),
+          ],
           PosIconButton(
             icon: DdIcons.clock,
             tooltip: l.posParkedReceipts,

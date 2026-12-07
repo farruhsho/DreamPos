@@ -376,5 +376,6 @@
   "invReviewSaveDraft": "Qoralamani saqlash",
   "invReviewCreateDraft": "Kirim qoralamasini yaratish",
   "invReviewUnmatchedLeft": "Barcha qatorlar uchun tovar tanlang (qoldi {n}) yoki qoralamani saqlang",
-  "invReviewAddByScanner": "Qatorlarni skaner bilan qoʻshish"
+  "invReviewAddByScanner": "Qatorlarni skaner bilan qoʻshish",
+  "invHubSellHint": "Telefondagi kassa: tovar kamera bilan, toʻlov, chek"
 }

@@ -147,3 +147,22 @@ Future<void> printReceipt(AppDatabase db, String saleId, {bool copy = false}) as
     onLayout: (_) => buildReceiptPdf(data, widthMm: width),
   );
 }
+
+/// Shares a sale's receipt ([shareReceipt]); a test puts its own in place.
+typedef ReceiptSharer = Future<void> Function(AppDatabase db, String saleId, {bool copy});
+
+/// Whether «Поделиться чеком» is offered: phones and tablets (Android, iOS),
+/// where a till often has no receipt printer.
+bool get receiptShareSupported => switch (defaultTargetPlatform) {
+  TargetPlatform.android || TargetPlatform.iOS => true,
+  _ => false,
+};
+
+/// The receipt as a PDF in the system share sheet (Telegram, mail, «Сохранить
+/// в файлы»…): the same roll as [printReceipt], for a phone without a printer.
+Future<void> shareReceipt(AppDatabase db, String saleId, {bool copy = false}) async {
+  final data = await ReceiptData.load(db, saleId, copy: copy);
+  final width = double.tryParse(data.settings['receipt_width_mm'] ?? '') ?? 80;
+  final no = docNo(data.sale.number, data.sale.deviceCode);
+  await Printing.sharePdf(bytes: await buildReceiptPdf(data, widthMm: width), filename: 'chek_$no.pdf');
+}

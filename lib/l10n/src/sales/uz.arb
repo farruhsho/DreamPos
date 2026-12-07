@@ -166,5 +166,6 @@
   "salesVoidComment": "Izoh",
   "salesVoidCommentRequired": "«Boshqa» uchun izoh majburiy",
   "salesVoidPinNext": "Kassir bekor qilganda menejer PIN-kodi kerak — u keyingi qadamda ochiladi",
-  "salesVoidKeep": "Bekor qilmaslik"
+  "salesVoidKeep": "Bekor qilmaslik",
+  "salesReceiptShare": "Yuborish"
 }
