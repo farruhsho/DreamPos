@@ -342,6 +342,40 @@ void main() {
     await _dispose(tester);
   });
 
+  // D-040: a copy is not a blank new product: it opens like its source (an
+  // accessory stays an accessory); another memory of a phone is «Добавить
+  // вариант».
+  testWidgets('a phone shop: «Дублировать» opens like its source (chips only for a chips name)', (tester) async {
+    _size(tester, const Size(1440, 900));
+    final (db, owner, _) = (await tester.runAsync(_seed))!;
+    addTearDown(db.close);
+    await tester.pumpWidget(_app(db, owner, phoneShop: true));
+    await _settle(tester);
+
+    Future<void> duplicate(String name) async {
+      await tester.tap(find.text(name));
+      await _settle(tester);
+      await tester.tap(find.descendant(of: find.byType(ProductDetailView), matching: find.byTooltip('Ещё')));
+      await _settle(tester);
+      await tester.tap(find.text('Дублировать'));
+      await _settle(tester, rounds: 20);
+    }
+
+    await duplicate('Galaxy A15 128Gb');
+    expect(find.byKey(const ValueKey('phone-specs-switch')), findsOneWidget, reason: 'a phone shop');
+    expect(tester.widget<DdSwitch>(find.byKey(const ValueKey('phone-specs-switch'))).value, isFalse);
+    expect(find.byKey(const ValueKey('phone-specs')), findsNothing);
+    expect(tester.widget<EditableText>(_input('product-name')).controller.text, contains('Galaxy A15 128Gb'));
+    await tester.tap(find.text('Отмена'));
+    await _settle(tester);
+
+    await duplicate(_phone);
+    expect(tester.widget<DdSwitch>(find.byKey(const ValueKey('phone-specs-switch'))).value, isTrue);
+    expect(find.byKey(const ValueKey('phone-specs')), findsOneWidget);
+    expect(tester.widget<EditableText>(_input('product-name')).controller.text, 'iPhone 15');
+    await _dispose(tester);
+  });
+
   testWidgets('a case saved with the switch off: the next new product is a phone again', (tester) async {
     _size(tester, const Size(1440, 900));
     final (db, owner, _) = (await tester.runAsync(_seed))!;

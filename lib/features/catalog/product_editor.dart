@@ -245,7 +245,8 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       // A phone shop (the owner, 2026-12-07): every new product starts as a
       // phone; the switch turned off is for this product only. Listened,
       // not read once: «Магазин телефонов» may arrive after the editor
-      // opened (the app still reading the store's state).
+      // opened (the app still reading the store's state). A copy opens like
+      // its source instead (D-040): chips only for a name the chips wrote.
       var inInit = true;
       ref.listenManual<bool>(phoneShopProvider, (_, on) {
         if (!on || _phone || _phoneTouched) return;

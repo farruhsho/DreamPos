@@ -747,6 +747,14 @@ class SyncService {
     if (!_disposed) _statusCtl.add(s);
   }
 
+  /// Emits [change] of [status] (the phase, the error). Not while [status]
+  /// is still the empty start value (no read of the state worked yet): that
+  /// would show «no store, no subscription» — the till «not connected»,
+  /// «Магазин телефонов» off — instead of the copy read at bootstrap.
+  void _emitPhase(SyncStatus Function(SyncStatus) change) {
+    if (_statusLoaded) _emit(change(_status));
+  }
+
   // ------------------------------------------------------------- lifecycle
 
   /// Loads the stored state, creates the transport of a configured endpoint
@@ -1657,7 +1665,14 @@ class SyncService {
     if (!await isConnected()) throw SyncException(SyncErrorKind.notConfigured);
     _syncing = true;
     _syncNo++;
-    _emit(_status.copyWith(phase: SyncPhase.syncing));
+    // The first read of the state failed and init waits to try again: read
+    // it now, so «syncing» keeps the store and its subscription.
+    if (!_statusLoaded) {
+      try {
+        await refreshStatus();
+      } catch (_) {}
+    }
+    _emitPhase((s) => s.copyWith(phase: SyncPhase.syncing));
     final report = SyncReport();
     try {
       final t = await _ready();
@@ -1722,7 +1737,7 @@ class SyncService {
         await _set(SyncKeys.lastError, ex.stored);
         await refreshStatus();
       } catch (_) {}
-      _emit(_status.copyWith(
+      _emitPhase((s) => s.copyWith(
           phase: ex.isTransient ? SyncPhase.offline : SyncPhase.error, lastError: ex, nextRetryAt: _nextAttemptAt));
       if (e is SyncException) rethrow;
       Error.throwWithStackTrace(ex, st);

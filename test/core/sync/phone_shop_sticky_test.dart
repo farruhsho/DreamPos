@@ -254,6 +254,79 @@ void main() {
     expect(sync.statusLoaded, isTrue);
   });
 
+  test('a sync while the first read waits to be tried again keeps the store: never «off»', () async {
+    final [a] = await cluster(1);
+    final storeId = a.sync.status.storeId!;
+    a.server.setSubscription(storeId, _doc(features: {SubFeature.phoneShop: true}));
+    await _read(a);
+
+    // A new start whose first read of the sync state fails; the cashier taps
+    // «Синхронизировать» (or the gate's «Проверить») during the wait.
+    final seed = await SyncService.storedStatus(a.db);
+    final cold = _FlakySync(a.db, failures: 1, transportFactory: (_) => a.server.client());
+    final c = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(a.db),
+        syncServiceProvider.overrideWithValue(cold),
+        bootSyncStatusProvider.overrideWithValue(seed),
+      ],
+    );
+    final stores = <String?>[];
+    final flags = <bool>[];
+    c.listen(syncStatusProvider, (_, s) => stores.add(s.storeId), fireImmediately: true);
+    c.listen(phoneShopProvider, (_, on) => flags.add(on), fireImmediately: true);
+    final init = cold.init();
+    await pumpEventQueue();
+    expect(cold.reads, 1);
+    expect(cold.statusLoaded, isFalse, reason: 'waiting to read again');
+
+    final sync = cold.syncNow(checkSubscription: true);
+    await pumpEventQueue();
+    expect(c.read(syncStatusProvider).storeId, storeId, reason: 'syncing: still the store');
+    expect(c.read(phoneShopProvider), isTrue);
+    await sync;
+    await init;
+    await pumpEventQueue();
+    expect(stores, everyElement(storeId));
+    expect(flags, everyElement(isTrue));
+    expect(c.read(phoneShopProvider), isTrue);
+    c.dispose();
+    cold.dispose();
+    await a.close();
+  });
+
+  test('a sync that cannot read the state either never shows the empty start value', () async {
+    final [a] = await cluster(1);
+    final storeId = a.sync.status.storeId!;
+    a.server.setSubscription(storeId, _doc(features: {SubFeature.phoneShop: true}));
+    await _read(a);
+
+    final seed = await SyncService.storedStatus(a.db);
+    final cold = _FlakySync(a.db, failures: 100, transportFactory: (_) => a.server.client());
+    final c = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(a.db),
+        syncServiceProvider.overrideWithValue(cold),
+        bootSyncStatusProvider.overrideWithValue(seed),
+      ],
+    );
+    final flags = <bool>[];
+    c.listen(phoneShopProvider, (_, on) => flags.add(on), fireImmediately: true);
+    final init = cold.init();
+    await pumpEventQueue();
+    // The sync itself runs (its own reads work); every read of the status
+    // fails, so there is no status of this service to show yet.
+    await cold.syncNow(checkSubscription: true).then((_) {}, onError: (_) {});
+    await pumpEventQueue();
+    expect(cold.statusLoaded, isFalse);
+    expect(flags, everyElement(isTrue));
+    expect(c.read(syncStatusProvider).storeId, storeId);
+    c.dispose();
+    cold.dispose();
+    await init;
+    await a.close();
+  });
+
   test('a service disposed while it waits to read again stops', () async {
     final db = memoryDb();
     addTearDown(db.close);
@@ -269,7 +342,7 @@ void main() {
 
 /// Its first [failures] reads of the stored state fail (a busy database).
 class _FlakySync extends SyncService {
-  _FlakySync(super.db, {required this.failures});
+  _FlakySync(super.db, {required this.failures, super.transportFactory});
   int failures;
   int reads = 0;
 
