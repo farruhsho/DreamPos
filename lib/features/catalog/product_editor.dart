@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/barcode/scan_code.dart';
 import '../../core/db/database.dart';
@@ -88,10 +87,6 @@ class ProductEditor extends ConsumerStatefulWidget {
   /// Pre-filled name for a new product (e.g. the name printed on an invoice).
   final String? initialName;
 
-  /// SharedPreferences key: the last new product was a phone (memory, RAM,
-  /// colour), so the next one opens with the phone specs on.
-  static const phoneSpecsPrefsKey = 'catalog.phone_specs';
-
   @override
   ConsumerState<ProductEditor> createState() => _ProductEditorState();
 }
@@ -135,6 +130,10 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
   /// The product's name was written by the chips: it opens with them even
   /// where «Магазин телефонов» is off (nothing is lost on editing).
   bool _namedByChips = false;
+
+  /// The phone switch was turned on or off by hand for this product: the
+  /// store's «Магазин телефонов» no longer changes it.
+  bool _phoneTouched = false;
 
   /// «Добавить вариант»: the memory chip that takes the focus.
   ({FocusNode node, int gb})? _variantFocus;
@@ -242,14 +241,22 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       }, fireImmediately: true);
       inInit = false;
     }
+    if (_isNew && src == null) {
+      // A phone shop (the owner, 2026-12-07): every new product starts as a
+      // phone; the switch turned off is for this product only. Listened,
+      // not read once: «Магазин телефонов» may arrive after the editor
+      // opened (the app still reading the store's state).
+      var inInit = true;
+      ref.listenManual<bool>(phoneShopProvider, (_, on) {
+        if (!on || _phone || _phoneTouched) return;
+        inInit ? _startAsPhone() : setState(_startAsPhone);
+      }, fireImmediately: true);
+      inInit = false;
+    }
     if (_isNew) {
       ref.read(productsRepoProvider).suggestSku().then((s) {
         if (mounted) setState(() => _skuHint = s);
       }).catchError((_) {});
-      if (src == null && (widget.initialName ?? '').trim().isEmpty && ref.read(phoneShopProvider)) {
-        // A phone shop: the next new product opens with the specs on.
-        _loadPhonePref();
-      }
       final load = _similarLoad = SimilarCatalog.load(ref.read(productsRepoProvider).productBriefs);
       load.then((cat) {
         if (!mounted) return;
@@ -270,30 +277,36 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     if (_phone && mounted) setState(() {});
   }
 
-  Future<void> _loadPhonePref() async {
-    try {
-      final on = (await SharedPreferences.getInstance()).getBool(ProductEditor.phoneSpecsPrefsKey) ?? false;
-      if (on && mounted && !_phone) setState(() => _phone = true);
-    } catch (_) {}
+  /// A new product of a phone shop starts with the specs on (not a change
+  /// by the user: nothing to save yet).
+  void _startAsPhone() {
+    _readChips(L.current);
+    _phone = true;
+  }
+
+  /// A chips-written name in the field becomes model + chips.
+  void _readChips(AppLocalizations l) {
+    final parsed = readPhoneName(_name.text.trim(), phoneSpecLabelSets(l));
+    if (parsed == null) return;
+    _phoneLabels = parsed.labels;
+    _specs
+      ..storageGb = parsed.specs.storageGb
+      ..ramGb = parsed.specs.ramGb
+      ..color = parsed.specs.color
+      ..otherColor = parsed.specs.otherColor;
+    _otherColor.text = parsed.specs.otherColor ?? '';
+    _name.text = parsed.model;
   }
 
   /// Turning the specs on reads a chips-written name into model + chips;
   /// turning them off puts the whole name (with memory, RAM, colour) back
-  /// into the field, so nothing is lost.
+  /// into the field, so nothing is lost. For this product only: the next
+  /// new product of a phone shop starts with them on again.
   void _setPhone(bool on) {
+    _phoneTouched = true;
     setState(() {
       if (on) {
-        final parsed = readPhoneName(_name.text.trim(), phoneSpecLabelSets(context.l10n));
-        if (parsed != null) {
-          _phoneLabels = parsed.labels;
-          _specs
-            ..storageGb = parsed.specs.storageGb
-            ..ramGb = parsed.specs.ramGb
-            ..color = parsed.specs.color
-            ..otherColor = parsed.specs.otherColor;
-          _otherColor.text = parsed.specs.otherColor ?? '';
-          _name.text = parsed.model;
-        }
+        _readChips(context.l10n);
       } else {
         _name.text = _composedName();
         _specs
@@ -307,11 +320,6 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
       _dirty = true;
     });
     _scheduleSimilar();
-    if (_isNew) {
-      SharedPreferences.getInstance()
-          .then((p) => p.setBool(ProductEditor.phoneSpecsPrefsKey, on))
-          .catchError((_) => false);
-    }
   }
 
   /// The name that will be saved: the typed one, or the model with the
@@ -766,9 +774,9 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     final c = dd.colors;
     // «Магазин телефонов» (the platform owner's switch for this store): the
     // phone switch, its chips and «Шаблон телефона». A name written by the
-    // chips keeps them anyway.
+    // chips keeps them anyway, and chips on keep their switch.
     final phoneShop = ref.watch(phoneShopProvider);
-    final phoneSwitch = phoneShop || _namedByChips || widget.variant;
+    final phoneSwitch = phoneShop || _namedByChips || widget.variant || _phone;
     return FormSection(title: l.prodSectionBasic, children: [
       if (widget.variant)
         Text(l.prodVariantHint,

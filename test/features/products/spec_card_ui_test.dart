@@ -218,7 +218,8 @@ void main() {
     await tester.pump();
     expect('Процессор'.allMatches(text()).length, 1, reason: 'a second tap adds nothing');
 
-    await tester.enterText(ddField('Название *'), 'Redmi 13');
+    // A phone shop: the new product opens as a phone (the name is the model).
+    await tester.enterText(ddField('Модель *'), 'Redmi 13');
     await tester.enterText(ddField('Розничная цена *'), '2190000');
     await tester.tap(find.text('Создать товар'));
     await _settle(tester);

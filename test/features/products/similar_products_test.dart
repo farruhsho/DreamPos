@@ -200,7 +200,7 @@ void main() {
     await start(tester, (c) => openProductEditor(c), seed: () async {
       await insert('iPhone 15, 128 ГБ, ОЗУ 6 ГБ, Чёрный');
     });
-    await tapKey(tester, 'phone-specs-switch');
+    // A phone shop: a new product opens as a phone.
     expect(find.text('Модель *'), findsOneWidget);
     await typeName(tester, 'iPhone 15');
     await tapKey(tester, 'phone-storage-128');
@@ -213,7 +213,6 @@ void main() {
     await _settle(tester);
     expect(find.byKey(const ValueKey('similar-dialog')), findsNothing, reason: 'white is not the black one');
     expect((await products(tester)).map((p) => p.name), contains('iPhone 15, 128 ГБ, ОЗУ 6 ГБ, Белый'));
-    expect((await tester.runAsync(SharedPreferences.getInstance))!.getBool(ProductEditor.phoneSpecsPrefsKey), isTrue);
 
     // The next new product opens with the specs on; the same phone again is
     // a duplicate.
