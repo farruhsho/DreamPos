@@ -731,11 +731,19 @@ class SyncService {
 
   SyncStatus get status => _status;
 
+  /// [status] holds what this service read or did ([refreshStatus] or a
+  /// sync ran); until then it is the empty start value (no store, no
+  /// subscription), and the app shows the copy read at bootstrap instead
+  /// (`bootSyncStatusProvider`).
+  bool get statusLoaded => _statusLoaded;
+  bool _statusLoaded = false;
+
   /// Status updates (also emitted for pending-count changes).
   Stream<SyncStatus> get statusStream => _statusCtl.stream;
 
   void _emit(SyncStatus s) {
     _status = s;
+    _statusLoaded = true;
     if (!_disposed) _statusCtl.add(s);
   }
 
@@ -746,21 +754,59 @@ class SyncService {
   /// throws.
   Future<void> init() => _initFuture ??= _init();
 
+  /// How long [init] waits before reading the stored state again after a
+  /// failed read (one wait per retry; then it gives up as before).
+  static const initRetries = [
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 5),
+    Duration(seconds: 10),
+    Duration(seconds: 30),
+  ];
+
+  Timer? _initRetryTimer;
+  Completer<bool>? _initRetryWait;
+
   Future<void> _init() async {
+    // A failed first read (the database busy at start) is tried again: it
+    // left the status empty — no store, no subscription, «Магазин
+    // телефонов» off — and the scheduler stopped until a manual sync.
+    for (var attempt = 0;; attempt++) {
+      try {
+        await refreshStatus();
+        break;
+      } catch (e) {
+        // DB closed (tests): stay off; syncNow reports it.
+        if (_disposed || attempt >= initRetries.length) return;
+        debugPrint('Sync state not read, retrying: $e');
+        if (!await _waitInitRetry(initRetries[attempt])) return;
+      }
+    }
     try {
-      await refreshStatus();
       _initialized = true;
       if (_status.configured) {
         _transport ??= await _makeTransport(silent: true);
         _startScheduler();
       }
     } catch (_) {
-      // DB closed (tests) or a broken endpoint: stay off; syncNow reports it.
+      // A broken endpoint: stay off; syncNow reports it.
     }
+  }
+
+  /// True after [d], false when the service was disposed meanwhile.
+  Future<bool> _waitInitRetry(Duration d) {
+    final wait = _initRetryWait = Completer<bool>();
+    _initRetryTimer = Timer(d, () {
+      if (!wait.isCompleted) wait.complete(!_disposed);
+    });
+    return wait.future;
   }
 
   void dispose() {
     _disposed = true;
+    _initRetryTimer?.cancel();
+    final wait = _initRetryWait;
+    if (wait != null && !wait.isCompleted) wait.complete(false);
     _stopScheduler();
     _statusCtl.close();
   }
@@ -774,35 +820,14 @@ class SyncService {
   /// Re-reads the persisted state into [status].
   Future<SyncStatus> refreshStatus() async {
     final st = await _allState();
-    final skew = switch (int.tryParse(st[SyncKeys.clockSkewMs] ?? '')) {
-      final int ms => Duration(milliseconds: ms),
-      null => null,
-    };
+    final skew = _skewOf(st);
     final sub = CachedSubscription.decode(st[SyncKeys.subscription]);
     final marks = await _timeMarks(st, skew, sub);
-    final connected = st[SyncKeys.connected] == '1';
-    final lastSync = int.tryParse(st[SyncKeys.lastSyncAt] ?? '');
-    final lastError = SyncException.fromStored(st[SyncKeys.lastError]);
-    final kind = lastError?.kind;
-    final s = SyncStatus(
-      phase: !connected
-          ? SyncPhase.off
-          : _syncing
-              ? SyncPhase.syncing
-              : kind == null
-                  ? SyncPhase.idle
-                  : kind == SyncErrorKind.network
-                      ? SyncPhase.offline
-                      : SyncPhase.error,
-      pending: connected ? await pendingCount() : 0,
-      lastSyncAt: lastSync == null ? null : DateTime.fromMillisecondsSinceEpoch(lastSync),
-      lastError: lastError,
-      storeId: connected ? st[SyncKeys.storeId] : null,
-      storeName: connected ? st[SyncKeys.storeName] : null,
-      environment: connected && st[SyncKeys.storeEnv] != null ? StoreEnvironment.parse(st[SyncKeys.storeEnv]) : null,
+    final s = _statusOf(
+      st,
+      syncing: _syncing,
+      pending: st[SyncKeys.connected] == '1' ? await pendingCount() : 0,
       deviceCode: await db.deviceCode(),
-      email: st[SyncKeys.email],
-      signedIn: st[SyncKeys.refreshToken] != null,
       nextRetryAt: _nextAttemptAt,
       clockSkew: skew,
       subscription: sub,
@@ -811,6 +836,79 @@ class SyncService {
     );
     _emit(s);
     return s;
+  }
+
+  /// The status as [db] stored it, read without writing anything: the app
+  /// reads it at bootstrap, before the first frame (`bootSyncStatusProvider`),
+  /// so the store, its subscription and «Магазин телефонов» are there from
+  /// the first frame instead of «off» until [init] read them. Like
+  /// [refreshStatus] without the pending count (0) and with the time marks
+  /// as stored (not raised).
+  static Future<SyncStatus> storedStatus(AppDatabase db) async {
+    final st = {for (final r in await db.select(db.syncState).get()) r.key: r.value};
+    final sub = CachedSubscription.decode(st[SyncKeys.subscription]);
+    final mark = int.tryParse(st[SyncKeys.timeMark] ?? '');
+    final fetched = sub?.fetchedAt.millisecondsSinceEpoch;
+    final clock = mark == null || (fetched != null && fetched > mark) ? fetched : mark;
+    final at = clock == null ? null : DateTime.fromMillisecondsSinceEpoch(clock, isUtc: true);
+    return _statusOf(
+      st,
+      syncing: false,
+      pending: 0,
+      deviceCode: await db.deviceCode(),
+      clockSkew: _skewOf(st),
+      subscription: sub,
+      timeMark: at,
+      clockMark: at,
+    );
+  }
+
+  static Duration? _skewOf(Map<String, String> st) => switch (int.tryParse(st[SyncKeys.clockSkewMs] ?? '')) {
+        final int ms => Duration(milliseconds: ms),
+        null => null,
+      };
+
+  /// [SyncStatus] of the `sync_state` rows [st].
+  static SyncStatus _statusOf(
+    Map<String, String> st, {
+    required bool syncing,
+    required int pending,
+    required String? deviceCode,
+    DateTime? nextRetryAt,
+    Duration? clockSkew,
+    CachedSubscription? subscription,
+    DateTime? timeMark,
+    DateTime? clockMark,
+  }) {
+    final connected = st[SyncKeys.connected] == '1';
+    final lastSync = int.tryParse(st[SyncKeys.lastSyncAt] ?? '');
+    final lastError = SyncException.fromStored(st[SyncKeys.lastError]);
+    final kind = lastError?.kind;
+    return SyncStatus(
+      phase: !connected
+          ? SyncPhase.off
+          : syncing
+              ? SyncPhase.syncing
+              : kind == null
+                  ? SyncPhase.idle
+                  : kind == SyncErrorKind.network
+                      ? SyncPhase.offline
+                      : SyncPhase.error,
+      pending: pending,
+      lastSyncAt: lastSync == null ? null : DateTime.fromMillisecondsSinceEpoch(lastSync),
+      lastError: lastError,
+      storeId: connected ? st[SyncKeys.storeId] : null,
+      storeName: connected ? st[SyncKeys.storeName] : null,
+      environment: connected && st[SyncKeys.storeEnv] != null ? StoreEnvironment.parse(st[SyncKeys.storeEnv]) : null,
+      deviceCode: deviceCode,
+      email: st[SyncKeys.email],
+      signedIn: st[SyncKeys.refreshToken] != null,
+      nextRetryAt: nextRetryAt,
+      clockSkew: clockSkew,
+      subscription: subscription,
+      timeMark: timeMark,
+      clockMark: clockMark,
+    );
   }
 
   /// The stored mark as last written by this service, and the time elapsed
@@ -1279,7 +1377,9 @@ class SyncService {
   /// `checkSubscription`), and caches them in `sync_state` with the server
   /// time of the read. A failure is never a sync error: the cache stays
   /// (rules older than R3 refuse the read; a store never read counts as
-  /// «Пилот», in a prod build as not checked).
+  /// «Пилот», in a prod build as not checked). A store switch the cache of
+  /// the same store had on stays on while the document has no key for it
+  /// ([keepStoreSwitches]).
   Future<void> _refreshSubscription(SyncTransport t, String storeId, {bool force = false}) async {
     if (t is! SubscriptionReader) return;
     final forced = force || _subscriptionForced;
@@ -1304,7 +1404,11 @@ class SyncService {
     try {
       final info = await t.storeInfo(storeId);
       final f = await (t as SubscriptionReader).readSubscription(storeId);
-      final sub = f == null ? null : StoreSubscription.fromFields(f);
+      // «Магазин телефонов» seen on for this store stays on until the
+      // document says false (an older console drops the key it does not
+      // know; keepStoreSwitches).
+      final sub = keepStoreSwitches(f == null ? null : StoreSubscription.fromFields(f),
+          CachedSubscription.decode(await _get(SyncKeys.subscription)), storeId);
       // The server's time of this read (the offline limit counts from it).
       final k = t is ClockSkewSource ? (t as ClockSkewSource).clockSkew : null;
       final at = k == null ? serverNow : DateTime.now().toUtc().add(k.skew);

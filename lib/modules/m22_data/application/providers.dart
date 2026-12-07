@@ -51,10 +51,16 @@ final syncServiceProvider = Provider<SyncService>((ref) {
   return s;
 });
 
+/// The sync status the database stored, read at bootstrap before the first
+/// frame (`SyncService.storedStatus`; null in tests unless overridden).
+final bootSyncStatusProvider = Provider<SyncStatus?>((ref) => null);
+
 /// Live sync status (off / idle / syncing / error / offline, pending count,
 /// last sync, last error, store name, environment, device code). Building it
 /// runs `SyncService.init()` (loads state; starts the scheduler only when
-/// connected).
+/// connected). Until the engine read its state it is the copy read at
+/// bootstrap ([bootSyncStatusProvider]): the store's subscription and
+/// «Магазин телефонов» never read as «off» while the app starts.
 class SyncStatusNotifier extends Notifier<SyncStatus> {
   @override
   SyncStatus build() {
@@ -64,7 +70,7 @@ class SyncStatusNotifier extends Notifier<SyncStatus> {
     });
     ref.onDispose(sub.cancel);
     unawaited(s.init());
-    return s.status;
+    return s.statusLoaded ? s.status : (ref.watch(bootSyncStatusProvider) ?? s.status);
   }
 }
 

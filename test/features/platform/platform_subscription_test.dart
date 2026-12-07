@@ -8,12 +8,15 @@
 // store only and back to the tariff, turns «Магазин телефонов» on and off
 // (its own switch: in no tariff, never «По тарифу»), sets a limit and whether
 // the till sells after expiry; every change lands in the history. Desktop
-// and phone width.
+// and phone width. «Магазин телефонов» off is written as false, never
+// removed (registers keep it on until they read an explicit false), and
+// the tariff, extension and payment writes keep it.
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:dreampos/app/app.dart';
 import 'package:dreampos/app/router.dart';
 import 'package:dreampos/core/platform/platform_providers.dart';
 import 'package:dreampos/core/providers.dart';
+import 'package:dreampos/features/platform/platform_subscription.dart' show platformExtended, platformFeaturesAfter;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,6 +111,51 @@ void main() {
     expect(f['tariff'], 'business');
     expect(f['rev'], 1);
     expect(w.emu.docIds('stores/$id/subscriptionLog'), hasLength(1));
+  });
+
+  test('«Магазин телефонов»: off is written as false; tariff, extension, payment and feature writes keep it',
+      () async {
+    final w = await seedPlatform();
+    final id = w.marketId!;
+    final sub = 'stores/$id/subscription/current';
+    final api = platformTestApi(w.emu);
+    await api.signIn(email: platformOwnerEmail, password: platformPassword);
+    Object? phoneShop() => (w.emu.fields(sub)['features'] as Map)[SubFeature.phoneShop];
+    Future<void> change(String action, StoreSubscription Function(StoreSubscription c) f, {PlatformPaymentDraft? pay}) =>
+        api.changeSubscription(id, action: action, summary: action, change: f, payment: pay);
+    Future<void> switchTo(String feature, bool? on) =>
+        change('feature', (c) => c.copyWith(features: platformFeaturesAfter(c, feature, on)));
+
+    await api.changeSubscription(id,
+        action: 'create',
+        summary: 'Пилот',
+        change: (_) => const StoreSubscription(tariff: Tariff.pilot),
+        createOnly: true);
+    await switchTo(SubFeature.phoneShop, true);
+    expect(phoneShop(), isTrue);
+
+    // The other writes of the console keep the key.
+    await change('tariff', (c) => c.copyWith(tariff: Tariff.start));
+    expect(phoneShop(), isTrue, reason: 'tariff');
+    await change('extend', (c) => c.copyWith(paidUntil: platformExtended(c, 1)));
+    expect(phoneShop(), isTrue, reason: 'extension');
+    await change('payment', (c) => c.copyWith(paidUntil: platformExtended(c, 1)),
+        pay: PlatformPaymentDraft(amount: 100000, paidAt: DateTime.now(), method: 'Наличные', months: 1));
+    expect(phoneShop(), isTrue, reason: 'payment');
+    await switchTo(SubFeature.credit, true);
+    await switchTo(SubFeature.credit, null);
+    expect(phoneShop(), isTrue, reason: 'another feature');
+    expect((w.emu.fields(sub)['features'] as Map).containsKey(SubFeature.credit), isFalse,
+        reason: 'a tariff feature back to the tariff is still no override');
+
+    // Off: an explicit false, kept by the next writes too.
+    await switchTo(SubFeature.phoneShop, false);
+    expect(phoneShop(), isFalse);
+    expect((w.emu.fields(sub)['features'] as Map).containsKey(SubFeature.phoneShop), isTrue);
+    await change('tariff', (c) => c.copyWith(tariff: Tariff.business));
+    expect(phoneShop(), isFalse);
+    final read = StoreSubscription.fromFields(w.emu.fields(sub))!;
+    expect(read.features[SubFeature.phoneShop], isFalse, reason: 'what the tills read: an explicit off');
   });
 
   for (final MapEntry(key: name, value: size) in {
@@ -216,7 +264,9 @@ void main() {
       expect(phoneShop().value, isTrue, reason: 'read back from the document');
       final logBefore = w.emu.docIds('stores/$id/subscriptionLog').length;
       await app.tapKey('platform-sub-phone-shop', 14);
-      expect(w.emu.fields(sub)['features'], isEmpty, reason: 'off is the default: no override kept');
+      expect(w.emu.fields(sub)['features'], {'phone_shop': false},
+          reason: 'off is written, never removed: the tills keep it on until they read false');
+      expect(phoneShop().value, isFalse);
       expect(w.emu.docIds('stores/$id/subscriptionLog'), hasLength(logBefore + 1));
       await app.tapKey('platform-sub-phone-shop', 14);
       expect(w.emu.fields(sub)['features'], {'phone_shop': true});

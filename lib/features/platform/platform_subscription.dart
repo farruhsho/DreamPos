@@ -65,6 +65,24 @@ bool subscriptionNeedsAttention(StoreSubscription? sub, DateTime now) {
       days <= SubscriptionState.warnDays;
 }
 
+/// The store's feature overrides after switching [id] to [on] (null: back to
+/// the tariff; an override equal to the tariff is no override). The platform
+/// owner's store switches ([SubFeature.storeSwitches], «Магазин телефонов»)
+/// are always written, false included, and never removed: registers keep a
+/// switch on until they read an explicit false (a missing key may be a
+/// console of 1.1.8 or older that dropped it, `keepStoreSwitches`).
+Map<String, bool> platformFeaturesAfter(StoreSubscription s, String id, bool? on) {
+  final f = {...s.features};
+  if (SubFeature.storeSwitches.contains(id)) {
+    f[id] = on ?? false;
+  } else if (on == null || on == s.tariffFeature(id)) {
+    f.remove(id);
+  } else {
+    f[id] = on;
+  }
+  return f;
+}
+
 int? _parseInt(String v, int min, int max) {
   final n = int.tryParse(v.trim());
   if (n == null || n < min || n > max) return null;
@@ -196,16 +214,7 @@ class _PlatformSubscriptionSectionState extends ConsumerState<PlatformSubscripti
     final summary = on == null
         ? l.platformSubLogFeatureDefault(name)
         : (on ? l.platformSubLogFeatureOn(name) : l.platformSubLogFeatureOff(name));
-    await _change('feature', summary, (c) {
-      final f = {...c.features};
-      // An override equal to the tariff is no override.
-      if (on == null || on == c.tariffFeature(id)) {
-        f.remove(id);
-      } else {
-        f[id] = on;
-      }
-      return c.copyWith(features: f);
-    });
+    await _change('feature', summary, (c) => c.copyWith(features: platformFeaturesAfter(c, id, on)));
   }
 
   Future<void> _limit(StoreSubscription s, String id) async {

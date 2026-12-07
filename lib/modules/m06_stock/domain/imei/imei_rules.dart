@@ -55,7 +55,12 @@ abstract final class ImeiRules {
 
   /// The store feature `phone_shop` as the database's subscription gate
   /// knows it (the same cache the UI's `phoneShopProvider` reads; off when
-  /// no gate is installed).
-  static bool phoneShopOn(Object db) =>
-      SubscriptionGate.of(db)?.cache?.subscription?.feature(SubFeature.phoneShop) ?? false;
+  /// no gate is installed, and when the cache belongs to another store than
+  /// the gate's — a store just joined, not read yet).
+  static bool phoneShopOn(Object db) {
+    final gate = SubscriptionGate.of(db);
+    final cache = gate?.cache;
+    if (gate == null || cache == null || cache.storeId != gate.storeId) return false;
+    return cache.subscription?.feature(SubFeature.phoneShop) ?? false;
+  }
 }
