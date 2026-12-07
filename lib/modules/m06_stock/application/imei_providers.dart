@@ -23,14 +23,18 @@ final imeiServiceProvider = Provider((ref) => ImeiService(ref.watch(databaseProv
 /// Reads: find by IMEI / last digits, the card, availability.
 final imeiLookupProvider = Provider((ref) => ImeiLookup(ref.watch(databaseProvider)));
 
-/// Ticks whenever an IMEI table (or a document an IMEI card shows) changes:
-/// the family providers below re-read on it.
+/// Ticks whenever an IMEI table (or a document or person an IMEI card shows)
+/// changes: the family providers below re-read on it. Every table
+/// [ImeiLookup] reads: a sync page now tells only the tables it wrote.
 final imeiChangesProvider = StreamProvider<int>((ref) {
   final db = ref.watch(databaseProvider);
   var n = 0;
   return db
-      .tableUpdates(TableUpdateQuery.onAllTables(
-          [db.imeiUnits, db.imeiEvents, db.sales, db.returns, db.goodsReceipts, db.warrantyClaims, db.products]))
+      .tableUpdates(TableUpdateQuery.onAllTables([
+        db.imeiUnits, db.imeiEvents, db.sales, db.returns, db.goodsReceipts, db.warrantyClaims, db.products,
+        db.saleItems, db.returnItems, db.goodsReceiptItems, db.stockMovements, db.customers, db.suppliers,
+        db.registers, db.users,
+      ]))
       .map((_) => ++n);
 });
 

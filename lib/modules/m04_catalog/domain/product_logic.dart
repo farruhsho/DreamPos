@@ -444,6 +444,24 @@ List<String> caseVariants(String q) {
   return {q, lower, q.toUpperCase(), cap}.toList();
 }
 
+/// The [caseVariants] of [q] that each find other rows, [q] first. `like`
+/// (lib/core/db/sql_functions.dart) ignores case in every alphabet, so
+/// `мол`, `МОЛ` and `Мол` find exactly the same rows: only the first of
+/// them is asked, which saves two LIKE calls per variant and row. Two
+/// variants count as the same when one matches the other in full with the
+/// RegExp rule `like` uses (case-insensitive, Unicode); a variant whose
+/// case mapping changed its length (`ß` → `SS`) finds other rows and stays.
+List<String> likeVariants(String q) {
+  final out = <String>[];
+  for (final v in caseVariants(q)) {
+    if (!out.any((k) => _sameIgnoringCase(k, v))) out.add(v);
+  }
+  return out;
+}
+
+bool _sameIgnoringCase(String a, String b) =>
+    a.length == b.length && RegExp('^${RegExp.escape(a)}\$', caseSensitive: false, unicode: true).hasMatch(b);
+
 /// Strips LIKE wildcards from user input.
 String likeSafe(String q) => q.replaceAll('%', '').replaceAll('_', '');
 

@@ -657,12 +657,12 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   /// the selection becomes that set (products checked under another filter
   /// are not carried along).
   Future<void> _selectAll(ProductQuery q) async {
-    final all = await ref.read(productsRepoProvider).listProducts(q.unlimited);
+    final all = await ref.read(productsRepoProvider).matchingIds(q);
     if (!mounted) return;
     setState(() {
       _checked
         ..clear()
-        ..addAll(all.map((p) => p.id));
+        ..addAll(all);
       _selectionMode = true;
     });
   }

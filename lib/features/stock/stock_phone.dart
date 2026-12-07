@@ -319,7 +319,8 @@ class _ProductLookupPageState extends ConsumerState<ProductLookupPage> {
     final specCard = ref.watch(specCardProvider);
     final canStock = session?.can(Perm.stockOps) ?? false;
     final canCost = session?.can(Perm.viewCost) ?? false;
-    final live = _selected == null ? null : ref.watch(invProductMapProvider).value?[_selected!.id] ?? _selected;
+    final live =
+        _selected == null ? null : ref.watch(invProductsByIdProvider(InvIds([_selected!.id]))).value?[_selected!.id] ?? _selected;
 
     Widget body;
     if (live != null) {

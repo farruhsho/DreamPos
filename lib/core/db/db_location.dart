@@ -76,7 +76,8 @@ class DbLocation {
 
   static Future<String> dbPath() async => kIsWeb ? WebDb.pathLabel : p.join((await profileDir()).path, fileName);
 
-  /// Name of drift's shared database isolate (one per profile).
+  /// Name of the active profile's database (one per profile; it named
+  /// drift's shared isolate before the reader pool of connection_io.dart).
   static String get driftName => isDefaultProfile ? 'dreampos' : 'dreampos-$activeProfileId';
 
   /// Device-local preference [key] of the active profile (`register_id` for

@@ -378,8 +378,11 @@ class BackupService {
   static const backupExcludedSyncKeys = WebDb.secretSyncKeys;
 
   /// Removes [backupExcludedSyncKeys] from the backup file (secure delete:
-  /// the freed pages are zeroed, the token is not left in the file).
-  Future<void> _scrubSecrets(String path) async {
+  /// the freed pages are zeroed, the token is not left in the file). One
+  /// connection from ATTACH to DETACH ([AppDatabase.exclusively]): the app
+  /// database has reader connections (connection_io.dart), and an attached
+  /// file exists only on the connection that attached it.
+  Future<void> _scrubSecrets(String path) => db.exclusively(() async {
     await db.customStatement('ATTACH DATABASE ? AS backup_copy', [path]);
     try {
       final has = await db
@@ -393,7 +396,7 @@ class BackupService {
     } finally {
       await db.customStatement('DETACH DATABASE backup_copy');
     }
-  }
+  });
 
   /// Existing backups, newest first.
   Future<List<BackupInfo>> list() async {

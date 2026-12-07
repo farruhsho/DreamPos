@@ -48,6 +48,11 @@ class Money {
 
   static CurrencyConfig currency = const CurrencyConfig();
 
+  /// One grouping formatter for every call: building a NumberFormat parses
+  /// its pattern and looks up the locale each time, and prices are formatted
+  /// for every tile, cart line and report cell on each rebuild.
+  static final _grouping = NumberFormat('#,##0', 'en_US');
+
   /// Formats minor units, e.g. 1234500 -> "1 234 500 сум".
   static String format(int minor, {bool withSymbol = true, CurrencyConfig? c}) {
     final cfg = c ?? currency;
@@ -55,7 +60,7 @@ class Money {
     final abs = minor.abs();
     final major = abs ~/ cfg.factor;
     final frac = abs % cfg.factor;
-    final grouped = NumberFormat('#,##0', 'en_US')
+    final grouped = _grouping
         .format(major)
         .replaceAll(',', ' ');
     var s = grouped;

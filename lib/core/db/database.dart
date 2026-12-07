@@ -126,6 +126,22 @@ class AppDatabase extends _$AppDatabase {
   @override
   int get schemaVersion => 7;
 
+  /// A transaction started inside another one is a nested transaction of
+  /// that one, as in drift 2.35.1 (#3867). drift 2.31 made it a child of the
+  /// database itself, so its table updates reached live queries when its
+  /// savepoint was released, before the outer COMMIT; with the reader pool
+  /// (connection_io.dart) the re-query read the old rows on a reader and was
+  /// never told again (a goods receipt's stock, a currency change). Now
+  /// they go out with the outermost commit, like the outer block's own
+  /// writes. Outside a transaction nothing changes.
+  @override
+  Future<T> transaction<T>(Future<T> Function() action, {bool requireNew = false}) {
+    // ignore: invalid_use_of_internal_member
+    final engine = resolvedEngine;
+    if (!identical(engine, this)) return engine.transaction(action, requireNew: requireNew);
+    return super.transaction(action, requireNew: requireNew);
+  }
+
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {

@@ -37,7 +37,10 @@ class MovementQuery {
 
 const movementsLimit = 500;
 
-final movementsProvider = StreamProvider.family<List<StockMovement>, MovementQuery>((ref, q) {
+/// The movements of [q] (newest first, at most [movementsLimit]) with
+/// their products and the filter's product (deleted ones too, live): the
+/// names, units and the current stock line ([withProducts]).
+final movementRowsProvider = StreamProvider.family<RowsWithProducts<StockMovement>, MovementQuery>((ref, q) {
   final db = ref.watch(databaseProvider);
   final sel = db.select(db.stockMovements)..where((m) => m.deletedAt.isNull());
   if (q.type != null) sel.where((m) => m.type.equals(q.type!));
@@ -47,7 +50,7 @@ final movementsProvider = StreamProvider.family<List<StockMovement>, MovementQue
   sel
     ..orderBy([(m) => OrderingTerm.desc(m.createdAt)])
     ..limit(movementsLimit);
-  return sel.watch();
+  return withProducts(db, sel.watch(), (l) => [q.productId, ...l.map((m) => m.productId)]);
 });
 
 enum _Period {
@@ -115,10 +118,11 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
     final c = context.dd.colors;
     final t = context.dd.type;
     final canCost = ref.watch(sessionProvider)?.can(Perm.viewCost) ?? false;
-    final products = ref.watch(invProductMapProvider).value ?? const {};
+    final q = _query;
+    final rows = ref.watch(movementRowsProvider(q));
+    final products = rows.value?.products ?? const <String, Product>{};
     final users = ref.watch(invUserNamesProvider).value ?? const {};
     final receiptNumbers = ref.watch(goodsReceiptNumbersProvider).value ?? const <String, String>{};
-    final q = _query;
     // Filter-bar select (`dd-select--sm`): no visible label, as in the
     // canvas; «Все типы» names the filter, the label is for screen readers.
     final typeField = Semantics(
@@ -209,9 +213,10 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
           DdFilterBar(child: filters),
           Expanded(
             child: AsyncView(
-              value: ref.watch(movementsProvider(q)),
-              onRetry: () => ref.invalidate(movementsProvider(q)),
-              data: (list) {
+              value: rows,
+              onRetry: () => ref.invalidate(movementRowsProvider(q)),
+              data: (pair) {
+                final list = pair.list;
                 if (list.isEmpty) {
                   return DdEmptyState(
                     kind: DdEmptyKind.noResults,

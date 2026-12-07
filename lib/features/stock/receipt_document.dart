@@ -228,11 +228,11 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
             ),
           );
         }
-        final items = ref.watch(goodsReceiptItemsProvider(id));
+        final items = ref.watch(goodsReceiptRowsProvider(id));
         return switch (items) {
-          AsyncData(:final value) => _content(r, value),
+          AsyncData(:final value) => _content(r, value.list, value.products),
           AsyncError(:final error) => _boxed(
-            ErrorView(error: error, onRetry: () => ref.invalidate(goodsReceiptItemsProvider(id))),
+            ErrorView(error: error, onRetry: () => ref.invalidate(goodsReceiptRowsProvider(id))),
           ),
           _ => _boxed(const LoadingView()),
         };
@@ -240,11 +240,10 @@ class _ReceiptDocumentViewState extends ConsumerState<ReceiptDocumentView> {
     );
   }
 
-  Widget _content(GoodsReceipt r, List<GoodsReceiptItem> items) {
+  Widget _content(GoodsReceipt r, List<GoodsReceiptItem> items, Map<String, Product> products) {
     final l = context.l10n;
     final c = context.dd.colors;
     final t = context.dd.type;
-    final products = ref.watch(invProductMapProvider).value ?? const <String, Product>{};
     final suppliers = ref.watch(invSupplierNamesProvider).value ?? const <String, String>{};
     final users = ref.watch(invUserNamesProvider).value ?? const <String, String>{};
     final orderNumber = r.orderId == null ? null : ref.watch(invOrderNumberProvider(r.orderId!)).value;
