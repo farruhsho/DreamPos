@@ -7,6 +7,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:dreampos/app/app_hooks.dart';
 import 'package:dreampos/app/idle_lock.dart';
+import 'package:dreampos/app/routes.dart' show AppRoutes;
 import 'package:dreampos/app/shell.dart' show SessionScope;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/hardware/camera/camera_scan.dart';
@@ -27,6 +28,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:dreampos/features/catalog/price_labels.dart' show showPriceLabelsDialog;
 import 'package:dreampos/features/catalog/spec_card_dialog.dart' show showSpecCardDialog;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../helpers.dart';
 
@@ -125,6 +127,8 @@ void main() {
     for (final k in ['hub-receipt', 'hub-count', 'hub-lookup', 'hub-balances']) {
       expect(find.byKey(ValueKey(k)), findsOneWidget, reason: k);
     }
+    // a storekeeper does not sell: no «Продажа»
+    expect(find.byKey(const ValueKey('hub-sell')), findsNothing);
     expect(find.byType(TabBar), findsNothing);
     // No camera on this platform: no camera button anywhere.
     await _openReceipt(tester);
@@ -134,6 +138,38 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('stock-hub-back')));
     await _settle(tester);
     expect(find.byKey(const ValueKey('hub-receipt')), findsOneWidget);
+    await _dispose(tester, f);
+  });
+
+  testWidgets('«Продажа»: the first tile for those who may sell, opens the till', (tester) async {
+    final f = (await tester.runAsync(_seed))!;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      initialLocation: AppRoutes.stockBalances,
+      routes: [
+        GoRoute(path: AppRoutes.stockBalances, builder: (_, _) => const InventoryScreen()),
+        GoRoute(path: AppRoutes.pos, builder: (_, _) => const Scaffold(body: Text('till'))),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(f.db),
+        sessionProvider.overrideWith(() => _LoggedIn(f.owner)),
+      ],
+      child: MaterialApp.router(routerConfig: router),
+    ));
+    await _settle(tester);
+    final sell = find.byKey(const ValueKey('hub-sell'));
+    expect(sell, findsOneWidget);
+    expect(find.descendant(of: sell, matching: find.text('Продажа')), findsOneWidget);
+    expect(tester.getTopLeft(sell).dy, lessThan(tester.getTopLeft(find.byKey(const ValueKey('hub-receipt'))).dy));
+    await tester.tap(sell);
+    await _settle(tester);
+    expect(find.text('till'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await _dispose(tester, f);
   });
 

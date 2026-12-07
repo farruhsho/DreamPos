@@ -3878,6 +3878,7 @@
     }
   },
   "invReviewAddByScanner": "Добавить строки сканером",
+  "invHubSellHint": "Касса на телефоне: товар камерой, оплата, чек",
   "mktTitle": "Маркетинг",
   "mktTabPromos": "Акции",
   "mktTabGiftCards": "Сертификаты",
@@ -7093,6 +7094,74 @@
   },
   "posSearchHintCode": "Название или код",
   "posScanMissedInactive": "Пока окно было не активно, сканы не принимались — проверьте чек",
+  "posCameraScan": "Сканировать",
+  "posCameraTitle": "Сканирование в чек",
+  "posCameraAdded": "+{added} {name} · в чеке {total}",
+  "@posCameraAdded": {
+    "placeholders": {
+      "added": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "posCameraInCart": "{name} · в чеке {total}",
+  "@posCameraInCart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "posCameraLaterWeight": "{name}: вес спросим, когда закроете камеру",
+  "@posCameraLaterWeight": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "posCameraLaterImei": "{name}: IMEI спросим, когда закроете камеру",
+  "@posCameraLaterImei": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "posCameraLaterCode": "IMEI {code}: проверим, когда закроете камеру",
+  "@posCameraLaterCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "posCameraLaterChoice": "«{code}»: несколько товаров — выберете, когда закроете камеру",
+  "@posCameraLaterChoice": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "posShareReceipt": "Поделиться чеком",
+  "posShareFailed": "Не удалось поделиться чеком: {error}",
+  "@posShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "prodRoundNearest": "До ближайшего",
   "prodRoundUp": "Вверх",
   "prodRoundDown": "Вниз",
@@ -10620,6 +10689,7 @@
   "salesVoidCommentRequired": "Для «Другое» комментарий обязателен",
   "salesVoidPinNext": "Аннулирование у кассира — с PIN менеджера, он откроется следующим шагом",
   "salesVoidKeep": "Не аннулировать",
+  "salesReceiptShare": "Поделиться",
   "settingsTitle": "Настройки",
   "settingsNoAccess": "Нет доступа",
   "settingsNoAccessMessage": "Настройки может менять только владелец или администратор.",

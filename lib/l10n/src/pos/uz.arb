@@ -293,5 +293,15 @@
   "posScannerInactive": "Oyna faol emas — skan yetib bormaydi",
   "posScannerLast": "Skan {code} → +{qty}",
   "posSearchHintCode": "Nom yoki kod",
-  "posScanMissedInactive": "Oyna faol boʻlmaganida skanlar qabul qilinmadi — chekni tekshiring"
+  "posScanMissedInactive": "Oyna faol boʻlmaganida skanlar qabul qilinmadi — chekni tekshiring",
+  "posCameraScan": "Skanerlash",
+  "posCameraTitle": "Chekka skanerlash",
+  "posCameraAdded": "+{added} {name} · chekda {total}",
+  "posCameraInCart": "{name} · chekda {total}",
+  "posCameraLaterWeight": "{name}: vaznini kamerani yopganingizdan keyin soʻraymiz",
+  "posCameraLaterImei": "{name}: IMEI raqamini kamerani yopganingizdan keyin soʻraymiz",
+  "posCameraLaterCode": "IMEI {code}: kamerani yopganingizdan keyin tekshiramiz",
+  "posCameraLaterChoice": "“{code}”: bir nechta mahsulot — kamerani yopganingizdan keyin tanlaysiz",
+  "posShareReceipt": "Chekni yuborish",
+  "posShareFailed": "Chekni yuborib boʻlmadi: {error}"
 }

@@ -376,5 +376,6 @@
   "invReviewSaveDraft": "Долбоорду сактоо",
   "invReviewCreateDraft": "Кириш долбоорун түзүү",
   "invReviewUnmatchedLeft": "Бардык саптар үчүн товар тандаңыз ({n} калды) же долбоорду сактаңыз",
-  "invReviewAddByScanner": "Саптарды сканер менен кошуу"
+  "invReviewAddByScanner": "Саптарды сканер менен кошуу",
+  "invHubSellHint": "Телефондогу касса: товар камера менен, төлөм, чек"
 }

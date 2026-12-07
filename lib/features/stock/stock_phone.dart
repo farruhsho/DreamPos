@@ -75,11 +75,22 @@ class StockPhoneHub extends ConsumerWidget {
     final session = ref.watch(sessionProvider);
     final stock = session?.can(Perm.stockOps) ?? false;
     final view = session?.can(Perm.viewProducts) ?? false;
+    final sell = session?.can(Perm.sell) ?? false;
     final ocr = ref.watch(invoiceOcrSupportProvider);
     final drafts = stock ? ref.watch(openReceiptDraftsProvider).length : 0;
     final phoneShop = ref.watch(phoneShopProvider);
     void open(StockSection s) => ref.read(stockPhoneSectionProvider.notifier).open(s);
     final tiles = <Widget>[
+      // «Продажа»: the till on the phone (camera scanning, payment, the
+      // receipt to share), for those who may sell.
+      if (sell)
+        _HubTile(
+          key: const ValueKey('hub-sell'),
+          icon: DdIcons.cart,
+          title: l.commonSale,
+          subtitle: l.invHubSellHint,
+          onTap: () => context.go(AppRoutes.pos),
+        ),
       if (stock)
         _HubTile(
           key: const ValueKey('hub-receipt'),

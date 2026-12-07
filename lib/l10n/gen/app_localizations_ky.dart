@@ -4707,6 +4707,10 @@ class AppLocalizationsKy extends AppLocalizations {
   String get invReviewAddByScanner => 'Саптарды сканер менен кошуу';
 
   @override
+  String get invHubSellHint =>
+      'Телефондогу касса: товар камера менен, төлөм, чек';
+
+  @override
   String get mktTitle => 'Маркетинг';
 
   @override
@@ -8747,6 +8751,50 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get posScanMissedInactive =>
       'Терезе активдүү эмес кезде скандар кабыл алынган жок — чекти текшериңиз';
+
+  @override
+  String get posCameraScan => 'Сканерлөө';
+
+  @override
+  String get posCameraTitle => 'Чекке сканерлөө';
+
+  @override
+  String posCameraAdded(String added, String name, String total) {
+    return '+$added $name · чекте $total';
+  }
+
+  @override
+  String posCameraInCart(String name, String total) {
+    return '$name · чекте $total';
+  }
+
+  @override
+  String posCameraLaterWeight(String name) {
+    return '$name: салмагын камераны жапканда сурайбыз';
+  }
+
+  @override
+  String posCameraLaterImei(String name) {
+    return '$name: IMEI номерин камераны жапканда сурайбыз';
+  }
+
+  @override
+  String posCameraLaterCode(String code) {
+    return 'IMEI $code: камераны жапканда текшеребиз';
+  }
+
+  @override
+  String posCameraLaterChoice(String code) {
+    return '«$code»: бир нече товар — камераны жапканда тандайсыз';
+  }
+
+  @override
+  String get posShareReceipt => 'Чекти жөнөтүү';
+
+  @override
+  String posShareFailed(String error) {
+    return 'Чекти жөнөтүү мүмкүн болгон жок: $error';
+  }
 
   @override
   String get prodRoundNearest => 'Жакынкыга';
@@ -12988,6 +13036,9 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get salesVoidKeep => 'Жокко чыгарбоо';
+
+  @override
+  String get salesReceiptShare => 'Жөнөтүү';
 
   @override
   String get settingsTitle => 'Жөндөөлөр';

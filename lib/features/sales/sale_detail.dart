@@ -113,6 +113,16 @@ class _DetailBody extends ConsumerWidget {
       label: l.salesReceiptText,
       onPressed: () => _preview(context, ref),
     );
+    // A phone without a receipt printer: the copy as a PDF in the share sheet.
+    final shareBtn = receiptShareSupported
+        ? SalesButton(
+            key: const Key('sale-share'),
+            icon: DdIcons.share,
+            label: l.salesReceiptShare,
+            onPressed: () =>
+                runGuarded(context, () => ref.read(receiptSharerProvider)(ref.read(databaseProvider), s.id, copy: true)),
+          )
+        : null;
     final voidBtn = canVoid || canSell
         ? gated(
             SalesButton(
@@ -247,8 +257,8 @@ class _DetailBody extends ConsumerWidget {
       child: SafeArea(
         top: false,
         child: _ActionFooter(
-          row: [?voidBtn, copyBtn, textBtn, ?returnBtn],
-          grid: [?returnBtn, copyBtn, textBtn, ?voidBtn],
+          row: [?voidBtn, copyBtn, ?shareBtn, textBtn, ?returnBtn],
+          grid: [?returnBtn, copyBtn, ?shareBtn, textBtn, ?voidBtn],
         ),
       ),
     );

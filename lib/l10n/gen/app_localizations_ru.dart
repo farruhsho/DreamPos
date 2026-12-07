@@ -4718,6 +4718,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get invReviewAddByScanner => 'Добавить строки сканером';
 
   @override
+  String get invHubSellHint => 'Касса на телефоне: товар камерой, оплата, чек';
+
+  @override
   String get mktTitle => 'Маркетинг';
 
   @override
@@ -8786,6 +8789,50 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get posScanMissedInactive =>
       'Пока окно было не активно, сканы не принимались — проверьте чек';
+
+  @override
+  String get posCameraScan => 'Сканировать';
+
+  @override
+  String get posCameraTitle => 'Сканирование в чек';
+
+  @override
+  String posCameraAdded(String added, String name, String total) {
+    return '+$added $name · в чеке $total';
+  }
+
+  @override
+  String posCameraInCart(String name, String total) {
+    return '$name · в чеке $total';
+  }
+
+  @override
+  String posCameraLaterWeight(String name) {
+    return '$name: вес спросим, когда закроете камеру';
+  }
+
+  @override
+  String posCameraLaterImei(String name) {
+    return '$name: IMEI спросим, когда закроете камеру';
+  }
+
+  @override
+  String posCameraLaterCode(String code) {
+    return 'IMEI $code: проверим, когда закроете камеру';
+  }
+
+  @override
+  String posCameraLaterChoice(String code) {
+    return '«$code»: несколько товаров — выберете, когда закроете камеру';
+  }
+
+  @override
+  String get posShareReceipt => 'Поделиться чеком';
+
+  @override
+  String posShareFailed(String error) {
+    return 'Не удалось поделиться чеком: $error';
+  }
 
   @override
   String get prodRoundNearest => 'До ближайшего';
@@ -13025,6 +13072,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get salesVoidKeep => 'Не аннулировать';
+
+  @override
+  String get salesReceiptShare => 'Поделиться';
 
   @override
   String get settingsTitle => 'Настройки';

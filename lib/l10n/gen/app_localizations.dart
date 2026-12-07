@@ -7852,6 +7852,12 @@ abstract class AppLocalizations {
   /// **'Добавить строки сканером'**
   String get invReviewAddByScanner;
 
+  /// No description provided for @invHubSellHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса на телефоне: товар камерой, оплата, чек'**
+  String get invHubSellHint;
+
   /// No description provided for @mktTitle.
   ///
   /// In ru, this message translates to:
@@ -14488,6 +14494,66 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Пока окно было не активно, сканы не принимались — проверьте чек'**
   String get posScanMissedInactive;
+
+  /// No description provided for @posCameraScan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканировать'**
+  String get posCameraScan;
+
+  /// No description provided for @posCameraTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканирование в чек'**
+  String get posCameraTitle;
+
+  /// No description provided for @posCameraAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'+{added} {name} · в чеке {total}'**
+  String posCameraAdded(String added, String name, String total);
+
+  /// No description provided for @posCameraInCart.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name} · в чеке {total}'**
+  String posCameraInCart(String name, String total);
+
+  /// No description provided for @posCameraLaterWeight.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: вес спросим, когда закроете камеру'**
+  String posCameraLaterWeight(String name);
+
+  /// No description provided for @posCameraLaterImei.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: IMEI спросим, когда закроете камеру'**
+  String posCameraLaterImei(String name);
+
+  /// No description provided for @posCameraLaterCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {code}: проверим, когда закроете камеру'**
+  String posCameraLaterCode(String code);
+
+  /// No description provided for @posCameraLaterChoice.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{code}»: несколько товаров — выберете, когда закроете камеру'**
+  String posCameraLaterChoice(String code);
+
+  /// No description provided for @posShareReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться чеком'**
+  String get posShareReceipt;
+
+  /// No description provided for @posShareFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось поделиться чеком: {error}'**
+  String posShareFailed(String error);
 
   /// No description provided for @prodRoundNearest.
   ///
@@ -21529,6 +21595,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не аннулировать'**
   String get salesVoidKeep;
+
+  /// No description provided for @salesReceiptShare.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться'**
+  String get salesReceiptShare;
 
   /// No description provided for @settingsTitle.
   ///

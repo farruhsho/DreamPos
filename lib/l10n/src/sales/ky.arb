@@ -166,5 +166,6 @@
   "salesVoidComment": "Комментарий",
   "salesVoidCommentRequired": "«Башка» үчүн комментарий милдеттүү",
   "salesVoidPinNext": "Кассир жокко чыгарганда менеджердин PIN-коду керек — ал кийинки кадамда ачылат",
-  "salesVoidKeep": "Жокко чыгарбоо"
+  "salesVoidKeep": "Жокко чыгарбоо",
+  "salesReceiptShare": "Жөнөтүү"
 }
