@@ -49,6 +49,7 @@ List<KeyHelpGroup> tillKeyGroups(AppLocalizations l) => [
       ]),
       KeyHelpGroup(l.appKeysGroupOps, [
         KeyHelpRow([const ['F12'], const ['Ctrl', 'Enter']], l.appKeysPay),
+        KeyHelpRow([const ['Shift', 'F12']], l.posPreCheck),
         KeyHelpRow([const ['F8']], l.appKeysPark),
         KeyHelpRow([const ['F9']], l.appKeysParked),
       ]),

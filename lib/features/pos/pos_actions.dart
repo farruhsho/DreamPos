@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
+import '../../domain/errors.dart';
 import '../../core/db/imei_state.dart' show ImeiStatus;
 import '../../core/hardware/camera/camera_scan.dart' show ScanFeedback, ScanFeedbackKind;
 import '../../core/money.dart';
@@ -24,6 +25,7 @@ import '../../app/approval_dialog.dart';
 import 'widgets/payment_dialog.dart';
 import 'widgets/pos_dialogs.dart';
 import 'widgets/sale_success_dialog.dart';
+import '../../modules/m08_pos/application/pre_check.dart';
 import '../../modules/m08_pos/application/providers.dart';
 import '../../core/registries/audit_codes.g.dart';
 import '../../core/registries/effect_kinds.g.dart' show DocTypes;
@@ -570,6 +572,75 @@ class PosActions {
       if (s != null) await _db.audit(AuditCodes.posCartClear, userId: s.user.id);
     }
     _done();
+  }
+
+  // ------------------------------------------------------------ pre-check
+
+  static bool _preChecking = false;
+
+  /// «Пречек» (Shift+F12): prints what the customer is about to pay, priced
+  /// as the payment will price it (`_pay`: the same quote, the same manual
+  /// discount check, and the cash total). Nothing is posted and no number is
+  /// taken. With [share] the PDF goes to the share sheet (a phone without a
+  /// printer). Not while paying.
+  Future<void> preCheck({bool share = false}) async {
+    if (_paying) return;
+    if (_preChecking) {
+      _err(_l.posPreCheckBusy);
+      return;
+    }
+    final s = _session;
+    if (s == null) return;
+    var st = _state;
+    if (st.isEmpty) {
+      _err(_l.posCartEmptyAdd);
+      return;
+    }
+    _preChecking = true;
+    try {
+      if (st.promoCode != null) {
+        final quote = await ref.read(saleServiceProvider).quote(st.toRequest(cashierId: s.user.id));
+        if (quote.promoCodeValid != true) {
+          _err(_l.posPromoInvalid(st.promoCode!));
+          return;
+        }
+      }
+      // as at the payment: the share of manual discounts may have grown since
+      // they were given; the slip shows only a price the till will charge,
+      // and the grant stays on the cart for F12
+      if (st.hasManualDiscounts) {
+        final (ok, approver, grants) = await _authorize(st, 0, (l) => l.posManualDiscounts);
+        if (!ok) {
+          _err(_l.posManualOverLimit);
+          return;
+        }
+        if (approver != null && (approver != st.approverId || grants.isNotEmpty)) {
+          _cart.setApprover(approver);
+          _cart.addGrants(grants);
+          st = _state;
+        }
+      }
+      final data = await PreCheckData.load(_db, ref.read(saleServiceProvider), st,
+          cashierId: s.user.id, cashierName: s.user.name);
+      final done = await ref.read(preCheckOutputProvider)(data, share: share);
+      if (!done) return;
+      final lines = data.lines.map((l) => '${l.name} × ${Qty.format(l.qty)}').join('; ');
+      final total = Money.format(data.total);
+      final where = share ? 'окно «Поделиться» открыто' : 'отправлен на печать'; // l10n-ignore
+      try {
+        await _db.audit(AuditCodes.posPrecheckPrint,
+            userId: s.user.id, details: '$lines; итого $total; $where'); // l10n-ignore
+      } catch (e) {
+        _err(e); // the slip went out; only the journal row failed
+      }
+    } on BusinessException catch (e) {
+      _err(e);
+    } catch (e) {
+      _err(share ? _l.posPreCheckShareFailed(errorText(e)) : _l.posPreCheckPrintFailed(errorText(e)));
+    } finally {
+      _preChecking = false;
+      _done();
+    }
   }
 
   // ------------------------------------------------------------ parking

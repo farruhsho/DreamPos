@@ -501,6 +501,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         a.attachCustomer();
         return KeyEventResult.handled;
       }
+      // Shift+F12: pre-check (before F12 below, which pays)
+      if (k == LogicalKeyboardKey.f12 && hw.isShiftPressed) {
+        a.preCheck();
+        return KeyEventResult.handled;
+      }
       if (k == LogicalKeyboardKey.f8) {
         a.park();
         return KeyEventResult.handled;
@@ -804,6 +809,7 @@ class _ProductArea extends ConsumerWidget {
                   PosKeyHint(keys: const ['F8'], label: l.posHintPark),
                   PosKeyHint(keys: const ['F9'], label: l.posHintParked),
                   PosKeyHint(keys: const ['F12', 'Ctrl+Enter'], label: l.posHintPay),
+                  PosKeyHint(keys: const ['Shift+F12'], label: l.posHintPreCheck),
                   PosKeyHint(keys: const ['Del'], label: l.posHintDelete),
                   PosKeyHint(keys: const ['+', '−'], label: l.posHintQty),
                   PosKeyHint(keys: const ['↑↓'], label: l.posHintSelect),

@@ -291,5 +291,6 @@
   "staffUnlock": "Blokdan chiqarish",
   "staffUnlocked": "{name}: blok olib tashlandi",
   "staffAuditProductBarcodeGenerate": "Shtrix-kodlarni yaratish",
-  "staffAuditSerialStatusChange": "IMEI: oʻzgartirish"
+  "staffAuditSerialStatusChange": "IMEI: oʻzgartirish",
+  "staffAuditPosPrecheckPrint": "Dastlabki hisob"
 }

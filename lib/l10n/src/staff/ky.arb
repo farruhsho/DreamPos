@@ -291,5 +291,6 @@
   "staffUnlock": "Бөгөттөн чыгаруу",
   "staffUnlocked": "{name}: бөгөт алынды",
   "staffAuditProductBarcodeGenerate": "Штрих-коддорду түзүү",
-  "staffAuditSerialStatusChange": "IMEI: өзгөртүү"
+  "staffAuditSerialStatusChange": "IMEI: өзгөртүү",
+  "staffAuditPosPrecheckPrint": "Алдын ала эсеп"
 }

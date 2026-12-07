@@ -386,6 +386,10 @@
       }
     }
   },
+  "corePreCheckTitle": "ПРЕЧЕК",
+  "corePreCheckNote": "Предварительный счёт, не является чеком",
+  "corePrintCashTotal": "Наличными",
+  "corePrintJobPreCheck": "Пречек",
   "navDashboard": "Обзор",
   "navPos": "Касса",
   "navSales": "Чеки",
@@ -7162,6 +7166,27 @@
       }
     }
   },
+  "posPreCheck": "Пречек",
+  "posPreCheckTooltip": "Пречек (Shift+F12)",
+  "posSharePreCheck": "Поделиться пречеком",
+  "posHintPreCheck": "пречек",
+  "posPreCheckBusy": "Пречек уже готовится или ждёт в окне печати",
+  "posPreCheckPrintFailed": "Не удалось напечатать пречек: {error}",
+  "@posPreCheckPrintFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "posPreCheckShareFailed": "Не удалось поделиться пречеком: {error}",
+  "@posPreCheckShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "prodRoundNearest": "До ближайшего",
   "prodRoundUp": "Вверх",
   "prodRoundDown": "Вниз",
@@ -12431,6 +12456,7 @@
   },
   "staffAuditProductBarcodeGenerate": "Генерация штрихкодов",
   "staffAuditSerialStatusChange": "IMEI: изменение",
+  "staffAuditPosPrecheckPrint": "Пречек",
   "subscriptionTariffStart": "Старт",
   "subscriptionTariffBusiness": "Бизнес",
   "subscriptionTariffNetwork": "Сеть",

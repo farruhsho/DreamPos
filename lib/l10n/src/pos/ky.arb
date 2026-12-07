@@ -303,5 +303,12 @@
   "posCameraLaterCode": "IMEI {code}: камераны жапканда текшеребиз",
   "posCameraLaterChoice": "«{code}»: бир нече товар — камераны жапканда тандайсыз",
   "posShareReceipt": "Чекти жөнөтүү",
-  "posShareFailed": "Чекти жөнөтүү мүмкүн болгон жок: {error}"
+  "posShareFailed": "Чекти жөнөтүү мүмкүн болгон жок: {error}",
+  "posPreCheck": "Алдын ала эсеп",
+  "posPreCheckTooltip": "Алдын ала эсеп (Shift+F12)",
+  "posSharePreCheck": "Алдын ала эсепти жөнөтүү",
+  "posHintPreCheck": "алдын ала эсеп",
+  "posPreCheckBusy": "Алдын ала эсеп даярдалып жатат же басып чыгаруу терезесинде күтүп турат",
+  "posPreCheckPrintFailed": "Алдын ала эсепти басып чыгаруу мүмкүн болгон жок: {error}",
+  "posPreCheckShareFailed": "Алдын ала эсепти жөнөтүү мүмкүн болгон жок: {error}"
 }

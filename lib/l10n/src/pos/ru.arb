@@ -303,5 +303,12 @@
   "posCameraLaterCode": "IMEI {code}: проверим, когда закроете камеру",
   "posCameraLaterChoice": "«{code}»: несколько товаров — выберете, когда закроете камеру",
   "posShareReceipt": "Поделиться чеком",
-  "posShareFailed": "Не удалось поделиться чеком: {error}"
+  "posShareFailed": "Не удалось поделиться чеком: {error}",
+  "posPreCheck": "Пречек",
+  "posPreCheckTooltip": "Пречек (Shift+F12)",
+  "posSharePreCheck": "Поделиться пречеком",
+  "posHintPreCheck": "пречек",
+  "posPreCheckBusy": "Пречек уже готовится или ждёт в окне печати",
+  "posPreCheckPrintFailed": "Не удалось напечатать пречек: {error}",
+  "posPreCheckShareFailed": "Не удалось поделиться пречеком: {error}"
 }

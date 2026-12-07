@@ -1200,6 +1200,30 @@ abstract class AppLocalizations {
   /// **'IMEI: {imei}'**
   String corePrintImei(String imei);
 
+  /// No description provided for @corePreCheckTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'ПРЕЧЕК'**
+  String get corePreCheckTitle;
+
+  /// No description provided for @corePreCheckNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предварительный счёт, не является чеком'**
+  String get corePreCheckNote;
+
+  /// No description provided for @corePrintCashTotal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наличными'**
+  String get corePrintCashTotal;
+
+  /// No description provided for @corePrintJobPreCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пречек'**
+  String get corePrintJobPreCheck;
+
   /// No description provided for @navDashboard.
   ///
   /// In ru, this message translates to:
@@ -14555,6 +14579,48 @@ abstract class AppLocalizations {
   /// **'Не удалось поделиться чеком: {error}'**
   String posShareFailed(String error);
 
+  /// No description provided for @posPreCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пречек'**
+  String get posPreCheck;
+
+  /// No description provided for @posPreCheckTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пречек (Shift+F12)'**
+  String get posPreCheckTooltip;
+
+  /// No description provided for @posSharePreCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться пречеком'**
+  String get posSharePreCheck;
+
+  /// No description provided for @posHintPreCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'пречек'**
+  String get posHintPreCheck;
+
+  /// No description provided for @posPreCheckBusy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пречек уже готовится или ждёт в окне печати'**
+  String get posPreCheckBusy;
+
+  /// No description provided for @posPreCheckPrintFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось напечатать пречек: {error}'**
+  String posPreCheckPrintFailed(String error);
+
+  /// No description provided for @posPreCheckShareFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось поделиться пречеком: {error}'**
+  String posPreCheckShareFailed(String error);
+
   /// No description provided for @prodRoundNearest.
   ///
   /// In ru, this message translates to:
@@ -26335,6 +26401,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'IMEI: изменение'**
   String get staffAuditSerialStatusChange;
+
+  /// No description provided for @staffAuditPosPrecheckPrint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пречек'**
+  String get staffAuditPosPrecheckPrint;
 
   /// No description provided for @subscriptionTariffStart.
   ///

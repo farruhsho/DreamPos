@@ -659,6 +659,18 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String get corePreCheckTitle => 'АЛДЫН АЛА ЭСЕП';
+
+  @override
+  String get corePreCheckNote => 'Алдын ала эсеп, чек эмес';
+
+  @override
+  String get corePrintCashTotal => 'Накталай';
+
+  @override
+  String get corePrintJobPreCheck => 'Алдын ала эсеп';
+
+  @override
   String get navDashboard => 'Сереп';
 
   @override
@@ -8797,6 +8809,32 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String get posPreCheck => 'Алдын ала эсеп';
+
+  @override
+  String get posPreCheckTooltip => 'Алдын ала эсеп (Shift+F12)';
+
+  @override
+  String get posSharePreCheck => 'Алдын ала эсепти жөнөтүү';
+
+  @override
+  String get posHintPreCheck => 'алдын ала эсеп';
+
+  @override
+  String get posPreCheckBusy =>
+      'Алдын ала эсеп даярдалып жатат же басып чыгаруу терезесинде күтүп турат';
+
+  @override
+  String posPreCheckPrintFailed(String error) {
+    return 'Алдын ала эсепти басып чыгаруу мүмкүн болгон жок: $error';
+  }
+
+  @override
+  String posPreCheckShareFailed(String error) {
+    return 'Алдын ала эсепти жөнөтүү мүмкүн болгон жок: $error';
+  }
+
+  @override
   String get prodRoundNearest => 'Жакынкыга';
 
   @override
@@ -15779,6 +15817,9 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get staffAuditSerialStatusChange => 'IMEI: өзгөртүү';
+
+  @override
+  String get staffAuditPosPrecheckPrint => 'Алдын ала эсеп';
 
   @override
   String get subscriptionTariffStart => 'Старт';

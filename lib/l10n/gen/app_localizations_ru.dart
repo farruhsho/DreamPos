@@ -683,6 +683,18 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get corePreCheckTitle => 'ПРЕЧЕК';
+
+  @override
+  String get corePreCheckNote => 'Предварительный счёт, не является чеком';
+
+  @override
+  String get corePrintCashTotal => 'Наличными';
+
+  @override
+  String get corePrintJobPreCheck => 'Пречек';
+
+  @override
   String get navDashboard => 'Обзор';
 
   @override
@@ -8835,6 +8847,31 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get posPreCheck => 'Пречек';
+
+  @override
+  String get posPreCheckTooltip => 'Пречек (Shift+F12)';
+
+  @override
+  String get posSharePreCheck => 'Поделиться пречеком';
+
+  @override
+  String get posHintPreCheck => 'пречек';
+
+  @override
+  String get posPreCheckBusy => 'Пречек уже готовится или ждёт в окне печати';
+
+  @override
+  String posPreCheckPrintFailed(String error) {
+    return 'Не удалось напечатать пречек: $error';
+  }
+
+  @override
+  String posPreCheckShareFailed(String error) {
+    return 'Не удалось поделиться пречеком: $error';
+  }
+
+  @override
   String get prodRoundNearest => 'До ближайшего';
 
   @override
@@ -15808,6 +15845,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get staffAuditSerialStatusChange => 'IMEI: изменение';
+
+  @override
+  String get staffAuditPosPrecheckPrint => 'Пречек';
 
   @override
   String get subscriptionTariffStart => 'Старт';

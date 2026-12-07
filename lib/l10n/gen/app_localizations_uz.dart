@@ -660,6 +660,18 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get corePreCheckTitle => 'DASTLABKI HISOB';
+
+  @override
+  String get corePreCheckNote => 'Dastlabki hisob, chek emas';
+
+  @override
+  String get corePrintCashTotal => 'Naqd pulda';
+
+  @override
+  String get corePrintJobPreCheck => 'Dastlabki hisob';
+
+  @override
   String get navDashboard => 'Bosh sahifa';
 
   @override
@@ -8808,6 +8820,32 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get posPreCheck => 'Dastlabki hisob';
+
+  @override
+  String get posPreCheckTooltip => 'Dastlabki hisob (Shift+F12)';
+
+  @override
+  String get posSharePreCheck => 'Dastlabki hisobni yuborish';
+
+  @override
+  String get posHintPreCheck => 'dastlabki hisob';
+
+  @override
+  String get posPreCheckBusy =>
+      'Dastlabki hisob tayyorlanmoqda yoki chop etish oynasida kutmoqda';
+
+  @override
+  String posPreCheckPrintFailed(String error) {
+    return 'Dastlabki hisobni chop etib boʻlmadi: $error';
+  }
+
+  @override
+  String posPreCheckShareFailed(String error) {
+    return 'Dastlabki hisobni yuborib boʻlmadi: $error';
+  }
+
+  @override
   String get prodRoundNearest => 'Eng yaqiniga';
 
   @override
@@ -15807,6 +15845,9 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get staffAuditSerialStatusChange => 'IMEI: oʻzgartirish';
+
+  @override
+  String get staffAuditPosPrecheckPrint => 'Dastlabki hisob';
 
   @override
   String get subscriptionTariffStart => 'Start';

@@ -82,6 +82,7 @@
   {"code": "pos.payment_unposted", "level": "warning", "status": "new"},
   {"code": "sale.payment_cancel", "level": "warning", "status": "new"},
   {"code": "pos.receipt_reprint", "level": "info", "status": "new"},
+  {"code": "pos.precheck_print", "level": "info", "status": "exists"},
   {"code": "pos.fx_override", "level": "warning", "status": "new"},
   {"code": "pos.weight_manual", "level": "warning", "status": "new"},
   {"code": "drawer.open", "level": "warning", "status": "new"},

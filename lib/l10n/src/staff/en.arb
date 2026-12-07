@@ -291,5 +291,6 @@
   "staffUnlock": "Unlock",
   "staffUnlocked": "{name}: unlocked",
   "staffAuditProductBarcodeGenerate": "Barcode generation",
-  "staffAuditSerialStatusChange": "IMEI: change"
+  "staffAuditSerialStatusChange": "IMEI: change",
+  "staffAuditPosPrecheckPrint": "Pre-check"
 }

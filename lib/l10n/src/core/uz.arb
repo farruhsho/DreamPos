@@ -181,5 +181,9 @@
   "coreScanWaiting": "Skanerlangan tovarlar shu yerda koʻrinadi",
   "coreScanDoneCount": "Tayyor · {count}",
   "coreScanWithCamera": "Kamera bilan skanerlash",
-  "corePrintImei": "IMEI: {imei}"
+  "corePrintImei": "IMEI: {imei}",
+  "corePreCheckTitle": "DASTLABKI HISOB",
+  "corePreCheckNote": "Dastlabki hisob, chek emas",
+  "corePrintCashTotal": "Naqd pulda",
+  "corePrintJobPreCheck": "Dastlabki hisob"
 }

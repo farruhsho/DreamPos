@@ -181,5 +181,9 @@
   "coreScanWaiting": "Сканерленген товарлар ушул жерде көрүнөт",
   "coreScanDoneCount": "Даяр · {count}",
   "coreScanWithCamera": "Камера менен сканерлөө",
-  "corePrintImei": "IMEI: {imei}"
+  "corePrintImei": "IMEI: {imei}",
+  "corePreCheckTitle": "АЛДЫН АЛА ЭСЕП",
+  "corePreCheckNote": "Алдын ала эсеп, чек эмес",
+  "corePrintCashTotal": "Накталай",
+  "corePrintJobPreCheck": "Алдын ала эсеп"
 }

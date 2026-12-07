@@ -11,6 +11,7 @@ import '../../../core/providers.dart';
 import '../../../l10n/l10n.dart';
 import '../../../modules/m08_pos/application/cart_controller.dart';
 import '../../../modules/m08_pos/application/parked_carts.dart';
+import '../../../modules/m08_pos/application/receipt.dart' show receiptShareSupported;
 import '../pos_actions.dart';
 import 'pos_ui.dart';
 
@@ -130,6 +131,22 @@ class _PosMenuDialogState extends ConsumerState<_PosMenuDialog> {
       ?widget.shift,
     ];
     final receipt = <PosMenuEntry>[
+      PosMenuEntry(
+        id: 'precheck',
+        icon: DdIcons.printer,
+        label: l.posPreCheck,
+        hotkey: keys ? 'Shift+F12' : null,
+        enabled: cart.isNotEmpty,
+        onSelected: a.preCheck,
+      ),
+      if (receiptShareSupported)
+        PosMenuEntry(
+          id: 'precheck-share',
+          icon: DdIcons.share,
+          label: l.posSharePreCheck,
+          enabled: cart.isNotEmpty,
+          onSelected: () => a.preCheck(share: true),
+        ),
       PosMenuEntry(
         id: 'park',
         icon: DdIcons.pause,

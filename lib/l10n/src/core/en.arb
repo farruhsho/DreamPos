@@ -181,5 +181,9 @@
   "coreScanWaiting": "Scanned products appear here",
   "coreScanDoneCount": "Done · {count}",
   "coreScanWithCamera": "Scan with camera",
-  "corePrintImei": "IMEI: {imei}"
+  "corePrintImei": "IMEI: {imei}",
+  "corePreCheckTitle": "PRE-CHECK",
+  "corePreCheckNote": "Preliminary bill, not a receipt",
+  "corePrintCashTotal": "In cash",
+  "corePrintJobPreCheck": "Pre-check"
 }

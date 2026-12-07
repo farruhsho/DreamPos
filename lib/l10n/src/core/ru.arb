@@ -181,5 +181,9 @@
   "coreScanWaiting": "Отсканированные товары появятся здесь",
   "coreScanDoneCount": "Готово · {count}",
   "coreScanWithCamera": "Сканировать камерой",
-  "corePrintImei": "IMEI: {imei}"
+  "corePrintImei": "IMEI: {imei}",
+  "corePreCheckTitle": "ПРЕЧЕК",
+  "corePreCheckNote": "Предварительный счёт, не является чеком",
+  "corePrintCashTotal": "Наличными",
+  "corePrintJobPreCheck": "Пречек"
 }

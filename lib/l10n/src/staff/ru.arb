@@ -291,5 +291,6 @@
   "staffUnlock": "Разблокировать",
   "staffUnlocked": "{name}: блокировка снята",
   "staffAuditProductBarcodeGenerate": "Генерация штрихкодов",
-  "staffAuditSerialStatusChange": "IMEI: изменение"
+  "staffAuditSerialStatusChange": "IMEI: изменение",
+  "staffAuditPosPrecheckPrint": "Пречек"
 }

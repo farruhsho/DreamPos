@@ -168,6 +168,8 @@ abstract final class AuditCodes {
   static const String salePaymentCancel = 'sale.payment_cancel';
   /// info; new
   static const String posReceiptReprint = 'pos.receipt_reprint';
+  /// info; exists
+  static const String posPrecheckPrint = 'pos.precheck_print';
   /// warning; new
   static const String posFxOverride = 'pos.fx_override';
   /// warning; new
@@ -645,7 +647,7 @@ abstract final class AuditCodes {
     'sod.violation_blocked', 'limit.split_suspected', 'sale.discount', 'pos.price_edit', 'pos.line_delete',
     'pos.cart_clear', 'pos.hold_delete', 'pos.hold_restore', 'pos.hold_take_other', 'pos.cart_recovered',
     'pos.qr_manual_confirm', 'pos.payment_unposted', 'sale.payment_cancel', 'pos.receipt_reprint',
-    'pos.fx_override', 'pos.weight_manual', 'drawer.open', 'sale.debt', 'sale.return',
+    'pos.precheck_print', 'pos.fx_override', 'pos.weight_manual', 'drawer.open', 'sale.debt', 'sale.return',
     'sale.return_no_receipt', 'sale.return_expired', 'sale.return_method_override', 'sale.exchange',
     'sale.return_void', 'sale.void', 'shift.open', 'shift.close', 'shift.force_close',
     'shift.discrepancy_pending', 'shift.discrepancy_accept', 'shift.discrepancy_reject',
@@ -776,6 +778,7 @@ abstract final class AuditCodes {
     'pos.payment_unposted': AuditLevel.warning,
     'sale.payment_cancel': AuditLevel.warning,
     'pos.receipt_reprint': AuditLevel.info,
+    'pos.precheck_print': AuditLevel.info,
     'pos.fx_override': AuditLevel.warning,
     'pos.weight_manual': AuditLevel.warning,
     'drawer.open': AuditLevel.warning,
@@ -1012,19 +1015,19 @@ abstract final class AuditCodes {
     'auth.login', 'auth.fail', 'auth.pin_conflict', 'auth.approve_fail', 'user.create', 'user.update',
     'user.activate', 'user.deactivate', 'user.pin_change', 'user.role', 'time.clock_in', 'time.clock_out',
     'time.add', 'time.edit', 'time.delete', 'sale.discount', 'pos.price_edit', 'pos.cart_clear',
-    'sale.return', 'sale.void', 'shift.open', 'shift.close', 'cash.pay_in', 'cash.pay_out', 'cash.expense',
-    'cash.collection', 'product.create', 'product.update', 'product.archive', 'product.unarchive',
-    'product.delete', 'product.import', 'product.bulk_category', 'product.barcode_generate', 'product.price',
-    'product.bulk_price', 'product.cost', 'category.delete', 'receipt.post', 'receipt.reverse',
-    'stock.writeoff', 'stock.adjust', 'inventory.create', 'inventory.complete', 'inventory.cancel',
-    'po.ordered', 'po.receive', 'po.close', 'po.cancel', 'supplier.payment', 'supplier.payment_cancel',
-    'supplier.adjust', 'supplier.delete', 'customer.create', 'customer.update', 'customer.terms',
-    'customer.delete', 'promotion.create', 'promotion.update', 'promotion.delete', 'promotion.enable',
-    'promotion.disable', 'bonus.adjust', 'gift_card.sell', 'gift_card.void_sale', 'gift_card.block',
-    'gift_card.unblock', 'debt.payment', 'settings.change', 'register.create', 'register.update',
-    'register.delete', 'register.bind_device', 'backup.create', 'backup.auto', 'backup.delete',
-    'backup.restore_scheduled', 'backup.restore_cancelled', 'backup.restore_applied', 'data.export',
-    'warranty.create', 'warranty.status',
+    'pos.precheck_print', 'sale.return', 'sale.void', 'shift.open', 'shift.close', 'cash.pay_in',
+    'cash.pay_out', 'cash.expense', 'cash.collection', 'product.create', 'product.update', 'product.archive',
+    'product.unarchive', 'product.delete', 'product.import', 'product.bulk_category',
+    'product.barcode_generate', 'product.price', 'product.bulk_price', 'product.cost', 'category.delete',
+    'receipt.post', 'receipt.reverse', 'stock.writeoff', 'stock.adjust', 'inventory.create',
+    'inventory.complete', 'inventory.cancel', 'po.ordered', 'po.receive', 'po.close', 'po.cancel',
+    'supplier.payment', 'supplier.payment_cancel', 'supplier.adjust', 'supplier.delete', 'customer.create',
+    'customer.update', 'customer.terms', 'customer.delete', 'promotion.create', 'promotion.update',
+    'promotion.delete', 'promotion.enable', 'promotion.disable', 'bonus.adjust', 'gift_card.sell',
+    'gift_card.void_sale', 'gift_card.block', 'gift_card.unblock', 'debt.payment', 'settings.change',
+    'register.create', 'register.update', 'register.delete', 'register.bind_device', 'backup.create',
+    'backup.auto', 'backup.delete', 'backup.restore_scheduled', 'backup.restore_cancelled',
+    'backup.restore_applied', 'data.export', 'warranty.create', 'warranty.status',
   };
 
   /// Former names (UR §12.3 "synonyms that are not used") -> catalog code.

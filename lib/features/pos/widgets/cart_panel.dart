@@ -14,6 +14,7 @@ import '../../../l10n/l10n.dart';
 import '../../../modules/m11_marketing/domain/pricing.dart';
 import '../../../modules/m08_pos/application/cart_controller.dart';
 import '../../../modules/m08_pos/application/parked_carts.dart';
+import '../../../modules/m08_pos/application/receipt.dart' show receiptShareSupported;
 import '../../../modules/m04_catalog/application/product_photo_store.dart';
 import '../pos_actions.dart';
 import '../pos_providers.dart';
@@ -54,8 +55,9 @@ class CartPanel extends ConsumerWidget {
 
 // ------------------------------------------------------------------ menu
 
-/// Receipt actions menu (`dd-menu` rows, 56 high): park, parked, seller,
-/// gift card sale, clear. Shared by the cart header and the phone cart page.
+/// Receipt actions menu (`dd-menu` rows, 56 high): pre-check, park, parked,
+/// seller, gift card sale, clear. Shared by the cart header and the phone cart
+/// page.
 class PosCartMenu extends ConsumerWidget {
   const PosCartMenu({super.key, required this.actions, this.includeParked = true});
   final PosActions actions;
@@ -120,6 +122,8 @@ class PosCartMenu extends ConsumerWidget {
         foregroundColor: c.textSecondary,
       ),
       onSelected: (v) => switch (v) {
+        'precheck' => actions.preCheck(),
+        'precheck-share' => actions.preCheck(share: true),
         'park' => actions.park(),
         'parked' => actions.showParked(),
         'seller' => actions.chooseSeller(),
@@ -128,6 +132,17 @@ class PosCartMenu extends ConsumerWidget {
         _ => null,
       },
       itemBuilder: (_) => [
+        PopupMenuItem(
+          value: 'precheck',
+          enabled: cart.isNotEmpty,
+          child: row(DdIcons.printer, l.posPreCheck, hotkey: 'Shift+F12', enabled: cart.isNotEmpty),
+        ),
+        if (receiptShareSupported)
+          PopupMenuItem(
+            value: 'precheck-share',
+            enabled: cart.isNotEmpty,
+            child: row(DdIcons.share, l.posSharePreCheck, enabled: cart.isNotEmpty),
+          ),
         PopupMenuItem(
           value: 'park',
           enabled: cart.isNotEmpty,
@@ -226,6 +241,12 @@ class _CartHeader extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: DdSpace.s8),
+          PosIconButton(
+            key: const Key('pos-precheck'),
+            icon: DdIcons.printer,
+            tooltip: l.posPreCheckTooltip,
+            onPressed: cart.isEmpty ? null : () => actions.preCheck(),
+          ),
           PosIconButton(icon: DdIcons.clock, tooltip: l.posParkedTooltip, onPressed: actions.showParked, badge: parked),
           PosCartMenu(actions: actions),
         ],

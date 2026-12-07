@@ -668,6 +668,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get corePreCheckTitle => 'PRE-CHECK';
+
+  @override
+  String get corePreCheckNote => 'Preliminary bill, not a receipt';
+
+  @override
+  String get corePrintCashTotal => 'In cash';
+
+  @override
+  String get corePrintJobPreCheck => 'Pre-check';
+
+  @override
   String get navDashboard => 'Overview';
 
   @override
@@ -8808,6 +8820,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get posPreCheck => 'Pre-check';
+
+  @override
+  String get posPreCheckTooltip => 'Pre-check (Shift+F12)';
+
+  @override
+  String get posSharePreCheck => 'Share pre-check';
+
+  @override
+  String get posHintPreCheck => 'pre-check';
+
+  @override
+  String get posPreCheckBusy =>
+      'The pre-check is already being prepared or waits in the print window';
+
+  @override
+  String posPreCheckPrintFailed(String error) {
+    return 'Could not print the pre-check: $error';
+  }
+
+  @override
+  String posPreCheckShareFailed(String error) {
+    return 'Could not share the pre-check: $error';
+  }
+
+  @override
   String get prodRoundNearest => 'To nearest';
 
   @override
@@ -15775,6 +15813,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffAuditSerialStatusChange => 'IMEI: change';
+
+  @override
+  String get staffAuditPosPrecheckPrint => 'Pre-check';
 
   @override
   String get subscriptionTariffStart => 'Start';

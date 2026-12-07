@@ -570,6 +570,7 @@ Map<String, String> _auditLabels(AppLocalizations l) => {
   AuditCodes.inventoryCancel: l.staffAuditInventoryCancel,
   AuditCodes.posPriceEdit: l.staffAuditPosPriceEdit,
   AuditCodes.posCartClear: l.staffAuditPosCartClear,
+  AuditCodes.posPrecheckPrint: l.staffAuditPosPrecheckPrint,
   AuditCodes.settingsChange: l.staffAuditSettingsChange,
   AuditCodes.registerDelete: l.staffAuditRegisterDelete,
   AuditCodes.registerBindDevice: l.staffAuditRegisterBindDevice,

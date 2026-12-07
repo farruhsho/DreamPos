@@ -303,5 +303,12 @@
   "posCameraLaterCode": "IMEI {code}: checked when you close the camera",
   "posCameraLaterChoice": "“{code}”: several products — choose one when you close the camera",
   "posShareReceipt": "Share receipt",
-  "posShareFailed": "Could not share the receipt: {error}"
+  "posShareFailed": "Could not share the receipt: {error}",
+  "posPreCheck": "Pre-check",
+  "posPreCheckTooltip": "Pre-check (Shift+F12)",
+  "posSharePreCheck": "Share pre-check",
+  "posHintPreCheck": "pre-check",
+  "posPreCheckBusy": "The pre-check is already being prepared or waits in the print window",
+  "posPreCheckPrintFailed": "Could not print the pre-check: {error}",
+  "posPreCheckShareFailed": "Could not share the pre-check: {error}"
 }

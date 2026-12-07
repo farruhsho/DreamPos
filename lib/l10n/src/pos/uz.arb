@@ -303,5 +303,12 @@
   "posCameraLaterCode": "IMEI {code}: kamerani yopganingizdan keyin tekshiramiz",
   "posCameraLaterChoice": "“{code}”: bir nechta mahsulot — kamerani yopganingizdan keyin tanlaysiz",
   "posShareReceipt": "Chekni yuborish",
-  "posShareFailed": "Chekni yuborib boʻlmadi: {error}"
+  "posShareFailed": "Chekni yuborib boʻlmadi: {error}",
+  "posPreCheck": "Dastlabki hisob",
+  "posPreCheckTooltip": "Dastlabki hisob (Shift+F12)",
+  "posSharePreCheck": "Dastlabki hisobni yuborish",
+  "posHintPreCheck": "dastlabki hisob",
+  "posPreCheckBusy": "Dastlabki hisob tayyorlanmoqda yoki chop etish oynasida kutmoqda",
+  "posPreCheckPrintFailed": "Dastlabki hisobni chop etib boʻlmadi: {error}",
+  "posPreCheckShareFailed": "Dastlabki hisobni yuborib boʻlmadi: {error}"
 }
