@@ -11,14 +11,17 @@ import '../core/money.dart';
 import '../core/providers.dart';
 import '../core/registries/audit_codes.g.dart';
 import '../domain/posting/flags.dart';
+import '../modules/m22_data/application/providers.dart' show bootSyncStatusProvider;
+import '../modules/m22_data/data/sync_service.dart' show SyncService, SyncStatus;
 import 'bootstrap_db_io.dart' if (dart.library.js_interop) 'bootstrap_db_web.dart';
 import 'posting_setup.dart';
 
 export 'bootstrap_db_io.dart' if (dart.library.js_interop) 'bootstrap_db_web.dart'
     show checkDatabaseFile, vacuumIntoReadOnly;
 
-/// What [bootstrap] prepared before the first frame: the open database and
-/// the UI language, handed to the root `ProviderScope` as [overrides].
+/// What [bootstrap] prepared before the first frame: the open database, the
+/// UI language and the stored sync status, handed to the root
+/// `ProviderScope` as [overrides].
 ///
 /// When the database file was written by a NEWER DreamPOS ([newerSchema],
 /// bridge 1.9 item 1) nothing was opened: [db] is null and main() shows the
@@ -30,6 +33,7 @@ class Bootstrap {
     required this.restored,
     this.newerSchema,
     this.migrationBackup,
+    this.syncStatus,
   });
 
   final AppDatabase? db;
@@ -47,12 +51,19 @@ class Bootstrap {
   /// Copy of the database taken before drift upgrades its schema (ПР‑134).
   final File? migrationBackup;
 
+  /// The sync status as the database stored it (the store, its cached
+  /// subscription): the app shows it until the sync engine read its state,
+  /// so «Магазин телефонов» and the licence are right from the first frame.
+  /// Null when it could not be read.
+  final SyncStatus? syncStatus;
+
   /// The database belongs to a newer DreamPOS: only the blocking screen.
   bool get blocked => newerSchema != null;
 
   List<Override> get overrides => [
         databaseProvider.overrideWithValue(db!),
         uiLocaleProvider.overrideWith(() => UiLocaleNotifier(uiLocale)),
+        bootSyncStatusProvider.overrideWithValue(syncStatus),
       ];
 }
 
@@ -85,7 +96,9 @@ typedef DbFileCheck = ({DbFileState state, int? userVersion, File? backup});
 /// 3. register the posting kernel, open the database (build.posting_ek
 ///    refuses a database below v8) and audit the applied restore;
 /// 4. load the currency, so amounts never flash in the wrong format;
-/// 5. read the UI language.
+/// 5. read the UI language;
+/// 6. read the stored sync status (the store's subscription), so nothing
+///    the subscription switches on reads as off while the app starts.
 ///
 /// The parameters replace the platform pieces in tests. [checkDb] failing
 /// (no platform paths in a test) is the same as an unreadable file.
@@ -141,5 +154,12 @@ Future<Bootstrap> bootstrap({
   }
   final settings = await db.select(db.settings).get();
   Money.currency = CurrencyConfig.fromSettings({for (final s in settings) s.key: s.value});
-  return Bootstrap(db: db, uiLocale: uiLocale ?? 'ru', restored: restored, migrationBackup: backup);
+  SyncStatus? syncStatus;
+  try {
+    syncStatus = await SyncService.storedStatus(db);
+  } catch (e) {
+    debugPrint('Bootstrap: sync status not read: $e');
+  }
+  return Bootstrap(
+      db: db, uiLocale: uiLocale ?? 'ru', restored: restored, migrationBackup: backup, syncStatus: syncStatus);
 }

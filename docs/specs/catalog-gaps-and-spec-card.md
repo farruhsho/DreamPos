@@ -64,11 +64,21 @@ Status: done on the 1.x line (branch feature/catalog-print, no version bump). De
   `StoreSubscription.fromFields` keeps). Off unless the platform owner switches it on for the store.
 - Console (`platform_subscription.dart`, «Подписка» card): a separate `SwitchListTile` «Магазин телефонов» with a
   one-line hint, key `platform-sub-phone-shop`, writing `features.phone_shop` through `changeSubscription` (action
-  `feature`, history «Включено / Выключено: Магазин телефонов»; off removes the key). Not in «Функции», never «По
-  тарифу». No Firestore rules change (`features` map ≤ 20). An older console rewrites the document without the key.
+  `feature`, history «Включено / Выключено: Магазин телефонов»; off writes `phone_shop: false`, the key is never
+  removed — `platformFeaturesAfter`, D-040). Not in «Функции», never «По тарифу». No Firestore rules change
+  (`features` map ≤ 20). An older console rewrites the document without the key.
+- Sticky on the tills (D-040, owner 2026-12-07): a register that read the switch on for a store keeps it on while
+  the store's document has no key for it (`keepStoreSwitches`, `lib/core/platform/subscription.dart`, applied to
+  every successful read in `SyncService._refreshSubscription`); only an explicit `false` turns it off. A copy of
+  another store is never carried over, a read with no document carries nothing, a failed read keeps the cache. The
+  IMEI rule (`ImeiRules.phoneShopOn`) reads the cache only when it is the gate's store. At start the app shows the
+  status bootstrap read (`SyncService.storedStatus` → `bootSyncStatusProvider`) until the sync engine read its own;
+  a failed first read is tried again (1, 2, 5, 10, 30 s), and a sync started meanwhile reads the state first and
+  never shows the empty start value.
 - Till: `phoneShopProvider` (`m22_data/application/subscription_providers.dart`) =
-  `subscriptionProvider.feature(phone_shop)`. Without it: no «Характеристики телефона» switch / chips for new
-  products (and the «last new product was a phone» preference is not applied), no «Шаблон телефона», no «Добавить
+  `subscriptionProvider.feature(phone_shop)`. With it, every new product that is not a copy starts with the
+  «Характеристики телефона» switch on (turned off: for that product only; no remembered choice, D-040); a copy
+  follows its source. Without it: no switch / chips for new products, no «Шаблон телефона», no «Добавить
   вариант», no row «⋯» in the catalog. A product whose name was written by the chips opens with its chips anyway.
   The spec card's badges, the price tag's phone lines and the spec card itself stay for every store (they only read
   names). Dev/test builds: as `SubscriptionState.feature` everywhere — a store without a subscription document is off.

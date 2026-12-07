@@ -38,15 +38,20 @@ New products only (also a copy, an invoice line, an unknown scan):
 - Switch «Характеристики телефона» under the name: the field becomes «Модель *»; chips: memory 16 GB – 2 TB, RAM
   2–24 GB, 14 colours, plus «Другой цвет». Tapping a selected chip clears it.
 - The saved name is «{model}, {memory}, ОЗУ {RAM}, {colour}» in the UI language, shown live under the chips.
-- The switch state is remembered on the device for the next new product (SharedPreferences `catalog.phone_specs`).
+- Nothing is remembered on the device (the SharedPreferences key `catalog.phone_specs` is gone, D-040): in a phone
+  shop every new product starts with the switch on, also one opened from an invoice line or an unknown barcode (a
+  name the chips wrote is read back into model + chips); turned off, it is off for that product only. A copy
+  («Дублировать») follows its source instead: chips only when the source's name was written by the chips; another
+  memory or colour of a phone is «Добавить вариант».
 - Editing or copying opens with the chips only when the name was written by the chips (read back exactly, in any of
   the four UI languages, with memory or RAM); a hand-typed name is never rewritten. Turning the switch off puts the full
   name back into the field.
 - No schema change on the 1.x line: the specs live in the name, so the till's search finds them and receipts print
   them.
-- Since D-035 the switch (and the remembered choice) is shown only in stores where the platform owner turned on
-  «Магазин телефонов» (`phone_shop`); a name written by the chips opens with its chips in any store
-  (`docs/specs/catalog-gaps-and-spec-card.md`).
+- Since D-035 the switch (and, since D-040, the start with it on) is shown only in stores where the platform owner
+  turned on «Магазин телефонов» (`phone_shop`); a name written by the chips opens with its chips in any store
+  (`docs/specs/catalog-gaps-and-spec-card.md`). The editor listens to the flag: when it arrives after the editor
+  opened, a new product that is not a copy turns the switch on unless the user already touched it.
 
 ## Import (`lib/features/catalog/import_export.dart`)
 New rows that strongly match an existing product get «Похож на «…»» and the badge «Похожих: N» (OP-M04-14: only a

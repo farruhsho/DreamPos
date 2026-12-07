@@ -90,10 +90,13 @@ abstract final class SubFeature {
   /// console, never «по тарифу»). Registers of older versions drop the key
   /// (they keep only the ids they know). Dev and test builds follow
   /// [SubscriptionState.feature] as everywhere: a store without a document
-  /// («Пилот») has it off too.
+  /// («Пилот») has it off too. Once a register saw it on it stays on until
+  /// the document says false ([keepStoreSwitches]; the owner, 2026-12-07).
   static const phoneShop = 'phone_shop';
 
-  /// The platform owner's per-store switches: in no tariff.
+  /// The platform owner's per-store switches: in no tariff. The console
+  /// writes them as true / false, never «по тарифу»; registers keep one on
+  /// until they read an explicit false ([keepStoreSwitches]).
   static const storeSwitches = [phoneShop];
 
   /// Every feature key the document may carry ([StoreSubscription.fromFields]
@@ -431,6 +434,26 @@ class CachedSubscription {
       return null;
     }
   }
+}
+
+/// The document [read] for [storeId] as the register caches it: a store
+/// switch ([SubFeature.storeSwitches], «Магазин телефонов») that the
+/// register's [previous] copy of the SAME store had on stays on when [read]
+/// has no key for it. Only an explicit false turns it off (the owner,
+/// 2026-12-07: «если один раз включил, то до конца работал»): a console of
+/// 1.1.8 or older rewrites the whole document without the keys it does not
+/// know, and the 1.1.9 / 1.1.10 console removed the key to switch it off.
+/// A copy of another store is never carried over; no document (the rules
+/// never let one be deleted) keeps nothing.
+StoreSubscription? keepStoreSwitches(StoreSubscription? read, CachedSubscription? previous, String storeId) {
+  final before = previous == null || previous.storeId != storeId ? null : previous.subscription;
+  if (read == null || before == null) return read;
+  final kept = {
+    for (final id in SubFeature.storeSwitches)
+      if (before.features[id] == true && !read.features.containsKey(id)) id: true,
+  };
+  if (kept.isEmpty) return read;
+  return read.copyWith(features: {...read.features, ...kept});
 }
 
 /// Why a register of a prod build may not sell (the platform owner's

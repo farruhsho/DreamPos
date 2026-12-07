@@ -7,7 +7,9 @@ import 'package:dreampos/app/newer_db_screen.dart';
 import 'package:dreampos/core/app_version.g.dart';
 import 'package:dreampos/core/db/database.dart' show AppDatabase;
 import 'package:dreampos/core/money.dart';
+import 'package:dreampos/core/platform/subscription.dart';
 import 'package:dreampos/core/providers.dart';
+import 'package:dreampos/modules/m22_data/data/sync_service.dart' show SyncKeys;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,7 +46,7 @@ void main() {
     expect(boot.db, same(db));
     expect(boot.restored, isTrue);
     expect(boot.uiLocale, 'uz');
-    expect(boot.overrides, hasLength(2));
+    expect(boot.overrides, hasLength(3));
     expect(Money.currency.code, 'TJS');
     expect(Money.currency.decimals, 2);
     final audit = await db.select(db.auditLog).get();
@@ -63,6 +65,42 @@ void main() {
     expect(Money.currency.code, 'UZS');
     final audit = await db.select(db.auditLog).get();
     expect(audit.map((a) => a.action), isNot(contains('backup.restore_applied')));
+  });
+
+  test('the stored sync status (the store, its subscription) is read before the first frame', () async {
+    final db = memoryDb();
+    addTearDown(db.close);
+    SharedPreferences.setMockInitialValues({});
+    final fetched = DateTime.utc(2026, 12, 7, 9);
+    for (final (k, v) in [
+      (SyncKeys.connected, '1'),
+      (SyncKeys.storeId, 'st'),
+      (SyncKeys.storeName, 'Мобайл'),
+      (
+        SyncKeys.subscription,
+        CachedSubscription(
+                storeId: 'st',
+                subscription: const StoreSubscription(tariff: Tariff.pilot, features: {SubFeature.phoneShop: true}),
+                fetchedAt: fetched)
+            .encode()
+      ),
+    ]) {
+      await db.customStatement('INSERT INTO sync_state (key, value) VALUES (?, ?)', [k, v]);
+    }
+    final boot = await bootstrap(applyRestore: () async => false, openDb: () => db);
+    final st = boot.syncStatus!;
+    expect(st.storeId, 'st');
+    expect(st.storeName, 'Мобайл');
+    expect(st.configured, isTrue);
+    expect(st.subscription!.subscription!.feature(SubFeature.phoneShop), isTrue);
+    expect(st.clockMark, fetched, reason: 'no stored mark: the time of the read');
+    expect(await db.select(db.syncState).get(), hasLength(4), reason: 'read only, nothing written');
+
+    final empty = memoryDb();
+    addTearDown(empty.close);
+    final none = (await bootstrap(applyRestore: () async => false, openDb: () => empty)).syncStatus!;
+    expect(none.configured, isFalse);
+    expect(none.subscription, isNull);
   });
 
   test('a failing preferences store falls back to ru', () async {

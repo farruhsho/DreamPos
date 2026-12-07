@@ -6,12 +6,15 @@
 // the chips earlier still opens with its chips. «Добавить вариант» opens
 // the editor as a copy of the model with the chips on (focus on the
 // memory), barcode / SKU / stock empty and the price kept; another memory is
-// not a «похожий товар», the same one is.
+// not a «похожий товар», the same one is. In a phone shop every new product
+// starts as a phone (the owner, 2026-12-07): the switch turned off is for
+// that product only, and a flag that arrives after the editor opened shows
+// the switch and the chips.
 import 'package:dreampos/core/db/database.dart';
+import 'package:dreampos/core/design/design.dart' show DdSwitch;
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/features/catalog/product_detail.dart';
-import 'package:dreampos/features/catalog/product_editor.dart';
 import 'package:dreampos/features/catalog/products_screen.dart';
 import 'package:dreampos/features/catalog/spec_card_dialog.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
@@ -42,7 +45,7 @@ SubscriptionState _sub({required bool phoneShop}) => SubscriptionState.of(
     storeId: 'st',
     now: _now);
 
-Widget _app(AppDatabase db, User user, {required bool phoneShop}) => ProviderScope(
+Widget _app(AppDatabase db, User user, {required bool phoneShop, bool late = false}) => ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
         sessionProvider.overrideWith(() => LoggedInSession(user)),
@@ -50,10 +53,23 @@ Widget _app(AppDatabase db, User user, {required bool phoneShop}) => ProviderSco
             SpecCardOutput(print: (_, _) async {}, preview: (_, _, _) async {})),
         productPhotoDirProvider.overrideWithValue(() async => throw UnsupportedError('no photos')),
         // the whole chain: the subscription → phoneShopProvider
-        subscriptionProvider.overrideWithValue(_sub(phoneShop: phoneShop)),
+        if (late)
+          subscriptionProvider.overrideWith((ref) => _sub(phoneShop: ref.watch(_lateFlag)))
+        else
+          subscriptionProvider.overrideWithValue(_sub(phoneShop: phoneShop)),
       ],
       child: const MaterialApp(home: ProductsScreen()),
     );
+
+/// «Магазин телефонов» still being read when the screen opens: off until
+/// the test sets it.
+class _LateFlag extends Notifier<bool> {
+  @override
+  bool build() => false;
+  void arrive() => state = true;
+}
+
+final _lateFlag = NotifierProvider<_LateFlag, bool>(_LateFlag.new);
 
 Future<void> _settle(WidgetTester tester, {int rounds = 12}) async {
   for (var i = 0; i < rounds; i++) {
@@ -83,7 +99,7 @@ Future<void> _tap(WidgetTester tester, Finder f) async {
 /// Owner, a phone named by the chips (with barcode, SKU, stock), a phone
 /// named by hand.
 Future<(AppDatabase, User, Product)> _seed() async {
-  SharedPreferences.setMockInitialValues({ProductEditor.phoneSpecsPrefsKey: true});
+  SharedPreferences.setMockInitialValues({});
   final db = memoryDb();
   final owner = await AuthService(db).createUser(name: 'Owner', role: Role.owner, pin: '2580');
   final repo = ProductsRepo(db);
@@ -169,7 +185,7 @@ void main() {
     await _dispose(tester);
   });
 
-  testWidgets('a phone shop: the switch, the template, the last choice and «Добавить вариант» are there',
+  testWidgets('a phone shop: the switch, the template, a new product as a phone and «Добавить вариант» are there',
       (tester) async {
     _size(tester, const Size(1440, 900));
     final (db, owner, phone) = (await tester.runAsync(_seed))!;
@@ -181,7 +197,7 @@ void main() {
     await tester.tap(find.text('Новый товар').first);
     await _settle(tester);
     expect(find.byKey(const ValueKey('phone-specs-switch')), findsOneWidget);
-    expect(find.byKey(const ValueKey('phone-specs')), findsOneWidget, reason: 'the last new product was a phone');
+    expect(find.byKey(const ValueKey('phone-specs')), findsOneWidget, reason: 'a new product of a phone shop is a phone');
     expect(find.byKey(const ValueKey('desc-phone-template')), findsOneWidget);
     await tester.tap(find.text('Отмена'));
     await _settle(tester);
@@ -299,6 +315,93 @@ void main() {
     for (final g in [64, 128, 256]) {
       expect(tester.widget<ChoiceChip>(find.byKey(ValueKey('phone-storage-$g'))).selected, isFalse);
     }
+    await _dispose(tester);
+  });
+
+  testWidgets('the flag arrives after the editor opened: the switch, the chips and the template show',
+      (tester) async {
+    _size(tester, const Size(1440, 900));
+    final (db, owner, _) = (await tester.runAsync(_seed))!;
+    addTearDown(db.close);
+    await tester.pumpWidget(_app(db, owner, phoneShop: false, late: true));
+    await _settle(tester);
+    await tester.tap(find.text('Новый товар').first);
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('phone-specs-switch')), findsNothing, reason: 'not known yet');
+    expect(find.byKey(const ValueKey('phone-specs')), findsNothing);
+
+    await tester.enterText(_input('product-name'), 'Redmi 13');
+    await tester.pump();
+    ProviderScope.containerOf(tester.element(find.byType(ProductsScreen))).read(_lateFlag.notifier).arrive();
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('phone-specs-switch')), findsOneWidget);
+    expect(find.byKey(const ValueKey('phone-specs')), findsOneWidget, reason: 'a new product of a phone shop');
+    expect(find.byKey(const ValueKey('desc-phone-template')), findsOneWidget);
+    expect(tester.widget<EditableText>(_input('product-name')).controller.text, 'Redmi 13', reason: 'nothing typed is lost');
+    expect(find.text('Модель *'), findsOneWidget);
+    await _dispose(tester);
+  });
+
+  // D-040: a copy is not a blank new product: it opens like its source (an
+  // accessory stays an accessory); another memory of a phone is «Добавить
+  // вариант».
+  testWidgets('a phone shop: «Дублировать» opens like its source (chips only for a chips name)', (tester) async {
+    _size(tester, const Size(1440, 900));
+    final (db, owner, _) = (await tester.runAsync(_seed))!;
+    addTearDown(db.close);
+    await tester.pumpWidget(_app(db, owner, phoneShop: true));
+    await _settle(tester);
+
+    Future<void> duplicate(String name) async {
+      await tester.tap(find.text(name));
+      await _settle(tester);
+      await tester.tap(find.descendant(of: find.byType(ProductDetailView), matching: find.byTooltip('Ещё')));
+      await _settle(tester);
+      await tester.tap(find.text('Дублировать'));
+      await _settle(tester, rounds: 20);
+    }
+
+    await duplicate('Galaxy A15 128Gb');
+    expect(find.byKey(const ValueKey('phone-specs-switch')), findsOneWidget, reason: 'a phone shop');
+    expect(tester.widget<DdSwitch>(find.byKey(const ValueKey('phone-specs-switch'))).value, isFalse);
+    expect(find.byKey(const ValueKey('phone-specs')), findsNothing);
+    expect(tester.widget<EditableText>(_input('product-name')).controller.text, contains('Galaxy A15 128Gb'));
+    await tester.tap(find.text('Отмена'));
+    await _settle(tester);
+
+    await duplicate(_phone);
+    expect(tester.widget<DdSwitch>(find.byKey(const ValueKey('phone-specs-switch'))).value, isTrue);
+    expect(find.byKey(const ValueKey('phone-specs')), findsOneWidget);
+    expect(tester.widget<EditableText>(_input('product-name')).controller.text, 'iPhone 15');
+    await _dispose(tester);
+  });
+
+  testWidgets('a case saved with the switch off: the next new product is a phone again', (tester) async {
+    _size(tester, const Size(1440, 900));
+    final (db, owner, _) = (await tester.runAsync(_seed))!;
+    addTearDown(db.close);
+    await tester.pumpWidget(_app(db, owner, phoneShop: true));
+    await _settle(tester);
+
+    await tester.tap(find.text('Новый товар').first);
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('phone-specs')), findsOneWidget);
+    await _tap(tester, find.byKey(const ValueKey('phone-specs-switch')));
+    expect(find.byKey(const ValueKey('phone-specs')), findsNothing);
+    expect(find.byKey(const ValueKey('phone-specs-switch')), findsOneWidget, reason: 'the switch stays');
+    await tester.enterText(_input('product-name'), 'Чехол силиконовый');
+    await tester.enterText(ddField('Розничная цена *'), '50000');
+    await tester.pump();
+    await tester.tap(find.text('Создать товар'));
+    await _settle(tester, rounds: 20);
+    final names = (await tester.runAsync(() => ProductsRepo(db).listProducts(const ProductQuery(limit: 0))))!
+        .map((p) => p.name);
+    expect(names, contains('Чехол силиконовый'));
+
+    await tester.tap(find.text('Новый товар').first);
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('phone-specs')), findsOneWidget, reason: 'off was for the case only');
+    expect(tester.widget<DdSwitch>(find.byKey(const ValueKey('phone-specs-switch'))).value, isTrue);
     await _dispose(tester);
   });
 }
