@@ -78,6 +78,9 @@ String _plain(String s) => s.replaceAll('\u00a0', ' ').replaceAll('\u202f', ' ')
 /// What «Поделиться» was asked to share.
 final _shared = <({String saleId, bool copy})>[];
 
+/// Set: «Поделиться» fails with it (no share sheet, a full disk…).
+Object? _shareFails;
+
 Future<void> _settle(WidgetTester tester, [int rounds = 10]) async {
   for (var i = 0; i < rounds; i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
@@ -113,6 +116,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     _shared.clear();
+    _shareFails = null;
   });
 
   late ProviderContainer container;
@@ -131,6 +135,7 @@ void main() {
         cameraScanSupportProvider.overrideWithValue(hasCamera),
         cameraScannerProvider.overrideWithValue(camera),
         receiptSharerProvider.overrideWithValue((db, saleId, {copy = false}) async {
+          if (_shareFails case final e?) throw e;
           _shared.add((saleId: saleId, copy: copy));
         }),
       ],
@@ -316,6 +321,127 @@ void main() {
     await tester.tap(find.byTooltip(_l.posCloseEsc).last);
     await _settle(tester);
     expect(find.byKey(const Key('pay-total')), findsNothing);
+    expect(tester.takeException(), isNull);
+    await close(tester, f);
+  });
+
+  // Review F2: the choice is made in the till's list, so it runs after the
+  // other questions and brings the till forward.
+  testWidgets('a choice read before a weight is still offered after it; from the receipt page the choice '
+      'brings the till forward, a weight does not', (tester) async {
+    final f = (await tester.runAsync(_store))!;
+    await pump(tester, f);
+    TextEditingController search() =>
+        tester.widget<TextField>(find.byKey(const Key('pos-search'), skipOffstage: false)).controller!;
+
+    await tester.tap(find.byKey(const Key('pos-camera')));
+    await _settle(tester);
+    expect((await feed(tester, 'Сок')).message, _l.posCameraLaterChoice('Сок'));
+    expect((await feed(tester, _cheese)).message, _l.posCameraLaterWeight('Сыр весовой'));
+    await closeCamera(tester);
+    // the weight first (read second), the choice after it
+    expect(find.text(_l.posQtyWeight), findsWidgets);
+    expect(search().text, isEmpty);
+    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), '0,5');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await _settle(tester);
+    expect(cart().lines.single.qty, 0.5);
+    expect(search().text, 'Сок');
+    expect(find.text('Сок яблочный'), findsOneWidget);
+    expect(find.text('Сок вишнёвый'), findsOneWidget);
+    expect(searchFocus(tester).hasFocus, isFalse);
+    await quiet(tester);
+    await tester.tap(find.byTooltip(_l.posClearEsc).first);
+    await _settle(tester);
+
+    // from the receipt page: a weight is asked there and the page stays
+    await tester.tap(find.byKey(const Key('pos-open-cart')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('pos-cart-camera')));
+    await _settle(tester);
+    await feed(tester, _cheese);
+    await closeCamera(tester);
+    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), '0,25');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await _settle(tester);
+    expect(cart().lines.single.qty, 0.75);
+    expect(find.byKey(const Key('pos-cart-camera')), findsOneWidget);
+    expect(search().text, isEmpty);
+
+    // a choice: the receipt page closes, the till's list shows both juices
+    await tester.tap(find.byKey(const Key('pos-cart-camera')));
+    await _settle(tester);
+    expect((await feed(tester, _bread)).kind, ScanFeedbackKind.ok);
+    await feed(tester, 'Сок');
+    await closeCamera(tester);
+    await _settle(tester);
+    expect(find.byKey(const Key('pos-cart-camera')), findsNothing);
+    expect(find.byKey(const Key('pos-camera-bar')), findsOneWidget);
+    expect(search().text, 'Сок');
+    expect(find.text('Сок яблочный'), findsOneWidget);
+    expect(find.text('Сок вишнёвый'), findsOneWidget);
+    expect(cart().lines, hasLength(2));
+    expect(tester.takeException(), isNull);
+    await close(tester, f);
+  });
+
+  // Review F4: the refusals the camera page says at once.
+  testWidgets('camera: an inactive product is refused at once (even a weighed one); a shift closed while '
+      'the camera is open refuses the next code', (tester) async {
+    final f = (await tester.runAsync(_store))!;
+    await tester.runAsync(
+      () => (f.db.update(f.db.products)..where((t) => t.barcode.equals(_cheese)))
+          .write(const ProductsCompanion(isActive: Value(false))),
+    );
+    await pump(tester, f);
+    await tester.tap(find.byKey(const Key('pos-camera')));
+    await _settle(tester);
+    final inactive = await feed(tester, _cheese);
+    expect(inactive.kind, ScanFeedbackKind.error);
+    expect(inactive.message, _l.posProductInactive('Сыр весовой'));
+    expect(cart().isEmpty, isTrue);
+    expect((await feed(tester, _bread)).kind, ScanFeedbackKind.ok);
+
+    // the shift is closed meanwhile (the manager, another way in)
+    final shifts = container.read(shiftServiceProvider);
+    final shift = (await tester.runAsync(shifts.currentShift))!;
+    await tester.runAsync(() => shifts.close(shiftId: shift.id, userId: f.owner.id, countedCash: 0));
+    await _settle(tester);
+    final refused = await feed(tester, _bread);
+    expect(refused.kind, ScanFeedbackKind.error);
+    expect(refused.message, _l.posShiftNotOpenSell);
+    expect(cart().lines.single.qty, 1);
+    await closeCamera(tester);
+    // nothing was left for after the camera
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(cart().lines.single.qty, 1);
+    expect(tester.takeException(), isNull);
+    await close(tester, f);
+  });
+
+  testWidgets('«Поделиться чеком» that fails says why; the success window stays', (tester) async {
+    final f = (await tester.runAsync(_store))!;
+    _shareFails = Exception('no share sheet');
+    await pump(tester, f, hasCamera: false);
+    await tester.tap(find.text('Сок яблочный'), warnIfMissed: false);
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('pos-open-cart')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('pos-pay')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('pay-confirm')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('success-share')));
+    await _settle(tester);
+    expect(find.text(_l.posShareFailed('no share sheet')), findsOneWidget);
+    expect(_shared, isEmpty);
+    final share = find.descendant(of: find.byKey(const Key('success-share')), matching: find.byType(OutlinedButton));
+    expect(tester.widget<OutlinedButton>(share).enabled, isTrue);
+    await quiet(tester);
+    // «Новая продажа»: the payment flow ends (the till's flag is static)
+    await tester.tap(find.text(_l.posNewSale));
+    await _settle(tester);
+    expect(find.byKey(const Key('success-share')), findsNothing);
     expect(tester.takeException(), isNull);
     await close(tester, f);
   });

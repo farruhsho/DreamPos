@@ -84,8 +84,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   /// (the field is focused again afterwards), not the scanner hook; `scan`:
   /// read by the scanner (shown under the indicator), not typed; `camera`:
   /// read by the phone camera and left for after it closed (a weight, an
-  /// IMEI, a choice): a code that is not added stays in the search field,
-  /// unfocused, so the picker shows what it found.
+  /// IMEI, a choice): a code that matches several products stays in the
+  /// search field, unfocused, so the picker shows what it found.
   final _scanQueue = <({String text, bool fromField, bool scan, bool camera})>[];
 
   /// The phone camera is open (one at a time).
@@ -322,11 +322,15 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         continue;
       }
       // Put the text back (selected) unless the cashier already typed or
-      // scanned something new: the next scan simply replaces it.
-      if ((fromField || camera) && _search.text.isEmpty && _scanQueue.isEmpty) {
+      // scanned something new: the next scan simply replaces it. A camera
+      // code only when the list has to show what it found (several
+      // products; the camera runs those last): the till comes forward.
+      final choose = camera && outcome == ScanOutcome.several;
+      if ((fromField || choose) && _search.text.isEmpty && _scanQueue.isEmpty) {
         _search.text = _putBack = text;
         _search.selection = TextSelection(baseOffset: 0, extentOffset: text.length);
         _query = text;
+        if (choose) _showTill();
       }
       if (outcome == ScanOutcome.notFound) {
         _scanError = context.l10n.posNotFound(text);
@@ -341,6 +345,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       if (_search.text.isEmpty) _query = '';
     });
     if (refocus) _searchFocus.requestFocus();
+  }
+
+  /// Closes the till's own pages above it (the phone receipt page, the
+  /// category sheet), so its list is in front; never anything else.
+  void _showTill() {
+    final till = ModalRoute.of(context);
+    if (till == null || till.isCurrent) return;
+    Navigator.of(context).popUntil((r) => r == till || !PosTillPart.routes.contains(r));
   }
 
   /// Text typed/scanned while the sale-success dialog was open.
@@ -369,7 +381,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   /// The phone camera, continuous: each plain product goes into the receipt
   /// while it stays open; codes that need a question are asked after it
   /// closes, one by one through the scan queue (never a dialog on top of the
-  /// camera). Not while paying; not without an open shift when one is
+  /// camera); a choice between products last, as it stays in the search
+  /// field. Not while paying; not without an open shift when one is
   /// required (the toast says why and offers to open it).
   Future<void> _openCamera() async {
     if (_cameraOpen || !mounted) return;
@@ -392,6 +405,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       return;
     }
     final later = <String>[];
+    final choices = <String>[];
     _cameraOpen = true;
     try {
       await ref.read(cameraScannerProvider).scanMany(
@@ -400,7 +414,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         onCode: (code) async {
           if (!mounted) return ScanFeedback.error(l.posScanRefused);
           final r = await PosActions(context, ref).cameraScan(code);
-          if (r.later) later.add(code.trim());
+          if (r.later) (r.choice ? choices : later).add(code.trim());
           return r.feedback;
         },
       );
@@ -408,7 +422,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _cameraOpen = false;
     }
     if (!mounted) return;
-    for (final code in later) {
+    for (final code in [...later, ...choices]) {
       _runQueue((text: code, fromField: false, scan: true, camera: true));
     }
   }
@@ -978,6 +992,8 @@ class _CartBottomBar extends ConsumerWidget {
 
 /// Phone receipt page (POS-10-phone-cart): back, «Чек» + positions,
 /// «Сканировать» (with a camera), parked receipts and the receipt menu.
+/// The camera button keeps its label only where it fits next to the whole
+/// «Чек» (a narrow phone or a large Android font: the camera icon alone).
 class _CartPage extends ConsumerWidget {
   const _CartPage({this.onCamera});
 
@@ -998,6 +1014,29 @@ class _CartPage extends ConsumerWidget {
         if (context.mounted) Navigator.of(context).maybePop();
       },
     );
+    final titleStyle = dd.type.heading3.copyWith(color: c.textPrimary);
+    // the AppBar's own header semantics, around the texts only
+    final heading = Semantics(
+      header: true,
+      namesRoute: switch (Theme.of(context).platform) {
+        TargetPlatform.iOS || TargetPlatform.macOS => null,
+        _ => true,
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // one line each: «Сканировать» leaves little room on a 360 phone
+          Text(l.commonReceipt, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
+          Text(
+            cart.isEmpty ? l.posCartEmpty : l.posPositions('${cart.lines.length}'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: dd.type.caption.copyWith(color: c.textTertiary),
+          ),
+        ],
+      ),
+    );
     return Scaffold(
       backgroundColor: c.surface,
       appBar: AppBar(
@@ -1005,39 +1044,34 @@ class _CartPage extends ConsumerWidget {
         surfaceTintColor: Colors.transparent,
         shape: Border(bottom: BorderSide(color: c.borderDefault)),
         titleSpacing: 0,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // one line each: «Сканировать» leaves little room on a 360 phone
-            Text(
-              l.commonReceipt,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: dd.type.heading3.copyWith(color: c.textPrimary),
+        // the header is «Чек» and its positions, not the camera beside them
+        excludeHeaderSemantics: true,
+        // the camera (the phone's main input) at the end of the title: its
+        // room is what the back button and the actions leave
+        title: switch (onCamera) {
+          null => heading,
+          final camera => LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                Expanded(child: heading),
+                const SizedBox(width: DdSpace.s8),
+                _CartCameraButton(
+                  onPressed: camera,
+                  labelled: _CartCameraButton.labelFits(
+                    context,
+                    box.maxWidth - DdSpace.s12,
+                    l.commonReceipt,
+                    titleStyle,
+                  ),
+                ),
+                const SizedBox(width: DdSpace.s4),
+              ],
             ),
-            Text(
-              cart.isEmpty ? l.posCartEmpty : l.posPositions('${cart.lines.length}'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: dd.type.caption.copyWith(color: c.textTertiary),
-            ),
-          ],
-        ),
+          ),
+        },
         // Two clear targets instead of four look-alike icons: parked carts
-        // (with a count) and a labelled menu for the rarer actions; before
-        // them the camera, labelled (the phone's main input).
+        // (with a count) and a labelled menu for the rarer actions.
         actions: [
-          if (onCamera case final camera?) ...[
-            DdButton(
-              key: const Key('pos-cart-camera'),
-              label: l.posCameraScan,
-              ddIcon: DdIcons.camera,
-              size: DdButtonSize.lg,
-              onPressed: camera,
-            ),
-            const SizedBox(width: DdSpace.s4),
-          ],
           PosIconButton(
             icon: DdIcons.clock,
             tooltip: l.posParkedReceipts,
@@ -1059,6 +1093,71 @@ class _CartPage extends ConsumerWidget {
             },
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// «Сканировать» of the receipt page: filled, with its label, or the camera
+/// icon alone (the label as its tooltip) where the label does not fit.
+class _CartCameraButton extends StatelessWidget {
+  const _CartCameraButton({required this.onPressed, required this.labelled});
+  final VoidCallback onPressed;
+  final bool labelled;
+
+  static const _size = DdButtonSize.lg;
+
+  /// Whether the labelled button and the whole [title] fit in [width] at
+  /// the text scale of [context].
+  static bool labelFits(BuildContext context, double width, String title, TextStyle titleStyle) {
+    final m = DdButtonMetrics.of(_size.height);
+    final tp = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    );
+    double measure(String text, TextStyle style) {
+      tp
+        ..text = TextSpan(text: text, style: style)
+        ..layout();
+      return tp.width;
+    }
+
+    final label = measure(context.l10n.posCameraScan, m.textStyle(context.dd.type));
+    final heading = measure(title, titleStyle);
+    tp.dispose();
+    return heading + m.padding * 2 + m.icon + m.gap + label <= width;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    if (labelled) {
+      return DdButton(
+        key: const Key('pos-cart-camera'),
+        label: l.posCameraScan,
+        ddIcon: DdIcons.camera,
+        size: _size,
+        onPressed: onPressed,
+      );
+    }
+    final c = context.dd.colors;
+    final m = DdButtonMetrics.of(_size.height);
+    return IconButton.filled(
+      key: const Key('pos-cart-camera'),
+      tooltip: l.posCameraScan,
+      onPressed: onPressed,
+      iconSize: m.icon,
+      icon: DdIcon(DdIcons.camera, size: m.icon),
+      style: IconButton.styleFrom(
+        fixedSize: Size.square(_size.height),
+        minimumSize: Size.square(_size.height),
+        padding: EdgeInsets.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.standard,
+        backgroundColor: c.primary,
+        foregroundColor: c.onPrimary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(m.radius)),
       ),
     );
   }

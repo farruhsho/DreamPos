@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
+import '../../core/db/imei_state.dart' show ImeiStatus;
 import '../../core/hardware/camera/camera_scan.dart' show ScanFeedback, ScanFeedbackKind;
 import '../../core/money.dart';
 import '../../core/permissions.dart';
@@ -45,13 +46,15 @@ String? giftSaleMenuHint({required bool canSell, required bool hasShift, AppLoca
     ? (l ?? L.current).posNeedOpenShift
     : null;
 
-/// Outcome of Enter in the scanner field.
-enum ScanOutcome { added, notFound, failed, cancelled }
+/// Outcome of Enter in the scanner field; [several]: a text matching
+/// several products (the cashier picks one in the list).
+enum ScanOutcome { added, notFound, failed, cancelled, several }
 
 /// What a code read by the phone camera did ([PosActions.cameraScan]): the
 /// answer for the scanner page, and whether the code waits until the camera
-/// closes ([later]: it needs a question).
-typedef PosCameraScan = ({ScanFeedback feedback, bool later});
+/// closes (`later`: it needs a question; `choice`: a choice between several
+/// products, made in the till's list).
+typedef PosCameraScan = ({ScanFeedback feedback, bool later, bool choice});
 
 class PosActions {
   PosActions(this.context, this.ref, {this.refocus, this.onSold});
@@ -214,7 +217,7 @@ class PosActions {
       }
       if (found.length > 1) {
         _err(_l.posMultipleFound);
-        return ScanOutcome.failed;
+        return ScanOutcome.several;
       }
     }
     _err(_l.posProductNotFound(input.code));
@@ -227,27 +230,32 @@ class PosActions {
   /// the goods receipt does the same). A plain product — one match, whole
   /// units, no IMEI to ask — goes into the receipt at once (+1, or N with
   /// «N*код»); the scanner page beeps and shows it with «+1» / «Кол-во…».
-  /// A code that needs a question (a weight, an IMEI, a choice between
-  /// products) never opens a dialog on top of the camera: `later` is true
-  /// and the till runs it through [submitSearch] after the camera closes.
-  /// Refused while a payment is open and when a shift is required but not
-  /// open (the page says why).
+  /// So does the IMEI of a phone in stock here (its own line). A code that
+  /// needs a question (a weight, an IMEI, a choice between products) never
+  /// opens a dialog on top of the camera: `later` is true and the till runs
+  /// it through [submitSearch] after the camera closes (`choice`: last, in
+  /// the till's list). Refused while a payment is open and when a shift is
+  /// required but not open (the page says why).
   Future<PosCameraScan> cameraScan(String code) async {
     final l = _l;
-    PosCameraScan now(ScanFeedback fb) => (feedback: fb, later: false);
-    PosCameraScan later(String message) => (feedback: ScanFeedback(ScanFeedbackKind.info, message), later: true);
+    PosCameraScan now(ScanFeedback fb) => (feedback: fb, later: false, choice: false);
+    PosCameraScan later(String message, {bool choice = false}) =>
+        (feedback: ScanFeedback(ScanFeedbackKind.info, message), later: true, choice: choice);
     if (_paying) return now(ScanFeedback.error(l.posScanRefusedIn(l.commonPayment)));
     if (!posCanSell(ref)) return now(ScanFeedback.error(l.posShiftNotOpenSell));
     final input = parseScanInput(code);
     if (input == null) return now(ScanFeedback.error(l.posBadMultiplier));
-    // a phone's IMEI (phone shops): sold? which product? — asked afterwards
+    // a phone's IMEI (phone shops): the phone in stock here at once; sold?
+    // which product? — asked afterwards
     if (ref.read(imeiHooksProvider) != null && ref.read(phoneShopProvider) && ImeiNumber.isValid(input.code)) {
-      return later(l.posCameraLaterCode(ImeiNumber.strip(input.code)));
+      final digits = ImeiNumber.strip(input.code);
+      final phone = await _cameraPhone(digits);
+      return phone == null ? later(l.posCameraLaterCode(digits)) : now(phone);
     }
     var p = await findByCode(_db, input.code);
     if (p == null && !looksLikeBarcode(input.code)) {
       final found = await searchProducts(_db, input.code, limit: 2);
-      if (found.length > 1) return later(l.posCameraLaterChoice(input.code));
+      if (found.length > 1) return later(l.posCameraLaterChoice(input.code), choice: true);
       p = found.firstOrNull;
     }
     if (p == null) return now(ScanFeedback.unknown(l.posProductNotFound(input.code)));
@@ -256,6 +264,34 @@ class PosActions {
     if (!fractional && await _imeiPrompt(p) != ImeiPrompt.none) return later(l.posCameraLaterImei(p.name));
     if (fractional && !input.hasMultiplier) return later(l.posCameraLaterWeight(p.name));
     return now(_cameraAdd(p, input.qty));
+  }
+
+  /// The phone of IMEI [digits] read by the camera, when it needs no
+  /// question (as [submitSearch] would add it without a dialog): one unit,
+  /// in stock here, not blocked, of a product still sold. Its own line
+  /// (quantity locked: no «+1» / «Кол-во…»). Already in the receipt: said at
+  /// once. Null: asked after the camera closes (sold, blocked, on several
+  /// products, unknown — [submitSearch] explains or lets choose).
+  Future<ScanFeedback?> _cameraPhone(String digits) async {
+    final l = _l;
+    final hits = await ref.read(imeiLookupProvider).find(digits);
+    if (hits.isEmpty) return null;
+    final taken = _state.imeis;
+    if (taken.contains(digits) || hits.any((h) => taken.contains(h.unit.serialKey))) {
+      return ScanFeedback.error(l.imeiInCart(digits));
+    }
+    final sellable = hits.where((h) => h.unit.status == ImeiStatus.inStock && !h.unit.isBlocked).toList();
+    if (sellable.length != 1) return null;
+    final unit = sellable.single.unit;
+    final p = await productById(_db, unit.productId);
+    if (p == null || p.deletedAt != null) return null;
+    if (!p.isActive) return ScanFeedback.error(l.posProductInactive(p.name));
+    if (_paying) return ScanFeedback.error(l.posScanRefusedIn(l.commonPayment));
+    final err = _cart.addProduct(p, imei: unit.serialKey);
+    if (err != null) return ScanFeedback.error(err);
+    lastAdded = 1;
+    final inCart = _state.lines.where((x) => x.productId == p.id).fold<double>(0, (sum, x) => sum + x.qty);
+    return ScanFeedback.ok(l.posCameraAdded(Qty.format(1), p.name, Qty.format(inCart, p.unit, l)));
   }
 
   /// Adds [qty] of [p] for the camera and describes its line.

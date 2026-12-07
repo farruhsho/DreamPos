@@ -67,15 +67,18 @@ class _Session extends SessionNotifier {
   Session? build() => Session(user);
 }
 
-/// A camera that "sees" [code]; [feedback]: what the scanner page showed.
+/// A camera that "sees" [code]; [feedback]: what the scanner page showed;
+/// [beforeClose]: runs while it is still open, after the code.
 class _Camera extends CameraScanner {
   String? code;
   final feedback = <ScanFeedback>[];
+  void Function()? beforeClose;
   @override
   Future<String?> scanOne(BuildContext context, {String? title}) async => code;
   @override
   Future<void> scanMany(BuildContext context, {required ScanHandler onCode, String? title}) async {
     if (code != null) feedback.add(await onCode(code!));
+    beforeClose?.call();
   }
 }
 
@@ -338,6 +341,41 @@ void main() {
     await tester.tap(find.text(_l.commonClose).last);
     await _settle(tester);
     expect(cart().lines, hasLength(1));
+    expect(tester.takeException(), isNull);
+    await close(tester, s);
+  });
+
+  // Review F3: the IMEI on the box is how a phone shop rings a phone up;
+  // one in stock here needs no question, so it does not wait for the camera.
+  testWidgets('phone till: the camera reads the IMEI of a phone in stock: into the receipt while it is open, '
+      'its own line; read again: «already in the receipt» at once', (tester) async {
+    final s = await pump(tester, const PosScreen(), size: const Size(390, 844), hasCamera: true);
+    CartState cart() => container.read(cartProvider);
+    var linesWhileOpen = -1;
+    camera.code = imeiOf(1);
+    camera.beforeClose = () => linesWhileOpen = cart().lines.length;
+    await tester.tap(find.byKey(const Key('pos-camera-bar')));
+    await _settle(tester);
+    final fb = camera.feedback.single;
+    expect(fb.kind, ScanFeedbackKind.ok);
+    expect(fb.message, startsWith('+1 $_phoneName'));
+    // the line's quantity is locked: no «+1» / «Кол-во…»
+    expect(fb.onPlusOne, isNull);
+    expect(fb.onSetQty, isNull);
+    expect(linesWhileOpen, 1);
+    expect(cart().lines.single.imei, imeiOf(1));
+    expect(cart().lines.single.productId, s.phone.id);
+    expect(cart().lines.single.qtyLocked, isTrue);
+    expect(find.text(_l.imeiSaleWarnTitle), findsNothing);
+    expect(find.text(_l.imeiSaleRequiredHint), findsNothing);
+
+    // the same phone again: said on the camera page, nothing after it
+    await tester.tap(find.byKey(const Key('pos-camera')));
+    await _settle(tester);
+    expect(camera.feedback.last.kind, ScanFeedbackKind.error);
+    expect(camera.feedback.last.message, _l.imeiInCart(imeiOf(1)));
+    expect(cart().lines, hasLength(1));
+    expect(find.text(_l.imeiSaleWarnTitle), findsNothing);
     expect(tester.takeException(), isNull);
     await close(tester, s);
   });
