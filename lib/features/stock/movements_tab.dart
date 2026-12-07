@@ -37,7 +37,10 @@ class MovementQuery {
 
 const movementsLimit = 500;
 
-final movementsProvider = StreamProvider.family<List<StockMovement>, MovementQuery>((ref, q) {
+/// The movements of [q] (newest first, at most [movementsLimit]) with
+/// their products and the filter's product (deleted ones too, live): the
+/// names, units and the current stock line ([withProducts]).
+final movementRowsProvider = StreamProvider.family<RowsWithProducts<StockMovement>, MovementQuery>((ref, q) {
   final db = ref.watch(databaseProvider);
   final sel = db.select(db.stockMovements)..where((m) => m.deletedAt.isNull());
   if (q.type != null) sel.where((m) => m.type.equals(q.type!));
@@ -47,19 +50,7 @@ final movementsProvider = StreamProvider.family<List<StockMovement>, MovementQue
   sel
     ..orderBy([(m) => OrderingTerm.desc(m.createdAt)])
     ..limit(movementsLimit);
-  return sel.watch();
-});
-
-/// The movements of [q] with their products and the filter's product
-/// (deleted ones too, live): the names, units and the current stock line.
-/// A new list comes with its products, and the previous pair stays on
-/// screen while they are read, so a row never shows without its name.
-typedef MovementRows = ({List<StockMovement> list, Map<String, Product> products});
-
-final movementRowsProvider = StreamProvider.autoDispose.family<MovementRows, MovementQuery>((ref, q) async* {
-  final list = await ref.watch(movementsProvider(q).future);
-  yield* watchProductsById(ref.watch(databaseProvider), InvIds([q.productId, ...list.map((m) => m.productId)]))
-      .map((products) => (list: list, products: products));
+  return withProducts(db, sel.watch(), (l) => [q.productId, ...l.map((m) => m.productId)]);
 });
 
 enum _Period {
@@ -223,7 +214,7 @@ class _MovementsTabState extends ConsumerState<MovementsTab> {
           Expanded(
             child: AsyncView(
               value: rows,
-              onRetry: () => ref.invalidate(movementsProvider(q)),
+              onRetry: () => ref.invalidate(movementRowsProvider(q)),
               data: (pair) {
                 final list = pair.list;
                 if (list.isEmpty) {

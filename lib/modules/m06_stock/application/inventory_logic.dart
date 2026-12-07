@@ -2,6 +2,8 @@
 // few document writes that have no dedicated domain service (stocktake
 // drafts). Receipt documents are posted/reversed by ReceiptService; all stock
 // changes go through StockService.
+import 'dart:async';
+
 import 'package:collection/collection.dart' show ListEquality;
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show immutable;
@@ -122,13 +124,54 @@ Stream<Map<String, Product>> watchProductsById(AppDatabase db, InvIds ids) {
 final invProductsByIdProvider = StreamProvider.autoDispose.family<Map<String, Product>, InvIds>(
     (ref, ids) => watchProductsById(ref.watch(databaseProvider), ids));
 
-/// The products of the lines of goods receipt [receiptId] (live). Built on
-/// the lines, so a new line keeps the names on screen while its product is
-/// read (the provider reloads in place, with its last value).
-final goodsReceiptProductsProvider = StreamProvider.autoDispose.family<Map<String, Product>, String>((ref, receiptId) {
-  final ids = ref.watch(goodsReceiptItemsProvider(receiptId).select((v) => InvIds([...?v.value?.map((i) => i.productId)])));
-  return watchProductsById(ref.watch(databaseProvider), ids);
-});
+/// A list with the products of its rows.
+typedef RowsWithProducts<T> = ({List<T> list, Map<String, Product> products});
+
+/// [rows] paired with the products [idsOf] names (deleted ones too), live.
+/// A new list goes out only together with its products, so a row is never
+/// shown without its name; a list naming the same products goes out at
+/// once. A provider built on it stays AsyncData while the lists change (no
+/// reload, no loading frame, the scroll position stays), like a provider of
+/// the list alone.
+Stream<RowsWithProducts<T>> withProducts<T>(
+    AppDatabase db, Stream<List<T>> rows, Iterable<String?> Function(List<T> list) idsOf) {
+  late final StreamController<RowsWithProducts<T>> out;
+  StreamSubscription<List<T>>? rowsSub;
+  StreamSubscription<Map<String, Product>>? productsSub;
+  InvIds? ids;
+  Map<String, Product>? products;
+  out = StreamController<RowsWithProducts<T>>(
+    onListen: () {
+      rowsSub = rows.listen((list) {
+        final next = InvIds(idsOf(list));
+        final known = products;
+        if (next == ids && known != null) {
+          out.add((list: list, products: known));
+          return;
+        }
+        ids = next;
+        products = null;
+        unawaited(productsSub?.cancel());
+        productsSub = watchProductsById(db, next).listen((p) {
+          products = p;
+          out.add((list: list, products: p));
+        }, onError: out.addError);
+      }, onError: out.addError);
+    },
+    onPause: () {
+      rowsSub?.pause();
+      productsSub?.pause();
+    },
+    onResume: () {
+      rowsSub?.resume();
+      productsSub?.resume();
+    },
+    // both at once, as a provider of the list alone cancels its stream at
+    // dispose (drift closes a cancelled query on the next timer tick)
+    onCancel: () => Future.wait([?rowsSub?.cancel(), ?productsSub?.cancel()]),
+  );
+  return out.stream;
+}
 
 final invCategoriesProvider = StreamProvider<List<Category>>((ref) {
   final db = ref.watch(databaseProvider);
@@ -298,6 +341,18 @@ final goodsReceiptItemsProvider = StreamProvider.family<List<GoodsReceiptItem>, 
         ..where((i) => i.receiptId.equals(receiptId) & i.deletedAt.isNull())
         ..orderBy([(i) => OrderingTerm.asc(i.createdAt), (i) => OrderingTerm.asc(i.rowId)]))
       .watch();
+});
+
+/// The lines of goods receipt [receiptId] with their products ([withProducts]).
+final goodsReceiptRowsProvider = StreamProvider.family<RowsWithProducts<GoodsReceiptItem>, String>((ref, receiptId) {
+  final db = ref.watch(databaseProvider);
+  return withProducts(
+      db,
+      (db.select(db.goodsReceiptItems)
+            ..where((i) => i.receiptId.equals(receiptId) & i.deletedAt.isNull())
+            ..orderBy([(i) => OrderingTerm.asc(i.createdAt), (i) => OrderingTerm.asc(i.rowId)]))
+          .watch(),
+      (l) => l.map((i) => i.productId));
 });
 
 /// Receipt display number by id («15» / «A-15») — movements with

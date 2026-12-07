@@ -14,24 +14,19 @@ import 'stock_dialogs.dart';
 import 'stock_ui.dart';
 import '../../l10n/l10n.dart';
 
-final _recentWriteOffsProvider = StreamProvider<List<StockMovement>>((ref) {
+/// The write-offs of the last 30 days (newest first, at most 300) with
+/// their products ([withProducts]).
+final _writeOffRowsProvider = StreamProvider<RowsWithProducts<StockMovement>>((ref) {
   final db = ref.watch(databaseProvider);
   final since = DateTime.now().subtract(const Duration(days: 30));
-  return (db.select(db.stockMovements)
-        ..where((m) => m.type.equals('writeoff') & m.createdAt.isBiggerOrEqualValue(since))
-        ..orderBy([(m) => OrderingTerm.desc(m.createdAt)])
-        ..limit(300))
-      .watch();
-});
-
-/// The write-offs listed with their products (deleted ones too, live): a
-/// new list comes with its products, and the previous pair stays on screen
-/// while they are read, so a row never shows without its name.
-final _writeOffRowsProvider =
-    StreamProvider.autoDispose<({List<StockMovement> list, Map<String, Product> products})>((ref) async* {
-  final list = await ref.watch(_recentWriteOffsProvider.future);
-  yield* watchProductsById(ref.watch(databaseProvider), InvIds(list.map((m) => m.productId)))
-      .map((products) => (list: list, products: products));
+  return withProducts(
+      db,
+      (db.select(db.stockMovements)
+            ..where((m) => m.type.equals('writeoff') & m.createdAt.isBiggerOrEqualValue(since))
+            ..orderBy([(m) => OrderingTerm.desc(m.createdAt)])
+            ..limit(300))
+          .watch(),
+      (l) => l.map((m) => m.productId));
 });
 
 /// «Списание» ↔ STK-16 (form card) + STK-15 (journal of recent write-offs).

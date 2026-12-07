@@ -18,7 +18,7 @@ import 'package:dreampos/modules/m04_catalog/domain/product_logic.dart';
 import 'package:dreampos/modules/m06_stock/application/imei_providers.dart' show imeiChangesProvider;
 import 'package:dreampos/modules/m08_pos/data/sales_queries.dart' show watchSaleDetail;
 import 'package:dreampos/modules/m22_data/application/backup_service.dart';
-import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart' show InvIds, invProductMapProvider, invProductsByIdProvider;
+import 'package:dreampos/modules/m06_stock/application/inventory_logic.dart' show InvIds, RowsWithProducts, invProductMapProvider, invProductsByIdProvider, withProducts;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
@@ -446,6 +446,42 @@ void main() {
   });
 
   group('stock screens', () {
+    test('a list comes with its products; the provider never shows loading again', () async {
+      final db = memoryDb();
+      addTearDown(db.close);
+      final s = await seedPerfStore(db, size: PerfSize.small);
+      final rowsProvider = StreamProvider<RowsWithProducts<StockMovement>>((ref) => withProducts(
+          db,
+          (db.select(db.stockMovements)
+                ..orderBy([(m) => OrderingTerm.desc(m.rowId)])
+                ..limit(20))
+              .watch(),
+          (l) => l.map((m) => m.productId)));
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final states = <AsyncValue<RowsWithProducts<StockMovement>>>[];
+      final sub = c.listen(rowsProvider, (_, next) => states.add(next), fireImmediately: true);
+      addTearDown(sub.close);
+      await c.read(rowsProvider.future);
+      for (var i = 0; i < 3; i++) {
+        // a movement of a product the list did not have yet
+        final pid = s.productIds[100 + i];
+        await db.into(db.stockMovements).insert(StockMovementsCompanion.insert(
+            id: newId(), productId: pid, type: 'adjustment', qty: 1, qtyAfter: 1));
+        for (var k = 0; k < 50 && c.read(rowsProvider).value!.list.first.productId != pid; k++) {
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        }
+      }
+      final data = [for (final v in states) if (v.hasValue) v.value!];
+      expect(states.skip(1).where((v) => v.isLoading), isEmpty, reason: 'no loading after the first list');
+      for (final d in data) {
+        for (final m in d.list) {
+          expect(d.products.containsKey(m.productId), isTrue, reason: 'every row with its product');
+        }
+      }
+      expect(data.last.list.first.productId, s.productIds[102]);
+    });
+
     test('products by id: the same rows as the full map, live, deleted ones too', () async {
       final db = memoryDb();
       addTearDown(db.close);
