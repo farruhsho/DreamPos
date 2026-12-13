@@ -1170,7 +1170,7 @@ class _PoEditorState extends ConsumerState<PoEditor> {
         ),
         const SizedBox(width: DdSpace.s8),
         if (ref.watch(cameraScanSupportProvider)) ...[
-          CameraScanButton(onScan: _onCameraCode, title: loc.commonProduct),
+          CameraScanButton(onScan: _onCameraCode, title: loc.commonProduct, expect: ScanExpect.product),
           const SizedBox(width: DdSpace.s8),
         ],
         OutlinedButton.icon(

@@ -482,7 +482,7 @@ class _ImeiLookupPageState extends ConsumerState<ImeiLookupPage> {
           ),
           if (ref.watch(cameraScanSupportProvider)) ...[
             const SizedBox(width: DdSpace.s8),
-            CameraScanButton(onCode: _set, title: l.imeiLookupTitle),
+            CameraScanButton(onCode: _set, title: l.imeiLookupTitle, expect: ScanExpect.imei),
           ],
         ]),
         const SizedBox(height: DdSpace.s16),

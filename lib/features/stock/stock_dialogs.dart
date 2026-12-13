@@ -127,6 +127,7 @@ class _QuickReceiptState extends ConsumerState<_QuickReceipt> {
     final r = await showImeiCapture(
       context,
       productName: p.name,
+      productId: p.id,
       total: q.round(),
       allowSkip: true,
       skipHint: l.imeiReceiptSkipHint,
@@ -261,6 +262,7 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
       context,
       title: l.invWriteoff,
       productName: p.name,
+      productId: p.id,
       total: q.round(),
       hint: l.imeiWriteoffHint,
       allowSkip: true,

@@ -432,7 +432,7 @@ class _ProductLookupPageState extends ConsumerState<ProductLookupPage> {
               ),
               if (ref.watch(cameraScanSupportProvider)) ...[
                 const SizedBox(width: DdSpace.s8),
-                CameraScanButton(onCode: _onCode, title: l.invLookupTitle),
+                CameraScanButton(onCode: _onCode, title: l.invLookupTitle, expect: ScanExpect.product),
               ],
             ],
           ),

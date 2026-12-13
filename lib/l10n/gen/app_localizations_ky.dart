@@ -605,9 +605,6 @@ class AppLocalizationsKy extends AppLocalizations {
   String get coreScanHint => 'Камераны штрихкодго багыттаңыз';
 
   @override
-  String get coreScanOneOnly => 'Бир гана штрихкодго багыттаңыз';
-
-  @override
   String get coreScanTorch => 'Фонарь';
 
   @override
@@ -669,6 +666,46 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get corePrintJobPreCheck => 'Алдын ала эсеп';
+
+  @override
+  String get coreScanChoose => 'Бир нече код — керектүүсүн басыңыз';
+
+  @override
+  String get coreScanChooseTitle => 'Кодду тандаңыз';
+
+  @override
+  String get coreScanNoImei => 'Алкакта IMEI жок — IMEI штрихкодуна багыттаңыз';
+
+  @override
+  String get coreScanHintProduct => 'Товардын штрихкодуна багыттаңыз';
+
+  @override
+  String get coreScanHintImei =>
+      'IMEIге багыттаңыз — кутунун бүт этикеткасына да болот';
+
+  @override
+  String get coreScanKindProduct => 'Товар';
+
+  @override
+  String get coreScanKindImei => 'IMEI';
+
+  @override
+  String get coreScanKindSerial => 'S/N';
+
+  @override
+  String get coreScanKindOther => 'Код';
+
+  @override
+  String get coreScanWindowNormal => 'Алкак: кадимки';
+
+  @override
+  String get coreScanWindowLarge => 'Алкак: чоң';
+
+  @override
+  String get coreScanWindowStrip => 'Алкак: кууш тилке (этикетканын бир сабы)';
+
+  @override
+  String get coreScanZoom => 'Жакындатуу';
 
   @override
   String get navDashboard => 'Сереп';
@@ -3326,6 +3363,41 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String imeiScanProductOk(String name) {
+    return '«$name» товарынын штрихкоду — эми IMEIни сканерлеңиз';
+  }
+
+  @override
+  String imeiScanOtherProduct(String name) {
+    return 'Бул башка товардын штрихкоду: «$name». Ушул товардын телефонунун IMEIсин сканерлеңиз';
+  }
+
+  @override
+  String imeiScanIsBarcode(String code) {
+    return '$code — товардын штрихкоду, IMEI эмес. IMEI — 15 сан, кутуда IMEI же IMEI1 деп жазылган';
+  }
+
+  @override
+  String imeiScanIsSerial(String code) {
+    return '$code сериялык номерге (S/N) окшош, IMEI эмес. IMEI — 15 сан, кутуда IMEI же IMEI1 деп жазылган';
+  }
+
+  @override
+  String imeiPairJoined(String n) {
+    return 'IMEI 2 $n-телефонго кошулду';
+  }
+
+  @override
+  String imeiPairAdded(String n) {
+    return '$n-телефон: бир кутудан IMEI 1 жана IMEI 2';
+  }
+
+  @override
+  String imeiJoinLast(String n) {
+    return 'Бул $n-телефондун IMEI 2си';
+  }
+
+  @override
   String get invReceipt => 'Кириш';
 
   @override
@@ -4721,6 +4793,19 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String get invHubSellHint =>
       'Телефондогу касса: товар камера менен, төлөм, чек';
+
+  @override
+  String invImeiPending(String imei) {
+    return 'IMEI $imei эстеп калды — ушул кутудагы товардын штрихкодун сканерлеңиз';
+  }
+
+  @override
+  String invImeiJoinAsk(String imei, String name) {
+    return 'IMEI $imei: бардык телефондордо IMEI бар. Бул акыркы «$name» телефонунун IMEI 2си бы?';
+  }
+
+  @override
+  String get invImeiJoinYes => 'Ооба, IMEI 2';
 
   @override
   String get mktTitle => 'Маркетинг';
@@ -8832,6 +8917,11 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String posPreCheckShareFailed(String error) {
     return 'Алдын ала эсепти жөнөтүү мүмкүн болгон жок: $error';
+  }
+
+  @override
+  String posScanIsSerial(String code) {
+    return '$code сериялык номерге (S/N) окшош. Товардын штрихкодун же IMEIни сканерлеңиз';
   }
 
   @override

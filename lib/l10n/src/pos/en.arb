@@ -310,5 +310,6 @@
   "posHintPreCheck": "pre-check",
   "posPreCheckBusy": "The pre-check is already being prepared or waits in the print window",
   "posPreCheckPrintFailed": "Could not print the pre-check: {error}",
-  "posPreCheckShareFailed": "Could not share the pre-check: {error}"
+  "posPreCheckShareFailed": "Could not share the pre-check: {error}",
+  "posScanIsSerial": "{code} looks like a serial number (S/N). Scan the product barcode or the IMEI"
 }

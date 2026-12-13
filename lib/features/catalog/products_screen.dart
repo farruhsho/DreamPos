@@ -469,7 +469,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         ? Row(children: [
             Expanded(child: search),
             const SizedBox(width: DdSpace.s4),
-            CameraScanButton(onCode: _onCameraCode, outlined: false, title: l.prodScanTitle),
+            CameraScanButton(onCode: _onCameraCode, outlined: false, title: l.prodScanTitle, expect: ScanExpect.product),
           ])
         : search;
     final chips = <Widget>[

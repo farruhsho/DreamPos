@@ -91,9 +91,10 @@ class ImeiHooks {
   /// The till's «Сканируйте IMEI» for one phone of [product] ([mandatory]:
   /// no «Без IMEI»); [taken] = IMEIs already in the receipt, [sameProduct]
   /// = those of [product] (phones from before IMEIs among them count
-  /// against the phones without an IMEI). Null when cancelled.
+  /// against the phones without an IMEI); [prefill]: an IMEI read with the
+  /// product's barcode (checked at once). Null when cancelled.
   final Future<ImeiAtSale?> Function(BuildContext context, WidgetRef ref, Product product,
-      {required bool mandatory, Set<String> taken, Set<String> sameProduct}) askAtSale;
+      {required bool mandatory, Set<String> taken, Set<String> sameProduct, String? prefill}) askAtSale;
 
   /// An IMEI ([digits], checked) scanned into the till's search field.
   final Future<ImeiScanAtSale> Function(BuildContext context, WidgetRef ref, String digits, {Set<String> taken})

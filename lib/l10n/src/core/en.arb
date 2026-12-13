@@ -166,7 +166,6 @@
   "coreGiftUntil": "until {date}",
   "coreScanTitle": "Scanning",
   "coreScanHint": "Point the camera at a barcode",
-  "coreScanOneOnly": "Point at one barcode only",
   "coreScanTorch": "Torch",
   "coreScanSwitchCamera": "Switch camera",
   "coreScanPlusOne": "+1",
@@ -185,5 +184,18 @@
   "corePreCheckTitle": "PRE-CHECK",
   "corePreCheckNote": "Preliminary bill, not a receipt",
   "corePrintCashTotal": "In cash",
-  "corePrintJobPreCheck": "Pre-check"
+  "corePrintJobPreCheck": "Pre-check",
+  "coreScanChoose": "Several codes — tap the one you need",
+  "coreScanChooseTitle": "Choose a code",
+  "coreScanNoImei": "No IMEI in the frame — point at the IMEI barcode",
+  "coreScanHintProduct": "Point at the product barcode",
+  "coreScanHintImei": "Point at the IMEI — the whole box label works too",
+  "coreScanKindProduct": "Product",
+  "coreScanKindImei": "IMEI",
+  "coreScanKindSerial": "S/N",
+  "coreScanKindOther": "Code",
+  "coreScanWindowNormal": "Frame: normal",
+  "coreScanWindowLarge": "Frame: large",
+  "coreScanWindowStrip": "Frame: narrow strip (one line of a label)",
+  "coreScanZoom": "Zoom"
 }

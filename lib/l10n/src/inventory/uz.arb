@@ -377,5 +377,8 @@
   "invReviewCreateDraft": "Kirim qoralamasini yaratish",
   "invReviewUnmatchedLeft": "Barcha qatorlar uchun tovar tanlang (qoldi {n}) yoki qoralamani saqlang",
   "invReviewAddByScanner": "Qatorlarni skaner bilan qoʻshish",
-  "invHubSellHint": "Telefondagi kassa: tovar kamera bilan, toʻlov, chek"
+  "invHubSellHint": "Telefondagi kassa: tovar kamera bilan, toʻlov, chek",
+  "invImeiPending": "IMEI {imei} eslab qolindi — shu qutidagi mahsulot shtrix-kodini skanerlang",
+  "invImeiJoinAsk": "IMEI {imei}: barcha telefonlarda IMEI bor. Bu oxirgi «{name}» telefonining IMEI 2 simi?",
+  "invImeiJoinYes": "Ha, IMEI 2"
 }

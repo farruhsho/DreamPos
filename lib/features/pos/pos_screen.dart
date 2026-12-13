@@ -86,7 +86,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   /// read by the phone camera and left for after it closed (a weight, an
   /// IMEI, a choice): a code that matches several products stays in the
   /// search field, unfocused, so the picker shows what it found.
-  final _scanQueue = <({String text, bool fromField, bool scan, bool camera})>[];
+  final _scanQueue = <_ScanItem>[];
 
   /// The phone camera is open (one at a time).
   bool _cameraOpen = false;
@@ -190,7 +190,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     }
     _debounce?.cancel();
     _search.clear();
-    await _runQueue((text: text, fromField: true, scan: scan, camera: false));
+    await _runQueue((text: text, fromField: true, scan: scan, camera: false, imei: null));
   }
 
   // ------------------------------------------------------------ scanner
@@ -227,7 +227,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       setState(() => _query = '');
     }
     _putBack = null;
-    _runQueue((text: multiplier ? '$typed$code' : code, fromField: false, scan: true, camera: false));
+    _runQueue((text: multiplier ? '$typed$code' : code, fromField: false, scan: true, camera: false, imei: null));
   }
 
   /// Whether [route] is the top route of its navigator and of every
@@ -297,7 +297,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   /// Looks the codes up one at a time. A scan from the hook leaves the focus
   /// where it is (no on-screen keyboard) and the search field as it is.
-  Future<void> _runQueue(({String text, bool fromField, bool scan, bool camera}) item) async {
+  Future<void> _runQueue(_ScanItem item) async {
     _scanQueue.add(item);
     if (_busy) return;
     setState(() {
@@ -306,12 +306,12 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     });
     var refocus = false;
     while (_scanQueue.isNotEmpty) {
-      final (:text, :fromField, :scan, :camera) = _scanQueue.removeAt(0);
+      final (:text, :fromField, :scan, :camera, :imei) = _scanQueue.removeAt(0);
       refocus |= fromField;
       ScanOutcome outcome;
       final actions = fromField ? _actions(context) : PosActions(context, ref);
       try {
-        outcome = await actions.submitSearch(text);
+        outcome = await actions.submitSearch(text, imei: imei);
       } catch (e) {
         if (mounted) showError(context, e);
         outcome = ScanOutcome.failed;
@@ -366,7 +366,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       if (_isDesktop) {
         _onSubmitted(f.text, scan: true);
       } else if (f.text.trim().isNotEmpty) {
-        _runQueue((text: f.text.trim(), fromField: false, scan: true, camera: false));
+        _runQueue((text: f.text.trim(), fromField: false, scan: true, camera: false, imei: null));
       }
     } else {
       _search.text = f.text;
@@ -404,17 +404,20 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       );
       return;
     }
-    final later = <String>[];
-    final choices = <String>[];
+    final later = <({String code, String? imei})>[];
+    final choices = <({String code, String? imei})>[];
     _cameraOpen = true;
     try {
-      await ref.read(cameraScannerProvider).scanMany(
+      // several codes in view (a phone box): the product's barcode, or the
+      // IMEI of a phone in stock — that very phone is sold
+      await ref.read(cameraScannerProvider).scanLabels(
         context,
         title: l.posCameraTitle,
-        onCode: (code) async {
+        expect: ScanExpect.product,
+        onLabel: (label) async {
           if (!mounted) return ScanFeedback.error(l.posScanRefused);
-          final r = await PosActions(context, ref).cameraScan(code);
-          if (r.later) (r.choice ? choices : later).add(code.trim());
+          final r = await PosActions(context, ref).cameraScanLabel(label);
+          if (r.later) (r.choice ? choices : later).add((code: r.code.trim(), imei: r.imei));
           return r.feedback;
         },
       );
@@ -422,8 +425,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _cameraOpen = false;
     }
     if (!mounted) return;
-    for (final code in [...later, ...choices]) {
-      _runQueue((text: code, fromField: false, scan: true, camera: true));
+    for (final x in [...later, ...choices]) {
+      _runQueue((text: x.code, fromField: false, scan: true, camera: true, imei: x.imei));
     }
   }
 
@@ -1168,3 +1171,7 @@ class _CartCameraButton extends StatelessWidget {
     );
   }
 }
+
+/// A code waiting in the till's scan queue; [imei]: the IMEI read with it
+/// (a box label seen by the camera), offered when the phone's IMEI is asked.
+typedef _ScanItem = ({String text, bool fromField, bool scan, bool camera, String? imei});

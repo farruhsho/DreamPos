@@ -614,9 +614,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coreScanHint => 'Point the camera at a barcode';
 
   @override
-  String get coreScanOneOnly => 'Point at one barcode only';
-
-  @override
   String get coreScanTorch => 'Torch';
 
   @override
@@ -678,6 +675,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get corePrintJobPreCheck => 'Pre-check';
+
+  @override
+  String get coreScanChoose => 'Several codes — tap the one you need';
+
+  @override
+  String get coreScanChooseTitle => 'Choose a code';
+
+  @override
+  String get coreScanNoImei =>
+      'No IMEI in the frame — point at the IMEI barcode';
+
+  @override
+  String get coreScanHintProduct => 'Point at the product barcode';
+
+  @override
+  String get coreScanHintImei =>
+      'Point at the IMEI — the whole box label works too';
+
+  @override
+  String get coreScanKindProduct => 'Product';
+
+  @override
+  String get coreScanKindImei => 'IMEI';
+
+  @override
+  String get coreScanKindSerial => 'S/N';
+
+  @override
+  String get coreScanKindOther => 'Code';
+
+  @override
+  String get coreScanWindowNormal => 'Frame: normal';
+
+  @override
+  String get coreScanWindowLarge => 'Frame: large';
+
+  @override
+  String get coreScanWindowStrip => 'Frame: narrow strip (one line of a label)';
+
+  @override
+  String get coreScanZoom => 'Zoom';
 
   @override
   String get navDashboard => 'Overview';
@@ -3333,6 +3371,41 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String imeiScanProductOk(String name) {
+    return 'Barcode of «$name» — now scan the IMEI';
+  }
+
+  @override
+  String imeiScanOtherProduct(String name) {
+    return 'This is the barcode of another product: «$name». Scan the IMEI of a phone of this product';
+  }
+
+  @override
+  String imeiScanIsBarcode(String code) {
+    return '$code is a product barcode, not an IMEI. An IMEI is 15 digits, labelled IMEI or IMEI1 on the box';
+  }
+
+  @override
+  String imeiScanIsSerial(String code) {
+    return '$code looks like a serial number (S/N), not an IMEI. An IMEI is 15 digits, labelled IMEI or IMEI1 on the box';
+  }
+
+  @override
+  String imeiPairJoined(String n) {
+    return 'IMEI 2 added to phone $n';
+  }
+
+  @override
+  String imeiPairAdded(String n) {
+    return 'Phone $n: IMEI 1 and IMEI 2 from one box';
+  }
+
+  @override
+  String imeiJoinLast(String n) {
+    return 'This is IMEI 2 of phone $n';
+  }
+
+  @override
   String get invReceipt => 'Goods receipt';
 
   @override
@@ -4725,6 +4798,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get invHubSellHint =>
       'The till on the phone: scan with the camera, take payment, receipt';
+
+  @override
+  String invImeiPending(String imei) {
+    return 'IMEI $imei kept — now scan the product barcode of this box';
+  }
+
+  @override
+  String invImeiJoinAsk(String imei, String name) {
+    return 'IMEI $imei: every phone has its IMEI already. Is it IMEI 2 of the last «$name»?';
+  }
+
+  @override
+  String get invImeiJoinYes => 'Yes, IMEI 2';
 
   @override
   String get mktTitle => 'Marketing';
@@ -8843,6 +8929,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String posPreCheckShareFailed(String error) {
     return 'Could not share the pre-check: $error';
+  }
+
+  @override
+  String posScanIsSerial(String code) {
+    return '$code looks like a serial number (S/N). Scan the product barcode or the IMEI';
   }
 
   @override

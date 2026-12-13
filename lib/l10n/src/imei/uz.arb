@@ -99,5 +99,12 @@
   "imeiWriteoffSkipHint": "IMEIsiz qoldiq kamayadi, lekin bu tovarning IMEIli telefonlari “Sotilgan boʻlishi mumkin” deb koʻrsatiladi.",
   "imeiAdjustWarnTitle": "IMEIli telefonlar",
   "imeiAdjustWarnMessage": "Qoldiqni kamaytirish qaysi telefon ketganini aytmaydi: bu tovarning IMEIli telefonlari “Sotilgan boʻlishi mumkin” deb koʻrsatiladi. Telefonni hisobdan chiqarish uchun “Hisobdan chiqarish”ni bosing va uning IMEIsini skanerlang. Baribir qoldiq oʻzgartirilsinmi?",
-  "imeiLookupAs": "IMEI {imei} boʻyicha qidiruv"
+  "imeiLookupAs": "IMEI {imei} boʻyicha qidiruv",
+  "imeiScanProductOk": "«{name}» mahsulotining shtrix-kodi — endi IMEI ni skanerlang",
+  "imeiScanOtherProduct": "Bu boshqa mahsulotning shtrix-kodi: «{name}». Shu mahsulot telefonining IMEI sini skanerlang",
+  "imeiScanIsBarcode": "{code} — mahsulot shtrix-kodi, IMEI emas. IMEI — 15 ta raqam, qutida IMEI yoki IMEI1 deb yozilgan",
+  "imeiScanIsSerial": "{code} seriya raqamiga (S/N) o‘xshaydi, IMEI emas. IMEI — 15 ta raqam, qutida IMEI yoki IMEI1 deb yozilgan",
+  "imeiPairJoined": "IMEI 2 {n}-telefonga qo‘shildi",
+  "imeiPairAdded": "{n}-telefon: bitta qutidan IMEI 1 va IMEI 2",
+  "imeiJoinLast": "Bu {n}-telefonning IMEI 2 si"
 }

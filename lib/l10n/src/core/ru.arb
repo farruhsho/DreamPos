@@ -166,7 +166,6 @@
   "coreGiftUntil": "до {date}",
   "coreScanTitle": "Сканирование",
   "coreScanHint": "Наведите камеру на штрихкод",
-  "coreScanOneOnly": "Наведите на один штрихкод",
   "coreScanTorch": "Фонарик",
   "coreScanSwitchCamera": "Сменить камеру",
   "coreScanPlusOne": "+1",
@@ -185,5 +184,18 @@
   "corePreCheckTitle": "ПРЕЧЕК",
   "corePreCheckNote": "Предварительный счёт, не является чеком",
   "corePrintCashTotal": "Наличными",
-  "corePrintJobPreCheck": "Пречек"
+  "corePrintJobPreCheck": "Пречек",
+  "coreScanChoose": "Несколько кодов — нажмите на нужный",
+  "coreScanChooseTitle": "Выберите код",
+  "coreScanNoImei": "В рамке нет IMEI — наведите на штрихкод IMEI",
+  "coreScanHintProduct": "Наведите на штрихкод товара",
+  "coreScanHintImei": "Наведите на IMEI — можно на всю наклейку коробки",
+  "coreScanKindProduct": "Товар",
+  "coreScanKindImei": "IMEI",
+  "coreScanKindSerial": "S/N",
+  "coreScanKindOther": "Код",
+  "coreScanWindowNormal": "Рамка: обычная",
+  "coreScanWindowLarge": "Рамка: большая",
+  "coreScanWindowStrip": "Рамка: узкая полоса (одна строка наклейки)",
+  "coreScanZoom": "Приближение"
 }

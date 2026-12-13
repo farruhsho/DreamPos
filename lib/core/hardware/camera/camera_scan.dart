@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io' show Platform;
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -8,13 +9,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../barcode/scan_label.dart';
 import '../../design/design.dart';
 import '../../money.dart';
 import '../../platform/platform_info.dart';
+import '../../providers.dart';
+import '../../widgets/pickers.dart' show findByCode;
 import '../../widgets/widgets.dart' show QtyField;
 import '../web_scan.dart';
 import 'device_channel.dart';
 import 'scan_debouncer.dart';
+import 'scan_session.dart';
+
+export '../../barcode/scan_label.dart' show ScanExpect, ScanLabel;
 
 /// Phone camera barcode scanning (mobile_scanner; Android, and phone
 /// browsers in the web build: docs/MOBILE.md, docs/WEB.md).
@@ -33,6 +40,12 @@ final cameraScanSupportProvider = Provider<bool>((_) => kIsWeb
 
 /// Opens the scanner. Overridable in tests.
 final cameraScannerProvider = Provider<CameraScanner>((_) => const MobileCameraScanner());
+
+/// True when the catalog has a product with this code: with several codes
+/// in view, a code that is not an EAN (an internal Code 128, a SKU) still
+/// counts as a product code ([ScanSession]).
+final scanCodeKnownProvider = Provider<Future<bool> Function(String code)>(
+    (ref) => (code) async => await findByCode(ref.read(databaseProvider), code) != null);
 
 /// What happened to a scanned code, shown on the scanner page.
 enum ScanFeedbackKind { ok, unknown, error, info }
@@ -83,6 +96,10 @@ class ScanFeedback {
 /// Handles one accepted code in continuous mode.
 typedef ScanHandler = Future<ScanFeedback> Function(String code);
 
+/// Handles what was read at once in continuous mode: the code and the
+/// rest of its label (a phone box: product code, IMEI 1, IMEI 2).
+typedef LabelScanHandler = Future<ScanFeedback> Function(ScanLabel label);
+
 /// Opens the camera scanner.
 abstract class CameraScanner {
   const CameraScanner();
@@ -93,6 +110,20 @@ abstract class CameraScanner {
   /// Continuous mode: every accepted code goes to [onCode]; completes when
   /// the scanner is closed.
   Future<void> scanMany(BuildContext context, {required ScanHandler onCode, String? title});
+
+  /// Single mode for a screen that says what it [expect]s: with several
+  /// codes in view the fitting one is taken, or the user taps one; the
+  /// label carries the codes read with it. Null when closed. (A scanner
+  /// without labels — a test fake — gives its single code.)
+  Future<ScanLabel?> scanLabel(BuildContext context, {String? title, ScanExpect expect = ScanExpect.any}) async {
+    final code = await scanOne(context, title: title);
+    return code == null ? null : ScanLabel.single(code);
+  }
+
+  /// Continuous mode of [scanLabel].
+  Future<void> scanLabels(BuildContext context,
+          {required LabelScanHandler onLabel, String? title, ScanExpect expect = ScanExpect.any}) =>
+      scanMany(context, title: title, onCode: (code) => onLabel(ScanLabel.single(code)));
 }
 
 /// The real scanner: a full-screen [CameraScanPage] on the root navigator.
@@ -100,20 +131,30 @@ class MobileCameraScanner extends CameraScanner {
   const MobileCameraScanner();
 
   @override
-  Future<String?> scanOne(BuildContext context, {String? title}) =>
-      Navigator.of(context, rootNavigator: true).push<String>(
-        MaterialPageRoute(fullscreenDialog: true, builder: (_) => CameraScanPage(title: title)),
-      );
+  Future<String?> scanOne(BuildContext context, {String? title}) async =>
+      (await scanLabel(context, title: title))?.primary;
 
   @override
   Future<void> scanMany(BuildContext context, {required ScanHandler onCode, String? title}) =>
+      scanLabels(context, title: title, onLabel: (label) => onCode(label.primary));
+
+  @override
+  Future<ScanLabel?> scanLabel(BuildContext context, {String? title, ScanExpect expect = ScanExpect.any}) =>
+      Navigator.of(context, rootNavigator: true).push<ScanLabel>(
+        MaterialPageRoute(fullscreenDialog: true, builder: (_) => CameraScanPage(title: title, expect: expect)),
+      );
+
+  @override
+  Future<void> scanLabels(BuildContext context,
+          {required LabelScanHandler onLabel, String? title, ScanExpect expect = ScanExpect.any}) =>
       Navigator.of(context, rootNavigator: true).push<void>(
-        MaterialPageRoute(fullscreenDialog: true, builder: (_) => CameraScanPage(title: title, onCode: onCode)),
+        MaterialPageRoute(
+            fullscreenDialog: true, builder: (_) => CameraScanPage(title: title, onLabel: onLabel, expect: expect)),
       );
 }
 
 /// Barcode formats the scanner reads (retail EAN/UPC, Code 128 shipping
-/// labels, QR, GS1 DataMatrix marking codes).
+/// labels and IMEI / S/N on phone boxes, QR, GS1 DataMatrix marking codes).
 const List<BarcodeFormat> kScanFormats = [
   BarcodeFormat.ean13,
   BarcodeFormat.ean8,
@@ -124,33 +165,79 @@ const List<BarcodeFormat> kScanFormats = [
   BarcodeFormat.dataMatrix,
 ];
 
-/// Full-screen camera scanner. Without [onCode] it is single mode (pops with
-/// the first accepted code); with it, continuous mode (each accepted code is
-/// handled, the result shown as a toast with «+1» / «Кол-во…» / «Создать
-/// товар», «Готово» closes).
-///
-/// Only codes inside the scan window count; with several codes in the
-/// window nothing is accepted («наведите на один штрихкод»). A code counts
-/// again only after it has been out of view for 1.5 s ([ScanDebouncer]).
-class CameraScanPage extends StatefulWidget {
-  const CameraScanPage({super.key, this.title, this.onCode});
-  final String? title;
-  final ScanHandler? onCode;
+/// The camera's resolution where it can be chosen (Android): Full HD, so
+/// the thin bars of an IMEI on a box label resolve; the analysis stays on
+/// a throttled stream ([DetectionSpeed.normal], 150 ms).
+const Size kScanResolution = Size(1920, 1080);
 
-  @override
-  State<CameraScanPage> createState() => _CameraScanPageState();
+/// Zoom steps «1× / 2× / 3×» as the camera's linear zoom (0 = widest, 1 =
+/// the most). Approximate: Android maps the linear value to the ratio
+/// through the field of view, so 2× ≈ 0.57 and 3× ≈ 0.76 on a camera that
+/// zooms up to 8×.
+const List<(String, double)> kScanZoomSteps = [('1×', 0), ('2×', 0.57), ('3×', 0.76)];
+
+/// Shapes of the scan window: the usual one, a large one (a whole label
+/// held close), and a narrow strip that takes one line of a dense label.
+enum ScanWindowMode { normal, large, strip }
+
+/// The scan window on a page of [size] (below [topInset] of bars).
+Rect scanWindowRect(Size size, ScanWindowMode mode, {double topInset = 0}) {
+  final w = switch (mode) {
+    ScanWindowMode.large => (size.width * 0.94).clamp(220.0, 560.0),
+    _ => (size.width * 0.8).clamp(200.0, 420.0),
+  };
+  final h = switch (mode) {
+    ScanWindowMode.normal => (w * 0.6).clamp(140.0, 240.0),
+    ScanWindowMode.large => (w * 0.9).clamp(200.0, 380.0),
+    ScanWindowMode.strip => 72.0,
+  };
+  final top = math.max(size.height * 0.36 - h / 2, topInset);
+  return Rect.fromLTWH((size.width - w) / 2, top, w, h);
 }
 
-class _CameraScanPageState extends State<CameraScanPage> {
+/// Full-screen camera scanner. Without [onLabel] it is single mode (pops
+/// with the first accepted [ScanLabel]); with it, continuous mode (each
+/// accepted label is handled, the result shown as a toast with «+1» /
+/// «Кол-во…» / «Создать товар», «Готово» closes).
+///
+/// Only codes inside the scan window count. With several codes in the
+/// window (a phone box label) the code the screen [expect]s is taken
+/// ([pickScanCodes]); when several fit, they are outlined on the preview and
+/// listed under the window («Выберите код») and the user taps one. A code
+/// counts again only after it has been out of view for 1.5 s
+/// ([ScanDebouncer]). Zoom: «1× / 2× / 3×», the slider or a pinch; a tap on
+/// the preview focuses there; the window can be large or a narrow strip.
+class CameraScanPage extends ConsumerStatefulWidget {
+  const CameraScanPage({super.key, this.title, this.onLabel, this.expect = ScanExpect.any});
+  final String? title;
+  final LabelScanHandler? onLabel;
+  final ScanExpect expect;
+
+  @override
+  ConsumerState<CameraScanPage> createState() => _CameraScanPageState();
+}
+
+class _CameraScanPageState extends ConsumerState<CameraScanPage> {
   final _controller = MobileScannerController(
     formats: kScanFormats,
     detectionSpeed: DetectionSpeed.normal,
     detectionTimeoutMs: 150,
+    cameraResolution: kIsWeb ? null : kScanResolution,
   );
   final _debouncer = ScanDebouncer();
+  late final ScanSession _session;
   final _history = <ScanFeedback>[];
   ScanFeedback? _last;
   bool _busy = false;
+  ScanWindowMode _mode = ScanWindowMode.normal;
+
+  /// Clears the choice once its codes have been out of view a while.
+  Timer? _choiceTimer;
+
+  /// Where the last tap focused (a ring for a moment).
+  Offset? _focusAt;
+  Timer? _focusTimer;
+  double _pinchBase = 0;
 
   /// Completes when the running scan / action ends ([_busy] goes false), so
   /// a button action waits for it instead of being dropped.
@@ -170,18 +257,22 @@ class _CameraScanPageState extends State<CameraScanPage> {
       if (c != null && !c.isCompleted) c.complete();
     }
   }
-  bool _several = false;
+
   int _accepted = 0;
 
-  bool get _continuous => widget.onCode != null;
+  bool get _continuous => widget.onLabel != null;
 
   /// Web: the browser's barcode decoder (null while it is being chosen);
   /// [WebScanEngine.none] shows manual code entry instead of the camera.
   WebScanEngine? _engine;
 
+  /// The preview's size (the whole page).
+  Size _preview = Size.zero;
+
   @override
   void initState() {
     super.initState();
+    _session = ScanSession(expect: widget.expect, debouncer: _debouncer, lookup: ref.read(scanCodeKnownProvider));
     if (kIsWeb) {
       WebScan.prepare().then((e) {
         if (mounted) setState(() => _engine = e);
@@ -191,42 +282,63 @@ class _CameraScanPageState extends State<CameraScanPage> {
 
   @override
   void dispose() {
+    _choiceTimer?.cancel();
+    _focusTimer?.cancel();
     unawaited(_controller.dispose());
     super.dispose();
   }
 
   Future<void> _onDetect(BarcodeCapture capture) async {
     if (_busy || _paused || !mounted) return;
-    final codes = <String>{
-      for (final b in capture.barcodes)
-        if ((b.rawValue ?? b.displayValue ?? '').trim().isNotEmpty) (b.rawValue ?? b.displayValue)!,
-    };
-    final several = codes.length > 1;
-    if (several != _several) setState(() => _several = several);
-    if (codes.length != 1) return;
-    final code = codes.single;
-    if (!_debouncer.accept(code)) return;
-    await _accept(code);
+    final seen = seenCodesOf(capture, _preview, orientation: _controller.value.deviceOrientation);
+    final hadChoice = _session.choices.isNotEmpty || _session.hint != ScanHint.none;
+    final label = _session.onFrame(seen);
+    if (_session.hint != ScanHint.none) {
+      if (!hadChoice) unawaited(HapticFeedback.selectionClick());
+      _choiceTimer?.cancel();
+      _choiceTimer = Timer(const Duration(seconds: 4), () {
+        if (!mounted) return;
+        setState(_session.clear);
+      });
+      setState(() {});
+      return;
+    }
+    if (label == null) {
+      if (hadChoice) setState(() {});
+      return;
+    }
+    _choiceTimer?.cancel();
+    if (hadChoice) setState(() {});
+    await _accept(label);
+  }
+
+  /// The user tapped one of the codes on offer.
+  Future<void> _choose(String code) async {
+    if (_busy || _paused || !mounted) return;
+    _choiceTimer?.cancel();
+    final label = _session.choose(code);
+    setState(() {});
+    await _accept(label);
   }
 
   /// A typed code (web without a barcode decoder).
   Future<void> _manual(String raw) async {
     final code = raw.trim();
     if (code.isEmpty || _busy || _paused || !mounted) return;
-    await _accept(code);
+    await _accept(ScanLabel.single(code));
   }
 
-  Future<void> _accept(String code) async {
+  Future<void> _accept(ScanLabel label) async {
     if (!_continuous) {
       _setBusy(true);
       await _signal(ScanFeedbackKind.ok);
-      if (mounted) Navigator.of(context).pop(code);
+      if (mounted) Navigator.of(context).pop(label);
       return;
     }
     _setBusy(true);
     ScanFeedback fb;
     try {
-      fb = await widget.onCode!(code);
+      fb = await widget.onLabel!(label);
     } catch (e) {
       fb = ScanFeedback.error('$e');
     }
@@ -306,6 +418,37 @@ class _CameraScanPageState extends State<CameraScanPage> {
     _paused = false;
   }
 
+  // -------------------------------------------------------- zoom, focus
+
+  /// Zoom and focus: the phone app (the browsers' cameras do not take them).
+  bool get _optics => !kIsWeb;
+
+  Future<void> _zoom(double v) async {
+    if (!_optics) return;
+    try {
+      await _controller.setZoomScale(v.clamp(0.0, 1.0));
+    } catch (_) {}
+  }
+
+  /// A tap on the preview: a code on offer is chosen; elsewhere the camera
+  /// focuses there.
+  Future<void> _onTap(Offset at) async {
+    for (final s in _session.choices) {
+      if (s.hit(at)) return _choose(s.code);
+    }
+    if (!_optics || _preview.isEmpty) return;
+    setState(() => _focusAt = at);
+    _focusTimer?.cancel();
+    _focusTimer = Timer(const Duration(milliseconds: 800), () {
+      if (mounted) setState(() => _focusAt = null);
+    });
+    try {
+      await _controller.setFocusPoint(Offset(at.dx / _preview.width, at.dy / _preview.height));
+    } catch (_) {}
+  }
+
+  void _nextMode() => setState(() => _mode = ScanWindowMode.values[(_mode.index + 1) % ScanWindowMode.values.length]);
+
   Future<void> _askQty(ScanFeedback fb) async {
     final l = context.l10n;
     final ctl = TextEditingController(text: fb.qty == null ? '' : Qty.format(fb.qty!));
@@ -345,20 +488,30 @@ class _CameraScanPageState extends State<CameraScanPage> {
     await _resume();
   }
 
+  String _hintText(AppLocalizations l) => switch (_session.hint) {
+        ScanHint.choose => l.coreScanChoose,
+        ScanHint.noImei => l.coreScanNoImei,
+        ScanHint.none => switch (widget.expect) {
+            ScanExpect.product => l.coreScanHintProduct,
+            ScanExpect.imei => l.coreScanHintImei,
+            ScanExpect.any => l.coreScanHint,
+          },
+      };
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.dd.colors;
     final t = context.dd.type;
     final size = MediaQuery.sizeOf(context);
-    // Wide, short window: 1D barcodes fill it; QR/DataMatrix fit too.
-    final winW = (size.width * 0.8).clamp(200.0, 420.0);
-    final winH = (winW * 0.6).clamp(140.0, 240.0);
-    final top = size.height * 0.36 - winH / 2;
-    final window = Rect.fromLTWH((size.width - winW) / 2, top, winW, winH);
+    final pad = MediaQuery.paddingOf(context);
+    _preview = size;
+    final window = scanWindowRect(size, _mode, topInset: pad.top + 120);
     final waiting = kIsWeb && _engine == null;
     final manual = kIsWeb && _engine == WebScanEngine.none;
     final camera = !waiting && !manual;
+    final choices = _session.choices;
+    final warn = _session.hint != ScanHint.none;
     return Scaffold(
       // The keyboard must not shrink the preview under a scan window
       // computed from the full screen.
@@ -378,16 +531,50 @@ class _CameraScanPageState extends State<CameraScanPage> {
                 onRetry: () => _controller.start(),
               ),
             ),
+          if (camera)
+            GestureDetector(
+              key: const ValueKey('scan-preview'),
+              behavior: HitTestBehavior.translucent,
+              onTapUp: (d) => _onTap(d.localPosition),
+              onScaleStart: (_) => _pinchBase = _controller.value.zoomScale,
+              onScaleUpdate: (d) {
+                if (d.pointerCount < 2) return;
+                unawaited(_zoom(_pinchBase + (d.scale - 1) * 0.5));
+              },
+            ),
           if (camera) IgnorePointer(child: CustomPaint(painter: _WindowPainter(window, c.scrim, c.textOnInverse))),
+          if (camera && choices.isNotEmpty)
+            IgnorePointer(
+              child: CustomPaint(
+                painter: _ChoicePainter([for (final s in choices) s.polygon], c.warning, c.onWarning, t.label),
+              ),
+            ),
+          if (camera && _focusAt != null)
+            IgnorePointer(child: CustomPaint(painter: _FocusPainter(_focusAt!, c.textOnInverse))),
+          if (camera && _optics)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: window.top - 52,
+              child: _OpticsBar(controller: _controller, mode: _mode, onMode: _nextMode, onZoom: _zoom),
+            ),
+          if (camera && _optics)
+            Positioned(
+              left: window.left,
+              width: window.width,
+              top: window.bottom + DdSpace.s4,
+              child: _ZoomSlider(controller: _controller, onZoom: _zoom),
+            ),
           if (camera)
             Positioned(
               left: DdSpace.s16,
               right: DdSpace.s16,
-              top: window.bottom + DdSpace.s12,
+              top: window.bottom + (_optics ? 48 : DdSpace.s12),
               child: Text(
-                _several ? l.coreScanOneOnly : l.coreScanHint,
+                _hintText(l),
+                key: const ValueKey('scan-hint'),
                 textAlign: TextAlign.center,
-                style: t.bodyStrong.copyWith(color: _several ? c.warning : c.textOnInverse),
+                style: t.bodyStrong.copyWith(color: warn ? c.warning : c.textOnInverse),
               ),
             ),
           SafeArea(
@@ -414,10 +601,283 @@ class _CameraScanPageState extends State<CameraScanPage> {
               ],
             ),
           ),
+          if (camera && choices.isNotEmpty)
+            Positioned(
+              left: DdSpace.s12,
+              right: DdSpace.s12,
+              top: window.bottom + (_optics ? 76 : 40),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: ScanChoicePanel(
+                    codes: [for (final s in choices) s.code],
+                    known: _session.known,
+                    onPick: _choose,
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
   }
+}
+
+/// The label of a code kind on the choice list.
+String scanCodeKindLabel(ScanCodeKind k, AppLocalizations l) => switch (k) {
+      ScanCodeKind.product => l.coreScanKindProduct,
+      ScanCodeKind.imei => l.coreScanKindImei,
+      ScanCodeKind.serial => l.coreScanKindSerial,
+      ScanCodeKind.other => l.coreScanKindOther,
+    };
+
+/// «Выберите код»: the codes on offer, numbered as on the preview; a tap
+/// takes one.
+class ScanChoicePanel extends StatelessWidget {
+  const ScanChoicePanel({super.key, required this.codes, required this.onPick, this.known = const {}});
+  final List<String> codes;
+  final ValueChanged<String> onPick;
+
+  /// Codes the catalog knows (shown as «Товар»).
+  final Set<String> known;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
+    return Container(
+      key: const ValueKey('scan-choices'),
+      padding: const EdgeInsets.all(DdSpace.s8),
+      decoration: BoxDecoration(color: c.surface, borderRadius: DdRadius.borderLg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(DdSpace.s8, DdSpace.s4, DdSpace.s8, DdSpace.s4),
+            child: Text(l.coreScanChooseTitle, style: t.label.copyWith(color: c.textSecondary)),
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 4 * 52.0),
+            child: ListView(
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              children: [
+                for (final (i, code) in codes.indexed)
+                  InkWell(
+                    key: ValueKey('scan-choice-$i'),
+                    borderRadius: DdRadius.borderMd,
+                    onTap: () => onPick(code),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: DdSizesTokens.touchMin),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: DdSpace.s8, vertical: DdSpace.s4),
+                        child: Row(children: [
+                          Container(
+                            width: 24,
+                            height: 24,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(color: c.warning, shape: BoxShape.circle),
+                            child: Text('${i + 1}', style: t.label.copyWith(color: c.onWarning)),
+                          ),
+                          const SizedBox(width: DdSpace.s8),
+                          SizedBox(
+                            width: 64,
+                            child: Text(
+                              scanCodeKindLabel(classifyScanCode(code, known: known.contains(code)), l),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.bodySm.copyWith(color: c.textSecondary),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(code,
+                                maxLines: 1, overflow: TextOverflow.ellipsis, style: t.mono.copyWith(color: c.textPrimary)),
+                          ),
+                          DdIcon(DdIcons.chevronRight, size: DdSizesTokens.iconSm, color: c.textTertiary),
+                        ]),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Zoom steps and the window shape, above the scan window.
+class _OpticsBar extends StatelessWidget {
+  const _OpticsBar({required this.controller, required this.mode, required this.onMode, required this.onZoom});
+  final MobileScannerController controller;
+  final ScanWindowMode mode;
+  final VoidCallback onMode;
+  final ValueChanged<double> onZoom;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.dd.colors;
+    final t = context.dd.type;
+    final (icon, tip) = switch (mode) {
+      ScanWindowMode.normal => (DdIcons.scan, l.coreScanWindowNormal),
+      ScanWindowMode.large => (DdIcons.maximize, l.coreScanWindowLarge),
+      ScanWindowMode.strip => (DdIcons.minimize, l.coreScanWindowStrip),
+    };
+    return ValueListenableBuilder<MobileScannerState>(
+      valueListenable: controller,
+      builder: (context, s, _) {
+        if (!s.isInitialized || !s.isRunning) return const SizedBox.shrink();
+        final z = s.zoomScale;
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (final (label, v) in kScanZoomSteps) ...[
+              _Chip(
+                key: ValueKey('scan-zoom-$label'),
+                label: label,
+                on: (z - v).abs() < 0.04,
+                onTap: () => onZoom(v),
+                style: t.label,
+                colors: c,
+              ),
+              const SizedBox(width: DdSpace.s8),
+            ],
+            const SizedBox(width: DdSpace.s8),
+            IconButton(
+              key: const ValueKey('scan-window-mode'),
+              tooltip: tip,
+              onPressed: onMode,
+              style: IconButton.styleFrom(
+                minimumSize: const Size(DdSizesTokens.touchMin, DdSizesTokens.touchMin),
+                backgroundColor: c.scrim,
+              ),
+              icon: DdIcon(icon, size: DdSizesTokens.iconMd, color: c.textOnInverse),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip(
+      {super.key, required this.label, required this.on, required this.onTap, required this.style, required this.colors});
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+  final TextStyle style;
+  final DdColors colors;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: on,
+        child: InkResponse(
+          onTap: onTap,
+          radius: 28,
+          child: Container(
+            width: DdSizesTokens.touchMin,
+            height: DdSizesTokens.touchMin,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: on ? colors.warning : colors.scrim, shape: BoxShape.circle),
+            child: Text(label, style: style.copyWith(color: on ? colors.onWarning : colors.textOnInverse)),
+          ),
+        ),
+      );
+}
+
+/// The zoom slider under the scan window.
+class _ZoomSlider extends StatelessWidget {
+  const _ZoomSlider({required this.controller, required this.onZoom});
+  final MobileScannerController controller;
+  final ValueChanged<double> onZoom;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dd.colors;
+    return ValueListenableBuilder<MobileScannerState>(
+      valueListenable: controller,
+      builder: (context, s, _) {
+        if (!s.isInitialized || !s.isRunning) return const SizedBox.shrink();
+        return Row(children: [
+          DdIcon(DdIcons.zoomIn, size: DdSizesTokens.iconSm, color: c.textOnInverse),
+          Expanded(
+            child: Slider(
+              key: const ValueKey('scan-zoom-slider'),
+              value: s.zoomScale.clamp(0.0, 1.0),
+              onChanged: onZoom,
+              label: context.l10n.coreScanZoom,
+              activeColor: c.warning,
+              inactiveColor: c.textTertiary,
+            ),
+          ),
+        ]);
+      },
+    );
+  }
+}
+
+/// Outlines and numbers the codes on offer on the preview.
+class _ChoicePainter extends CustomPainter {
+  _ChoicePainter(this.polygons, this.color, this.onColor, this.style);
+  final List<List<Offset>> polygons;
+  final Color color;
+  final Color onColor;
+  final TextStyle style;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
+    for (final (i, poly) in polygons.indexed) {
+      if (poly.length < 3) continue;
+      final path = Path()..addPolygon(poly, true);
+      // outline only: a fill would cover the bars the camera still reads
+      canvas.drawPath(path, stroke);
+      var anchor = poly.first;
+      for (final p in poly) {
+        if (p.dy < anchor.dy || (p.dy == anchor.dy && p.dx < anchor.dx)) anchor = p;
+      }
+      final tp = TextPainter(
+        text: TextSpan(text: '${i + 1}', style: style.copyWith(color: onColor)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final center = anchor + const Offset(0, -12);
+      canvas.drawCircle(center, 11, Paint()..color = color);
+      tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
+      tp.dispose();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ChoicePainter old) => true;
+}
+
+/// A ring where the camera was asked to focus.
+class _FocusPainter extends CustomPainter {
+  _FocusPainter(this.at, this.color);
+  final Offset at;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawCircle(
+        at,
+        28,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+
+  @override
+  bool shouldRepaint(_FocusPainter old) => old.at != at || old.color != color;
 }
 
 class _TopBar extends StatelessWidget {
@@ -704,15 +1164,32 @@ class _ManualEntryState extends State<_ManualEntry> {
   }
 }
 
+
 /// Camera button next to a barcode field: hidden where there is no camera
-/// scanner ([cameraScanSupportProvider]). [onScan] keeps the camera open and
-/// sends every code to it (continuous); [onCode] gets one code (single);
-/// [onPressed] opens the scanner itself (e.g. to act after it closes).
+/// scanner ([cameraScanSupportProvider]). Exactly one of: [onScan] keeps the
+/// camera open and sends every code to it (continuous); [onCode] gets one
+/// code (single); [onScanLabel] / [onLabel] the same with the codes read
+/// with it (a phone box label); [onPressed] opens the scanner itself (e.g.
+/// to act after it closes). [expect] says which code of a label is wanted.
 class CameraScanButton extends ConsumerWidget {
-  const CameraScanButton({super.key, this.onCode, this.onScan, this.onPressed, this.title, this.outlined = true})
-      : assert(
-          (onCode != null ? 1 : 0) + (onScan != null ? 1 : 0) + (onPressed != null ? 1 : 0) == 1,
-          'exactly one of onCode / onScan / onPressed',
+  const CameraScanButton({
+    super.key,
+    this.onCode,
+    this.onScan,
+    this.onLabel,
+    this.onScanLabel,
+    this.onPressed,
+    this.title,
+    this.outlined = true,
+    this.expect = ScanExpect.any,
+  }) : assert(
+          (onCode != null ? 1 : 0) +
+                  (onScan != null ? 1 : 0) +
+                  (onLabel != null ? 1 : 0) +
+                  (onScanLabel != null ? 1 : 0) +
+                  (onPressed != null ? 1 : 0) ==
+              1,
+          'exactly one of onCode / onScan / onLabel / onScanLabel / onPressed',
         );
 
   /// Single mode: the scanned code.
@@ -721,6 +1198,12 @@ class CameraScanButton extends ConsumerWidget {
   /// Continuous mode.
   final ScanHandler? onScan;
 
+  /// Single mode: the code and its label.
+  final ValueChanged<ScanLabel>? onLabel;
+
+  /// Continuous mode with labels.
+  final LabelScanHandler? onScanLabel;
+
   /// Opens the scanner itself.
   final VoidCallback? onPressed;
   final String? title;
@@ -728,6 +1211,7 @@ class CameraScanButton extends ConsumerWidget {
   /// Outlined 48 px square (next to a field); false: plain icon button
   /// (inside a field as its suffix).
   final bool outlined;
+  final ScanExpect expect;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -737,11 +1221,17 @@ class CameraScanButton extends ConsumerWidget {
     Future<void> open() async {
       if (onPressed != null) return onPressed!();
       final scanner = ref.read(cameraScannerProvider);
-      if (onScan != null) {
-        await scanner.scanMany(context, onCode: onScan!, title: title);
+      if (onScan != null || onScanLabel != null) {
+        await scanner.scanLabels(context,
+            title: title, expect: expect, onLabel: onScanLabel ?? (label) => onScan!(label.primary));
       } else {
-        final code = await scanner.scanOne(context, title: title);
-        if (code != null) onCode!(code);
+        final label = await scanner.scanLabel(context, title: title, expect: expect);
+        if (label == null) return;
+        if (onLabel != null) {
+          onLabel!(label);
+        } else {
+          onCode!(label.primary);
+        }
       }
     }
 

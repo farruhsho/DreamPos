@@ -377,5 +377,8 @@
   "invReviewCreateDraft": "Create receipt draft",
   "invReviewUnmatchedLeft": "Choose a product for every line ({n} left) or save the draft",
   "invReviewAddByScanner": "Add lines with the scanner",
-  "invHubSellHint": "The till on the phone: scan with the camera, take payment, receipt"
+  "invHubSellHint": "The till on the phone: scan with the camera, take payment, receipt",
+  "invImeiPending": "IMEI {imei} kept — now scan the product barcode of this box",
+  "invImeiJoinAsk": "IMEI {imei}: every phone has its IMEI already. Is it IMEI 2 of the last «{name}»?",
+  "invImeiJoinYes": "Yes, IMEI 2"
 }

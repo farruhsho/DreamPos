@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/barcode/scan_label.dart';
 import '../../core/db/database.dart';
 import '../../core/db/sync_tables.dart' show deviceCodeSettingKey;
 import '../../core/money.dart';
@@ -323,6 +324,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     final r = await showImeiCapture(
       context,
       productName: line.product.name,
+      productId: line.product.id,
       total: total,
       initial: line.imeis.take(total).toList(),
       taken: _takenBesides(line),
@@ -341,49 +343,159 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
   /// An IMEI scanned into the form's scan field (USB scanner or camera):
   /// it goes to the last phone line still waiting for IMEIs. The error, or
   /// null when it was taken; [handled] false when no line waits for one.
-  Future<({bool handled, String? error, _Line? line})> _attachImei(String code) async {
+  /// IMEIs scanned before the box's barcode (a USB scanner over the label
+  /// in any order): they go to the phone line the next product scan adds.
+  List<String> _pending = const [];
+
+  /// A number of the last phone's model when no phone waits for an IMEI:
+  /// «Это IMEI 2?» (set by [_attachImeis], asked by the caller).
+  ({_Line line, ImeiPair pair, String digits})? _joinOffer;
+
+  bool _waits(_Line x) => !x.imeiSkipped && _imeiPrompt(x.product) != ImeiPrompt.none && x.imeis.length < x.units;
+
+  /// One phone's numbers (IMEI 1 and the optional IMEI 2, any order) for the
+  /// line that waits for them ([into], else the last line scanned, else the
+  /// first that waits). With no line waiting, a single number of the model
+  /// of the last phone scanned is that phone's IMEI 2 (the box's second
+  /// barcode). Not handled: no phone line for them.
+  Future<({bool handled, String? error, _Line? line})> _attachImeis(List<String> numbers, {_Line? into}) async {
     final l = context.l10n;
-    bool waits(_Line x) =>
-        !x.imeiSkipped && _imeiPrompt(x.product) != ImeiPrompt.none && x.imeis.length < x.units;
+    final digits = <String>[for (final n in numbers) ImeiNumber.strip(n)];
     final last = _lastLine;
-    final target = last != null && _lines.contains(last) && waits(last) ? last : _lines.where(waits).firstOrNull;
-    if (target == null) return (handled: false, error: null, line: null);
-    final digits = ImeiNumber.strip(code);
-    if (_lines.any((x) => x.imeis.any((p) => p.keys.contains(digits)))) {
-      return (handled: true, error: l.imeiAlreadyInDoc(digits), line: target);
+    final target = into ?? (last != null && _lines.contains(last) && _waits(last) ? last : _lines.where(_waits).firstOrNull);
+    // a number already in the document: the other one of a box label joins
+    // its phone; else refused
+    ImeiPair? inDoc(String d) {
+      for (final x in _lines) {
+        for (final p in x.imeis) {
+          if (p.keys.contains(d)) return p;
+        }
+      }
+      return null;
     }
-    final c = await imeiStockCheck(ref, target.product.id)(ImeiPair(digits));
-    if (!mounted) return (handled: true, error: null, line: target);
-    if (c.error != null) return (handled: true, error: c.error, line: target);
-    if (c.confirm != null) {
-      // the same number on a phone of another product in stock: asked first
-      final ok = await confirm(context,
-          title: l.imeiSameElsewhereTitle, message: c.confirm!, ok: l.imeiSameElsewhereOk, cancel: l.commonCancel);
+
+    _Line? lineOf(ImeiPair p) => _lines.where((x) => x.imeis.contains(p)).firstOrNull;
+    for (final d in digits) {
+      final p = inDoc(d);
+      if (p == null) continue;
+      final others = digits.where((x) => x != d).toList();
+      if (p.imei2 == null && others.length == 1 && inDoc(others.single) == null) {
+        return _joinSecond(lineOf(p)!, p, others.single);
+      }
+      return (handled: true, error: l.imeiAlreadyInDoc(d), line: lineOf(p));
+    }
+    if (target == null) {
+      // every phone has its IMEI 1: the next number of the last phone
+      // (consecutive, same model) is its IMEI 2; another number of that
+      // model is asked ([_joinOffer]: it may be one box too many)
+      final p = last != null && _lines.contains(last) ? last.imeis.lastOrNull : null;
+      if (digits.length == 1 && p != null && p.imei2 == null) {
+        if (consecutiveImeis(p.imei1, digits.single)) return _joinSecond(last!, p, digits.single);
+        if (sameImeiPhone(p.imei1, digits.single)) _joinOffer = (line: last!, pair: p, digits: digits.single);
+      }
+      return (handled: false, error: null, line: null);
+    }
+    for (final d in digits) {
+      final err = await _stockProblem(target.product.id, d);
       if (!mounted) return (handled: true, error: null, line: target);
-      if (!ok) return (handled: true, error: l.imeiSameElsewhereRefused(digits), line: target);
+      if (err != null) return (handled: true, error: err, line: target);
+    }
+    final ImeiPair pair;
+    if (digits.length >= 2) {
+      final (a, b) = orderImeiPair(digits[0], digits[1]);
+      pair = ImeiPair(a, b);
+    } else {
+      pair = ImeiPair(digits.single);
     }
     setState(() {
-      target.imeis = [...target.imeis, ImeiPair(digits)];
+      target.imeis = [...target.imeis, pair];
       target.imeiSkipped = false;
       _lastLine = target;
     });
     return (handled: true, error: null, line: target);
   }
 
+  /// Why [d] cannot come in as a phone of [productId] (in stock already…);
+  /// the same number on a phone of another product in stock is asked
+  /// first. Null: fine.
+  Future<String?> _stockProblem(String productId, String d) async {
+    final l = context.l10n;
+    final c = await imeiStockCheck(ref, productId)(ImeiPair(d));
+    if (!mounted) return null;
+    if (c.error != null) return c.error;
+    if (c.confirm == null) return null;
+    final ok = await confirm(context,
+        title: l.imeiSameElsewhereTitle, message: c.confirm!, ok: l.imeiSameElsewhereOk, cancel: l.commonCancel);
+    return ok ? null : l.imeiSameElsewhereRefused(d);
+  }
+
+  /// [digits] as IMEI 2 of the phone [pair] of [line].
+  Future<({bool handled, String? error, _Line? line})> _joinSecond(_Line line, ImeiPair pair, String digits) async {
+    final err = await _stockProblem(line.product.id, digits);
+    if (!mounted) return (handled: true, error: null, line: line);
+    if (err != null) return (handled: true, error: err, line: line);
+    final (a, b) = orderImeiPair(pair.imei1, digits);
+    setState(() {
+      line.imeis = [for (final p in line.imeis) p == pair ? ImeiPair(a, b) : p];
+      _lastLine = line;
+    });
+    return (handled: true, error: null, line: line);
+  }
+
+  /// A product scanned: +1 on its line, and the IMEIs scanned before it
+  /// (any order on the box) go to that line. Returns the error of the IMEIs.
+  Future<String?> _addScanned(Product p) async {
+    _add(p);
+    final pending = _pending;
+    if (pending.isEmpty) return null;
+    _pending = const [];
+    final line = _lines.where((x) => x.product.id == p.id).firstOrNull;
+    if (line == null || _imeiPrompt(p) == ImeiPrompt.none) return null;
+    final r = await _attachImeis(pending, into: _waits(line) ? line : null);
+    return r.error;
+  }
+
+  /// An IMEI no phone line waits for: kept for the next product scan (one
+  /// phone: a second number of the same model joins it).
+  void _keepPending(String code) {
+    final d = ImeiNumber.strip(code);
+    final keep = _pending.length == 1 && sameImeiPhone(_pending.single, d);
+    _pending = keep ? [_pending.single, d] : [d];
+  }
+
   Future<void> _onScan(String code) async {
     if (code.trim().isEmpty) return;
+    final l = context.l10n;
     final p = await findByCode(ref.read(databaseProvider), code);
     if (!mounted) return;
     if (p == null) {
-      final imei = looksLikeImei(code) ? await _attachImei(code) : null;
+      _joinOffer = null;
+      final imei = looksLikeImei(code) ? await _attachImeis([code]) : null;
       if (!mounted) return;
-      if (imei == null || !imei.handled) {
-        showError(context, context.l10n.invScanNotFound(code.trim()));
+      final offer = _joinOffer;
+      _joinOffer = null;
+      if (offer != null) {
+        ddShowToast(context,
+            message: l.invImeiJoinAsk(offer.digits, offer.line.product.name),
+            tone: DdTone.warning,
+            duration: const Duration(seconds: 6),
+            actionLabel: l.invImeiJoinYes,
+            onAction: () async {
+              final r = await _joinSecond(offer.line, offer.pair, offer.digits);
+              if (r.error != null && mounted) showError(context, r.error!);
+            });
+      } else if (imei != null && !imei.handled && ref.read(phoneShopProvider)) {
+        _keepPending(code);
+        ddShowToast(context, message: l.invImeiPending(ImeiNumber.strip(code)), tone: DdTone.info);
+      } else if (imei == null || !imei.handled) {
+        showError(context,
+            looksLikeSerial(code.trim()) && ref.read(phoneShopProvider) ? l.imeiScanIsSerial(code.trim()) : l.invScanNotFound(code.trim()));
       } else if (imei.error != null) {
         showError(context, imei.error!);
       }
     } else {
-      _add(p);
+      final err = await _addScanned(p);
+      if (err != null && mounted) showError(context, err);
     }
     _scan.clear();
     _scanFocus.requestFocus();
@@ -391,25 +503,77 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
 
   /// Camera (continuous): the same +1 as a hardware scan, with the result
   /// on the scanner page; an unknown code offers «Создать товар» (only with
-  /// the right to edit products, [productCreatorProvider]).
+  /// the right to edit products, [productCreatorProvider]). A box label
+  /// (the product's barcode with IMEI 1 / IMEI 2) is one phone: +1 on the
+  /// phone line (unless it already waits for an IMEI) with both numbers.
+  Future<ScanFeedback> _onCameraLabel(ScanLabel label) async {
+    final l = context.l10n;
+    final code = label.product;
+    if (!label.isLabel || label.imeis.isEmpty || code == null) {
+      if (label.isLabel && code == null && label.imeis.isNotEmpty) return _onCameraImeis(label.imeis);
+      return _onCameraCode(label.isLabel ? (code ?? label.primary) : label.primary);
+    }
+    final p = await findByCode(ref.read(databaseProvider), code);
+    if (!mounted) return ScanFeedback.error(l.invScanNotFound(code));
+    if (p == null || _imeiPrompt(p) == ImeiPrompt.none) return _onCameraCode(code);
+    final line = _lines.where((x) => x.product.id == p.id).firstOrNull;
+    final known = label.imeis.any((d) => _lines.any((x) => x.imeis.any((q) => q.keys.contains(d))));
+    final grow = !known && (line == null || !_waits(line));
+    if (grow) _add(p);
+    final target = _lines.where((x) => x.product.id == p.id).first;
+    final r = await _attachImeis(label.imeis, into: known ? null : target);
+    if (!mounted) return ScanFeedback.error(l.invScanNotFound(code));
+    if (r.error != null) {
+      // the box is not taken: the +1 goes back
+      if (grow) setState(() => target.qty.text = Qty.format((target.q ?? 1) - 1));
+      if (grow && (target.q ?? 0) <= 0) _remove(target);
+      return ScanFeedback.error(r.error!);
+    }
+    final x = r.line ?? target;
+    final pair = x.imeis.lastOrNull;
+    return ScanFeedback.ok([
+      '${x.product.name}: ${l.imeiLineProgress('${x.imeis.length}', '${x.units}')}',
+      if (pair != null) pair.toString(),
+    ].join(' · '));
+  }
+
+  /// IMEIs without the product's barcode: to the phone line waiting.
+  Future<ScanFeedback> _onCameraImeis(List<String> imeis) async {
+    final l = context.l10n;
+    _joinOffer = null;
+    final r = await _attachImeis(imeis);
+    if (!mounted) return ScanFeedback.error(l.invScanNotFound(imeis.first));
+    final offer = _joinOffer;
+    _joinOffer = null;
+    if (offer != null) return ScanFeedback.error(l.invImeiJoinAsk(offer.digits, offer.line.product.name));
+    if (r.error != null) return ScanFeedback.error(r.error!);
+    if (r.handled) {
+      final x = r.line!;
+      return ScanFeedback.ok('${x.product.name}: ${l.imeiLineProgress('${x.imeis.length}', '${x.units}')}');
+    }
+    if (ref.read(phoneShopProvider)) {
+      _pending = imeis.length == 2 ? [imeis[0], imeis[1]] : [imeis.first];
+      return ScanFeedback(ScanFeedbackKind.info, l.invImeiPending(imeis.first));
+    }
+    return ScanFeedback.unknown(l.invScanNotFound(imeis.first));
+  }
+
+  /// Camera, one code: as a hardware scan.
   Future<ScanFeedback> _onCameraCode(String code) async {
     final l = context.l10n;
     final c = code.trim();
     final p = await findByCode(ref.read(databaseProvider), c);
     if (!mounted) return ScanFeedback.error(l.invScanNotFound(c));
-    if (p != null) return _addFeedback(p);
-    if (looksLikeImei(c)) {
-      final imei = await _attachImei(c);
+    if (p != null) {
+      final err = await _addScanned(p);
       if (!mounted) return ScanFeedback.error(l.invScanNotFound(c));
-      if (imei.error != null) return ScanFeedback.error(imei.error!);
-      if (imei.handled) {
-        final x = imei.line!;
-        return ScanFeedback.ok('${x.product.name}: ${l.imeiLineProgress('${x.imeis.length}', '${x.units}')}');
-      }
+      if (err != null) return ScanFeedback.error(err);
+      return _lineFeedback(p);
     }
+    if (looksLikeImei(c)) return _onCameraImeis([ImeiNumber.strip(c)]);
     final creator = ref.read(productCreatorProvider);
     return ScanFeedback.unknown(
-      l.invScanNotFound(c),
+      looksLikeSerial(c) && ref.read(phoneShopProvider) ? l.imeiScanIsSerial(c) : l.invScanNotFound(c),
       onCreate: creator == null
           ? null
           : (scanner) async {
@@ -760,7 +924,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
             ],
           );
     final cameraScan = ref.watch(cameraScanSupportProvider);
-    final camera = CameraScanButton(onScan: _onCameraCode, title: l.invReceipt);
+    final camera = CameraScanButton(onScanLabel: _onCameraLabel, title: l.invReceipt, expect: ScanExpect.product);
 
     // Card «Реквизиты» (STK-05): supplier, invoice №, comment.
     final requisites = DdCard(

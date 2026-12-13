@@ -377,5 +377,8 @@
   "invReviewCreateDraft": "Создать черновик прихода",
   "invReviewUnmatchedLeft": "Выберите товар для всех строк (осталось {n}) или сохраните черновик",
   "invReviewAddByScanner": "Добавить строки сканером",
-  "invHubSellHint": "Касса на телефоне: товар камерой, оплата, чек"
+  "invHubSellHint": "Касса на телефоне: товар камерой, оплата, чек",
+  "invImeiPending": "IMEI {imei} запомнен — отсканируйте штрихкод товара этой коробки",
+  "invImeiJoinAsk": "IMEI {imei}: у всех телефонов уже есть IMEI. Это IMEI 2 последнего телефона «{name}»?",
+  "invImeiJoinYes": "Да, IMEI 2"
 }

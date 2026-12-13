@@ -6,7 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/database.dart';
 import '../../domain/errors.dart';
 import '../../core/db/imei_state.dart' show ImeiStatus;
-import '../../core/hardware/camera/camera_scan.dart' show ScanFeedback, ScanFeedbackKind;
+import '../../core/barcode/scan_label.dart' show looksLikeSerial;
+import '../../core/hardware/camera/camera_scan.dart' show ScanFeedback, ScanFeedbackKind, ScanLabel;
 import '../../core/money.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
@@ -53,10 +54,11 @@ String? giftSaleMenuHint({required bool canSell, required bool hasShift, AppLoca
 enum ScanOutcome { added, notFound, failed, cancelled, several }
 
 /// What a code read by the phone camera did ([PosActions.cameraScan]): the
-/// answer for the scanner page, and whether the code waits until the camera
-/// closes (`later`: it needs a question; `choice`: a choice between several
-/// products, made in the till's list).
-typedef PosCameraScan = ({ScanFeedback feedback, bool later, bool choice});
+/// answer for the scanner page, and whether the [code] waits until the
+/// camera closes (`later`: it needs a question; `choice`: a choice between
+/// several products, made in the till's list); [imei]: the IMEI read with
+/// it (a box label), offered when the phone's IMEI is asked.
+typedef PosCameraScan = ({ScanFeedback feedback, bool later, bool choice, String code, String? imei});
 
 class PosActions {
   PosActions(this.context, this.ref, {this.refocus, this.onSold});
@@ -112,13 +114,16 @@ class PosActions {
 
   /// Phones of [p]: «Сканируйте IMEI» for each of [count] (one line per
   /// IMEI); «Без IMEI» (when not required) puts the rest on one line.
-  Future<ScanOutcome> _addPhones(Product p, int count, ImeiPrompt prompt) async {
+  Future<ScanOutcome> _addPhones(Product p, int count, ImeiPrompt prompt, {String? prefill}) async {
     final hooks = ref.read(imeiHooksProvider)!;
     var added = 0;
     for (var i = 0; i < count; i++) {
       if (!context.mounted) break;
       final r = await hooks.askAtSale(context, ref, p,
-          mandatory: prompt == ImeiPrompt.required, taken: _state.imeis, sameProduct: _state.imeisOf(p.id));
+          mandatory: prompt == ImeiPrompt.required,
+          taken: _state.imeis,
+          sameProduct: _state.imeisOf(p.id),
+          prefill: i == 0 ? prefill : null);
       if (r == null) break;
       final err = r.skipped
           ? _cart.addProduct(p, qty: (count - i).toDouble(), imeiSkipped: true)
@@ -139,7 +144,7 @@ class PosActions {
     return ScanOutcome.added;
   }
 
-  Future<ScanOutcome> _add(Product p, {double? qty, String? imei}) async {
+  Future<ScanOutcome> _add(Product p, {double? qty, String? imei, String? prefill}) async {
     if (!p.isActive || p.deletedAt != null) {
       _err(_l.posProductInactive(p.name));
       return ScanOutcome.failed;
@@ -158,7 +163,7 @@ class PosActions {
     if (!context.mounted) return ScanOutcome.cancelled;
     if (prompt != ImeiPrompt.none && !Qty.isFractional(p.unit)) {
       final n = (qty ?? 1).round();
-      return _addPhones(p, n < 1 ? 1 : (n > 50 ? 50 : n), prompt);
+      return _addPhones(p, n < 1 ? 1 : (n > 50 ? 50 : n), prompt, prefill: prefill);
     }
     var q = qty;
     if (q == null && Qty.isFractional(p.unit)) {
@@ -178,8 +183,10 @@ class PosActions {
     return ScanOutcome.added;
   }
 
-  /// Handles Enter in the search field (scanner or keyboard).
-  Future<ScanOutcome> submitSearch(String text) async {
+  /// Handles Enter in the search field (scanner or keyboard); [imei]: the
+  /// IMEI read with the code (a box label seen by the camera), offered when
+  /// the phone's IMEI is asked.
+  Future<ScanOutcome> submitSearch(String text, {String? imei}) async {
     final raw = text.trim();
     if (raw.isEmpty) return ScanOutcome.cancelled;
     final input = parseScanInput(raw);
@@ -190,11 +197,10 @@ class PosActions {
     // A phone's IMEI (phone shops): that phone, on a line of its own; a
     // phone that is not in stock here is explained (sold when, …).
     final hooks = ref.read(imeiHooksProvider);
-    final imei = hooks != null && ref.read(phoneShopProvider) && ImeiNumber.isValid(input.code)
-        ? ImeiNumber.strip(input.code)
-        : null;
-    if (imei != null) {
-      final r = await hooks!.scanAtSale(context, ref, imei, taken: _state.imeis);
+    final phoneShop = hooks != null && ref.read(phoneShopProvider);
+    final scanned = phoneShop && ImeiNumber.isValid(input.code) ? ImeiNumber.strip(input.code) : null;
+    if (scanned != null) {
+      final r = await hooks!.scanAtSale(context, ref, scanned, taken: _state.imeis);
       if (!context.mounted) return ScanOutcome.cancelled;
       if (r.product != null) return _add(r.product!, imei: r.imei);
       if (r.handled) {
@@ -205,10 +211,10 @@ class PosActions {
     final byCode = await findByCode(_db, input.code);
     if (!context.mounted) return ScanOutcome.cancelled;
     if (byCode != null) {
-      return _add(byCode, qty: input.hasMultiplier ? input.qty : null);
+      return _add(byCode, qty: input.hasMultiplier ? input.qty : null, prefill: imei);
     }
-    if (imei != null) {
-      _err(_l.imeiSaleNotFound(imei));
+    if (scanned != null) {
+      _err(_l.imeiSaleNotFound(scanned));
       return ScanOutcome.notFound;
     }
     if (!looksLikeBarcode(input.code)) {
@@ -222,7 +228,8 @@ class PosActions {
         return ScanOutcome.several;
       }
     }
-    _err(_l.posProductNotFound(input.code));
+    // the S/N of a phone box (its neighbour on the label): say what to scan
+    _err(phoneShop && looksLikeSerial(input.code) ? _l.posScanIsSerial(input.code) : _l.posProductNotFound(input.code));
     return ScanOutcome.notFound;
   }
 
@@ -240,9 +247,9 @@ class PosActions {
   /// required but not open (the page says why).
   Future<PosCameraScan> cameraScan(String code) async {
     final l = _l;
-    PosCameraScan now(ScanFeedback fb) => (feedback: fb, later: false, choice: false);
+    PosCameraScan now(ScanFeedback fb) => (feedback: fb, later: false, choice: false, code: code, imei: null);
     PosCameraScan later(String message, {bool choice = false}) =>
-        (feedback: ScanFeedback(ScanFeedbackKind.info, message), later: true, choice: choice);
+        (feedback: ScanFeedback(ScanFeedbackKind.info, message), later: true, choice: choice, code: code, imei: null);
     if (_paying) return now(ScanFeedback.error(l.posScanRefusedIn(l.commonPayment)));
     if (!posCanSell(ref)) return now(ScanFeedback.error(l.posShiftNotOpenSell));
     final input = parseScanInput(code);
@@ -266,6 +273,27 @@ class PosActions {
     if (!fractional && await _imeiPrompt(p) != ImeiPrompt.none) return later(l.posCameraLaterImei(p.name));
     if (fractional && !input.hasMultiplier) return later(l.posCameraLaterWeight(p.name));
     return now(_cameraAdd(p, input.qty));
+  }
+
+  /// What the camera read at once ([ScanLabel]; the scanner page took the
+  /// product's code of a box label, or its IMEIs when there is no product
+  /// code). A phone in stock here with one of the label's IMEIs goes into
+  /// the receipt at once — that very phone; otherwise the code goes on as
+  /// [cameraScan], and when the phone's IMEI is asked after the camera
+  /// closes, the label's IMEI is offered (checked at once).
+  Future<PosCameraScan> cameraScanLabel(ScanLabel label) async {
+    if (!label.isLabel) return cameraScan(label.primary);
+    final code = label.product ?? label.primary;
+    final phoneShop = ref.read(imeiHooksProvider) != null && ref.read(phoneShopProvider);
+    if (phoneShop && !_paying && posCanSell(ref)) {
+      for (final d in label.imeis) {
+        final fb = await _cameraPhone(d);
+        if (fb != null) return (feedback: fb, later: false, choice: false, code: d, imei: null);
+      }
+    }
+    final r = await cameraScan(code);
+    final imei = phoneShop && r.later && code != label.imeis.firstOrNull ? label.imeis.firstOrNull : null;
+    return (feedback: r.feedback, later: r.later, choice: r.choice, code: r.code, imei: imei);
   }
 
   /// The phone of IMEI [digits] read by the camera, when it needs no

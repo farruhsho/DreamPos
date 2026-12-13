@@ -606,9 +606,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get coreScanHint => 'Kamerani shtrix-kodga qarating';
 
   @override
-  String get coreScanOneOnly => 'Faqat bitta shtrix-kodga qarating';
-
-  @override
   String get coreScanTorch => 'Chiroq';
 
   @override
@@ -670,6 +667,48 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get corePrintJobPreCheck => 'Dastlabki hisob';
+
+  @override
+  String get coreScanChoose => 'Bir nechta kod — keraklisini bosing';
+
+  @override
+  String get coreScanChooseTitle => 'Kodni tanlang';
+
+  @override
+  String get coreScanNoImei =>
+      'Ramkada IMEI yo‘q — IMEI shtrix-kodiga qarating';
+
+  @override
+  String get coreScanHintProduct => 'Mahsulot shtrix-kodiga qarating';
+
+  @override
+  String get coreScanHintImei =>
+      'IMEI ga qarating — qutining butun yorlig‘iga ham bo‘ladi';
+
+  @override
+  String get coreScanKindProduct => 'Mahsulot';
+
+  @override
+  String get coreScanKindImei => 'IMEI';
+
+  @override
+  String get coreScanKindSerial => 'S/N';
+
+  @override
+  String get coreScanKindOther => 'Kod';
+
+  @override
+  String get coreScanWindowNormal => 'Ramka: oddiy';
+
+  @override
+  String get coreScanWindowLarge => 'Ramka: katta';
+
+  @override
+  String get coreScanWindowStrip =>
+      'Ramka: tor chiziq (yorliqning bitta qatori)';
+
+  @override
+  String get coreScanZoom => 'Yaqinlashtirish';
 
   @override
   String get navDashboard => 'Bosh sahifa';
@@ -3332,6 +3371,41 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String imeiScanProductOk(String name) {
+    return '«$name» mahsulotining shtrix-kodi — endi IMEI ni skanerlang';
+  }
+
+  @override
+  String imeiScanOtherProduct(String name) {
+    return 'Bu boshqa mahsulotning shtrix-kodi: «$name». Shu mahsulot telefonining IMEI sini skanerlang';
+  }
+
+  @override
+  String imeiScanIsBarcode(String code) {
+    return '$code — mahsulot shtrix-kodi, IMEI emas. IMEI — 15 ta raqam, qutida IMEI yoki IMEI1 deb yozilgan';
+  }
+
+  @override
+  String imeiScanIsSerial(String code) {
+    return '$code seriya raqamiga (S/N) o‘xshaydi, IMEI emas. IMEI — 15 ta raqam, qutida IMEI yoki IMEI1 deb yozilgan';
+  }
+
+  @override
+  String imeiPairJoined(String n) {
+    return 'IMEI 2 $n-telefonga qo‘shildi';
+  }
+
+  @override
+  String imeiPairAdded(String n) {
+    return '$n-telefon: bitta qutidan IMEI 1 va IMEI 2';
+  }
+
+  @override
+  String imeiJoinLast(String n) {
+    return 'Bu $n-telefonning IMEI 2 si';
+  }
+
+  @override
   String get invReceipt => 'Kirim';
 
   @override
@@ -4727,6 +4801,19 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get invHubSellHint =>
       'Telefondagi kassa: tovar kamera bilan, toʻlov, chek';
+
+  @override
+  String invImeiPending(String imei) {
+    return 'IMEI $imei eslab qolindi — shu qutidagi mahsulot shtrix-kodini skanerlang';
+  }
+
+  @override
+  String invImeiJoinAsk(String imei, String name) {
+    return 'IMEI $imei: barcha telefonlarda IMEI bor. Bu oxirgi «$name» telefonining IMEI 2 simi?';
+  }
+
+  @override
+  String get invImeiJoinYes => 'Ha, IMEI 2';
 
   @override
   String get mktTitle => 'Marketing';
@@ -8843,6 +8930,11 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String posPreCheckShareFailed(String error) {
     return 'Dastlabki hisobni yuborib boʻlmadi: $error';
+  }
+
+  @override
+  String posScanIsSerial(String code) {
+    return '$code seriya raqamiga (S/N) o‘xshaydi. Mahsulot shtrix-kodini yoki IMEI ni skanerlang';
   }
 
   @override

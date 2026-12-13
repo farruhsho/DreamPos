@@ -310,5 +310,6 @@
   "posHintPreCheck": "алдын ала эсеп",
   "posPreCheckBusy": "Алдын ала эсеп даярдалып жатат же басып чыгаруу терезесинде күтүп турат",
   "posPreCheckPrintFailed": "Алдын ала эсепти басып чыгаруу мүмкүн болгон жок: {error}",
-  "posPreCheckShareFailed": "Алдын ала эсепти жөнөтүү мүмкүн болгон жок: {error}"
+  "posPreCheckShareFailed": "Алдын ала эсепти жөнөтүү мүмкүн болгон жок: {error}",
+  "posScanIsSerial": "{code} сериялык номерге (S/N) окшош. Товардын штрихкодун же IMEIни сканерлеңиз"
 }

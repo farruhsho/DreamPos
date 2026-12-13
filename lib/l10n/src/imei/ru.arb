@@ -99,5 +99,12 @@
   "imeiWriteoffSkipHint": "Без IMEI остаток уменьшится, но телефоны этого товара с IMEI будут показаны как «Возможно, продан».",
   "imeiAdjustWarnTitle": "Телефоны с IMEI",
   "imeiAdjustWarnMessage": "Уменьшение остатка не говорит, какой телефон ушёл: телефоны этого товара с IMEI будут показаны как «Возможно, продан». Чтобы списать телефон, нажмите «Списать» и отсканируйте его IMEI. Всё равно изменить остаток?",
-  "imeiLookupAs": "Поиск по IMEI {imei}"
+  "imeiLookupAs": "Поиск по IMEI {imei}",
+  "imeiScanProductOk": "Штрихкод товара «{name}» — теперь отсканируйте IMEI",
+  "imeiScanOtherProduct": "Это штрихкод другого товара: «{name}». Сканируйте IMEI телефона этого товара",
+  "imeiScanIsBarcode": "{code} — штрихкод товара, а не IMEI. IMEI — 15 цифр, на коробке подписан IMEI или IMEI1",
+  "imeiScanIsSerial": "{code} похож на серийный номер (S/N), а не на IMEI. IMEI — 15 цифр, на коробке подписан IMEI или IMEI1",
+  "imeiPairJoined": "IMEI 2 добавлен к телефону {n}",
+  "imeiPairAdded": "Телефон {n}: IMEI 1 и IMEI 2 с одной коробки",
+  "imeiJoinLast": "Это IMEI 2 телефона {n}"
 }

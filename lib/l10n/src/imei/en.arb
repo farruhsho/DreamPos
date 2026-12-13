@@ -99,5 +99,12 @@
   "imeiWriteoffSkipHint": "Without IMEIs the stock goes down, but this product's phones with IMEIs will show as “Possibly sold”.",
   "imeiAdjustWarnTitle": "Phones with IMEIs",
   "imeiAdjustWarnMessage": "Lowering the stock does not say which phone left: this product's phones with IMEIs will show as “Possibly sold”. To write a phone off, use “Write off” and scan its IMEI. Change the stock anyway?",
-  "imeiLookupAs": "Searching for IMEI {imei}"
+  "imeiLookupAs": "Searching for IMEI {imei}",
+  "imeiScanProductOk": "Barcode of «{name}» — now scan the IMEI",
+  "imeiScanOtherProduct": "This is the barcode of another product: «{name}». Scan the IMEI of a phone of this product",
+  "imeiScanIsBarcode": "{code} is a product barcode, not an IMEI. An IMEI is 15 digits, labelled IMEI or IMEI1 on the box",
+  "imeiScanIsSerial": "{code} looks like a serial number (S/N), not an IMEI. An IMEI is 15 digits, labelled IMEI or IMEI1 on the box",
+  "imeiPairJoined": "IMEI 2 added to phone {n}",
+  "imeiPairAdded": "Phone {n}: IMEI 1 and IMEI 2 from one box",
+  "imeiJoinLast": "This is IMEI 2 of phone {n}"
 }

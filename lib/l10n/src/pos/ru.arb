@@ -310,5 +310,6 @@
   "posHintPreCheck": "пречек",
   "posPreCheckBusy": "Пречек уже готовится или ждёт в окне печати",
   "posPreCheckPrintFailed": "Не удалось напечатать пречек: {error}",
-  "posPreCheckShareFailed": "Не удалось поделиться пречеком: {error}"
+  "posPreCheckShareFailed": "Не удалось поделиться пречеком: {error}",
+  "posScanIsSerial": "{code} похож на серийный номер (S/N). Сканируйте штрихкод товара или IMEI"
 }

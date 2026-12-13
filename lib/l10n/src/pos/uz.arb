@@ -310,5 +310,6 @@
   "posHintPreCheck": "dastlabki hisob",
   "posPreCheckBusy": "Dastlabki hisob tayyorlanmoqda yoki chop etish oynasida kutmoqda",
   "posPreCheckPrintFailed": "Dastlabki hisobni chop etib boʻlmadi: {error}",
-  "posPreCheckShareFailed": "Dastlabki hisobni yuborib boʻlmadi: {error}"
+  "posPreCheckShareFailed": "Dastlabki hisobni yuborib boʻlmadi: {error}",
+  "posScanIsSerial": "{code} seriya raqamiga (S/N) o‘xshaydi. Mahsulot shtrix-kodini yoki IMEI ni skanerlang"
 }

@@ -166,7 +166,6 @@
   "coreGiftUntil": "{date} чейин",
   "coreScanTitle": "Сканерлөө",
   "coreScanHint": "Камераны штрихкодго багыттаңыз",
-  "coreScanOneOnly": "Бир гана штрихкодго багыттаңыз",
   "coreScanTorch": "Фонарь",
   "coreScanSwitchCamera": "Камераны алмаштыруу",
   "coreScanPlusOne": "+1",
@@ -185,5 +184,18 @@
   "corePreCheckTitle": "АЛДЫН АЛА ЭСЕП",
   "corePreCheckNote": "Алдын ала эсеп, чек эмес",
   "corePrintCashTotal": "Накталай",
-  "corePrintJobPreCheck": "Алдын ала эсеп"
+  "corePrintJobPreCheck": "Алдын ала эсеп",
+  "coreScanChoose": "Бир нече код — керектүүсүн басыңыз",
+  "coreScanChooseTitle": "Кодду тандаңыз",
+  "coreScanNoImei": "Алкакта IMEI жок — IMEI штрихкодуна багыттаңыз",
+  "coreScanHintProduct": "Товардын штрихкодуна багыттаңыз",
+  "coreScanHintImei": "IMEIге багыттаңыз — кутунун бүт этикеткасына да болот",
+  "coreScanKindProduct": "Товар",
+  "coreScanKindImei": "IMEI",
+  "coreScanKindSerial": "S/N",
+  "coreScanKindOther": "Код",
+  "coreScanWindowNormal": "Алкак: кадимки",
+  "coreScanWindowLarge": "Алкак: чоң",
+  "coreScanWindowStrip": "Алкак: кууш тилке (этикетканын бир сабы)",
+  "coreScanZoom": "Жакындатуу"
 }

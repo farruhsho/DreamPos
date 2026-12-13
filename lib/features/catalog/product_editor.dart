@@ -1099,7 +1099,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
             child: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
           ),
           suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
-            CameraScanButton(onCode: _onCameraBarcode, outlined: false, title: l.commonBarcode),
+            CameraScanButton(onCode: _onCameraBarcode, outlined: false, title: l.commonBarcode, expect: ScanExpect.product),
             IconButton(
               key: const ValueKey('generate-barcode'),
               tooltip: l.prodGenerateBarcode,

@@ -136,7 +136,7 @@ class _ProductPickerState extends ConsumerState<_ProductPicker> {
               },
             ),
           ),
-          CameraScanButton(onCode: _onCamera, outlined: false),
+          CameraScanButton(onCode: _onCamera, outlined: false, expect: ScanExpect.product),
         ]),
         const SizedBox(height: DdSpace.s8),
         SizedBox(

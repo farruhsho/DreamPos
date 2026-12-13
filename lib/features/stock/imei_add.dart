@@ -43,6 +43,7 @@ Future<void> showAddImeiDialog(BuildContext context, WidgetRef ref, Product p) a
     context,
     title: l.imeiAddTitle,
     productName: p.name,
+    productId: p.id,
     total: total,
     hint: [
       if (a.trackStock)

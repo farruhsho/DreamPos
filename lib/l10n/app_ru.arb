@@ -356,7 +356,6 @@
   },
   "coreScanTitle": "Сканирование",
   "coreScanHint": "Наведите камеру на штрихкод",
-  "coreScanOneOnly": "Наведите на один штрихкод",
   "coreScanTorch": "Фонарик",
   "coreScanSwitchCamera": "Сменить камеру",
   "coreScanPlusOne": "+1",
@@ -390,6 +389,19 @@
   "corePreCheckNote": "Предварительный счёт, не является чеком",
   "corePrintCashTotal": "Наличными",
   "corePrintJobPreCheck": "Пречек",
+  "coreScanChoose": "Несколько кодов — нажмите на нужный",
+  "coreScanChooseTitle": "Выберите код",
+  "coreScanNoImei": "В рамке нет IMEI — наведите на штрихкод IMEI",
+  "coreScanHintProduct": "Наведите на штрихкод товара",
+  "coreScanHintImei": "Наведите на IMEI — можно на всю наклейку коробки",
+  "coreScanKindProduct": "Товар",
+  "coreScanKindImei": "IMEI",
+  "coreScanKindSerial": "S/N",
+  "coreScanKindOther": "Код",
+  "coreScanWindowNormal": "Рамка: обычная",
+  "coreScanWindowLarge": "Рамка: большая",
+  "coreScanWindowStrip": "Рамка: узкая полоса (одна строка наклейки)",
+  "coreScanZoom": "Приближение",
   "navDashboard": "Обзор",
   "navPos": "Касса",
   "navSales": "Чеки",
@@ -2620,6 +2632,62 @@
       }
     }
   },
+  "imeiScanProductOk": "Штрихкод товара «{name}» — теперь отсканируйте IMEI",
+  "@imeiScanProductOk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiScanOtherProduct": "Это штрихкод другого товара: «{name}». Сканируйте IMEI телефона этого товара",
+  "@imeiScanOtherProduct": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiScanIsBarcode": "{code} — штрихкод товара, а не IMEI. IMEI — 15 цифр, на коробке подписан IMEI или IMEI1",
+  "@imeiScanIsBarcode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiScanIsSerial": "{code} похож на серийный номер (S/N), а не на IMEI. IMEI — 15 цифр, на коробке подписан IMEI или IMEI1",
+  "@imeiScanIsSerial": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiPairJoined": "IMEI 2 добавлен к телефону {n}",
+  "@imeiPairJoined": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiPairAdded": "Телефон {n}: IMEI 1 и IMEI 2 с одной коробки",
+  "@imeiPairAdded": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiJoinLast": "Это IMEI 2 телефона {n}",
+  "@imeiJoinLast": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "invReceipt": "Приход",
   "invMoveReceiptReversal": "Сторно прихода",
   "invWriteoff": "Списание",
@@ -3883,6 +3951,26 @@
   },
   "invReviewAddByScanner": "Добавить строки сканером",
   "invHubSellHint": "Касса на телефоне: товар камерой, оплата, чек",
+  "invImeiPending": "IMEI {imei} запомнен — отсканируйте штрихкод товара этой коробки",
+  "@invImeiPending": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "invImeiJoinAsk": "IMEI {imei}: у всех телефонов уже есть IMEI. Это IMEI 2 последнего телефона «{name}»?",
+  "@invImeiJoinAsk": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invImeiJoinYes": "Да, IMEI 2",
   "mktTitle": "Маркетинг",
   "mktTabPromos": "Акции",
   "mktTabGiftCards": "Сертификаты",
@@ -7183,6 +7271,14 @@
   "@posPreCheckShareFailed": {
     "placeholders": {
       "error": {
+        "type": "String"
+      }
+    }
+  },
+  "posScanIsSerial": "{code} похож на серийный номер (S/N). Сканируйте штрихкод товара или IMEI",
+  "@posScanIsSerial": {
+    "placeholders": {
+      "code": {
         "type": "String"
       }
     }

@@ -601,7 +601,8 @@ class _CountEditorState extends ConsumerState<CountEditor> {
 
   Future<void> _openCamera() async {
     final scanner = ref.read(cameraScannerProvider);
-    await scanner.scanMany(context, onCode: _onCameraCode, title: context.l10n.invCount);
+    await scanner.scanLabels(context,
+        expect: ScanExpect.product, onLabel: (label) => _onCameraCode(label.primary), title: context.l10n.invCount);
     await _scanQueue;
     if (!mounted || _notInSheet.isEmpty) return;
     final l = context.l10n;

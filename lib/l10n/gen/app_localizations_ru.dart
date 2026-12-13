@@ -629,9 +629,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get coreScanHint => 'Наведите камеру на штрихкод';
 
   @override
-  String get coreScanOneOnly => 'Наведите на один штрихкод';
-
-  @override
   String get coreScanTorch => 'Фонарик';
 
   @override
@@ -693,6 +690,47 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get corePrintJobPreCheck => 'Пречек';
+
+  @override
+  String get coreScanChoose => 'Несколько кодов — нажмите на нужный';
+
+  @override
+  String get coreScanChooseTitle => 'Выберите код';
+
+  @override
+  String get coreScanNoImei => 'В рамке нет IMEI — наведите на штрихкод IMEI';
+
+  @override
+  String get coreScanHintProduct => 'Наведите на штрихкод товара';
+
+  @override
+  String get coreScanHintImei =>
+      'Наведите на IMEI — можно на всю наклейку коробки';
+
+  @override
+  String get coreScanKindProduct => 'Товар';
+
+  @override
+  String get coreScanKindImei => 'IMEI';
+
+  @override
+  String get coreScanKindSerial => 'S/N';
+
+  @override
+  String get coreScanKindOther => 'Код';
+
+  @override
+  String get coreScanWindowNormal => 'Рамка: обычная';
+
+  @override
+  String get coreScanWindowLarge => 'Рамка: большая';
+
+  @override
+  String get coreScanWindowStrip =>
+      'Рамка: узкая полоса (одна строка наклейки)';
+
+  @override
+  String get coreScanZoom => 'Приближение';
 
   @override
   String get navDashboard => 'Обзор';
@@ -3340,6 +3378,41 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String imeiScanProductOk(String name) {
+    return 'Штрихкод товара «$name» — теперь отсканируйте IMEI';
+  }
+
+  @override
+  String imeiScanOtherProduct(String name) {
+    return 'Это штрихкод другого товара: «$name». Сканируйте IMEI телефона этого товара';
+  }
+
+  @override
+  String imeiScanIsBarcode(String code) {
+    return '$code — штрихкод товара, а не IMEI. IMEI — 15 цифр, на коробке подписан IMEI или IMEI1';
+  }
+
+  @override
+  String imeiScanIsSerial(String code) {
+    return '$code похож на серийный номер (S/N), а не на IMEI. IMEI — 15 цифр, на коробке подписан IMEI или IMEI1';
+  }
+
+  @override
+  String imeiPairJoined(String n) {
+    return 'IMEI 2 добавлен к телефону $n';
+  }
+
+  @override
+  String imeiPairAdded(String n) {
+    return 'Телефон $n: IMEI 1 и IMEI 2 с одной коробки';
+  }
+
+  @override
+  String imeiJoinLast(String n) {
+    return 'Это IMEI 2 телефона $n';
+  }
+
+  @override
   String get invReceipt => 'Приход';
 
   @override
@@ -4731,6 +4804,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get invHubSellHint => 'Касса на телефоне: товар камерой, оплата, чек';
+
+  @override
+  String invImeiPending(String imei) {
+    return 'IMEI $imei запомнен — отсканируйте штрихкод товара этой коробки';
+  }
+
+  @override
+  String invImeiJoinAsk(String imei, String name) {
+    return 'IMEI $imei: у всех телефонов уже есть IMEI. Это IMEI 2 последнего телефона «$name»?';
+  }
+
+  @override
+  String get invImeiJoinYes => 'Да, IMEI 2';
 
   @override
   String get mktTitle => 'Маркетинг';
@@ -8869,6 +8955,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String posPreCheckShareFailed(String error) {
     return 'Не удалось поделиться пречеком: $error';
+  }
+
+  @override
+  String posScanIsSerial(String code) {
+    return '$code похож на серийный номер (S/N). Сканируйте штрихкод товара или IMEI';
   }
 
   @override

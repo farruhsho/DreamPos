@@ -1104,12 +1104,6 @@ abstract class AppLocalizations {
   /// **'Наведите камеру на штрихкод'**
   String get coreScanHint;
 
-  /// No description provided for @coreScanOneOnly.
-  ///
-  /// In ru, this message translates to:
-  /// **'Наведите на один штрихкод'**
-  String get coreScanOneOnly;
-
   /// No description provided for @coreScanTorch.
   ///
   /// In ru, this message translates to:
@@ -1223,6 +1217,84 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Пречек'**
   String get corePrintJobPreCheck;
+
+  /// No description provided for @coreScanChoose.
+  ///
+  /// In ru, this message translates to:
+  /// **'Несколько кодов — нажмите на нужный'**
+  String get coreScanChoose;
+
+  /// No description provided for @coreScanChooseTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите код'**
+  String get coreScanChooseTitle;
+
+  /// No description provided for @coreScanNoImei.
+  ///
+  /// In ru, this message translates to:
+  /// **'В рамке нет IMEI — наведите на штрихкод IMEI'**
+  String get coreScanNoImei;
+
+  /// No description provided for @coreScanHintProduct.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите на штрихкод товара'**
+  String get coreScanHintProduct;
+
+  /// No description provided for @coreScanHintImei.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите на IMEI — можно на всю наклейку коробки'**
+  String get coreScanHintImei;
+
+  /// No description provided for @coreScanKindProduct.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар'**
+  String get coreScanKindProduct;
+
+  /// No description provided for @coreScanKindImei.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI'**
+  String get coreScanKindImei;
+
+  /// No description provided for @coreScanKindSerial.
+  ///
+  /// In ru, this message translates to:
+  /// **'S/N'**
+  String get coreScanKindSerial;
+
+  /// No description provided for @coreScanKindOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код'**
+  String get coreScanKindOther;
+
+  /// No description provided for @coreScanWindowNormal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рамка: обычная'**
+  String get coreScanWindowNormal;
+
+  /// No description provided for @coreScanWindowLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рамка: большая'**
+  String get coreScanWindowLarge;
+
+  /// No description provided for @coreScanWindowStrip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рамка: узкая полоса (одна строка наклейки)'**
+  String get coreScanWindowStrip;
+
+  /// No description provided for @coreScanZoom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приближение'**
+  String get coreScanZoom;
 
   /// No description provided for @navDashboard.
   ///
@@ -5603,6 +5675,48 @@ abstract class AppLocalizations {
   /// **'Поиск по IMEI {imei}'**
   String imeiLookupAs(String imei);
 
+  /// No description provided for @imeiScanProductOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Штрихкод товара «{name}» — теперь отсканируйте IMEI'**
+  String imeiScanProductOk(String name);
+
+  /// No description provided for @imeiScanOtherProduct.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это штрихкод другого товара: «{name}». Сканируйте IMEI телефона этого товара'**
+  String imeiScanOtherProduct(String name);
+
+  /// No description provided for @imeiScanIsBarcode.
+  ///
+  /// In ru, this message translates to:
+  /// **'{code} — штрихкод товара, а не IMEI. IMEI — 15 цифр, на коробке подписан IMEI или IMEI1'**
+  String imeiScanIsBarcode(String code);
+
+  /// No description provided for @imeiScanIsSerial.
+  ///
+  /// In ru, this message translates to:
+  /// **'{code} похож на серийный номер (S/N), а не на IMEI. IMEI — 15 цифр, на коробке подписан IMEI или IMEI1'**
+  String imeiScanIsSerial(String code);
+
+  /// No description provided for @imeiPairJoined.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI 2 добавлен к телефону {n}'**
+  String imeiPairJoined(String n);
+
+  /// No description provided for @imeiPairAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон {n}: IMEI 1 и IMEI 2 с одной коробки'**
+  String imeiPairAdded(String n);
+
+  /// No description provided for @imeiJoinLast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это IMEI 2 телефона {n}'**
+  String imeiJoinLast(String n);
+
   /// No description provided for @invReceipt.
   ///
   /// In ru, this message translates to:
@@ -7881,6 +7995,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Касса на телефоне: товар камерой, оплата, чек'**
   String get invHubSellHint;
+
+  /// No description provided for @invImeiPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} запомнен — отсканируйте штрихкод товара этой коробки'**
+  String invImeiPending(String imei);
+
+  /// No description provided for @invImeiJoinAsk.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei}: у всех телефонов уже есть IMEI. Это IMEI 2 последнего телефона «{name}»?'**
+  String invImeiJoinAsk(String imei, String name);
+
+  /// No description provided for @invImeiJoinYes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Да, IMEI 2'**
+  String get invImeiJoinYes;
 
   /// No description provided for @mktTitle.
   ///
@@ -14620,6 +14752,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось поделиться пречеком: {error}'**
   String posPreCheckShareFailed(String error);
+
+  /// No description provided for @posScanIsSerial.
+  ///
+  /// In ru, this message translates to:
+  /// **'{code} похож на серийный номер (S/N). Сканируйте штрихкод товара или IMEI'**
+  String posScanIsSerial(String code);
 
   /// No description provided for @prodRoundNearest.
   ///
