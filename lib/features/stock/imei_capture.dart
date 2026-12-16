@@ -125,7 +125,11 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
   final _field = TextEditingController();
   final _focus = FocusNode();
   late final List<ImeiPair> _rows = [...widget.initial];
-  bool _dual = false;
+
+  /// On when the phones already listed have IMEI 2 (a line the receipt
+  /// form or a box label filled in pairs): the switch shows what the rows
+  /// show, and the next phone is asked for both numbers too.
+  late bool _dual = !widget.single && widget.initial.any((r) => r.imei2 != null);
 
   /// IMEI 1 of the phone whose IMEI 2 is awaited («Два IMEI»).
   String? _first;
