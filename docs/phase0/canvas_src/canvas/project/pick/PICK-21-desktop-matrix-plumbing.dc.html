@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Подбор сантехники — расцветки группы колонками</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* PS — из «Касса — ПК» (POS-01): покупатель в чеке */
+.ps-bare{display:flex;align-items:center;gap:var(--space-12);flex:1 1 auto;min-width:0;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer;border-radius:var(--radius-full)}
+.dd-customer-chip>.ps-bare{align-self:stretch}
+.ps-bare:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+/* PK:BEGIN — «Подбор товаров» SCR-SYS-48 (PICKER_SPEC §2.1, §3): раскладка и состояния. Только токены.
+   --picker-tree-width и --picker-col-* — предложенные токены (PICKER_SPEC §12, UI: picker-tree-width 200, ширины колонок §3.1).
+   Таблица = 1440 − 200 − 420 = 820: Товар 292 · Зал 56 · Склады филиала 64 · Др. 72 · Розница 104 · Опт 96 · Кол‑во 136. */
+.pk-catalog{--picker-tree-width:200px;--picker-col-hall:56px;--picker-col-branch:64px;--picker-col-other:72px;--picker-col-price:104px;--picker-col-price2:96px;--picker-col-qty:136px;display:grid;grid-template-columns:var(--picker-tree-width) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.pk-keys{display:inline-flex;align-items:center;gap:var(--space-2)}
+/* дерево групп */
+.pk-tree{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--border-default)}
+.pk-tree__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);padding:var(--space-16) var(--space-12) var(--space-8) var(--space-16)}
+.pk-tree__title{font-size:13px;line-height:18px;font-weight:600;color:var(--text-secondary)}
+.pk-tree__list{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:auto;padding:0 var(--space-8) var(--space-8);-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent)}
+.pk-node{display:flex;align-items:center;gap:var(--space-8);flex:none;width:100%;min-height:var(--touch-pos);padding:var(--space-4) var(--space-8);border:0;border-radius:var(--radius-md);background:transparent;color:var(--text-secondary);font-family:inherit;font-size:15px;line-height:20px;font-weight:500;text-align:left;cursor:pointer}
+.pk-node:hover{background:var(--surface-3);color:var(--text-primary)}
+.pk-node:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.pk-node>.dd-icon,.pk-node__spacer{flex:none;width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.pk-node__label{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pk-node__count{flex:none;font-size:13px;line-height:18px;font-weight:500;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.pk-node--active,.pk-node--active:hover{background:var(--primary-subtle);color:var(--primary-text)}
+.pk-node--active>.dd-icon,.pk-node--active .pk-node__count{color:var(--primary-text)}
+.pk-node[aria-expanded="true"]{color:var(--text-primary)}
+/* раскрытый узел: отступ и линия как .sh-subnav */
+.pk-tree__group{display:flex;flex-direction:column;flex:none;margin:0 0 var(--space-4) calc(var(--space-8) + var(--icon-sm) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.pk-node--child{padding-left:var(--space-12);font-weight:400}
+.pk-tree__sep{flex:none;height:1px;margin:var(--space-8);background:var(--border-subtle)}
+.pk-tree__foot{padding:var(--space-8);border-top:1px solid var(--border-default)}
+.pk-tree__foot .dd-btn{justify-content:flex-start;padding:0 var(--space-12)}
+.pk-tree__foot .dd-btn__hint{margin-left:auto}
+/* центральная колонка */
+.pk-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface)}
+.pk-tools{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-12) var(--space-16) var(--space-8)}
+.pk-toolrow{display:flex;align-items:center;gap:var(--space-8);min-width:0}
+.pk-toolrow .dd-segmented,.pk-toolrow .dd-chip,.pk-toolrow .dd-btn,.pk-toolrow .dd-icon-btn{flex:none}
+.pk-toolrow .dd-segmented--pos .dd-segmented__item{height:calc(var(--control-pos) - var(--space-6))}
+.pk-toolrow .dd-chip .dd-icon:last-child,.pk-toolrow .dd-btn .pk-chev{color:var(--text-tertiary)}
+.pk-toolrow .pk-chev{width:var(--icon-sm);height:var(--icon-sm)}
+.pk-toolrow .dd-breadcrumbs{margin:0 0 0 var(--space-8);white-space:nowrap;font-size:14px;line-height:20px}
+/* рамка таблицы — dd-table-wrap--fill без боковых рамок; низ гаснет: строк больше, чем видно (18 из 18 в «Избранном») */
+.pk-main>.dd-table-wrap{border-width:1px 0 0;border-radius:0;-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent)}
+/* таблица */
+.pk-table{table-layout:fixed}
+.pk-col--hall{width:var(--picker-col-hall)}
+.pk-col--branch{width:var(--picker-col-branch)}
+.pk-col--other{width:var(--picker-col-other)}
+.pk-col--price{width:var(--picker-col-price)}
+.pk-col--price2{width:var(--picker-col-price2)}
+.pk-col--qty{width:var(--picker-col-qty)}
+.pk-table th{padding:0 var(--space-8)}
+.pk-table td{padding:0 var(--space-8)}
+.pk-table th:first-child,.pk-table td:first-child{padding-left:var(--space-16)}
+.pk-table td:first-child{padding-right:var(--space-4)}
+.pk-table th:last-child,.pk-table td:last-child{padding-right:var(--space-8)}
+.pk-th{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:16px}
+.pk-th__sub{display:inline-flex;align-items:center;gap:var(--space-4);font-weight:500;color:var(--text-tertiary)}
+.pk-th__sub .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.dd-table th.pk-th--active{color:var(--primary-text);box-shadow:inset 0 -2px 0 var(--primary)}
+.dd-table th.pk-th--active .pk-th__sub{color:var(--primary-text)}
+.pk-qhead{text-align:center !important}
+.pk-prod{display:flex;align-items:center;gap:var(--space-8);min-width:0}
+/* место под фото 40 (§3.1): та же заглушка, что у плиток, — заливка без рамки */
+.pk-thumb{display:grid;place-items:center;flex:none;width:var(--avatar-lg);height:var(--avatar-lg);border-radius:var(--radius-md);background:var(--surface-3);color:var(--text-tertiary)}
+.pk-thumb .dd-icon{width:var(--icon-md);height:var(--icon-md)}
+.pk-prod__text{display:flex;flex-direction:column;gap:var(--space-2);flex:1 1 auto;min-width:0}
+/* название переносится на 2-ю строку, а не обрезается; метки учёта идут за ним */
+.pk-prod__l1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:18px}
+.pk-prod__name{font-weight:500;letter-spacing:-0.01em;color:var(--text-primary)}
+.pk-prod__l1 .pk-tag{line-height:16px;vertical-align:top}
+/* бейдж состояния в строке названия: высота строки 18, чтобы перенос оставался в 56 */
+.pk-prod__l1 .dd-badge{height:calc(var(--space-16) + var(--space-2));vertical-align:top}
+.pk-prod__l2{display:flex;align-items:center;min-width:0}
+.pk-prod__meta{display:inline-flex;align-items:center;gap:var(--space-4);min-width:0;white-space:nowrap;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.pk-prod__meta .dd-mono{font-size:12px}
+.pk-prod__meta .dd-icon{flex:none;width:var(--icon-xs);height:var(--icon-xs)}
+.pk-prod__meta--info{color:var(--text-secondary)}
+/* метка учёта: IMEI, S/N, DM — один вид для всех типов (Enter откроет свой диалог) */
+.pk-tag{display:inline-flex;align-items:center;padding:0 var(--space-4);border:1px solid var(--border-default);border-radius:var(--radius-xs);font-size:12px;line-height:14px;font-weight:600;letter-spacing:0.02em;color:var(--text-tertiary);white-space:nowrap}
+.pk-n{font-size:15px;line-height:20px;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+.pk-n--own{font-weight:500;color:var(--text-primary)}
+.pk-low,.pk-low .pk-n{color:var(--warning-text)}
+.pk-none,.pk-n.pk-none{color:var(--text-tertiary);font-weight:400}
+.pk-flag{display:inline-flex;align-items:center;gap:var(--space-4);vertical-align:middle}
+.pk-flag .dd-icon{width:var(--icon-xs);height:var(--icon-xs);color:var(--warning-text)}
+.pk-price{font-size:15px;line-height:20px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.pk-price2{font-size:14px;line-height:20px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+/* количество в строке (DdQtyField с суффиксом): поле 64 + единица 56; цель касания — вся ячейка 56 */
+.pk-qcell{position:relative}
+.pk-qty{display:flex;align-items:center;width:100%;height:var(--control-lg);padding:0 0 0 var(--space-8);border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2);cursor:text}
+.pk-qty::after{content:"";position:absolute;inset:0}
+.pk-qty input{flex:1 1 auto;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:transparent;color:var(--text-primary);font-family:inherit;font-size:18px;line-height:24px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.pk-qty input::placeholder{color:var(--text-tertiary);font-weight:500;opacity:1}
+/* одна единица — простой текст без разделителя; при нескольких единицах — ▾ и список (PICK-05) */
+.pk-qty__unit{flex:none;display:inline-flex;align-items:center;justify-content:center;align-self:stretch;min-width:var(--touch-pos);font-size:14px;line-height:20px;color:var(--text-tertiary)}
+.pk-qty--focus{background:var(--surface);border-color:var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring)}
+.pk-qty--focus .pk-qty__unit{color:var(--text-secondary)}
+.pk-caret{flex:none;width:2px;height:var(--space-24);margin-left:var(--space-2);background:var(--text-primary)}
+.pk-qty--off{background:var(--surface-2);border-color:transparent;cursor:not-allowed}
+.pk-qty--off .pk-qty__lock{flex:1 1 auto;display:inline-flex;justify-content:flex-end;color:var(--text-disabled)}
+.pk-qty--off .pk-qty__lock .dd-icon{width:var(--icon-sm);height:var(--icon-sm)}
+.pk-qty--off .pk-qty__unit{color:var(--text-disabled)}
+/* строка‑курсор = dd-row--selected + кольцо фокуса (UI §7.13) */
+.pk-table tbody tr.dd-row--selected td{box-shadow:inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+.pk-table tbody tr.dd-row--selected td:first-child{box-shadow:inset 2px 0 0 var(--focus-ring),inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+.pk-table tbody tr.dd-row--selected td:last-child{box-shadow:inset -2px 0 0 var(--focus-ring),inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+/* заблокированная строка = dd-row--muted: серые название, остатки и цены */
+.pk-table tbody tr.dd-row--muted .pk-prod__name{color:var(--text-secondary)}
+.pk-table tbody tr.dd-row--muted .pk-n,.pk-table tbody tr.dd-row--muted .pk-price,.pk-table tbody tr.dd-row--muted .pk-price2{color:var(--text-tertiary);font-weight:400}
+/* строка подсказок: буфер; «Alt ←→ единица» — только у товара с несколькими единицами (у кабеля одна — шт) */
+.pk-buffer{color:var(--text-primary)}
+.pk-buffer b{font-weight:600;font-variant-numeric:tabular-nums}
+/* PK:END */
+/* PM:BEGIN — матрица вариантов в строке подбора (PICKER_SPEC §15.3): расцветки группы колонками, общие для группы
+   (≤ 8 значений оси «Цвет»). Только токены; образец цвета — данные (attribute_values.color_hex), поэтому только у .pk-sw
+   инлайн‑фон с hex, обводка — токен (белый и чёрный видны в обеих темах).
+   Таблица 820 = Товар 236 · Опт · клиент 112 · 5 расцветок × 88 · запас 32. Строка 64: в ячейке поле и остаток под ним. */
+.pk-catalog{--picker-col-name:236px;--picker-col-mprice:112px;--picker-col-color:88px}
+.pk-col--name{width:var(--picker-col-name)}
+.pk-col--mprice{width:var(--picker-col-mprice)}
+.pk-col--color{width:var(--picker-col-color)}
+/* шапка в два яруса: «Цвет» над пятью колонками, ниже — образец и название */
+.pk-mx thead tr:first-child th{height:var(--space-32)}
+.pk-mx thead tr+tr th{top:var(--space-32);height:var(--space-48)}
+.pk-mx th.pk-mgroup{padding:0 var(--space-8) 0 var(--space-12)}
+.pk-mgroup__in{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8)}
+.pk-mgroup__note{display:inline-flex;align-items:center;gap:var(--space-4);font-weight:500;color:var(--text-tertiary)}
+.pk-mgroup__note .dd-icon{width:var(--icon-xs);height:var(--icon-xs)}
+.pk-mx th.pk-ch{padding:0 var(--space-6);white-space:normal}
+.pk-ch__in{display:flex;align-items:center;gap:var(--space-6);line-height:16px}
+.pk-sw{flex:none;width:var(--icon-sm);height:var(--icon-sm);border:1px solid var(--border-strong);border-radius:var(--radius-full)}
+.pk-mx .pk-mfirst{border-left:1px solid var(--border-default)}
+.pk-mx tbody .pk-mfirst{border-left-color:var(--border-subtle)}
+/* строки 64 */
+.pk-mx tbody td{height:var(--control-pos-lg)}
+.pk-mx td.pk-mcell{position:relative;padding:0 var(--space-6)}
+/* поле количества ячейки: 32 + остаток 16 в строке 64 (§15.3); вся ячейка 88 × 64 — цель касания */
+.pk-mq{display:flex;align-items:center;gap:var(--space-4);width:100%;height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-4);border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2);cursor:text}
+.pk-mq::after{content:"";position:absolute;inset:0}
+.pk-mq input{flex:1 1 auto;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:transparent;color:var(--text-primary);font-family:inherit;font-size:16px;line-height:24px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+/* «в чеке» в ячейке 88 — компактно: значок чека и число (полный «В чеке · 2» занял бы всё поле); поле остаётся для набора */
+.pk-mq .dd-badge{flex:none;height:calc(var(--space-16) + var(--space-2));padding:0 var(--space-4);gap:var(--space-2);font-weight:600;font-variant-numeric:tabular-nums}
+/* курсор вплотную к цифре, как в эталоне PICK-01: зазор поля 4 − 2 */
+.pk-mq .pk-caret{height:var(--space-20);margin-left:calc(var(--space-2) * -1)}
+/* буфер набран, ячейка не в фокусе: значение копится до Enter */
+.pk-mq--buf{background:var(--surface);border-color:var(--primary-border)}
+.pk-mq--focus{background:var(--surface);border-color:var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring)}
+/* под полем: доступно на складе «Магазин» слева, цена расцветки — справа и только если отличается от цены строки;
+   цена — мельче и бледнее остатка, без подложки: цифра остатка не сливается с шестизначной ценой */
+.pk-mline{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);margin-top:var(--space-4);padding:0 0 0 var(--space-4);font-size:13px;line-height:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pk-mstock{font-weight:500;color:var(--text-secondary)}
+.pk-mstock--zero{font-weight:400;color:var(--text-tertiary)}
+.pk-mprice{font-size:12px;line-height:16px;font-weight:400;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+/* «—»: такой расцветки у модели нет, ячейка фокус не берёт */
+.pk-mdash{display:block;text-align:center;font-size:15px;line-height:20px;color:var(--text-tertiary)}
+/* товар без осей: одна ячейка на всю сетку */
+.pk-mwide__in{display:flex;align-items:center;gap:var(--space-12)}
+.pk-mwide .pk-mq{flex:none;width:calc(var(--picker-col-color) - var(--space-12))}
+.pk-mwide__txt{font-size:14px;line-height:20px;color:var(--text-secondary);white-space:nowrap}
+.pk-mwide__txt b{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+/* цена строки: «от» — если у расцветок цены разные; под ценой — розница */
+.pk-from{font-size:13px;font-weight:500;color:var(--text-secondary)}
+.pk-sub{display:block;font-size:12px;line-height:16px;font-weight:400;color:var(--text-tertiary);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pk-mx .pk-mspace{padding:0}
+.pk-mx th.dd-table__num,.pk-mx td.dd-table__num{padding-left:var(--space-4)}
+/* чек: длинное название позиции — в две строки, а не многоточием */
+.dd-pos__cart .dd-cart-line__name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
+/* строка подсказок в два ряда: буфер строки матрицы, затем клавиши */
+.pk-hints-break{flex-basis:100%;height:0}
+/* индикатор сканера в поле поиска справа (§7.5 пп. 1, 7; Р‑8) — состояние покоя «Сканер готов», как PICK-20; скана на
+   этом артборде не было, поэтому строки «Скан … → +1» нет */
+.pz-scan{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:var(--space-2);flex:none;align-self:stretch;padding-left:var(--space-12);border-left:1px solid var(--border-subtle);font-size:12px;line-height:16px;white-space:nowrap}
+.pz-scan__ready{display:inline-flex;align-items:center;gap:var(--space-6);font-weight:500;color:var(--text-secondary)}
+.pz-scan__dot{flex:none;width:var(--space-8);height:var(--space-8);border-radius:var(--radius-full);background:var(--success)}
+/* PM:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></symbol>
+<symbol id="i-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M11.53 2.3a.53.53 0 0 1 .95 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.91l5.16-.75a2.12 2.12 0 0 0 1.6-1.16z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol id="i-swatch-book" viewBox="0 0 24 24"><path d="M11 17a4 4 0 0 1-8 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2Z"/><path d="M16.7 13H19a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7"/><path d="M7 17h.01"/><path d="m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
+<symbol id="i-columns" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.13-1.8l7.95-3.98a2 2 0 0 1 1.84 0l7.95 3.98A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></symbol>
+<symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+<symbol id="i-glass-water" viewBox="0 0 24 24"><path d="M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z"/><path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0"/></symbol>
+</svg>
+<div class="dd-pos-app">
+
+  <!-- ═══ Полоса кассы 64 (SH §2.2): Obod Santexnika, касса A филиала Чорсу (PICKER_SPEC §10.5) ═══ -->
+  <header class="dd-topbar sh-pos-bar">
+    <div class="sh-reg">
+      <span class="sh-reg__icon" aria-hidden="true"><svg class="dd-icon"><use href="#i-cart"/></svg></span>
+      <span><span class="sh-reg__title">Касса A · Филиал Чорсу</span><span class="sh-reg__meta">Obod Santexnika</span></span>
+    </div>
+    <span class="sh-vsep" aria-hidden="true"></span>
+    <span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>Смена A‑7 открыта · с 09:00</span>
+    <span class="dd-topbar__spacer"></span>
+    <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Синхронизировано</span>
+    <span class="sh-vsep" aria-hidden="true"></span>
+    <span class="sh-clock" aria-label="Время 14:32, пятница, 27 ноября"><span class="sh-clock__time">14:32</span><span class="sh-clock__date">пт, 27 нояб.</span></span>
+    <button class="dd-switcher sh-cashier" type="button" aria-haspopup="menu" aria-label="Кассир Нигора Абдуллаева. Сменить кассира или заблокировать, Ctrl+L">
+      <span class="dd-avatar dd-avatar--lg">НА</span>
+      <span><span class="dd-switcher__org">Нигора Абдуллаева</span><span class="dd-switcher__branch">Кассир</span></span>
+      <svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+    </button>
+    <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-menu"/></svg>Меню<span class="dd-btn__hint">Ctrl K</span></button>
+  </header>
+
+  <div class="dd-pos">
+    <!-- ═══ «Подбор» SCR-SYS-48 в виде «Варианты: матрицей» (§15.2: профиль «Стройматериалы и сантехника» → matrix) ═══ -->
+    <section class="dd-pos__catalog sh-catalog pk-catalog" aria-label="Подбор товаров">
+
+      <!-- ГРУППЫ (§5.1): дерево Obod Santexnika §10.5, 1 860 товаров; раскрыт «Смесители», выбран «для кухни» -->
+      <nav class="pk-tree" aria-label="Группы товаров">
+        <div class="pk-tree__head">
+          <span class="pk-tree__title" id="pk-tree-title">Группы</span>
+          <span class="pk-keys" title="Скрыть или показать группы"><kbd class="dd-kbd">Ctrl</kbd><kbd class="dd-kbd">G</kbd></span>
+        </div>
+        <div class="pk-tree__list" role="tree" aria-labelledby="pk-tree-title">
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg><span class="pk-node__label">Все товары</span><span class="pk-node__count">1 860</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-star"/></svg><span class="pk-node__label">Избранное</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false" title="Позиции чеков филиала за 7 дней"><svg class="dd-icon" aria-hidden="true"><use href="#i-history"/></svg><span class="pk-node__label">Недавно продано</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg><span class="pk-node__label">В чеке</span><span class="pk-node__count">3</span></button>
+          <div class="pk-tree__sep" role="none"></div>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="true" aria-selected="false" aria-owns="pk-grp-mix"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg><span class="pk-node__label">Смесители</span><span class="pk-node__count">312</span></button>
+          <div class="pk-tree__group" role="group" id="pk-grp-mix" aria-label="Смесители">
+            <button class="pk-node pk-node--child" type="button" role="treeitem" aria-selected="false"><span class="pk-node__label">для раковины</span><span class="pk-node__count">96</span></button>
+            <button class="pk-node pk-node--child pk-node--active" type="button" role="treeitem" aria-selected="true"><span class="pk-node__label">для кухни</span><span class="pk-node__count">88</span></button>
+            <button class="pk-node pk-node--child" type="button" role="treeitem" aria-selected="false"><span class="pk-node__label">для ванны и душа</span><span class="pk-node__count">74</span></button>
+            <button class="pk-node pk-node--child" type="button" role="treeitem" aria-selected="false"><span class="pk-node__label">гигиенический душ</span><span class="pk-node__count">54</span></button>
+          </div>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Унитазы и инсталляции</span><span class="pk-node__count">146</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Раковины и тумбы</span><span class="pk-node__count">188</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Ванны и душевые</span><span class="pk-node__count">94</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Полотенце&shy;сушители</span><span class="pk-node__count">72</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Трубы и фитинги</span><span class="pk-node__count">618</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Водо&shy;нагреватели</span><span class="pk-node__count">58</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Насосы</span><span class="pk-node__count">64</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Аксессуары для ванной</span><span class="pk-node__count">260</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Инструмент</span><span class="pk-node__count">48</span></button>
+        </div>
+        <div class="pk-tree__foot">
+          <button class="dd-btn dd-btn--secondary dd-btn--pos dd-btn--block" type="button" aria-label="Все фильтры: наличие, бренд, цена, учёт, характеристики, архивные. Ctrl+Shift+F"><svg class="dd-icon" aria-hidden="true"><use href="#i-sliders"/></svg>Фильтры<span class="dd-btn__hint">Ctrl ⇧ F</span></button>
+        </div>
+      </nav>
+
+      <div class="pk-main">
+        <!-- Поиск во всех группах + вид. Поле пустое и без фокуса; справа индикатор сканера (§7.5 пп. 1, 7; Р‑8) «● Сканер готов ·
+             клик не нужен» — скан штрихкода варианта добавляет его при любом фокусе, курсор встаёт на ячейку (§15.3); строки
+             «Скан … → +1» нет — на этом артборде не сканировали. Плейсхолдер короче, как PICK-20: место занято индикатором.
+             Ряд 2: «В наличии», крошки с числом, вид вариантов (§15.2: «Варианты: матрицей · строками» — только для этого
+             устройства), колонки; кнопки сортировки нет, как на PICK-22 (порядок по умолчанию — продажи за 30 дней, §3.2) -->
+        <div class="pk-tools">
+          <div class="pk-toolrow">
+            <label class="dd-input-group dd-input-group--pos dd-grow">
+              <span class="dd-input-group__affix"><svg class="dd-icon dd-icon--lg" aria-hidden="true"><use href="#i-scan"/></svg></span>
+              <input type="search" placeholder="Название или код" aria-label="Поиск во всех группах: название, артикул, штрихкод, QR. F2. Скан принимается при любом фокусе, щёлкать в поле не нужно; набранное в ячейке число станет количеством скана">
+              <span class="pz-scan">
+                <span class="pz-scan__ready" role="status"><span class="pz-scan__dot" aria-hidden="true"></span>Сканер готов · клик не нужен</span>
+              </span>
+              <span class="dd-input-group__affix"><kbd class="dd-kbd">F2</kbd></span>
+            </label>
+            <div class="dd-segmented dd-segmented--pos" role="group" aria-label="Вид подбора, Ctrl+T">
+              <button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true"><svg class="dd-icon" aria-hidden="true"><use href="#i-table"/></svg>Таблица</button>
+              <button class="dd-segmented__item" type="button" aria-pressed="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-grid"/></svg>Плитки<span class="pk-keys"><kbd class="dd-kbd">Ctrl</kbd><kbd class="dd-kbd">T</kbd></span></button>
+            </div>
+          </div>
+          <div class="pk-toolrow">
+            <button class="dd-chip dd-chip--pos" type="button" aria-pressed="false">В наличии</button>
+            <span class="dd-breadcrumbs dd-grow" aria-live="polite"><span>Смесители</span><span aria-hidden="true">›</span><span class="sh-crumb-current">для кухни</span><span aria-hidden="true">·</span><span>88 товаров</span></span>
+            <button class="dd-chip dd-chip--pos" type="button" aria-haspopup="menu" aria-label="Варианты: матрицей. Сменить на «строками» — только для этого устройства" title="Профиль «Стройматериалы и сантехника»: матрица. Сменить — только для этого устройства"><svg class="dd-icon" aria-hidden="true"><use href="#i-swatch-book"/></svg>Варианты: матрицей<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <button class="dd-icon-btn dd-icon-btn--pos dd-icon-btn--outline" type="button" aria-label="Настроить колонки: видимость, порядок, ширина; прайсы «Розница» и «Опт»; варианты — матрицей или строками"><svg class="dd-icon" aria-hidden="true"><use href="#i-columns"/></svg></button>
+          </div>
+        </div>
+
+        <!-- МАТРИЦА (§15.3): строка — модель, колонки — расцветки группы «Смесители» (5 ≤ 8 — общие колонки), порядок attribute_values.sort_order.
+             Ячейка: поле количества 32, под ним доступно на складе OS-MAG «Магазин»; 0 — серым и «скл. N» (OS-SKL); «—» — варианта нет;
+             в чеке — значок чека с числом в поле. Цена строки — активный прайс «Опт» клиента; «от», если у расцветок цены разные;
+             под ней мелко — «Розница». Видны 8 строк §10.5; 9‑я (Haiba HB70816) уходит под затухание низа — строк 88. -->
+        <div class="dd-table-wrap dd-table-wrap--fill">
+          <table class="dd-table dd-table--pos pk-table pk-mx" role="grid" aria-label="Смесители для кухни: 88 товаров, расцветки колонками, по продажам за 30 дней" aria-rowcount="90">
+            <colgroup>
+              <col class="pk-col--name">
+              <col class="pk-col--mprice">
+            </colgroup>
+            <colgroup>
+              <col class="pk-col--color">
+              <col class="pk-col--color">
+              <col class="pk-col--color">
+              <col class="pk-col--color">
+              <col class="pk-col--color">
+            </colgroup>
+            <colgroup>
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col" rowspan="2">Товар · артикул</th>
+                <th scope="col" rowspan="2" class="dd-table__num pk-th--active" title="Активная цена: прайс «Опт» клиента ИП «Usta Rustam» (группа «Мастера»). Под ценой — «Розница»"><span class="pk-th"><span>Опт</span><span class="pk-th__sub">клиент</span></span></th>
+                <th scope="colgroup" colspan="5" class="pk-mgroup pk-mfirst"><span class="pk-mgroup__in"><span>Цвет · расцветки группы «Смесители»</span><span class="pk-mgroup__note" title="Доступно на складе продаж кассы A — OS-MAG «Магазин»; при нуле — где есть"><svg class="dd-icon" aria-hidden="true"><use href="#i-warehouse"/></svg>остаток — Магазин</span></span></th>
+                <th rowspan="2" class="pk-mspace" aria-hidden="true"></th>
+              </tr>
+              <tr>
+                <th scope="col" class="pk-ch pk-mfirst"><span class="pk-ch__in"><span class="pk-sw" style="background: #C9CED3;" aria-hidden="true"></span><span>Хром</span></span></th>
+                <th scope="col" class="pk-ch"><span class="pk-ch__in"><span class="pk-sw" style="background: #2B2B2B;" aria-hidden="true"></span><span>Чёрный матовый</span></span></th>
+                <th scope="col" class="pk-ch"><span class="pk-ch__in"><span class="pk-sw" style="background: #F2F2EE;" aria-hidden="true"></span><span>Белый матовый</span></span></th>
+                <th scope="col" class="pk-ch" title="Золото брашированное"><span class="pk-ch__in"><span class="pk-sw" style="background: #C8A45C;" aria-hidden="true"></span><span>Золото браш.</span></span></th>
+                <th scope="col" class="pk-ch"><span class="pk-ch__in"><span class="pk-sw" style="background: #5A5E63;" aria-hidden="true"></span><span>Графит</span></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- 1 · Gappo G4398: хром в чеке 2 (набранное добавится); цветные дороже — 294 000 мелко в ячейке; графита нет -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-droplet"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Смеситель для кухни Gappo G4398</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span>высокий излив · <span class="dd-mono">GAP-G4398</span></span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-price"><span class="pk-from">от</span> 268 000</span><span class="pk-sub">розн. от 315 000</span></td>
+                <td class="pk-mcell pk-mfirst"><label class="pk-mq" title="В чеке 2. Набранное добавится; «=» — заменить"><span class="dd-badge dd-badge--primary-solid" aria-hidden="true"><svg class="dd-icon dd-icon--xs" aria-hidden="true"><use href="#i-cart"/></svg>2</span><input type="text" inputmode="decimal" aria-label="Количество: Gappo G4398, хром; в чеке 2, набранное добавится; на складе «Магазин» 14"></label><span class="pk-mline"><span class="pk-mstock">14</span></span></td>
+                <td class="pk-mcell"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Gappo G4398, чёрный матовый; на складе «Магазин» 6; цена 294 000"></label><span class="pk-mline"><span class="pk-mstock">6</span><span class="pk-mprice">294 000</span></span></td>
+                <td class="pk-mcell"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Gappo G4398, белый матовый; на складе «Магазин» 3; цена 294 000"></label><span class="pk-mline"><span class="pk-mstock">3</span><span class="pk-mprice">294 000</span></span></td>
+                <td class="pk-mcell"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Gappo G4398, золото брашированное; на складе «Магазин» 2; цена 294 000"></label><span class="pk-mline"><span class="pk-mstock">2</span><span class="pk-mprice">294 000</span></span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Графит: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mspace" aria-hidden="true"></td>
+              </tr>
+              <!-- 2 · Frap F4352: графит в чеке 1; белого и золота нет -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-droplet"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Смеситель для кухни Frap F4352</span></span><span class="pk-prod__l2"><span class="pk-prod__meta" title="Выдвижная лейка"><span>выдвиж. лейка · <span class="dd-mono">FRP-F4352</span></span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-price">246 000</span><span class="pk-sub">розн. 289 000</span></td>
+                <td class="pk-mcell pk-mfirst"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Frap F4352, хром; на складе «Магазин» 9"></label><span class="pk-mline"><span class="pk-mstock">9</span></span></td>
+                <td class="pk-mcell"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Frap F4352, чёрный матовый; на складе «Магазин» 4"></label><span class="pk-mline"><span class="pk-mstock">4</span></span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Белый матовый: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Золото брашированное: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mcell"><label class="pk-mq" title="В чеке 1. Набранное добавится; «=» — заменить"><span class="dd-badge dd-badge--primary-solid" aria-hidden="true"><svg class="dd-icon dd-icon--xs" aria-hidden="true"><use href="#i-cart"/></svg>1</span><input type="text" inputmode="decimal" aria-label="Количество: Frap F4352, графит; в чеке 1, набранное добавится; на складе «Магазин» 5"></label><span class="pk-mline"><span class="pk-mstock">5</span></span></td>
+                <td class="pk-mspace" aria-hidden="true"></td>
+              </tr>
+              <!-- 3 · В ФОКУСЕ: Ledeme L4055 — в «Хром» набрано 2, → , в «Белый матовый» набирается 1; Enter добавит обе ячейки одной операцией.
+                   Чёрный: на складе «Магазин» 0, на OS-SKL «Склад» 3 (продажа — §6.5) -->
+              <tr class="dd-row--selected" aria-selected="true">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-droplet"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Смеситель для кухни Ledeme L4055</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span>под фильтр · <span class="dd-mono">LDM-L4055</span></span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-price">339 000</span><span class="pk-sub">розн. 399 000</span></td>
+                <td class="pk-mcell pk-mfirst"><label class="pk-mq pk-mq--buf" title="Набрано 2 — добавится по Enter вместе с другими ячейками строки"><input type="text" inputmode="decimal" value="2" aria-label="Количество: Ledeme L4055, хром; набрано 2; на складе «Магазин» 7" aria-describedby="pk-buf"></label><span class="pk-mline"><span class="pk-mstock">7</span></span></td>
+                <td class="pk-mcell"><label class="pk-mq" title="На складе «Магазин» нет; на складе «Склад» — 3"><input type="text" inputmode="decimal" aria-label="Количество: Ledeme L4055, чёрный матовый; на складе «Магазин» 0, на складе «Склад» 3"></label><span class="pk-mline"><span class="pk-mstock pk-mstock--zero">0 · скл. 3</span></span></td>
+                <td class="pk-mcell"><label class="pk-mq pk-mq--focus"><input type="text" inputmode="decimal" value="1" aria-label="Количество: Ledeme L4055, белый матовый; на складе «Магазин» 2" aria-describedby="pk-buf"><span class="pk-caret" aria-hidden="true"></span></label><span class="pk-mline"><span class="pk-mstock">2</span></span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Золото брашированное: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Графит: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mspace" aria-hidden="true"></td>
+              </tr>
+              <!-- 4 · Haiba HB70805: только хром и чёрный -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-droplet"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Смеситель для кухни Haiba HB70805</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span class="dd-mono">HB-70805</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-price">161 000</span><span class="pk-sub">розн. 189 000</span></td>
+                <td class="pk-mcell pk-mfirst"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Haiba HB70805, хром; на складе «Магазин» 22"></label><span class="pk-mline"><span class="pk-mstock">22</span></span></td>
+                <td class="pk-mcell"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Haiba HB70805, чёрный матовый; на складе «Магазин» 8"></label><span class="pk-mline"><span class="pk-mstock">8</span></span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Белый матовый: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Золото брашированное: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Графит: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mspace" aria-hidden="true"></td>
+              </tr>
+              <!-- 5 · Frap F4052: четыре расцветки, золота нет -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-droplet"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Смеситель для кухни Frap F4052</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span>гибкий излив · <span class="dd-mono">FRP-F4052</span></span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-price">220 000</span><span class="pk-sub">розн. 259 000</span></td>
+                <td class="pk-mcell pk-mfirst"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Frap F4052, хром; на складе «Магазин» 5"></label><span class="pk-mline"><span class="pk-mstock">5</span></span></td>
+                <td class="pk-mcell"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Frap F4052, чёрный матовый; на складе «Магазин» 5"></label><span class="pk-mline"><span class="pk-mstock">5</span></span></td>
+                <td class="pk-mcell"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Frap F4052, белый матовый; на складе «Магазин» 5"></label><span class="pk-mline"><span class="pk-mstock">5</span></span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Золото брашированное: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mcell"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Frap F4052, графит; на складе «Магазин» 2"></label><span class="pk-mline"><span class="pk-mstock">2</span></span></td>
+                <td class="pk-mspace" aria-hidden="true"></td>
+              </tr>
+              <!-- 6 · Gappo G4052: одна расцветка (хром) — всё равно товар с осью, ячейка в «Хром» -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-droplet"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Смеситель для кухни Gappo G4052</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span class="dd-mono">GAP-G4052</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-price">110 000</span><span class="pk-sub">розн. 129 000</span></td>
+                <td class="pk-mcell pk-mfirst"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Gappo G4052, хром; на складе «Магазин» 31"></label><span class="pk-mline"><span class="pk-mstock">31</span></span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Чёрный матовый: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Белый матовый: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Золото брашированное: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Графит: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mspace" aria-hidden="true"></td>
+              </tr>
+              <!-- 7 · Ledeme L4499: хрома на складе «Магазин» нет — на складе «Склад» 4; чёрный и золото дороже — 416 000 мелко -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-droplet"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Смеситель для кухни Ledeme L4499</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span class="dd-mono">LDM-L4499</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-price"><span class="pk-from">от</span> 382 000</span><span class="pk-sub">розн. от 449 000</span></td>
+                <td class="pk-mcell pk-mfirst"><label class="pk-mq" title="На складе «Магазин» нет; на складе «Склад» — 4"><input type="text" inputmode="decimal" aria-label="Количество: Ledeme L4499, хром; на складе «Магазин» 0, на складе «Склад» 4"></label><span class="pk-mline"><span class="pk-mstock pk-mstock--zero">0 · скл. 4</span></span></td>
+                <td class="pk-mcell"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Ledeme L4499, чёрный матовый; на складе «Магазин» 2; цена 416 000"></label><span class="pk-mline"><span class="pk-mstock">2</span><span class="pk-mprice">416 000</span></span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Белый матовый: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mcell"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Ledeme L4499, золото брашированное; на складе «Магазин» 1; цена 416 000"></label><span class="pk-mline"><span class="pk-mstock">1</span><span class="pk-mprice">416 000</span></span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Графит: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mspace" aria-hidden="true"></td>
+              </tr>
+              <!-- 8 · кран Gappo G1055 — товар без осей: одна ячейка «Без расцветки» на всю сетку (§15.2) -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-glass-water"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Кран для питьевой воды Gappo G1055</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span class="dd-mono">GAP-G1055</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-price">84 000</span><span class="pk-sub">розн. 98 000</span></td>
+                <td class="pk-mcell pk-mwide pk-mfirst" colspan="5"><span class="pk-mwide__in"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Кран для питьевой воды Gappo G1055, без расцветки; на складе «Магазин» 12"></label><span class="pk-mwide__txt">Без расцветки · <b>12</b></span></span></td>
+                <td class="pk-mspace" aria-hidden="true"></td>
+              </tr>
+              <!-- 9 · Haiba HB70816 — уходит под затухание низа: в группе 88 товаров, список продолжается (как строки эталона PICK-01).
+                   Данные — только этого артборда, предложены в §10.5 строкой 9: хром 11, чёрный матовый 4, графит 3; розн. 179 000, опт 152 000 -->
+              <tr aria-selected="false">
+                <td><div class="pk-prod"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-droplet"/></svg></span><span class="pk-prod__text"><span class="pk-prod__l1"><span class="pk-prod__name">Смеситель для кухни Haiba HB70816</span></span><span class="pk-prod__l2"><span class="pk-prod__meta"><span class="dd-mono">HB-70816</span></span></span></span></div></td>
+                <td class="dd-table__num"><span class="pk-price">152 000</span><span class="pk-sub">розн. 179 000</span></td>
+                <td class="pk-mcell pk-mfirst"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Haiba HB70816, хром; на складе «Магазин» 11"></label><span class="pk-mline"><span class="pk-mstock">11</span></span></td>
+                <td class="pk-mcell"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Haiba HB70816, чёрный матовый; на складе «Магазин» 4"></label><span class="pk-mline"><span class="pk-mstock">4</span></span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Белый матовый: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mcell"><span class="pk-mdash" role="img" aria-label="Золото брашированное: такой расцветки нет" title="Такой расцветки у модели нет">—</span></td>
+                <td class="pk-mcell"><label class="pk-mq"><input type="text" inputmode="decimal" aria-label="Количество: Haiba HB70816, графит; на складе «Магазин» 3"></label><span class="pk-mline"><span class="pk-mstock">3</span></span></td>
+                <td class="pk-mspace" aria-hidden="true"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Строка подсказок SCR-POS-56 в матрице: буферы ячеек строки копятся; Enter — все заполненные ячейки одной операцией (§15.3, §8.1) -->
+        <footer class="sh-hints" aria-label="Горячие клавиши">
+          <span class="pk-buffer" id="pk-buf">Ledeme L4055: хром 2 + белый матовый 1 = 3 шт × 339 000 = <b>1 017 000 сум</b></span>
+          <span><kbd class="dd-kbd">Enter</kbd>в чек</span>
+          <span><kbd class="dd-kbd">Esc</kbd>сбросить строку</span>
+          <span class="pk-hints-break" aria-hidden="true"></span>
+          <span><kbd class="dd-kbd">←</kbd><kbd class="dd-kbd">→</kbd>соседний цвет</span>
+          <span><kbd class="dd-kbd">↑</kbd><kbd class="dd-kbd">↓</kbd>строка</span>
+          <span><kbd class="dd-kbd">5</kbd>+ скан — 5 шт</span>
+          <span><kbd class="dd-kbd">=</kbd>заменить</span>
+          <span><kbd class="dd-kbd">Ctrl</kbd><kbd class="dd-kbd">I</kbd>остатки</span>
+          <span><kbd class="dd-kbd">F12</kbd>оплата</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ═══ ЧЕК 420: О‑1 — ИП «Usta Rustam», прайс «Опт»: 536 000 + 246 000 + 88 000 = 870 000, НДС 93 214 (§10.5) ═══ -->
+    <aside class="dd-pos__cart" aria-label="Текущий чек">
+      <div class="dd-pos__cart-head">
+        <div class="dd-grow" style="min-width: 0;"><h2 class="pos-heading">Чек</h2><span class="sh-cart-meta">Новый чек · 3 позиции · прайс «Опт»</span></div>
+        <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Отложенные чеки, F9"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg></button>
+        <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Действия с чеком: очистить, комментарий, продавец" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button>
+      </div>
+      <div class="sh-cart-customer">
+        <div class="dd-customer-chip" style="width: 100%;">
+          <button class="ps-bare" type="button" aria-label="Покупатель ИП «Usta Rustam», Рустам Хакимов, группа «Мастера», прайс «Опт»: мини‑карточка, сменить — F4"><span class="dd-avatar dd-avatar--lg">UR</span><span class="dd-grow"><span class="dd-customer-chip__name">ИП «Usta Rustam»</span><span class="dd-customer-chip__meta">Рустам Хакимов · Мастера</span></span></button>
+          <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Открепить покупателя"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+      </div>
+      <div class="dd-pos__lines" role="listbox" aria-label="Позиции чека">
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">Смеситель для кухни Gappo G4398, хром</span>
+          <span class="dd-cart-line__total">536 000</span>
+          <span class="dd-cart-line__meta">2 × 268 000 · GAP-G4398</span>
+        </div>
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">Смеситель для кухни Frap F4352, графит</span>
+          <span class="dd-cart-line__total">246 000</span>
+          <span class="dd-cart-line__meta">1 × 246 000 · FRP-F4352</span>
+        </div>
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">Подводка гибкая 60 см, пара</span>
+          <span class="dd-cart-line__total">88 000</span>
+          <span class="dd-cart-line__meta">4 × 22 000 · OS-PDV-60</span>
+        </div>
+      </div>
+      <div class="dd-totals">
+        <div class="dd-totals__row"><span>Товаров: 7 шт.</span><span>870 000 сум</span></div>
+        <div class="dd-totals__row dd-totals__row--muted"><span>В т. ч. НДС 12 %</span><span>93 214 сум</span></div>
+        <div class="dd-totals__due" aria-live="polite"><span class="dd-totals__due-label">К оплате</span><span class="dd-totals__due-value">870 000<small>сум</small></span></div>
+        <div class="sh-cart-actions">
+          <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button">Отложить<span class="dd-btn__hint">F8</span></button>
+          <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button" aria-label="Скидка на чек, Shift+F5" title="Скидка на чек (скидка на позицию — F5)"><svg class="dd-icon" aria-hidden="true"><use href="#i-percent"/></svg>На чек<span class="dd-btn__hint">Shift F5</span></button>
+        </div>
+        <button class="dd-pay" type="button"><span>Оплатить</span><span class="dd-pay__amount"><kbd class="dd-kbd">F12</kbd></span></button>
+      </div>
+    </aside>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

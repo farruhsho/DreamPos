@@ -1988,6 +1988,41 @@
    "page": "pick",
    "expand": "fill"
   },
+  "pick/PICK-20-desktop-scan-no-click.dc.html": {
+   "x": 3040,
+   "y": 3104,
+   "w": 1440,
+   "h": 900,
+   "title": "Подбор — скан без клика: фокус в группах, товар добавлен",
+   "page": "pick",
+   "expand": "fill"
+  },
+  "pick/PICK-21-desktop-matrix-plumbing.dc.html": {
+   "x": 4560,
+   "y": 3104,
+   "w": 1440,
+   "h": 900,
+   "title": "Подбор сантехники — расцветки группы колонками",
+   "page": "pick",
+   "expand": "fill"
+  },
+  "pick/PICK-22-desktop-matrix-phones.dc.html": {
+   "x": 0,
+   "y": 4124,
+   "w": 1440,
+   "h": 900,
+   "title": "Подбор телефонов — память строками, цвета в строке модели",
+   "page": "pick",
+   "expand": "fill"
+  },
+  "pick/PICK-23-phone-colors-sheet.dc.html": {
+   "x": 1520,
+   "y": 4124,
+   "w": 390,
+   "h": 844,
+   "title": "Подбор на телефоне — расцветки в шторке",
+   "page": "pick"
+  },
   "cat/CAT-01-catalog-empty.dc.html": {
    "x": 0,
    "y": 0,
@@ -4308,6 +4343,10 @@
   "pick/PICK-17-phone-camera-denied.dc.html",
   "pick/PICK-18-desktop-empty-catalog.dc.html",
   "pick/PICK-19-desktop-tariff-limit.dc.html",
+  "pick/PICK-20-desktop-scan-no-click.dc.html",
+  "pick/PICK-21-desktop-matrix-plumbing.dc.html",
+  "pick/PICK-22-desktop-matrix-phones.dc.html",
+  "pick/PICK-23-phone-colors-sheet.dc.html",
   "cat/CAT-01-catalog-empty.dc.html",
   "cat/CAT-01-catalog-grid.dc.html",
   "cat/CAT-01-catalog-limit.dc.html",

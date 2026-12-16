@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Подбор телефонов — память строками, цвета в строке модели</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/dreamui/tokens.css">
+<link rel="stylesheet" href="../ds/dreamui/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+/* SH:BEGIN — Dream UI · shell additions v1 (_shell/SHELL.md §0). Tokens only. Copy this whole block into <helmet><style>. */
+/* sidebar: organization switcher, expandable groups, session row */
+.sh-org{width:100%;min-height:var(--touch-min);padding:var(--space-4) var(--space-8) var(--space-4) var(--space-6);border:1px solid var(--border-default);background:var(--surface);box-shadow:var(--shadow-xs)}
+.sh-org:hover{background:var(--surface);border-color:var(--border-strong)}
+.sh-org>span:nth-child(2){flex:1 1 auto;min-width:0}
+.sh-org .dd-switcher__org,.sh-org .dd-switcher__branch{overflow:hidden;text-overflow:ellipsis}
+.dd-nav-item[aria-expanded="true"]{color:var(--text-primary)}
+.sh-chev{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.sh-subnav{display:flex;flex-direction:column;gap:0;margin:var(--space-2) 0 var(--space-4) calc(var(--space-8) + var(--icon-md) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.sh-subnav .dd-nav-item{height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-16);font-weight:400}
+.sh-subnav .dd-nav-item--active{font-weight:500}
+.sh-session{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) var(--space-4) 0 var(--space-8)}
+.dd-sidebar__footer>.dd-nav-item{height:var(--control-sm)}
+.sh-session__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sh-session__name{font-size:13px;line-height:18px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-session__meta{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-touch .dd-nav-item,.sh-touch .sh-subnav .dd-nav-item{height:var(--touch-min)}
+/* topbar */
+.sh-vsep{flex:none;width:1px;height:var(--space-24);background:var(--border-default)}
+.sh-count{position:absolute;top:calc(var(--space-2) * -1);right:calc(var(--space-2) * -1);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.dd-topbar .dd-breadcrumbs{margin:0;min-width:0;white-space:nowrap}
+.sh-crumb-current{color:var(--text-primary);font-weight:500}
+.dd-search-trigger>span:first-of-type{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font-size:15px;line-height:22px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* page */
+.sh-page{display:flex;flex-direction:column;gap:var(--space-24)}
+.sh-page-head{display:flex;flex-direction:column;gap:var(--space-16)}
+.sh-page-head .dd-page-header{margin:0}
+.sh-content-wide{padding:var(--space-32) var(--space-40)}
+/* POS frame */
+.sh-pos-bar{height:var(--control-pos-lg);padding:0 var(--space-12) 0 var(--space-16)}
+.sh-reg{display:flex;align-items:center;gap:var(--space-12);min-width:0}
+.sh-reg__icon{display:inline-flex;align-items:center;justify-content:center;width:var(--avatar-lg);height:var(--avatar-lg);flex:none;border-radius:var(--radius-md);background:var(--primary-subtle);color:var(--primary-text)}
+.sh-reg__title{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.sh-reg__meta{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap}
+.sh-clock{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.sh-clock__time{font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.sh-clock__date{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cashier{min-height:var(--touch-pos);height:var(--touch-pos);padding:0 var(--space-12) 0 var(--space-6)}
+.sh-catalog{padding:0;gap:0;overflow:hidden}
+.sh-catalog__tools{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-16) var(--space-16) var(--space-8)}
+.sh-catalog__scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--space-8) var(--space-16) var(--space-16)}
+.sh-hints{display:flex;align-items:center;gap:var(--space-6) var(--space-20);flex-wrap:wrap;padding:var(--space-8) var(--space-16);border-top:1px solid var(--border-default);background:var(--surface-2);font-size:13px;line-height:18px;color:var(--text-secondary)}
+.sh-hints>span{display:inline-flex;align-items:center;gap:var(--space-6);white-space:nowrap}
+.sh-cart-meta{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary);white-space:nowrap}
+.sh-cart-customer{padding:var(--space-12) var(--space-20);border-bottom:1px solid var(--border-subtle)}
+.sh-cart-customer .dd-customer-chip{width:100%}
+.sh-cart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+/* phone */
+.sh-phone-bar{padding:0 var(--space-8) 0 var(--space-12);gap:var(--space-4)}
+.dd-bottomnav__item{position:relative}
+.sh-tabcount{position:absolute;top:var(--space-6);left:calc(50% + var(--space-4));box-shadow:0 0 0 2px var(--surface)}
+.sh-drawer-left{left:0;right:auto;width:calc(100% - var(--space-48));border-left:0;border-right:1px solid var(--border-default)}
+.sh-drawer-left>.dd-sidebar{width:100%;border-right:0;background:var(--surface-overlay)}
+/* SH:END */
+/* PS — из «Касса — ПК» (POS-01): покупатель в чеке */
+.ps-bare{display:flex;align-items:center;gap:var(--space-12);flex:1 1 auto;min-width:0;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer;border-radius:var(--radius-full)}
+.dd-customer-chip>.ps-bare{align-self:stretch}
+.ps-bare:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+/* PK:BEGIN — «Подбор товаров» SCR-SYS-48 (PICKER_SPEC §2.1, §3): раскладка как PICK-01. Только токены.
+   --picker-tree-width и --picker-col-* — предложенные токены (PICKER_SPEC §12). */
+.pk-catalog{--picker-tree-width:200px;--picker-col-price:104px;--picker-col-color-own:105px;display:grid;grid-template-columns:var(--picker-tree-width) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.pk-keys{display:inline-flex;align-items:center;gap:var(--space-2)}
+/* дерево групп */
+.pk-tree{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--border-default)}
+.pk-tree__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);padding:var(--space-16) var(--space-12) var(--space-8) var(--space-16)}
+.pk-tree__title{font-size:13px;line-height:18px;font-weight:600;color:var(--text-secondary)}
+.pk-tree__list{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:auto;padding:0 var(--space-8) var(--space-8);-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-32)),transparent)}
+.pk-node{display:flex;align-items:center;gap:var(--space-8);flex:none;width:100%;min-height:var(--touch-pos);padding:var(--space-4) var(--space-8);border:0;border-radius:var(--radius-md);background:transparent;color:var(--text-secondary);font-family:inherit;font-size:15px;line-height:20px;font-weight:500;text-align:left;cursor:pointer}
+.pk-node:hover{background:var(--surface-3);color:var(--text-primary)}
+.pk-node:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.pk-node>.dd-icon,.pk-node__spacer{flex:none;width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+.pk-node__label{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pk-node__count{flex:none;font-size:13px;line-height:18px;font-weight:500;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.pk-node--active,.pk-node--active:hover{background:var(--primary-subtle);color:var(--primary-text)}
+.pk-node--active>.dd-icon,.pk-node--active .pk-node__count{color:var(--primary-text)}
+.pk-node[aria-expanded="true"]{color:var(--text-primary)}
+.pk-tree__group{display:flex;flex-direction:column;flex:none;margin:0 0 var(--space-4) calc(var(--space-8) + var(--icon-sm) / 2);padding-left:var(--space-6);border-left:1px solid var(--border-default)}
+.pk-node--child{padding-left:var(--space-12);font-weight:400}
+.pk-node--child.pk-node--active{font-weight:500}
+.pk-tree__sep{flex:none;height:1px;margin:var(--space-8);background:var(--border-subtle)}
+.pk-tree__foot{padding:var(--space-8);border-top:1px solid var(--border-default)}
+.pk-tree__foot .dd-btn{justify-content:flex-start;padding:0 var(--space-12)}
+.pk-tree__foot .dd-btn__hint{margin-left:auto}
+/* центральная колонка */
+.pk-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface)}
+.pk-tools{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-12) var(--space-16) var(--space-8)}
+.pk-toolrow{display:flex;align-items:center;gap:var(--space-8);min-width:0}
+.pk-toolrow .dd-segmented,.pk-toolrow .dd-chip,.pk-toolrow .dd-btn,.pk-toolrow .dd-icon-btn{flex:none}
+.pk-toolrow .dd-segmented--pos .dd-segmented__item{height:calc(var(--control-pos) - var(--space-6))}
+.pk-toolrow .dd-chip .dd-icon:last-child{color:var(--text-tertiary)}
+.pk-toolrow .dd-breadcrumbs{margin:0 0 0 var(--space-8);white-space:nowrap;font-size:14px;line-height:20px}
+/* рамка таблицы — dd-table-wrap--fill без боковых рамок; низ гаснет, как в PICK-01. Моделей 46, видны 4: пятой модели в
+   демо‑данных §10.6 нет, поэтому под iPhone 13 пусто и затухание ничего не срезает — что список длиннее, говорят крошки
+   «46 товаров» и aria-rowcount="-1" (число подстрок памяти по 46 моделям в §10.6 не задано). */
+.pk-main>.dd-table-wrap{border-width:1px 0 0;border-radius:0;-webkit-mask-image:linear-gradient(to bottom,black calc(100% - var(--space-16)),transparent);mask-image:linear-gradient(to bottom,black calc(100% - var(--space-16)),transparent)}
+/* таблица */
+.pk-table{table-layout:fixed}
+.pk-col--price{width:var(--picker-col-price)}
+.pk-table th{padding:0 var(--space-8)}
+.pk-table td{padding:0 var(--space-8)}
+.pk-table th:first-child,.pk-table td:first-child{padding-left:var(--space-16)}
+.pk-table td:first-child{padding-right:var(--space-4)}
+.pk-th{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:16px}
+.pk-th__sub{display:inline-flex;align-items:center;gap:var(--space-4);font-weight:500;color:var(--text-tertiary)}
+.dd-table th.pk-th--active{color:var(--primary-text);box-shadow:inset 0 -2px 0 var(--primary)}
+.dd-table th.pk-th--active .pk-th__sub{color:var(--primary-text)}
+/* место под фото 40 (§3.1): заглушка — заливка без рамки */
+.pk-thumb{display:grid;place-items:center;flex:none;width:var(--avatar-lg);height:var(--avatar-lg);border-radius:var(--radius-md);background:var(--surface-3);color:var(--text-tertiary)}
+.pk-thumb .dd-icon{width:var(--icon-md);height:var(--icon-md)}
+.pk-prod__name{font-size:14px;line-height:18px;font-weight:500;letter-spacing:-0.01em;color:var(--text-primary);white-space:nowrap}
+.pk-tag{display:inline-flex;align-items:center;padding:0 var(--space-4);border:1px solid var(--border-default);border-radius:var(--radius-xs);font-size:12px;line-height:14px;font-weight:600;letter-spacing:0.02em;color:var(--text-tertiary);white-space:nowrap}
+.pk-price{font-size:15px;line-height:20px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.pk-caret{flex:none;width:2px;height:var(--space-20);margin-left:var(--space-2);background:var(--text-primary)}
+.pk-buffer{color:var(--text-primary)}
+.pk-buffer b{font-weight:600;font-variant-numeric:tabular-nums}
+.sh-hints .dd-icon{width:var(--icon-sm);height:var(--icon-sm);color:var(--text-tertiary)}
+/* строка‑курсор = dd-row--selected + кольцо фокуса 2 px внутри строки (UI §7.13, §8.12.3) — как PICK-01 и PICK-21 */
+.pk-table tbody tr.dd-row--selected td{box-shadow:inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+.pk-table tbody tr.dd-row--selected td:first-child{box-shadow:inset 2px 0 0 var(--focus-ring),inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+.pk-table tbody tr.dd-row--selected td:last-child{box-shadow:inset -2px 0 0 var(--focus-ring),inset 0 2px 0 var(--focus-ring),inset 0 -2px 0 var(--focus-ring)}
+/* строка подсказок в два ряда (как PICK-21): буфер и действие ячейки, затем клавиши */
+.pk-hints-break{flex-basis:100%;height:0}
+/* PK:END */
+/* PZ:BEGIN — индикатор «Скан без клика» в поле поиска (PICKER_SPEC §7.5 п. 7, Р‑8) — из PICK-20. Только токены.
+   Фокус клавиатуры — в ячейке матрицы с буфером «1»: скан не попадёт в буфер ячейки (§7.5 п. 2), буфер станет его
+   количеством (п. 5). Строки последнего скана нет — скана не было. */
+.pz-scan{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:var(--space-2);flex:none;align-self:stretch;padding-left:var(--space-12);border-left:1px solid var(--border-subtle);font-size:12px;line-height:16px;white-space:nowrap}
+.pz-scan__ready{display:inline-flex;align-items:center;gap:var(--space-6);font-weight:500;color:var(--text-secondary)}
+.pz-scan__dot{flex:none;width:var(--space-8);height:var(--space-8);border-radius:var(--radius-full);background:var(--success)}
+/* PZ:END */
+/* MX:BEGIN — матрица вариантов в строке подбора (PICKER_SPEC §15.3, «свои значения в строке»: в «Apple» цветов больше 8,
+   общей шапки цветов нет). Модель — строки по памяти (фото и название у первой подстроки), цвета — ячейки строки.
+   Таблица 820 = Модель·память 183 · Розница 104 · ячейки 4 × 105 + 113. Ячейка шире 88 из §15.3: «Сияющая звезда» и
+   «0 · Самарканд 2» в 12 px занимают 92–97 px. Цель касания — вся ячейка (105 × 77…93), поле 32 — место ввода.
+   Ширина ячейки — --picker-col-color-own 105 (рядом с --picker-col-color 88 общих колонок PICK-21; оба — предложение picker-col-*).
+   Образец — рамка border-strong, как PICK-21 (border-default у светлых образцов почти не виден).
+   Hex — только образцы цвета: attribute_values.color_hex в style="background:…" у .pk-sw (данные товара, не стиль). */
+.pk-mx .pk-col--cell{width:var(--picker-col-color-own)}
+.pk-mx .pk-col--cell-last{width:calc(var(--picker-col-color-own) + var(--space-8))}
+.pk-mx td{height:auto;padding-top:var(--space-4);padding-bottom:var(--space-4)}
+.pk-mx td.pk-mxtd{padding:var(--space-4);vertical-align:bottom}
+.pk-mx td.pk-mxtd:last-child{padding-right:var(--space-12)}
+.pk-mx th.pk-mxhead{padding-left:var(--space-4)}
+.pk-mxhead__in{display:flex;align-items:baseline;gap:var(--space-8)}
+.pk-mxhead__sub{font-weight:500;color:var(--text-tertiary)}
+/* снимок другого филиала старше 15 мин (§3.1, §9 «Устаревшие остатки»): значок часов в шапке — в ячейке 97 px ему места нет */
+.pk-mxhead__note{display:inline-flex;align-items:center;gap:var(--space-4);margin-left:auto;font-weight:500;color:var(--text-tertiary);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pk-mxhead__note .dd-icon{flex:none}
+/* модель и память: подстроки модели — одним блоком (без линий в первой колонке), линия под фото — как в дереве групп */
+.pk-mx td.pk-mxm-td{position:relative}
+.pk-mx tr.pk-mx-sub:not(.pk-mx-last) td.pk-mxm-td{border-bottom-color:transparent}
+.pk-mx tr.pk-mx-last td{border-bottom-color:var(--border-default)}
+.pk-mx tr.pk-mx-sub td.pk-mxm-td::before{content:"";position:absolute;left:calc(var(--space-16) + var(--avatar-lg) / 2);top:0;bottom:0;border-left:1px solid var(--border-default)}
+.pk-mx tr.pk-mx-first td.pk-mxm-td::before{top:calc(50% + var(--avatar-lg) / 2 + var(--space-4))}
+.pk-mx tr.pk-mx-last td.pk-mxm-td::before{bottom:calc(50% - var(--space-2))}
+.pk-mx tr.pk-mx-sub td.pk-mxm-td::after{content:"";position:absolute;left:calc(var(--space-16) + var(--avatar-lg) / 2);top:calc(50% - var(--space-2));width:var(--space-12);border-top:1px solid var(--border-default)}
+.pk-mx tr.pk-mx-first td.pk-mxm-td::after{content:none}
+.pk-mxm{display:flex;align-items:center;gap:var(--space-8);min-width:0}
+.pk-mxm__text{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.pk-mxm__meta{display:inline-flex;align-items:center;gap:var(--space-4);min-width:0;white-space:nowrap;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.pk-mxm__meta .dd-mono{font-size:12px}
+.pk-mem{font-size:15px;line-height:20px;font-weight:600;color:var(--text-primary);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pk-mxm--sub{padding-left:calc(var(--avatar-lg) + var(--space-8))}
+/* цена подстроки: активный прайс крупно, «Опт» мелко под ним (§15.3) */
+.pk-mxp{display:flex;flex-direction:column;align-items:flex-end}
+.pk-mxp__opt{font-size:12px;line-height:16px;color:var(--text-tertiary);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* ячейка варианта: название цвета · поле с образцом · остаток в зале */
+.pk-mxc{display:flex;flex-direction:column;gap:var(--space-2);min-width:0;cursor:text}
+.pk-mxc__name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:16px;font-weight:500;letter-spacing:-0.01em;color:var(--text-secondary)}
+.pk-mxc__field{display:flex;align-items:center;gap:var(--space-4);height:var(--control-sm);padding:0 var(--space-8) 0 var(--space-6);border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-2)}
+.pk-mxc__field input{flex:1 1 auto;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:transparent;color:var(--text-primary);font-family:inherit;font-size:16px;line-height:24px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.pk-mxc__field input::placeholder{color:var(--text-tertiary);font-weight:500;opacity:1}
+.pk-sw{flex:none;width:var(--space-16);height:var(--space-16);border:1px solid var(--border-strong);border-radius:var(--radius-full)}
+.pk-mxc__stock{display:flex;align-items:center;gap:var(--space-2);min-height:var(--space-16);font-size:12px;line-height:16px;font-weight:500;color:var(--text-secondary);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pk-mxc__stock .dd-badge{height:calc(var(--space-16) + var(--space-2))}
+.pk-mxc__stock--zero{font-weight:400;color:var(--text-tertiary)}
+/* в фокусе: кольцо у поля ячейки; текущая подстрока — строка‑курсор PK (dd-row--selected + кольцо 2 px), Enter добавит
+   заполненные ячейки этой строки */
+.pk-mxc--focus .pk-mxc__name{font-weight:600;color:var(--text-primary)}
+.pk-mxc--focus .pk-mxc__field{background:var(--surface);border-color:var(--focus-ring);box-shadow:0 0 0 1px var(--focus-ring)}
+/* нет нигде: поле недоступно — пунктир, как «Нет» в POS-05; образец приглушён */
+.pk-mxc--none{cursor:not-allowed}
+.pk-mxc--none .pk-mxc__name{color:var(--text-tertiary)}
+.pk-mxc--none .pk-mxc__field{border-style:dashed;border-color:var(--border-default);background:var(--surface-2)}
+.pk-mxc--none .pk-sw{opacity:var(--opacity-disabled)}
+/* MX:END */
+</style>
+</helmet>
+<div class="dd-screen" data-theme="{{theme}}">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></symbol>
+<symbol id="i-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M11.53 2.3a.53.53 0 0 1 .95 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.91l5.16-.75a2.12 2.12 0 0 0 1.6-1.16z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
+<symbol id="i-columns" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+<symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-swatch-book" viewBox="0 0 24 24"><path d="M11 17a4 4 0 0 1-8 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2Z"/><path d="M16.7 13H19a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7"/><path d="M7 17h.01"/><path d="m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8"/></symbol>
+</svg>
+<div class="dd-pos-app">
+
+  <!-- ═══ Полоса кассы 64 (SH §2.2) ═══ -->
+  <header class="dd-topbar sh-pos-bar">
+    <div class="sh-reg">
+      <span class="sh-reg__icon" aria-hidden="true"><svg class="dd-icon"><use href="#i-cart"/></svg></span>
+      <span><span class="sh-reg__title">Касса A · Филиал Чиланзар</span><span class="sh-reg__meta">Baraka Savdo</span></span>
+    </div>
+    <span class="sh-vsep" aria-hidden="true"></span>
+    <span class="dd-pill dd-pill--success"><span class="dd-pill__dot"></span>Смена A‑3 открыта · с 09:00</span>
+    <span class="dd-topbar__spacer"></span>
+    <span class="dd-sync dd-sync--synced" role="status"><svg class="dd-icon" aria-hidden="true"><use href="#i-cloud-check"/></svg>Синхронизировано</span>
+    <span class="sh-vsep" aria-hidden="true"></span>
+    <span class="sh-clock" aria-label="Время 14:32, пятница, 27 ноября"><span class="sh-clock__time">14:32</span><span class="sh-clock__date">пт, 27 нояб.</span></span>
+    <button class="dd-switcher sh-cashier" type="button" aria-haspopup="menu" aria-label="Кассир Дилноза Юсупова. Сменить кассира или заблокировать, Ctrl+L">
+      <span class="dd-avatar dd-avatar--lg">ДЮ</span>
+      <span><span class="dd-switcher__org">Дилноза Юсупова</span><span class="dd-switcher__branch">Кассир</span></span>
+      <svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+    </button>
+    <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-menu"/></svg>Меню<span class="dd-btn__hint">Ctrl K</span></button>
+  </header>
+
+  <div class="dd-pos">
+    <!-- ═══ Область товаров = «Подбор» SCR-SYS-48, вид «Варианты: матрицей» (§15): группы 200 | матрица 820 ═══ -->
+    <section class="dd-pos__catalog sh-catalog pk-catalog" aria-label="Подбор товаров">
+
+      <!-- ГРУППЫ (PICKER_SPEC §5.1): как PICK-01; выбрана «Смартфоны › Apple · 46» -->
+      <nav class="pk-tree" aria-label="Группы товаров">
+        <div class="pk-tree__head">
+          <span class="pk-tree__title" id="pk-tree-title">Группы</span>
+          <span class="pk-keys" title="Скрыть или показать группы"><kbd class="dd-kbd">Ctrl</kbd><kbd class="dd-kbd">G</kbd></span>
+        </div>
+        <div class="pk-tree__list" role="tree" aria-labelledby="pk-tree-title">
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-package"/></svg><span class="pk-node__label">Все товары</span><span class="pk-node__count">2 418</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-star"/></svg><span class="pk-node__label">Избранное</span><span class="pk-node__count">18</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false" title="Позиции чеков филиала за 7 дней"><svg class="dd-icon" aria-hidden="true"><use href="#i-history"/></svg><span class="pk-node__label">Недавно продано</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-receipt-text"/></svg><span class="pk-node__label">В чеке</span><span class="pk-node__count">3</span></button>
+          <div class="pk-tree__sep" role="none"></div>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="true" aria-selected="false" aria-owns="pk-grp-phones"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg><span class="pk-node__label">Смартфоны</span><span class="pk-node__count">214</span></button>
+          <div class="pk-tree__group" role="group" id="pk-grp-phones" aria-label="Смартфоны">
+            <button class="pk-node pk-node--child pk-node--active" type="button" role="treeitem" aria-selected="true"><span class="pk-node__label">Apple</span><span class="pk-node__count">46</span></button>
+            <button class="pk-node pk-node--child" type="button" role="treeitem" aria-selected="false"><span class="pk-node__label">Samsung</span><span class="pk-node__count">58</span></button>
+            <button class="pk-node pk-node--child" type="button" role="treeitem" aria-selected="false"><span class="pk-node__label">Xiaomi</span><span class="pk-node__count">82</span></button>
+            <button class="pk-node pk-node--child" type="button" role="treeitem" aria-selected="false"><span class="pk-node__label">Другие</span><span class="pk-node__count">28</span></button>
+          </div>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Планшеты и ноутбуки</span><span class="pk-node__count">132</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Часы</span><span class="pk-node__count">96</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Наушники и колонки</span><span class="pk-node__count">186</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Чехлы и стёкла</span><span class="pk-node__count">62</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Зарядки и кабели</span><span class="pk-node__count">406</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Компьютерная периферия</span><span class="pk-node__count">412</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">ТВ и аудио</span><span class="pk-node__count">236</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Бытовая техника</span><span class="pk-node__count">298</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Умный дом</span><span class="pk-node__count">154</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Игры и консоли</span><span class="pk-node__count">126</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-expanded="false" aria-selected="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="pk-node__label">Фото и видео</span><span class="pk-node__count">84</span></button>
+          <button class="pk-node" type="button" role="treeitem" aria-selected="false"><span class="pk-node__spacer" aria-hidden="true"></span><span class="pk-node__label">Услуги</span><span class="pk-node__count">12</span></button>
+        </div>
+        <div class="pk-tree__foot">
+          <button class="dd-btn dd-btn--secondary dd-btn--pos dd-btn--block" type="button" aria-label="Все фильтры: наличие, бренд, цена, учёт, характеристики, архивные. Ctrl+Shift+F"><svg class="dd-icon" aria-hidden="true"><use href="#i-sliders"/></svg>Фильтры<span class="dd-btn__hint">Ctrl ⇧ F</span></button>
+        </div>
+      </nav>
+
+      <div class="pk-main">
+        <!-- Поиск во всех группах + вид; справа в поле — индикатор «Сканер готов · клик не нужен» (§7.5 п. 7, как PICK-20;
+             плейсхолдер короче эталона — место занято индикатором). «В наличии», крошки с числом, вид вариантов (§15.2: меню
+             «Варианты: матрицей · строками», только для этого устройства), колонки. Строки последнего скана в индикаторе нет:
+             на этом экране скана не было. -->
+        <div class="pk-tools">
+          <div class="pk-toolrow">
+            <label class="dd-input-group dd-input-group--pos dd-grow">
+              <span class="dd-input-group__affix"><svg class="dd-icon dd-icon--lg" aria-hidden="true"><use href="#i-scan"/></svg></span>
+              <input type="search" placeholder="Название или код" aria-label="Поиск во всех группах: штрихкод, QR, артикул, название, IMEI. F2. Скан принимается при любом фокусе; набранное в ячейке число станет количеством скана">
+              <span class="pz-scan"><span class="pz-scan__ready" role="status"><span class="pz-scan__dot" aria-hidden="true"></span>Сканер готов · клик не нужен</span></span>
+              <span class="dd-input-group__affix"><kbd class="dd-kbd">F2</kbd></span>
+            </label>
+            <div class="dd-segmented dd-segmented--pos" role="group" aria-label="Вид подбора, Ctrl+T">
+              <button class="dd-segmented__item dd-segmented__item--active" type="button" aria-pressed="true"><svg class="dd-icon" aria-hidden="true"><use href="#i-table"/></svg>Таблица</button>
+              <button class="dd-segmented__item" type="button" aria-pressed="false"><svg class="dd-icon" aria-hidden="true"><use href="#i-grid"/></svg>Плитки<span class="pk-keys"><kbd class="dd-kbd">Ctrl</kbd><kbd class="dd-kbd">T</kbd></span></button>
+            </div>
+          </div>
+          <div class="pk-toolrow">
+            <button class="dd-chip dd-chip--pos" type="button" aria-pressed="false">В наличии</button>
+            <span class="dd-breadcrumbs dd-grow" aria-live="polite" title="46 товаров · 112 вариантов"><span>Смартфоны</span><span aria-hidden="true">›</span><span class="sh-crumb-current">Apple</span><span aria-hidden="true">·</span><span>46 товаров</span></span>
+            <button class="dd-chip dd-chip--pos" type="button" aria-haspopup="menu" aria-label="Варианты: матрицей. Сменить на «строками» — только для этого устройства" title="Профиль «Электроника и телефоны»: матрица. Сменить — только для этого устройства"><svg class="dd-icon" aria-hidden="true"><use href="#i-swatch-book"/></svg>Варианты: матрицей<svg class="dd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <button class="dd-icon-btn dd-icon-btn--pos dd-icon-btn--outline" type="button" aria-label="Настроить колонки: видимость, порядок, ширина; варианты — матрицей или строками"><svg class="dd-icon" aria-hidden="true"><use href="#i-columns"/></svg></button>
+          </div>
+        </div>
+
+        <!-- МАТРИЦА (§15.3): строка — модель × память, ячейки — свои цвета модели (в группе их больше 8 — общей шапки нет).
+             Ячейка: название цвета · поле с образцом (attribute_values.color_hex) · остаток «Зал» (Ч‑зал); 0 — где есть; «нигде» —
+             поле недоступно. Цена — активный прайс «Розница · касса A», «Опт» мелко. Подстрока в фокусе — iPhone 15 · 256 ГБ. -->
+        <div class="dd-table-wrap dd-table-wrap--fill">
+          <table class="dd-table dd-table--pos pk-table pk-mx" role="grid" aria-label="Смартфоны › Apple: 46 товаров, варианты матрицей — память строками, цвета в строке модели" aria-rowcount="-1">
+            <colgroup>
+              <col>
+              <col class="pk-col--price">
+              <col class="pk-col--cell">
+              <col class="pk-col--cell">
+              <col class="pk-col--cell">
+              <col class="pk-col--cell">
+              <col class="pk-col--cell-last">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Модель · память</th>
+                <th scope="col" class="dd-table__num pk-th--active" title="Активная цена: прайс кассы A; «Опт» — мелко под ней"><span class="pk-th"><span>Розница</span><span class="pk-th__sub">касса A</span></span></th>
+                <th scope="colgroup" colspan="5" class="pk-mxhead" title="Остаток — склад продаж кассы A (торговый зал); при нуле — где есть"><span class="pk-mxhead__in"><span>Цвет · остаток в зале</span><span class="pk-mxhead__sub">у каждой модели свои цвета</span><span class="pk-mxhead__note" title="При нуле — где есть. Юнусабад — на 14:31; Самарканд — снимок на 13:58, старше 15 мин"><svg class="dd-icon dd-icon--xs" aria-hidden="true"><use href="#i-clock"/></svg>Самарканд на 13:58</span></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- iPhone 15 · APL-IP15: 3 подстроки памяти × 5 цветов (§10.6) -->
+              <tr class="pk-mx-sub pk-mx-first">
+                <td class="pk-mxm-td" role="rowheader"><div class="pk-mxm"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-smartphone"/></svg></span><span class="pk-mxm__text"><span class="pk-prod__name">iPhone 15</span><span class="pk-mem">128 ГБ</span><span class="pk-mxm__meta"><span class="pk-tag" title="Учёт по IMEI: Enter откроет выбор IMEI">IMEI</span><span class="dd-mono">APL‑IP15</span></span></span></div></td>
+                <td class="dd-table__num"><div class="pk-mxp"><span class="pk-price">11 890 000</span><span class="pk-mxp__opt">Опт 11 590 000</span></div></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc" title="В чеке 1. Набранное добавится; «=» — заменить"><span class="pk-mxc__name">Чёрный</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#2E2E30;" aria-hidden="true"></span><input type="text" inputmode="numeric" placeholder="1" aria-label="Количество: iPhone 15 128 ГБ, чёрный: в зале 2; в чеке 1, набранное добавится"></span><span class="pk-mxc__stock">2 шт<span class="dd-badge dd-badge--primary-solid">В чеке · 1</span></span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Синий</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#C9D6E3;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 128 ГБ, синий: в зале 3"></span><span class="pk-mxc__stock">3 шт</span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Зелёный</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#D5E5D2;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 128 ГБ, зелёный: в зале 2"></span><span class="pk-mxc__stock">2 шт</span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc" title="Нет в зале. Есть: Юнусабад 1"><span class="pk-mxc__name">Жёлтый</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#F5E7A8;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 128 ГБ, жёлтый: в зале 0, есть: Юнусабад 1"></span><span class="pk-mxc__stock pk-mxc__stock--zero">0 · Юнусабад 1</span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Розовый</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#F4D3D8;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 128 ГБ, розовый: в зале 1"></span><span class="pk-mxc__stock">1 шт</span></label></td>
+              </tr>
+              <tr class="dd-row--selected pk-mx-sub" aria-selected="true">
+                <td class="pk-mxm-td" role="rowheader"><div class="pk-mxm pk-mxm--sub"><span class="pk-mem">256 ГБ</span></div></td>
+                <td class="dd-table__num"><div class="pk-mxp"><span class="pk-price">13 490 000</span><span class="pk-mxp__opt">Опт 13 190 000</span></div></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Чёрный</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#2E2E30;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 256 ГБ, чёрный: в зале 1"></span><span class="pk-mxc__stock">1 шт</span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc pk-mxc--focus"><span class="pk-mxc__name">Синий</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#C9D6E3;" aria-hidden="true"></span><input type="text" inputmode="numeric" value="1" aria-label="Количество: iPhone 15 256 ГБ, синий: в зале 4" aria-describedby="pk-buf"><span class="pk-caret" aria-hidden="true"></span></span><span class="pk-mxc__stock">4 шт</span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc" title="Нет в зале. Есть: Юнусабад 3"><span class="pk-mxc__name">Зелёный</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#D5E5D2;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 256 ГБ, зелёный: в зале 0, есть: Юнусабад 3"></span><span class="pk-mxc__stock pk-mxc__stock--zero">0 · Юнусабад 3</span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Жёлтый</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#F5E7A8;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 256 ГБ, жёлтый: в зале 2"></span><span class="pk-mxc__stock">2 шт</span></label></td>
+                <td class="pk-mxtd" role="gridcell" aria-disabled="true"><span class="pk-mxc pk-mxc--none" role="group" aria-label="iPhone 15 256 ГБ, розовый: нет ни в одном филиале — недоступно" title="Нет ни в одном филиале"><span class="pk-mxc__name">Розовый</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#F4D3D8;" aria-hidden="true"></span></span><span class="pk-mxc__stock pk-mxc__stock--zero">0 · нигде</span></span></td>
+              </tr>
+              <tr class="pk-mx-sub pk-mx-last">
+                <td class="pk-mxm-td" role="rowheader"><div class="pk-mxm pk-mxm--sub"><span class="pk-mem">512 ГБ</span></div></td>
+                <td class="dd-table__num"><div class="pk-mxp"><span class="pk-price">16 690 000</span><span class="pk-mxp__opt">Опт 16 390 000</span></div></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Чёрный</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#2E2E30;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 512 ГБ, чёрный: в зале 2"></span><span class="pk-mxc__stock">2 шт</span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc" title="Нет в зале. Есть: Самарканд 1 (снимок на 13:58)"><span class="pk-mxc__name">Синий</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#C9D6E3;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 512 ГБ, синий: в зале 0, есть: Самарканд 1 (снимок на 13:58)"></span><span class="pk-mxc__stock pk-mxc__stock--zero">0 · Самарканд 1</span></label></td>
+                <td class="pk-mxtd" role="gridcell" aria-disabled="true"><span class="pk-mxc pk-mxc--none" role="group" aria-label="iPhone 15 512 ГБ, зелёный: нет ни в одном филиале — недоступно" title="Нет ни в одном филиале"><span class="pk-mxc__name">Зелёный</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#D5E5D2;" aria-hidden="true"></span></span><span class="pk-mxc__stock pk-mxc__stock--zero">0 · нигде</span></span></td>
+                <td class="pk-mxtd" role="gridcell" aria-disabled="true"><span class="pk-mxc pk-mxc--none" role="group" aria-label="iPhone 15 512 ГБ, жёлтый: нет ни в одном филиале — недоступно" title="Нет ни в одном филиале"><span class="pk-mxc__name">Жёлтый</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#F5E7A8;" aria-hidden="true"></span></span><span class="pk-mxc__stock pk-mxc__stock--zero">0 · нигде</span></span></td>
+                <td class="pk-mxtd" role="gridcell" aria-disabled="true"><span class="pk-mxc pk-mxc--none" role="group" aria-label="iPhone 15 512 ГБ, розовый: нет ни в одном филиале — недоступно" title="Нет ни в одном филиале"><span class="pk-mxc__name">Розовый</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#F4D3D8;" aria-hidden="true"></span></span><span class="pk-mxc__stock pk-mxc__stock--zero">0 · нигде</span></span></td>
+              </tr>
+              <!-- iPhone 15 Pro · APL-IP15P: 2 подстроки памяти × 4 цветов (§10.6) -->
+              <tr class="pk-mx-sub pk-mx-first">
+                <td class="pk-mxm-td" role="rowheader"><div class="pk-mxm"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-smartphone"/></svg></span><span class="pk-mxm__text"><span class="pk-prod__name">iPhone 15 Pro</span><span class="pk-mem">256 ГБ</span><span class="pk-mxm__meta"><span class="pk-tag" title="Учёт по IMEI: Enter откроет выбор IMEI">IMEI</span><span class="dd-mono">APL‑IP15P</span></span></span></div></td>
+                <td class="dd-table__num"><div class="pk-mxp"><span class="pk-price">16 490 000</span><span class="pk-mxp__opt">Опт 16 190 000</span></div></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Натуральный титан</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#BAB5AA;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 Pro 256 ГБ, натуральный титан: в зале 2"></span><span class="pk-mxc__stock">2 шт</span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Синий титан</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#3F4A5C;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 Pro 256 ГБ, синий титан: в зале 1"></span><span class="pk-mxc__stock">1 шт</span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc" title="Нет в зале. Есть: Склад за залом (Ч‑склад) 1"><span class="pk-mxc__name">Белый титан</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#E9E7E2;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 Pro 256 ГБ, белый титан: в зале 0, есть: Склад за залом (Ч‑склад) 1"></span><span class="pk-mxc__stock pk-mxc__stock--zero">0 · скл. 1</span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Чёрный титан</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#3B3B3D;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 Pro 256 ГБ, чёрный титан: в зале 3"></span><span class="pk-mxc__stock">3 шт</span></label></td>
+                <td class="pk-mxtd" role="presentation"></td>
+              </tr>
+              <tr class="pk-mx-sub pk-mx-last">
+                <td class="pk-mxm-td" role="rowheader"><div class="pk-mxm pk-mxm--sub"><span class="pk-mem">512 ГБ</span></div></td>
+                <td class="dd-table__num"><div class="pk-mxp"><span class="pk-price">19 690 000</span><span class="pk-mxp__opt">Опт 19 290 000</span></div></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Натуральный титан</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#BAB5AA;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 Pro 512 ГБ, натуральный титан: в зале 1"></span><span class="pk-mxc__stock">1 шт</span></label></td>
+                <td class="pk-mxtd" role="gridcell" aria-disabled="true"><span class="pk-mxc pk-mxc--none" role="group" aria-label="iPhone 15 Pro 512 ГБ, синий титан: нет ни в одном филиале — недоступно" title="Нет ни в одном филиале"><span class="pk-mxc__name">Синий титан</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#3F4A5C;" aria-hidden="true"></span></span><span class="pk-mxc__stock pk-mxc__stock--zero">0 · нигде</span></span></td>
+                <td class="pk-mxtd" role="gridcell" aria-disabled="true"><span class="pk-mxc pk-mxc--none" role="group" aria-label="iPhone 15 Pro 512 ГБ, белый титан: нет ни в одном филиале — недоступно" title="Нет ни в одном филиале"><span class="pk-mxc__name">Белый титан</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#E9E7E2;" aria-hidden="true"></span></span><span class="pk-mxc__stock pk-mxc__stock--zero">0 · нигде</span></span></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Чёрный титан</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#3B3B3D;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 15 Pro 512 ГБ, чёрный титан: в зале 1"></span><span class="pk-mxc__stock">1 шт</span></label></td>
+                <td class="pk-mxtd" role="presentation"></td>
+              </tr>
+              <!-- iPhone 14 · APL-IP14: 1 подстрока памяти × 5 цветов (§10.6) -->
+              <tr class="pk-mx-last">
+                <td class="pk-mxm-td" role="rowheader"><div class="pk-mxm"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-smartphone"/></svg></span><span class="pk-mxm__text"><span class="pk-prod__name">iPhone 14</span><span class="pk-mem">128 ГБ</span><span class="pk-mxm__meta"><span class="pk-tag" title="Учёт по IMEI: Enter откроет выбор IMEI">IMEI</span><span class="dd-mono">APL‑IP14</span></span></span></div></td>
+                <td class="dd-table__num"><div class="pk-mxp"><span class="pk-price">9 490 000</span><span class="pk-mxp__opt">Опт 9 190 000</span></div></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Полночь</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#222A33;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 14 128 ГБ, полночь: в зале 3"></span><span class="pk-mxc__stock">3 шт</span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Сияющая звезда</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#F2EDE4;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 14 128 ГБ, сияющая звезда: в зале 1"></span><span class="pk-mxc__stock">1 шт</span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Синий</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#C9D6E3;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 14 128 ГБ, синий: в зале 2"></span><span class="pk-mxc__stock">2 шт</span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc" title="Нет в зале. Есть: Самарканд 2 (снимок на 13:58)"><span class="pk-mxc__name">Фиолетовый</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#D9CBE6;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 14 128 ГБ, фиолетовый: в зале 0, есть: Самарканд 2 (снимок на 13:58)"></span><span class="pk-mxc__stock pk-mxc__stock--zero">0 · Самарканд 2</span></label></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Жёлтый</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#F5E7A8;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 14 128 ГБ, жёлтый: в зале 1"></span><span class="pk-mxc__stock">1 шт</span></label></td>
+              </tr>
+              <!-- iPhone 13 · APL-IP13: 1 подстрока памяти × 3 цветов (§10.6) -->
+              <tr class="pk-mx-last">
+                <td class="pk-mxm-td" role="rowheader"><div class="pk-mxm"><span class="pk-thumb" aria-hidden="true"><svg class="dd-icon"><use href="#i-smartphone"/></svg></span><span class="pk-mxm__text"><span class="pk-prod__name">iPhone 13</span><span class="pk-mem">128 ГБ</span><span class="pk-mxm__meta"><span class="pk-tag" title="Учёт по IMEI: Enter откроет выбор IMEI">IMEI</span><span class="dd-mono">APL‑IP13</span></span></span></div></td>
+                <td class="dd-table__num"><div class="pk-mxp"><span class="pk-price">7 990 000</span><span class="pk-mxp__opt">Опт 7 690 000</span></div></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Тёмная ночь</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#232A31;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 13 128 ГБ, тёмная ночь: в зале 2"></span><span class="pk-mxc__stock">2 шт</span></label></td>
+                <td class="pk-mxtd" role="gridcell" aria-disabled="true"><span class="pk-mxc pk-mxc--none" role="group" aria-label="iPhone 13 128 ГБ, сияющая звезда: нет ни в одном филиале — недоступно" title="Нет ни в одном филиале"><span class="pk-mxc__name">Сияющая звезда</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#F2EDE4;" aria-hidden="true"></span></span><span class="pk-mxc__stock pk-mxc__stock--zero">0 · нигде</span></span></td>
+                <td class="pk-mxtd" role="gridcell"><label class="pk-mxc"><span class="pk-mxc__name">Тёмно‑синий</span><span class="pk-mxc__field"><span class="pk-sw" style="background:#2D4E6E;" aria-hidden="true"></span><input type="text" inputmode="numeric" aria-label="Количество: iPhone 13 128 ГБ, тёмно‑синий: в зале 1"></span><span class="pk-mxc__stock">1 шт</span></label></td>
+                <td class="pk-mxtd" role="presentation"></td>
+                <td class="pk-mxtd" role="presentation"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Строка подсказок SCR-POS-56 для ячейки матрицы: серийный товар — Enter открывает выбор IMEI (POS-06), скан IMEI коробки
+             определяет и вариант, и единицу (§15.3). Буфер — без названия, как §10.6 и PICK-01; код экрана POS-06 кассиру не
+             показывается. Два ряда, как PICK-21: буфер и действие ячейки, затем клавиши (↑↓ — та же колонка в соседней строке,
+             Esc — сбросить буферы строки, §15.3, §8.1) -->
+        <footer class="sh-hints" aria-label="Горячие клавиши">
+          <span class="pk-buffer" id="pk-buf">1 шт × 13 490 000 = <b>13 490 000 сум</b></span>
+          <span><kbd class="dd-kbd">Enter</kbd>выбрать IMEI</span>
+          <span><svg class="dd-icon" aria-hidden="true"><use href="#i-scan"/></svg>или отсканируйте IMEI коробки</span>
+          <span class="pk-hints-break" aria-hidden="true"></span>
+          <span><kbd class="dd-kbd">←</kbd><kbd class="dd-kbd">→</kbd>цвет</span>
+          <span><kbd class="dd-kbd">↑</kbd><kbd class="dd-kbd">↓</kbd>строка</span>
+          <span><kbd class="dd-kbd">Ctrl</kbd><kbd class="dd-kbd">I</kbd>остатки</span>
+          <span><kbd class="dd-kbd">Esc</kbd>сбросить строку</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ═══ ЧЕК 420 (SH §2): позиции A‑000483, итог и «Оплатить» всегда видны ═══ -->
+    <aside class="dd-pos__cart" aria-label="Текущий чек">
+      <div class="dd-pos__cart-head">
+        <div class="dd-grow" style="min-width: 0;"><h2 class="pos-heading">Чек</h2><span class="sh-cart-meta">Новый чек · 3 позиции</span><span class="sh-cart-meta">Продавец: Сардор Ахмедов</span></div>
+        <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Отложенные чеки: 2, F9"><svg class="dd-icon" aria-hidden="true"><use href="#i-clock"/></svg><span class="dd-badge dd-badge--count dd-badge--primary-solid sh-count">2</span></button>
+        <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Действия с чеком: очистить, комментарий, продавец" aria-haspopup="menu"><svg class="dd-icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg></button>
+      </div>
+      <div class="sh-cart-customer">
+        <div class="dd-customer-chip" style="width: 100%;">
+          <button class="ps-bare" type="button" aria-label="Покупатель Бахтиёр Рашидов: мини‑карточка, сменить — F4"><span class="dd-avatar dd-avatar--lg">БР</span><span class="dd-grow"><span class="dd-customer-chip__name">Бахтиёр Рашидов</span><span class="dd-customer-chip__meta">+998 •• ••• •• 07 · бонусы 48 200</span></span></button>
+          <button class="dd-icon-btn dd-icon-btn--pos" type="button" aria-label="Открепить покупателя"><svg class="dd-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+      </div>
+      <div class="dd-pos__lines" role="listbox" aria-label="Позиции чека">
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">iPhone 15 128GB, чёрный</span>
+          <span class="dd-cart-line__total">11 890 000</span>
+          <span class="dd-cart-line__meta">1 × 11 890 000 · IMEI …9536</span>
+        </div>
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">Чехол Spigen Ultra Hybrid, iPhone 15</span>
+          <span class="dd-cart-line__total">448 200</span>
+          <span class="dd-cart-line__meta">2 × 249 000 · акция «Комплект» −49 800</span>
+        </div>
+        <div class="dd-cart-line" role="option" aria-selected="false">
+          <span class="dd-cart-line__name">Защитное стекло 3D, iPhone 15</span>
+          <span class="dd-cart-line__total">134 100</span>
+          <span class="dd-cart-line__meta">1 × 149 000 · акция «Комплект» −14 900</span>
+        </div>
+      </div>
+      <div class="dd-totals">
+        <div class="dd-totals__row"><span>Товаров: 4 шт.</span><span>12 537 000 сум</span></div>
+        <div class="dd-totals__row"><span>Скидка</span><span>−64 700 сум</span></div>
+        <div class="dd-totals__row dd-totals__row--muted"><span>В т. ч. НДС 12 %</span><span>1 336 318 сум</span></div>
+        <div class="dd-totals__due" aria-live="polite"><span class="dd-totals__due-label">К оплате</span><span class="dd-totals__due-value">12 472 300<small>сум</small></span></div>
+        <div class="sh-cart-actions">
+          <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button">Отложить<span class="dd-btn__hint">F8</span></button>
+          <button class="dd-btn dd-btn--secondary dd-btn--pos" type="button" aria-label="Скидка на чек, Shift+F5" title="Скидка на чек (скидка на позицию — F5)"><svg class="dd-icon" aria-hidden="true"><use href="#i-percent"/></svg>На чек<span class="dd-btn__hint">Shift F5</span></button>
+        </div>
+        <button class="dd-pay" type="button"><span>Оплатить</span><span class="dd-pay__amount"><kbd class="dd-kbd">F12</kbd></span></button>
+      </div>
+    </aside>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

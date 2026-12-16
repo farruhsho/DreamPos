@@ -1,5 +1,5 @@
 {
- "project/Main.dc.html": "0bd54b8266686d95ebeeac103b655dd76fec7114",
+ "project/Main.dc.html": "efd67814d6ac95389ec969bd9e86759893d9a2fa",
  "project/_shell/shell-backoffice-phone.dc.html": "ebfade96cea98c27d894a905e9d4b30f640c80ef",
  "project/_shell/shell-backoffice-rail.dc.html": "0cc648d1eab318f5d4479f35dcf93725bff7cd4f",
  "project/_shell/shell-backoffice.dc.html": "f818f9e0bdc98b88df7b301b6d1441eee8ea3119",
@@ -179,7 +179,7 @@
  "project/auth/ONB-10-migrate-success.dc.html": "449f4ddc3654cd38304f84c2ec05380a9452e28c",
  "project/auth/ONB-10-migrate.dc.html": "68f374356517b56bb9707e20e7f9f546003e445b",
  "project/auth/ONB-11-checklist.dc.html": "db1877d903c79dc8f2863894a71d764a6ce16193",
- "project/canvas.json": "e71932fc2cf5a172e1c0bbcd0f465880993f6d4c",
+ "project/canvas.json": "5514b02ab5ba8b528a381e6a190f303fba4fee96",
  "project/cat/CAT-01-catalog-empty.dc.html": "437cbf15f9219203e76d06db1339129b752ebfc4",
  "project/cat/CAT-01-catalog-grid.dc.html": "7fd3af7f3df24cfe2e21072cf2d3fe02d9c56746",
  "project/cat/CAT-01-catalog-limit.dc.html": "adb24e43033867abbe57a353314d7aef5d680c4a",
@@ -858,5 +858,9 @@
  "project/pick/PICK-08-desktop-empty-no-access.dc.html": "3d4a6bc521cb59830d5cd06f099937b75ecbf8af",
  "project/pick/PICK-17-phone-camera-denied.dc.html": "9b877126cef113848e483a6bc39442993510f895",
  "project/pick/PICK-18-desktop-empty-catalog.dc.html": "db940d32a3564201aa0c5756ce422475f0cfc081",
- "project/pick/PICK-19-desktop-tariff-limit.dc.html": "31471f9b1122075e427616b5ed382629dce33b0b"
+ "project/pick/PICK-19-desktop-tariff-limit.dc.html": "31471f9b1122075e427616b5ed382629dce33b0b",
+ "project/pick/PICK-20-desktop-scan-no-click.dc.html": "c5024a4e211c4d9cf059620db927b0c6bce262e3",
+ "project/pick/PICK-21-desktop-matrix-plumbing.dc.html": "894aea853fc418fbb231a9252bc97c5af7442152",
+ "project/pick/PICK-22-desktop-matrix-phones.dc.html": "5b01eba61a07bdc8cf52f19d360d8e827cb546d1",
+ "project/pick/PICK-23-phone-colors-sheet.dc.html": "80b14c0cbe3233bc115b37485e020193619d382d"
 }

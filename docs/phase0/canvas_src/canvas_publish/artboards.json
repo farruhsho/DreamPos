@@ -6663,6 +6663,75 @@
    "I"
   ]
  },
+ "pick/PICK-20-desktop-scan-no-click.dc.html": {
+  "title": "Подбор — скан без клика: фокус в группах, товар добавлен",
+  "folder": "pick",
+  "screenIds": [
+   "SCR-SYS-48",
+   "SCR-POS-01",
+   "SCR-POS-03"
+  ],
+  "w": 1440,
+  "h": 900,
+  "kind": "page",
+  "interactive": false,
+  "inManifest": true,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-21-desktop-matrix-plumbing.dc.html": {
+  "title": "Подбор сантехники — расцветки группы колонками",
+  "folder": "pick",
+  "screenIds": [
+   "SCR-SYS-48",
+   "SCR-POS-01"
+  ],
+  "w": 1440,
+  "h": 900,
+  "kind": "page",
+  "interactive": false,
+  "inManifest": true,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-22-desktop-matrix-phones.dc.html": {
+  "title": "Подбор телефонов — память строками, цвета в строке модели",
+  "folder": "pick",
+  "screenIds": [
+   "SCR-SYS-48",
+   "SCR-POS-01",
+   "SCR-POS-05",
+   "SCR-POS-06"
+  ],
+  "w": 1440,
+  "h": 900,
+  "kind": "page",
+  "interactive": false,
+  "inManifest": true,
+  "canvas": [
+   "I"
+  ]
+ },
+ "pick/PICK-23-phone-colors-sheet.dc.html": {
+  "title": "Подбор на телефоне — расцветки в шторке",
+  "folder": "pick",
+  "screenIds": [
+   "SCR-SYS-48",
+   "SCR-SYS-50",
+   "SCR-POS-05",
+   "SCR-POS-74"
+  ],
+  "w": 390,
+  "h": 844,
+  "kind": "phone",
+  "interactive": false,
+  "inManifest": true,
+  "canvas": [
+   "I"
+  ]
+ },
  "pos/POS-01-empty.dc.html": {
   "title": "Касса — пустой чек и быстрые кнопки",
   "folder": "pos",
