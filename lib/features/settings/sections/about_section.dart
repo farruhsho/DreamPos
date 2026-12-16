@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/update_ui.dart' show explainInstallPermission, launchUpdate, prepareUpdate, updateErrorText;
+import '../../../app/update_ui.dart' show explainInstallPermission, launchUpdate, prepareUpdate, updateChannelLabel, updateErrorText;
 import '../../../core/app_version.g.dart';
 import '../../../core/design/design.dart';
 import '../../../core/diagnostics/crash_log.dart';
@@ -132,13 +132,6 @@ class AboutSection extends ConsumerWidget {
   }
 }
 
-/// Name of an update channel (SA U‑3; `test` = platform-plus R2).
-String updateChannelLabel(AppLocalizations l, String channel) => switch (channel) {
-      UpdateChannels.beta => l.settingsUpdateChannelBeta,
-      UpdateChannels.pilot => l.settingsUpdateChannelPilot,
-      UpdateChannels.test => l.settingsUpdateChannelTest,
-      _ => l.settingsUpdateChannelStable,
-    };
 
 /// Browser build: no installer. The page loads the deployed version on
 /// every reload; the deployed version is shown with a reload button when it

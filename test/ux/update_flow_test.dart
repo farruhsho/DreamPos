@@ -288,7 +288,8 @@ void main() {
         await platformOpenMenuFor(tester, 'platform-tab-updates');
         await app.tapKey('platform-tab-updates', 14);
         expect(find.byKey(const ValueKey('platform-update-channel')), findsOneWidget);
-        expect(find.text('Как у магазинов (pilot)'), findsOneWidget);
+        // the channel by its name, not its id «pilot»
+        expect(find.text('Как у магазинов: Основной (магазины)'), findsOneWidget);
 
         await app.tapKey('platform-update-channel-test', 14);
         await app.settle();

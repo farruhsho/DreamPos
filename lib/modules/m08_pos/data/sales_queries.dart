@@ -82,6 +82,13 @@ _Where _salesWhere(SalesFilter f, DateTime now) {
       or.add('c.phone LIKE ?');
       vars.add(Variable.withString('%$digits%'));
     }
+    // a phone's IMEI (a return starts from the phone): the sale it was sold
+    // with (IMEI 1, IMEI 2 or a corrected former number)
+    if (digits.length >= 14 && digits.length <= 16 && digits == q.replaceAll(RegExp(r'[\s\-./]'), '')) {
+      or.add('EXISTS (SELECT 1 FROM imei_units u WHERE u.sold_sale_id = s.id AND u.deleted_at IS NULL '
+          'AND (u.serial_key = ? OR u.serial_key_2 = ? OR u.serial_key_prev = ?))');
+      vars.addAll([for (var i = 0; i < 3; i++) Variable.withString(digits)]);
+    }
     parts.add('(${or.join(' OR ')})');
   }
   return _Where(parts.join(' AND '), vars);

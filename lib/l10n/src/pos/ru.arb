@@ -299,7 +299,7 @@
   "posCameraAdded": "+{added} {name} · в чеке {total}",
   "posCameraInCart": "{name} · в чеке {total}",
   "posCameraLaterWeight": "{name}: вес спросим, когда закроете камеру",
-  "posCameraLaterImei": "{name}: IMEI спросим, когда закроете камеру",
+  "posCameraLaterImei": "{name}: IMEI спросим, когда закроете камеру — или наведите на IMEI сейчас",
   "posCameraLaterCode": "IMEI {code}: проверим, когда закроете камеру",
   "posCameraLaterChoice": "«{code}»: несколько товаров — выберете, когда закроете камеру",
   "posShareReceipt": "Поделиться чеком",
@@ -311,5 +311,9 @@
   "posPreCheckBusy": "Пречек уже готовится или ждёт в окне печати",
   "posPreCheckPrintFailed": "Не удалось напечатать пречек: {error}",
   "posPreCheckShareFailed": "Не удалось поделиться пречеком: {error}",
-  "posScanIsSerial": "{code} похож на серийный номер (S/N). Сканируйте штрихкод товара или IMEI"
+  "posScanIsSerial": "{code} похож на серийный номер (S/N). Сканируйте штрихкод товара или IMEI",
+  "posCameraImeiFor": "IMEI {imei} — для «{name}»: проверим, когда закроете камеру",
+  "posCameraBoxInCart": "{name}: этот телефон уже в чеке по IMEI",
+  "posCameraLaterAlready": "{code}: уже ждёт — проверим, когда закроете камеру",
+  "posLeaveParks": "В чеке позиций: {count}. Чек будет отложен — вернуть его можно кнопкой «Отложенные» (F9)."
 }

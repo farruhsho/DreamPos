@@ -14,7 +14,9 @@ import '../core/registries/audit_codes.g.dart';
 
 /// Daily automatic backup (setting `auto_backup_daily` = '1').
 /// Checked 10 s after the shell starts and then hourly, because a till often
-/// runs for days without restart. Old backups are never deleted automatically.
+/// runs for days without restart. These copies are named `auto-daily-…` and
+/// only the newest [BackupService.dailyBackupKeep] are kept; backups made by
+/// hand are never deleted automatically.
 Future<bool> runAutoBackupIfDue(AppDatabase db, {DateTime? now, BackupService? service}) async {
   if (await db.getSetting(SettingKeys.autoBackupDaily) != '1') return false;
   final t = now ?? DateTime.now();
@@ -23,7 +25,7 @@ Future<bool> runAutoBackupIfDue(AppDatabase db, {DateTime? now, BackupService? s
     return false;
   }
   final svc = service ?? BackupService(db, getApplicationDocumentsDirectory);
-  await svc.create(now: t);
+  await svc.create(now: t, daily: true);
   await db.audit(AuditCodes.backupAuto);
   return true;
 }

@@ -70,4 +70,18 @@ void main() {
     final c = till(path: () async => throw const FileSystemException('no app dir'));
     expect(await c.read(parkedCartsProvider.future), isEmpty);
   });
+
+  // Audit 2026-12-13: a failed write left the list on screen as if saved.
+  test('a write that fails puts the list on screen back and tells the caller', () async {
+    SharedPreferences.setMockInitialValues({});
+    // the «file» is a folder: every write fails
+    final blocked = Directory(p.join(dir.path, 'blocked'))..createSync();
+    final c = till(path: () async => blocked.path);
+    expect(await c.read(parkedCartsProvider.future), isEmpty);
+    final n = c.read(parkedCartsProvider.notifier);
+    final cart = decodeParked(_legacy).single.cart;
+    await expectLater(n.park(cart, note: 'x'), throwsA(anything));
+    expect(c.read(parkedCartsProvider).value, isEmpty, reason: 'not shown as parked when it is not');
+  });
 }
+

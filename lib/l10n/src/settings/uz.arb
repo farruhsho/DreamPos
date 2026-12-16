@@ -117,7 +117,7 @@
   "settingsRestoreMessage": "{date} sanasidagi nusxa BARCHA joriy maʼlumotlarni almashtiradi: mahsulotlar, sotuvlar, mijozlar, smenalar va sozlamalar. Shu sanadan keyin qilingan hamma narsa yoʻqoladi.\n\nTiklashdan oldin joriy maʼlumotlarning nusxasi avtomatik yaratiladi.\n\nMaʼlumotlar dastur keyingi safar ishga tushganda almashtiriladi.",
   "settingsRestore": "Tiklash",
   "settingsRestartTitle": "Dasturni qayta ishga tushiring",
-  "settingsRestartMessage": "Tiklash tayyorlandi.\n\n1. Ushbu kompyuterda DreamPOSni yoping.\n2. Dasturni qayta ishga tushiring — maʼlumotlar nusxa bilan almashtiriladi.\n3. Kiring va mahsulotlar hamda oxirgi sotuvlarni tekshiring.\n\nQayta ishga tushirishgacha sotuv oʻtkazmang: ular yoʻqoladi.",
+  "settingsRestartMessage": "Tiklash tayyorlandi.\n\n1. Ushbu qurilmada DreamPOSni yoping.\n2. Dasturni qayta ishga tushiring — maʼlumotlar nusxa bilan almashtiriladi.\n3. Kiring va mahsulotlar hamda oxirgi sotuvlarni tekshiring.\n\nQayta ishga tushirishgacha sotuv oʻtkazmang: ular yoʻqoladi.",
   "settingsGotIt": "Tushunarli",
   "settingsRestoreCancelled": "Tiklash bekor qilindi",
   "settingsBackupDesc": "Maʼlumotlar bazasining nusxasi kompyuter buzilganda, virus yoki xatolik tufayli maʼlumotlar yoʻqolishidan himoya qiladi. Nusxalarni fleshka yoki bulutda ham saqlang.",
@@ -347,5 +347,13 @@
   "settingsScanCheckByPrefix": "prefiks boʻyicha aniqlandi",
   "settingsScanCheckMarking": "GS1 markirovka kodi",
   "settingsScanCheckSlow": "Belgilar klaviaturadagidek sekin keldi: “{text}”. Bu skan emas. Agar bu skaner boʻlsa, unga prefiks bering.",
-  "settingsScanCheckShort": "Belgilar tez keldi, lekin kod eng kichik uzunlikdan ({min}) qisqa: “{text}”. “Kodning eng kichik uzunligi”ni kamaytiring."
+  "settingsScanCheckShort": "Belgilar tez keldi, lekin kod eng kichik uzunlikdan ({min}) qisqa: “{text}”. “Kodning eng kichik uzunligi”ni kamaytiring.",
+  "settingsErrBackupNewer": "«{name}» nusxasi DreamPOS ning yangiroq versiyasida yaratilgan (sxema v{file}, bu versiya — v{schema}). Uni bu yerda tiklab boʻlmaydi: avval DreamPOS ning yangi versiyasini oʻrnating",
+  "settingsRestartNow": "Hozir qayta ishga tushirish",
+  "settingsRestartLater": "Keyinroq",
+  "settingsFileSavedPhone": "Jadval nusxalandi — uni xabar yoki eslatmaga joylang. Fayl ilova xotirasida saqlandi: {path}",
+  "settingsBackupPhoneNote": "Telefonda nusxalar ilova xotirasida saqlanadi: ular «Fayllar»da koʻrinmaydi va ilova bilan birga oʻchiriladi. Doʻkon maʼlumotlarini bulut bilan sinxronlash himoya qiladi.",
+  "settingsScanCheckImei": "Telefon IMEI si (mahsulot shtrix-kodi emas)",
+  "settingsScanCheckSerial": "seriya raqami S/N ga oʻxshaydi (mahsulot shtrix-kodi emas)",
+  "settingsScannerCameraTip": "Telefon kamerasi: smartfon qutisida mahsulot shtrix-kodi, IMEI va S/N yonma-yon — yaqinlashtiring (1×/2×/3×), tor ramkani tanlang yoki ekranda kerakli kodni bosing."
 }

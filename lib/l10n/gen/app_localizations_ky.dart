@@ -1135,6 +1135,10 @@ class AppLocalizationsKy extends AppLocalizations {
   String get appUpdateLaunchBusy => 'Орнотуу башталууда…';
 
   @override
+  String get appRestorePendingStrip =>
+      'Көчүрмөдөн калыбына келтирүү даярдалды: DreamPOSту кайра иштетиңиз. Кайра иштеткенге чейинки сатуулар көчүрмө менен алмашат.';
+
+  @override
   String get domCustomerDiscount => 'Кардардын арзандатуусу';
 
   @override
@@ -3254,7 +3258,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String imeiSaleNotFound(String imei) {
-    return 'IMEI $imei эч бир товарда табылган жок';
+    return 'IMEI $imei эч бир телефондо жок. Адегенде товардын штрихкодун, анан ушул IMEIни сканерлеңиз';
   }
 
   @override
@@ -3395,6 +3399,32 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String imeiJoinLast(String n) {
     return 'Бул $n-телефондун IMEI 2си';
+  }
+
+  @override
+  String get imeiOtherModelTitle => 'Бул IMEI 2бы?';
+
+  @override
+  String imeiOtherModelMessage(String imei, String first, String n) {
+    return '$imei — IMEI 1 $first башка модель (алгачкы 8 сан башка). Адатта бул кийинки кутунун IMEIси. Аны $n-телефондун IMEI 2си катары жазайынбы?';
+  }
+
+  @override
+  String get imeiOtherModelOk => 'Ооба, бул IMEI 2';
+
+  @override
+  String imeiOtherModelRefused(String imei, String n) {
+    return '$imei IMEI 2 катары жазылган жок. $n-телефондун IMEI 2син сканерлеңиз же IMEI 2сиз Enter басыңыз';
+  }
+
+  @override
+  String imeiSamePhoneAs(String n) {
+    return 'Бул №$n телефондун башка номери (бир телефондун IMEI 1 жана IMEI 2си). Кийинки телефондун IMEIсин сканерлеңиз';
+  }
+
+  @override
+  String imeiProductDeleted(String imei, String name) {
+    return 'IMEI $imei: телефон кампада, бирок «$name» товарынын карточкасы өчүрүлгөн. Сатуу үчүн товарды калыбына келтириңиз';
   }
 
   @override
@@ -4806,6 +4836,16 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get invImeiJoinYes => 'Ооба, IMEI 2';
+
+  @override
+  String invCountPhoneTwice(String name, String imei) {
+    return '$name: IMEI $imei телефону мурунтан саналган';
+  }
+
+  @override
+  String invCountImeiUnknown(String imei) {
+    return 'IMEI $imei эч бир телефондо жок — кутуну товардын штрихкоду боюнча санаңыз';
+  }
 
   @override
   String get mktTitle => 'Маркетинг';
@@ -6597,7 +6637,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String platformUpdatesDefault(String channel) {
-    return 'Дүкөндөрдөгүдөй ($channel)';
+    return 'Дүкөндөрдөгүдөй: $channel';
   }
 
   @override
@@ -8872,7 +8912,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String posCameraLaterImei(String name) {
-    return '$name: IMEI номерин камераны жапканда сурайбыз';
+    return '$name: IMEI номерин камераны жапканда сурайбыз — же азыр IMEIге багыттаңыз';
   }
 
   @override
@@ -8922,6 +8962,26 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String posScanIsSerial(String code) {
     return '$code сериялык номерге (S/N) окшош. Товардын штрихкодун же IMEIни сканерлеңиз';
+  }
+
+  @override
+  String posCameraImeiFor(String imei, String name) {
+    return 'IMEI $imei — «$name» үчүн: камераны жапканда текшеребиз';
+  }
+
+  @override
+  String posCameraBoxInCart(String name) {
+    return '$name: бул телефон IMEI боюнча чекте бар';
+  }
+
+  @override
+  String posCameraLaterAlready(String code) {
+    return '$code: мурунтан күтүүдө — камераны жапканда текшеребиз';
+  }
+
+  @override
+  String posLeaveParks(String count) {
+    return 'Чектеги позициялар: $count. Чек кийинкиге калтырылат — аны «Калтырылгандар» (F9) баскычы менен кайтарса болот.';
   }
 
   @override
@@ -13621,7 +13681,7 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get settingsRestartMessage =>
-      'Калыбына келтирүү даярдалды.\n\n1. Бул компьютерде DreamPOS программасын жабыңыз.\n2. Программаны кайра иштетиңиз — маалыматтар көчүрмө менен алмашат.\n3. Кирип, товарларды жана акыркы сатууларды текшериңиз.\n\nКайра иштетмейинче сатуу жүргүзбөңүз: алар жоголот.';
+      'Калыбына келтирүү даярдалды.\n\n1. Бул түзмөктө DreamPOS программасын жабыңыз.\n2. Программаны кайра иштетиңиз — маалыматтар көчүрмө менен алмашат.\n3. Кирип, товарларды жана акыркы сатууларды текшериңиз.\n\nКайра иштетмейинче сатуу жүргүзбөңүз: алар жоголот.';
 
   @override
   String get settingsGotIt => 'Түшүнүктүү';
@@ -14462,6 +14522,38 @@ class AppLocalizationsKy extends AppLocalizations {
   String settingsScanCheckShort(String min, String text) {
     return 'Белгилер тез келди, бирок код эң кыска узундуктан ($min) кыска: «$text». «Коддун эң кыска узундугун» азайтыңыз.';
   }
+
+  @override
+  String settingsErrBackupNewer(String name, String file, String schema) {
+    return '«$name» көчүрмөсү DreamPOSтун жаңыраак версиясында жасалган (схема v$file, бул версия — v$schema). Аны бул жерде калыбына келтирүүгө болбойт: адегенде DreamPOSтун жаңы версиясын орнотуңуз';
+  }
+
+  @override
+  String get settingsRestartNow => 'Азыр кайра иштетүү';
+
+  @override
+  String get settingsRestartLater => 'Кийинчерээк';
+
+  @override
+  String settingsFileSavedPhone(String path) {
+    return 'Таблица көчүрүлдү — аны билдирүүгө же эскертмеге коюңуз. Файл тиркеменин эсинде сакталды: $path';
+  }
+
+  @override
+  String get settingsBackupPhoneNote =>
+      'Телефондо көчүрмөлөр тиркеменин эсинде сакталат: алар «Файлдарда» көрүнбөйт жана тиркеме менен кошо өчүрүлөт. Дүкөндүн маалыматтарын булут менен синхрондоо коргойт.';
+
+  @override
+  String get settingsScanCheckImei =>
+      'Телефондун IMEIси (товардын штрихкоду эмес)';
+
+  @override
+  String get settingsScanCheckSerial =>
+      'сериялык номер S/Nге окшош (товардын штрихкоду эмес)';
+
+  @override
+  String get settingsScannerCameraTip =>
+      'Телефондун камерасы: смартфондун кутусунда товардын штрихкоду, IMEI жана S/N катар турат — жакындатыңыз (1×/2×/3×), кууш алкакты тандаңыз же экрандагы керектүү кодду басыңыз.';
 
   @override
   String get shiftClosingTitle => 'Сменаны жабуу';

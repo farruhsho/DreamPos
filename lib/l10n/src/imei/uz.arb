@@ -72,7 +72,7 @@
   "imeiSaleOfferHint": "Keyinchalik sotuvni u boʻyicha topish uchun IMEIni skanerlang.",
   "imeiSaleSoldAt": "IMEI {imei} {date} kuni sotilgan, chek №{no}",
   "imeiSaleNewUnit": "IMEI {imei} sotuvda yoziladi: bu tovarning IMEIsiz telefonlari omborda: {n}",
-  "imeiSaleNotFound": "IMEI {imei} hech bir tovarda topilmadi",
+  "imeiSaleNotFound": "IMEI {imei} hech bir telefonda yoʻq. Avval mahsulot shtrix-kodini, keyin shu IMEI ni skanerlang",
   "imeiDetails": "Batafsil",
   "imeiCartLine": "IMEI {imei}",
   "imeiCartSkipped": "IMEIsiz",
@@ -106,5 +106,11 @@
   "imeiScanIsSerial": "{code} seriya raqamiga (S/N) o‘xshaydi, IMEI emas. IMEI — 15 ta raqam, qutida IMEI yoki IMEI1 deb yozilgan",
   "imeiPairJoined": "IMEI 2 {n}-telefonga qo‘shildi",
   "imeiPairAdded": "{n}-telefon: bitta qutidan IMEI 1 va IMEI 2",
-  "imeiJoinLast": "Bu {n}-telefonning IMEI 2 si"
+  "imeiJoinLast": "Bu {n}-telefonning IMEI 2 si",
+  "imeiOtherModelTitle": "Bu IMEI 2mi?",
+  "imeiOtherModelMessage": "{imei} — IMEI 1 {first} dan boshqa model (birinchi 8 ta raqam har xil). Odatda bu keyingi qutining IMEI si. Uni {n}-telefonning IMEI 2 si sifatida yozaymi?",
+  "imeiOtherModelOk": "Ha, bu IMEI 2",
+  "imeiOtherModelRefused": "{imei} IMEI 2 sifatida yozilmadi. {n}-telefonning IMEI 2 sini skanerlang yoki IMEI 2 siz Enter bosing",
+  "imeiSamePhoneAs": "Bu №{n} telefonning boshqa raqami (bitta telefonning IMEI 1 va IMEI 2 si). Keyingi telefonning IMEI sini skanerlang",
+  "imeiProductDeleted": "IMEI {imei}: telefon omborda, lekin «{name}» mahsulot kartasi oʻchirilgan. Sotish uchun mahsulotni tiklang"
 }

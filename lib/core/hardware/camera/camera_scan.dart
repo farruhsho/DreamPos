@@ -272,7 +272,13 @@ class _CameraScanPageState extends ConsumerState<CameraScanPage> {
   @override
   void initState() {
     super.initState();
-    _session = ScanSession(expect: widget.expect, debouncer: _debouncer, lookup: ref.read(scanCodeKnownProvider));
+    _session = ScanSession(
+      expect: widget.expect,
+      debouncer: _debouncer,
+      lookup: ref.read(scanCodeKnownProvider),
+      // one phone (the page closes on it): only an IMEI is taken
+      imeiOnly: !_continuous,
+    );
     if (kIsWeb) {
       WebScan.prepare().then((e) {
         if (mounted) setState(() => _engine = e);
@@ -289,8 +295,13 @@ class _CameraScanPageState extends ConsumerState<CameraScanPage> {
   }
 
   Future<void> _onDetect(BarcodeCapture capture) async {
-    if (_busy || _paused || !mounted) return;
+    if (!mounted) return;
     final seen = seenCodesOf(capture, _preview, orientation: _controller.value.deviceOrientation);
+    if (_busy || _paused) {
+      // the code being handled is still in view: not a new scan afterwards
+      _session.onBusyFrame(seen);
+      return;
+    }
     final hadChoice = _session.choices.isNotEmpty || _session.hint != ScanHint.none;
     final label = _session.onFrame(seen);
     if (_session.hint != ScanHint.none) {
@@ -348,10 +359,15 @@ class _CameraScanPageState extends ConsumerState<CameraScanPage> {
     _setBusy(false);
   }
 
+  /// ok: the beep and a firm buzz; info (nothing added yet — asked after
+  /// the camera, «now the IMEI»…): a light tap without the beep, so it is
+  /// never taken for an added item; a problem: a heavy buzz.
   Future<void> _signal(ScanFeedbackKind kind) async {
-    if (kind == ScanFeedbackKind.ok || kind == ScanFeedbackKind.info) {
+    if (kind == ScanFeedbackKind.ok) {
       unawaited(HapticFeedback.mediumImpact());
       unawaited(DeviceChannel.beep());
+    } else if (kind == ScanFeedbackKind.info) {
+      unawaited(HapticFeedback.lightImpact());
     } else {
       unawaited(HapticFeedback.heavyImpact());
     }

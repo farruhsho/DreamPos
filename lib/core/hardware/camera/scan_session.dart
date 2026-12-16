@@ -69,9 +69,16 @@ enum ScanHint { none, choose, noImei }
 /// once each through [lookup] (in the background; the next frame uses the
 /// answer).
 class ScanSession {
-  ScanSession({required this.expect, ScanDebouncer? debouncer, this.lookup}) : debouncer = debouncer ?? ScanDebouncer();
+  ScanSession({required this.expect, ScanDebouncer? debouncer, this.lookup, this.imeiOnly = false})
+      : debouncer = debouncer ?? ScanDebouncer();
 
   final ScanExpect expect;
+
+  /// [ScanExpect.imei] for a page that closes on the code it takes (one
+  /// phone): a code without an IMEI is never taken — the page keeps
+  /// saying «point at the IMEI» instead of closing on the box's barcode or
+  /// S/N.
+  final bool imeiOnly;
   final ScanDebouncer debouncer;
 
   /// True when the catalog has a product with this code.
@@ -99,18 +106,28 @@ class ScanSession {
     if (seen.isEmpty) return null;
     lastSeen = seen;
     final codes = [for (final s in seen) s.code];
+    // codes handled before and still in view stay «seen» while this frame
+    // takes nothing (a choice, a hint)
+    void keep() => debouncer.refresh(codes);
     if (expect == ScanExpect.product && codes.length > 1) _ask(codes);
     final pick = pickScanCodes(codes, expect, known: known);
     switch (pick) {
       case ScanPickNone():
         return null;
       case ScanPickNoImei():
+        keep();
         choices = const [];
         hint = ScanHint.noImei;
         return null;
       case ScanPickChoose(:final codes):
+        keep();
         choices = [for (final c in codes) seen.firstWhere((s) => s.code == c)];
         hint = ScanHint.choose;
+        return null;
+      case ScanPickOne(:final label) when imeiOnly && expect == ScanExpect.imei && label.imeis.isEmpty:
+        keep();
+        choices = const [];
+        hint = ScanHint.noImei;
         return null;
       case ScanPickOne(:final label):
         // new when any code that matters (the code, the phone's IMEIs) is
@@ -126,6 +143,12 @@ class ScanSession {
         return label;
     }
   }
+
+  /// A frame that arrived while the page was busy (a scan being handled, a
+  /// dialog above the camera): nothing is taken, but codes already handled
+  /// and still in view stay «seen», so a slow answer or a question read for
+  /// a while never counts the same code again.
+  void onBusyFrame(List<SeenCode> seen) => debouncer.refresh([for (final s in seen) s.code]);
 
   /// The user tapped [code] (a highlight or the list).
   ScanLabel choose(String code) {

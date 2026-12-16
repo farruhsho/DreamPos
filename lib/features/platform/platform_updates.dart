@@ -18,6 +18,7 @@ import '../../core/widgets/widgets.dart' show showSuccess;
 import '../../l10n/l10n.dart';
 import '../../modules/m22_data/application/update_controller.dart';
 import '../../modules/m22_data/domain/update_manifest.dart';
+import '../../app/update_ui.dart' show updateChannelLabel;
 import 'platform_widgets.dart';
 
 class PlatformUpdateChannelCard extends ConsumerWidget {
@@ -29,7 +30,7 @@ class PlatformUpdateChannelCard extends ConsumerWidget {
   Future<void> _set(BuildContext context, WidgetRef ref, String? channel) async {
     await ref.read(updatePrefsProvider.notifier).setChannelOverride(channel);
     if (!context.mounted) return;
-    showSuccess(context, context.l10n.platformUpdatesSwitched(ref.read(updateChannelProvider)));
+    showSuccess(context, context.l10n.platformUpdatesSwitched(updateChannelLabel(context.l10n, ref.read(updateChannelProvider))));
     await ref.read(updateControllerProvider.notifier).channelChanged();
   }
 
@@ -68,7 +69,7 @@ class PlatformUpdateChannelCard extends ConsumerWidget {
             segments: [
               ButtonSegment(
                 value: false,
-                label: Text(l.platformUpdatesDefault(env.updateChannel), key: const ValueKey('platform-update-channel-default')),
+                label: Text(l.platformUpdatesDefault(updateChannelLabel(l, env.updateChannel)), key: const ValueKey('platform-update-channel-default')),
               ),
               ButtonSegment(
                 value: true,

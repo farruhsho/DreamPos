@@ -122,5 +122,6 @@
   "appUpdateRunReadyWindows": "Yangilanish allaqachon yuklab olingan va tekshirilgan. Dastur zaxira nusxa yaratadi va qayta ishga tushadi. Doʻkon maʼlumotlari saqlanadi.",
   "appUpdateRunReadyAndroid": "Yangilanish allaqachon yuklab olingan va tekshirilgan. Dastur zaxira nusxa yaratadi va Android oʻrnatuvchisini ochadi. Doʻkon maʼlumotlari saqlanadi.",
   "appUpdateReadyToast": "{version} yangilanishi yuklab olindi. Oʻrnatish uchun yangilash tugmasini bosing.",
-  "appUpdateLaunchBusy": "Oʻrnatish boshlanmoqda…"
+  "appUpdateLaunchBusy": "Oʻrnatish boshlanmoqda…",
+  "appRestorePendingStrip": "Nusxadan tiklash tayyorlandi: DreamPOS ni qayta ishga tushiring. Qayta ishga tushirishgacha boʻlgan sotuvlar nusxa bilan almashtiriladi."
 }

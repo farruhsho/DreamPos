@@ -1138,6 +1138,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get appUpdateLaunchBusy => 'Oʻrnatish boshlanmoqda…';
 
   @override
+  String get appRestorePendingStrip =>
+      'Nusxadan tiklash tayyorlandi: DreamPOS ni qayta ishga tushiring. Qayta ishga tushirishgacha boʻlgan sotuvlar nusxa bilan almashtiriladi.';
+
+  @override
   String get domCustomerDiscount => 'Mijoz chegirmasi';
 
   @override
@@ -3262,7 +3266,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String imeiSaleNotFound(String imei) {
-    return 'IMEI $imei hech bir tovarda topilmadi';
+    return 'IMEI $imei hech bir telefonda yoʻq. Avval mahsulot shtrix-kodini, keyin shu IMEI ni skanerlang';
   }
 
   @override
@@ -3403,6 +3407,32 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String imeiJoinLast(String n) {
     return 'Bu $n-telefonning IMEI 2 si';
+  }
+
+  @override
+  String get imeiOtherModelTitle => 'Bu IMEI 2mi?';
+
+  @override
+  String imeiOtherModelMessage(String imei, String first, String n) {
+    return '$imei — IMEI 1 $first dan boshqa model (birinchi 8 ta raqam har xil). Odatda bu keyingi qutining IMEI si. Uni $n-telefonning IMEI 2 si sifatida yozaymi?';
+  }
+
+  @override
+  String get imeiOtherModelOk => 'Ha, bu IMEI 2';
+
+  @override
+  String imeiOtherModelRefused(String imei, String n) {
+    return '$imei IMEI 2 sifatida yozilmadi. $n-telefonning IMEI 2 sini skanerlang yoki IMEI 2 siz Enter bosing';
+  }
+
+  @override
+  String imeiSamePhoneAs(String n) {
+    return 'Bu №$n telefonning boshqa raqami (bitta telefonning IMEI 1 va IMEI 2 si). Keyingi telefonning IMEI sini skanerlang';
+  }
+
+  @override
+  String imeiProductDeleted(String imei, String name) {
+    return 'IMEI $imei: telefon omborda, lekin «$name» mahsulot kartasi oʻchirilgan. Sotish uchun mahsulotni tiklang';
   }
 
   @override
@@ -4814,6 +4844,16 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get invImeiJoinYes => 'Ha, IMEI 2';
+
+  @override
+  String invCountPhoneTwice(String name, String imei) {
+    return '$name: IMEI $imei li telefon allaqachon sanalgan';
+  }
+
+  @override
+  String invCountImeiUnknown(String imei) {
+    return 'IMEI $imei hech bir telefonda yoʻq — qutini mahsulot shtrix-kodi boʻyicha sanang';
+  }
 
   @override
   String get mktTitle => 'Marketing';
@@ -6604,7 +6644,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String platformUpdatesDefault(String channel) {
-    return 'Doʻkonlardagidek ($channel)';
+    return 'Doʻkonlardagidek: $channel';
   }
 
   @override
@@ -8885,7 +8925,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String posCameraLaterImei(String name) {
-    return '$name: IMEI raqamini kamerani yopganingizdan keyin soʻraymiz';
+    return '$name: IMEI raqamini kamerani yopganingizdan keyin soʻraymiz — yoki hozir IMEI ga qarating';
   }
 
   @override
@@ -8935,6 +8975,26 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String posScanIsSerial(String code) {
     return '$code seriya raqamiga (S/N) o‘xshaydi. Mahsulot shtrix-kodini yoki IMEI ni skanerlang';
+  }
+
+  @override
+  String posCameraImeiFor(String imei, String name) {
+    return 'IMEI $imei — «$name» uchun: kamerani yopganingizda tekshiramiz';
+  }
+
+  @override
+  String posCameraBoxInCart(String name) {
+    return '$name: bu telefon IMEI boʻyicha chekda bor';
+  }
+
+  @override
+  String posCameraLaterAlready(String code) {
+    return '$code: allaqachon kutmoqda — kamerani yopganingizda tekshiramiz';
+  }
+
+  @override
+  String posLeaveParks(String count) {
+    return 'Chekdagi pozitsiyalar: $count. Chek kechiktiriladi — uni «Kechiktirilganlar» (F9) tugmasi bilan qaytarish mumkin.';
   }
 
   @override
@@ -13649,7 +13709,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get settingsRestartMessage =>
-      'Tiklash tayyorlandi.\n\n1. Ushbu kompyuterda DreamPOSni yoping.\n2. Dasturni qayta ishga tushiring — maʼlumotlar nusxa bilan almashtiriladi.\n3. Kiring va mahsulotlar hamda oxirgi sotuvlarni tekshiring.\n\nQayta ishga tushirishgacha sotuv oʻtkazmang: ular yoʻqoladi.';
+      'Tiklash tayyorlandi.\n\n1. Ushbu qurilmada DreamPOSni yoping.\n2. Dasturni qayta ishga tushiring — maʼlumotlar nusxa bilan almashtiriladi.\n3. Kiring va mahsulotlar hamda oxirgi sotuvlarni tekshiring.\n\nQayta ishga tushirishgacha sotuv oʻtkazmang: ular yoʻqoladi.';
 
   @override
   String get settingsGotIt => 'Tushunarli';
@@ -14489,6 +14549,38 @@ class AppLocalizationsUz extends AppLocalizations {
   String settingsScanCheckShort(String min, String text) {
     return 'Belgilar tez keldi, lekin kod eng kichik uzunlikdan ($min) qisqa: “$text”. “Kodning eng kichik uzunligi”ni kamaytiring.';
   }
+
+  @override
+  String settingsErrBackupNewer(String name, String file, String schema) {
+    return '«$name» nusxasi DreamPOS ning yangiroq versiyasida yaratilgan (sxema v$file, bu versiya — v$schema). Uni bu yerda tiklab boʻlmaydi: avval DreamPOS ning yangi versiyasini oʻrnating';
+  }
+
+  @override
+  String get settingsRestartNow => 'Hozir qayta ishga tushirish';
+
+  @override
+  String get settingsRestartLater => 'Keyinroq';
+
+  @override
+  String settingsFileSavedPhone(String path) {
+    return 'Jadval nusxalandi — uni xabar yoki eslatmaga joylang. Fayl ilova xotirasida saqlandi: $path';
+  }
+
+  @override
+  String get settingsBackupPhoneNote =>
+      'Telefonda nusxalar ilova xotirasida saqlanadi: ular «Fayllar»da koʻrinmaydi va ilova bilan birga oʻchiriladi. Doʻkon maʼlumotlarini bulut bilan sinxronlash himoya qiladi.';
+
+  @override
+  String get settingsScanCheckImei =>
+      'Telefon IMEI si (mahsulot shtrix-kodi emas)';
+
+  @override
+  String get settingsScanCheckSerial =>
+      'seriya raqami S/N ga oʻxshaydi (mahsulot shtrix-kodi emas)';
+
+  @override
+  String get settingsScannerCameraTip =>
+      'Telefon kamerasi: smartfon qutisida mahsulot shtrix-kodi, IMEI va S/N yonma-yon — yaqinlashtiring (1×/2×/3×), tor ramkani tanlang yoki ekranda kerakli kodni bosing.';
 
   @override
   String get shiftClosingTitle => 'Smenani yopish';

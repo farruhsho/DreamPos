@@ -6,6 +6,7 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:dreampos/core/app_version.g.dart' show kSchemaVersion;
 import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/db/db_location.dart';
 import 'package:dreampos/modules/m08_pos/application/cart_controller.dart';
@@ -159,4 +160,50 @@ void main() {
     expect(await DbLocation.applyPendingRestore(databasePath: dbPath), isFalse);
     expect((await svc.pendingParkedFile()).existsSync(), isFalse);
   });
+
+  // ------------------------------------------------ audit 2026-12-13 fixes
+
+  /// [f] with `PRAGMA user_version` set to [v] (bytes 60..63 of the header).
+  void setUserVersion(File f, int v) {
+    final bytes = f.readAsBytesSync();
+    bytes.setRange(60, 64, [(v >> 24) & 0xff, (v >> 16) & 0xff, (v >> 8) & 0xff, v & 0xff]);
+    f.writeAsBytesSync(bytes, flush: true);
+  }
+
+  test('a backup of a newer DreamPOS is refused before staging (the till would stay locked)', () async {
+    final b = await svc.create(now: DateTime(2026, 12, 1, 9));
+    expect(await DbLocation.sqliteUserVersion(b.file), kSchemaVersion);
+    setUserVersion(b.file, kSchemaVersion + 1);
+    expect(await DbLocation.sqliteUserVersion(b.file), kSchemaVersion + 1);
+    await expectLater(svc.stageRestore(b), throwsA(predicate((e) => '$e'.contains('v${kSchemaVersion + 1}'))));
+    expect(await svc.hasPendingRestore(), isFalse);
+  });
+
+  test('a newer database staged by hand is not applied: the current data stays', () async {
+    final b = await svc.create(now: DateTime(2026, 12, 1, 9));
+    File(dbPath).writeAsBytesSync(b.file.readAsBytesSync()); // the live DB
+    final staged = File('$dbPath.restore');
+    b.file.copySync(staged.path);
+    setUserVersion(staged, kSchemaVersion + 1);
+    expect(await DbLocation.applyPendingRestore(now: DateTime(2026, 12, 2), databasePath: dbPath), isFalse);
+    expect(File(dbPath).existsSync(), isTrue);
+    expect(staged.existsSync(), isFalse);
+    expect(Directory(p.dirname(dbPath)).listSync().map((e) => p.basename(e.path)),
+        contains(startsWith('${DbLocation.fileName}.newer-restore-')));
+  });
+
+  test('daily automatic backups keep the newest ones; backups made by hand stay', () async {
+    final manual = await svc.create(now: DateTime(2026, 11, 1, 9));
+    for (var d = 1; d <= BackupService.dailyBackupKeep + 2; d++) {
+      await svc.create(now: DateTime(2026, 11, d, 23), daily: true);
+    }
+    final names = (await svc.list()).map((b) => b.name).toList();
+    expect(names.where(isDailyBackupName), hasLength(BackupService.dailyBackupKeep));
+    expect(names, isNot(contains('auto-daily-20261101-230000.sqlite')));
+    expect(names, contains('auto-daily-20261116-230000.sqlite'));
+    expect(names, contains(manual.name));
+    // their photo folders and parked lists went with them
+    expect(File(p.join((await svc.backupsDir()).path, 'auto-daily-20261101-230000.parked.json')).existsSync(), isFalse);
+  });
 }
+

@@ -380,5 +380,7 @@
   "invHubSellHint": "Касса на телефоне: товар камерой, оплата, чек",
   "invImeiPending": "IMEI {imei} запомнен — отсканируйте штрихкод товара этой коробки",
   "invImeiJoinAsk": "IMEI {imei}: у всех телефонов уже есть IMEI. Это IMEI 2 последнего телефона «{name}»?",
-  "invImeiJoinYes": "Да, IMEI 2"
+  "invImeiJoinYes": "Да, IMEI 2",
+  "invCountPhoneTwice": "{name}: телефон с IMEI {imei} уже посчитан",
+  "invCountImeiUnknown": "IMEI {imei} нет ни у одного телефона — посчитайте коробку по штрихкоду товара"
 }

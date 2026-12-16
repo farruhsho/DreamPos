@@ -380,5 +380,7 @@
   "invHubSellHint": "Telefondagi kassa: tovar kamera bilan, toʻlov, chek",
   "invImeiPending": "IMEI {imei} eslab qolindi — shu qutidagi mahsulot shtrix-kodini skanerlang",
   "invImeiJoinAsk": "IMEI {imei}: barcha telefonlarda IMEI bor. Bu oxirgi «{name}» telefonining IMEI 2 simi?",
-  "invImeiJoinYes": "Ha, IMEI 2"
+  "invImeiJoinYes": "Ha, IMEI 2",
+  "invCountPhoneTwice": "{name}: IMEI {imei} li telefon allaqachon sanalgan",
+  "invCountImeiUnknown": "IMEI {imei} hech bir telefonda yoʻq — qutini mahsulot shtrix-kodi boʻyicha sanang"
 }

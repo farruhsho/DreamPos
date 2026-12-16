@@ -72,7 +72,7 @@
   "imeiSaleOfferHint": "Кийин сатууну ал боюнча табуу үчүн IMEI сканерлеңиз.",
   "imeiSaleSoldAt": "IMEI {imei} {date} сатылган, чек №{no}",
   "imeiSaleNewUnit": "IMEI {imei} сатууда жазылат: бул товардын IMEIсиз телефондору кампада: {n}",
-  "imeiSaleNotFound": "IMEI {imei} эч бир товарда табылган жок",
+  "imeiSaleNotFound": "IMEI {imei} эч бир телефондо жок. Адегенде товардын штрихкодун, анан ушул IMEIни сканерлеңиз",
   "imeiDetails": "Толугураак",
   "imeiCartLine": "IMEI {imei}",
   "imeiCartSkipped": "IMEIсиз",
@@ -106,5 +106,11 @@
   "imeiScanIsSerial": "{code} сериялык номерге (S/N) окшош, IMEI эмес. IMEI — 15 сан, кутуда IMEI же IMEI1 деп жазылган",
   "imeiPairJoined": "IMEI 2 {n}-телефонго кошулду",
   "imeiPairAdded": "{n}-телефон: бир кутудан IMEI 1 жана IMEI 2",
-  "imeiJoinLast": "Бул {n}-телефондун IMEI 2си"
+  "imeiJoinLast": "Бул {n}-телефондун IMEI 2си",
+  "imeiOtherModelTitle": "Бул IMEI 2бы?",
+  "imeiOtherModelMessage": "{imei} — IMEI 1 {first} башка модель (алгачкы 8 сан башка). Адатта бул кийинки кутунун IMEIси. Аны {n}-телефондун IMEI 2си катары жазайынбы?",
+  "imeiOtherModelOk": "Ооба, бул IMEI 2",
+  "imeiOtherModelRefused": "{imei} IMEI 2 катары жазылган жок. {n}-телефондун IMEI 2син сканерлеңиз же IMEI 2сиз Enter басыңыз",
+  "imeiSamePhoneAs": "Бул №{n} телефондун башка номери (бир телефондун IMEI 1 жана IMEI 2си). Кийинки телефондун IMEIсин сканерлеңиз",
+  "imeiProductDeleted": "IMEI {imei}: телефон кампада, бирок «{name}» товарынын карточкасы өчүрүлгөн. Сатуу үчүн товарды калыбына келтириңиз"
 }

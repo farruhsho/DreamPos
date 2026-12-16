@@ -571,9 +571,11 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
       return _lineFeedback(p);
     }
     if (looksLikeImei(c)) return _onCameraImeis([ImeiNumber.strip(c)]);
-    final creator = ref.read(productCreatorProvider);
+    // a phone box's S/N is never a new product's barcode
+    final serial = looksLikeSerial(c) && ref.read(phoneShopProvider);
+    final creator = serial ? null : ref.read(productCreatorProvider);
     return ScanFeedback.unknown(
-      looksLikeSerial(c) && ref.read(phoneShopProvider) ? l.imeiScanIsSerial(c) : l.invScanNotFound(c),
+      serial ? l.imeiScanIsSerial(c) : l.invScanNotFound(c),
       onCreate: creator == null
           ? null
           : (scanner) async {

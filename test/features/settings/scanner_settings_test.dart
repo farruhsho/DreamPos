@@ -116,6 +116,14 @@ void main() {
     expect(find.text('4780000000011'), findsOneWidget);
     expect(find.text('EAN-13 · ${l.settingsScanCheckLength('13')} · ${l.settingsScanCheckBySpeed}'), findsOneWidget);
 
+    // a phone box: the IMEI and the S/N next to the product barcode are named
+    await _keys(tester, '356938035643809');
+    expect(find.text('${l.settingsScanCheckImei} · ${l.settingsScanCheckLength('15')} · ${l.settingsScanCheckBySpeed}'),
+        findsOneWidget);
+    await _keys(tester, 'R58W12ABCDE');
+    expect(find.text('${l.settingsScanCheckSerial} · ${l.settingsScanCheckLength('11')} · ${l.settingsScanCheckBySpeed}'),
+        findsOneWidget);
+
     // a person (or a slow scanner without its prefix)
     await _keys(tester, '4780', gapMs: 100);
     expect(find.text(l.settingsScanCheckOk), findsNothing);

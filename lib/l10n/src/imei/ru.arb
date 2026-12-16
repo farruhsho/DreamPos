@@ -72,7 +72,7 @@
   "imeiSaleOfferHint": "Отсканируйте IMEI, чтобы потом найти продажу по нему.",
   "imeiSaleSoldAt": "IMEI {imei} уже продан {date}, чек №{no}",
   "imeiSaleNewUnit": "IMEI {imei} запишется при продаже: телефонов этого товара без IMEI на складе: {n}",
-  "imeiSaleNotFound": "IMEI {imei} не найден ни у одного товара",
+  "imeiSaleNotFound": "IMEI {imei} нет ни у одного телефона. Отсканируйте сначала штрихкод товара, затем этот IMEI",
   "imeiDetails": "Подробнее",
   "imeiCartLine": "IMEI {imei}",
   "imeiCartSkipped": "Без IMEI",
@@ -106,5 +106,11 @@
   "imeiScanIsSerial": "{code} похож на серийный номер (S/N), а не на IMEI. IMEI — 15 цифр, на коробке подписан IMEI или IMEI1",
   "imeiPairJoined": "IMEI 2 добавлен к телефону {n}",
   "imeiPairAdded": "Телефон {n}: IMEI 1 и IMEI 2 с одной коробки",
-  "imeiJoinLast": "Это IMEI 2 телефона {n}"
+  "imeiJoinLast": "Это IMEI 2 телефона {n}",
+  "imeiOtherModelTitle": "Это IMEI 2?",
+  "imeiOtherModelMessage": "{imei} — другая модель, чем IMEI 1 {first} (первые 8 цифр разные). Обычно это IMEI следующей коробки. Записать его как IMEI 2 телефона {n}?",
+  "imeiOtherModelOk": "Да, это IMEI 2",
+  "imeiOtherModelRefused": "{imei} не записан как IMEI 2. Сканируйте IMEI 2 телефона {n} или нажмите Enter без IMEI 2",
+  "imeiSamePhoneAs": "Это другой номер того же телефона, что №{n} (IMEI 1 и IMEI 2 одного телефона). Сканируйте IMEI следующего телефона",
+  "imeiProductDeleted": "IMEI {imei}: телефон на складе, но карточка товара «{name}» удалена. Восстановите товар, чтобы продать его"
 }

@@ -268,6 +268,7 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
       allowSkip: true,
       skipHint: l.imeiWriteoffSkipHint,
       check: imeiWriteoffCheck(ref, p.id),
+      dualFromProduct: false,
     );
     if (r == null || !mounted) return null;
     if (r.skipped) return const [];
@@ -275,9 +276,16 @@ class _WriteOffFormState extends ConsumerState<WriteOffForm> {
       showError(context, l.errImeiCountMismatch(p.name, '${r.imeis.length}', Qty.format(q)));
       return null;
     }
-    return [
+    final units = [
       for (final pair in r.imeis) (await lookup.find(pair.imei1)).firstWhere((h) => h.unit.productId == p.id).unit.id,
     ];
+    // IMEI 1 and IMEI 2 of one phone scanned as two phones: one phone
+    // would be written off twice (the dialog refuses it; never post it)
+    if (units.toSet().length != units.length) {
+      if (mounted) showError(context, l.errImeiCountMismatch(p.name, '${units.toSet().length}', Qty.format(q)));
+      return null;
+    }
+    return units;
   }
 
   double? get _q => QtyField.parse(_qty.text);

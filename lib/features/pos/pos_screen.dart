@@ -304,6 +304,16 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _busy = true;
       _scanError = null;
     });
+    // F12 meanwhile waits for these codes (they belong to this receipt)
+    PosActions.scanQueueStarted();
+    try {
+      await _drainQueue();
+    } finally {
+      PosActions.scanQueueEnded();
+    }
+  }
+
+  Future<void> _drainQueue() async {
     var refocus = false;
     while (_scanQueue.isNotEmpty) {
       final (:text, :fromField, :scan, :camera, :imei) = _scanQueue.removeAt(0);
@@ -404,8 +414,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       );
       return;
     }
-    final later = <({String code, String? imei})>[];
-    final choices = <({String code, String? imei})>[];
+    final session = PosCameraSession();
     _cameraOpen = true;
     try {
       // several codes in view (a phone box): the product's barcode, or the
@@ -416,18 +425,39 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         expect: ScanExpect.product,
         onLabel: (label) async {
           if (!mounted) return ScanFeedback.error(l.posScanRefused);
-          final r = await PosActions(context, ref).cameraScanLabel(label);
-          if (r.later) (r.choice ? choices : later).add((code: r.code.trim(), imei: r.imei));
-          return r.feedback;
+          final a = PosActions(context, ref);
+          final r = await a.cameraScanLabel(label);
+          return session.take(a, r, l);
         },
       );
     } finally {
       _cameraOpen = false;
     }
     if (!mounted) return;
-    for (final x in [...later, ...choices]) {
+    for (final x in session.queued) {
       _runQueue((text: x.code, fromField: false, scan: true, camera: true, imei: x.imei));
     }
+  }
+
+  /// Android back on the till with lines in the receipt: the receipt is
+  /// parked (nothing lost; F9 / «Отложенные» brings it back) once the
+  /// cashier confirms leaving — never closed with the app silently.
+  Future<void> _onBackWithCart() async {
+    if (!await confirmLeaveTill(context, ref)) return;
+    if (!mounted) return;
+    final cart = ref.read(cartProvider);
+    if (cart.isNotEmpty) {
+      try {
+        await ref
+            .read(parkedCartsProvider.notifier)
+            .park(cart, note: context.l10n.posAutoParked, cashierName: ref.read(sessionProvider)?.user.name);
+        ref.read(cartProvider.notifier).clear();
+      } catch (e) {
+        if (mounted) showError(context, e);
+        return;
+      }
+    }
+    await SystemNavigator.pop();
   }
 
   /// A tap on a picker item adds it; [askQuantity] (right click, long press)
@@ -578,7 +608,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     ref.listen(posScanForwardProvider, (_, next) => _onForwardedScan(next));
     ref.listen(scanConfigProvider, (_, c) => _scanner.configure(c));
 
-    return Focus(
+    final androidBack = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    final cartEmpty = ref.watch(cartProvider.select((c) => c.isEmpty));
+    return PopScope(
+      canPop: !androidBack || cartEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && androidBack) _onBackWithCart();
+      },
+      child: Focus(
       onKeyEvent: _onKey,
       child: LayoutBuilder(
         builder: (context, c) {
@@ -655,6 +692,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 : _CartBottomBar(onOpen: _openCartPage, onCamera: camera ? _openCamera : null),
           );
         },
+      ),
       ),
     );
   }
@@ -1014,6 +1052,7 @@ class _CartPage extends ConsumerWidget {
     final dd = context.dd;
     final c = dd.colors;
     final cart = ref.watch(cartProvider);
+    final canSell = ref.watch(posCanSellProvider);
     final l = context.l10n;
     final parked = ref.watch(parkedCartsProvider).value?.length ?? 0;
     final a = PosActions(
@@ -1095,11 +1134,25 @@ class _CartPage extends ConsumerWidget {
       // the receipt is still the till: a scan adds to it here
       body: PosTillPart(
         child: SafeArea(
-          child: CartPanel(
-            showHeader: false,
-            onSold: () {
-              if (context.mounted) Navigator.of(context).maybePop();
-            },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // «Оплатить» is grey without a shift: the reason and «Открыть
+              // смену» here too (the till's own banner is under this page)
+              if (!canSell)
+                _ShiftBanner(
+                  canOpen: ref.watch(sessionProvider)?.can(Perm.openCloseShift) ?? false,
+                  onOpen: a.openShift,
+                ),
+              Expanded(
+                child: CartPanel(
+                  showHeader: false,
+                  onSold: () {
+                    if (context.mounted) Navigator.of(context).maybePop();
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),

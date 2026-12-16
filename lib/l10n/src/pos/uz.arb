@@ -299,7 +299,7 @@
   "posCameraAdded": "+{added} {name} · chekda {total}",
   "posCameraInCart": "{name} · chekda {total}",
   "posCameraLaterWeight": "{name}: vaznini kamerani yopganingizdan keyin soʻraymiz",
-  "posCameraLaterImei": "{name}: IMEI raqamini kamerani yopganingizdan keyin soʻraymiz",
+  "posCameraLaterImei": "{name}: IMEI raqamini kamerani yopganingizdan keyin soʻraymiz — yoki hozir IMEI ga qarating",
   "posCameraLaterCode": "IMEI {code}: kamerani yopganingizdan keyin tekshiramiz",
   "posCameraLaterChoice": "“{code}”: bir nechta mahsulot — kamerani yopganingizdan keyin tanlaysiz",
   "posShareReceipt": "Chekni yuborish",
@@ -311,5 +311,9 @@
   "posPreCheckBusy": "Dastlabki hisob tayyorlanmoqda yoki chop etish oynasida kutmoqda",
   "posPreCheckPrintFailed": "Dastlabki hisobni chop etib boʻlmadi: {error}",
   "posPreCheckShareFailed": "Dastlabki hisobni yuborib boʻlmadi: {error}",
-  "posScanIsSerial": "{code} seriya raqamiga (S/N) o‘xshaydi. Mahsulot shtrix-kodini yoki IMEI ni skanerlang"
+  "posScanIsSerial": "{code} seriya raqamiga (S/N) o‘xshaydi. Mahsulot shtrix-kodini yoki IMEI ni skanerlang",
+  "posCameraImeiFor": "IMEI {imei} — «{name}» uchun: kamerani yopganingizda tekshiramiz",
+  "posCameraBoxInCart": "{name}: bu telefon IMEI boʻyicha chekda bor",
+  "posCameraLaterAlready": "{code}: allaqachon kutmoqda — kamerani yopganingizda tekshiramiz",
+  "posLeaveParks": "Chekdagi pozitsiyalar: {count}. Chek kechiktiriladi — uni «Kechiktirilganlar» (F9) tugmasi bilan qaytarish mumkin."
 }

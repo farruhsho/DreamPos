@@ -380,5 +380,7 @@
   "invHubSellHint": "Телефондогу касса: товар камера менен, төлөм, чек",
   "invImeiPending": "IMEI {imei} эстеп калды — ушул кутудагы товардын штрихкодун сканерлеңиз",
   "invImeiJoinAsk": "IMEI {imei}: бардык телефондордо IMEI бар. Бул акыркы «{name}» телефонунун IMEI 2си бы?",
-  "invImeiJoinYes": "Ооба, IMEI 2"
+  "invImeiJoinYes": "Ооба, IMEI 2",
+  "invCountPhoneTwice": "{name}: IMEI {imei} телефону мурунтан саналган",
+  "invCountImeiUnknown": "IMEI {imei} эч бир телефондо жок — кутуну товардын штрихкоду боюнча санаңыз"
 }

@@ -122,5 +122,6 @@
   "appUpdateRunReadyWindows": "The update is already downloaded and verified. DreamPOS will make a backup and restart. The store's data is kept.",
   "appUpdateRunReadyAndroid": "The update is already downloaded and verified. DreamPOS will make a backup and open the Android installer. The store's data is kept.",
   "appUpdateReadyToast": "Update {version} is downloaded. To install it, tap the update button.",
-  "appUpdateLaunchBusy": "Starting the installation…"
+  "appUpdateLaunchBusy": "Starting the installation…",
+  "appRestorePendingStrip": "A restore from a backup is ready: restart DreamPOS. Sales made before the restart will be replaced by the backup."
 }

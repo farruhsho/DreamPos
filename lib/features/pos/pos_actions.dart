@@ -1,5 +1,7 @@
 // User intents of the POS screen. Kept in one place so that the wide layout,
 // the narrow cart page and the keyboard shortcuts all behave identically.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -82,6 +84,28 @@ class PosActions {
   static bool _paying = false;
   static bool get paying => _paying;
 
+  /// The till's scan queue is looking codes up (set by the till screen):
+  /// F12 / «Оплатить» waits for it, so a scan made just before the payment
+  /// is in the receipt that is paid — never added behind the payment dialog
+  /// and wiped unpaid with it.
+  static Completer<void>? _scanRun;
+  static bool _payWaiting = false;
+  static void scanQueueStarted() => _scanRun ??= Completer<void>();
+  static void scanQueueEnded() {
+    final c = _scanRun;
+    _scanRun = null;
+    if (c != null && !c.isCompleted) c.complete();
+  }
+
+  /// What the last camera code did, for the camera session of the till:
+  /// [cameraPhoneProduct] — a phone of this product went in by its IMEI;
+  /// [laterImeiProduct] — a barcode of this IMEI product waits for the
+  /// camera to close (its IMEI is asked then); [unknownImei] — an IMEI no
+  /// phone has (a phone from before IMEIs: it may go with the barcode).
+  String? cameraPhoneProduct;
+  ({String id, String name})? laterImeiProduct;
+  String? unknownImei;
+
   CartController get _cart => ref.read(cartProvider.notifier);
   CartState get _state => ref.read(cartProvider);
   Session? get _session => ref.read(sessionProvider);
@@ -145,6 +169,11 @@ class PosActions {
   }
 
   Future<ScanOutcome> _add(Product p, {double? qty, String? imei, String? prefill}) async {
+    if (_paying) {
+      // the payment dialog charges the receipt as it was: nothing joins it
+      _err(_l.posScanRefusedIn(_l.commonPayment));
+      return ScanOutcome.failed;
+    }
     if (!p.isActive || p.deletedAt != null) {
       _err(_l.posProductInactive(p.name));
       return ScanOutcome.failed;
@@ -211,7 +240,9 @@ class PosActions {
     final byCode = await findByCode(_db, input.code);
     if (!context.mounted) return ScanOutcome.cancelled;
     if (byCode != null) {
-      return _add(byCode, qty: input.hasMultiplier ? input.qty : null, prefill: imei);
+      // a product whose barcode is an IMEI: the scanned number is the IMEI
+      // asked for (checked at once), not asked again
+      return _add(byCode, qty: input.hasMultiplier ? input.qty : null, prefill: scanned ?? imei);
     }
     if (scanned != null) {
       _err(_l.imeiSaleNotFound(scanned));
@@ -259,7 +290,16 @@ class PosActions {
     if (ref.read(imeiHooksProvider) != null && ref.read(phoneShopProvider) && ImeiNumber.isValid(input.code)) {
       final digits = ImeiNumber.strip(input.code);
       final phone = await _cameraPhone(digits);
-      return phone == null ? later(l.posCameraLaterCode(digits)) : now(phone);
+      if (phone != null) return now(phone);
+      // no phone has it and no product has it as a barcode: said now, with
+      // what to do (the barcode first, then this IMEI)
+      final known = (await ref.read(imeiLookupProvider).find(digits)).isNotEmpty ||
+          await findByCode(_db, input.code) != null;
+      if (!known) {
+        unknownImei = digits;
+        return now(ScanFeedback.error(l.imeiSaleNotFound(digits)));
+      }
+      return later(l.posCameraLaterCode(digits));
     }
     var p = await findByCode(_db, input.code);
     if (p == null && !looksLikeBarcode(input.code)) {
@@ -270,7 +310,10 @@ class PosActions {
     if (p == null) return now(ScanFeedback.unknown(l.posProductNotFound(input.code)));
     if (!p.isActive || p.deletedAt != null) return now(ScanFeedback.error(l.posProductInactive(p.name)));
     final fractional = Qty.isFractional(p.unit);
-    if (!fractional && await _imeiPrompt(p) != ImeiPrompt.none) return later(l.posCameraLaterImei(p.name));
+    if (!fractional && await _imeiPrompt(p) != ImeiPrompt.none) {
+      laterImeiProduct = (id: p.id, name: p.name);
+      return later(l.posCameraLaterImei(p.name));
+    }
     if (fractional && !input.hasMultiplier) return later(l.posCameraLaterWeight(p.name));
     return now(_cameraAdd(p, input.qty));
   }
@@ -308,7 +351,9 @@ class PosActions {
     if (hits.isEmpty) return null;
     final taken = _state.imeis;
     if (taken.contains(digits) || hits.any((h) => taken.contains(h.unit.serialKey))) {
-      return ScanFeedback.error(l.imeiInCart(digits));
+      // the same phone seen again (its other IMEI, the label still in view):
+      // nothing wrong, nothing added
+      return ScanFeedback(ScanFeedbackKind.info, l.imeiInCart(digits));
     }
     final sellable = hits.where((h) => h.unit.status == ImeiStatus.inStock && !h.unit.isBlocked).toList();
     if (sellable.length != 1) return null;
@@ -320,6 +365,7 @@ class PosActions {
     final err = _cart.addProduct(p, imei: unit.serialKey);
     if (err != null) return ScanFeedback.error(err);
     lastAdded = 1;
+    cameraPhoneProduct = p.id;
     final inCart = _state.lines.where((x) => x.productId == p.id).fold<double>(0, (sum, x) => sum + x.qty);
     return ScanFeedback.ok(l.posCameraAdded(Qty.format(1), p.name, Qty.format(inCart, p.unit, l)));
   }
@@ -556,8 +602,20 @@ class PosActions {
     _done();
   }
 
+  /// Removes [line]; the journal keeps it (`pos.line_delete`: what, how
+  /// many, at which price, the IMEI) — a line removed after a pre-check is
+  /// visible to the owner.
   void removeLine(CartLine line) {
     _cart.remove(line.key);
+    final s = _session;
+    if (s != null) {
+      // Audit details are stored DB text: kept in Russian (spec «Not translated»).
+      final details = '${line.name} × ${Qty.format(line.qty)} по ${Money.format(line.unitPrice)}' // l10n-ignore
+          '${line.imei != null ? '; IMEI ${line.imei}' : ''}';
+      unawaited(_db
+          .audit(AuditCodes.posLineDelete, userId: s.user.id, entity: 'product', entityId: line.productId, details: details)
+          .catchError((Object e) => debugPrint('pos.line_delete not journaled: $e')));
+    }
     _done();
   }
 
@@ -698,9 +756,21 @@ class PosActions {
     if (p == null) return _done();
     if (_state.isNotEmpty) {
       // never lose the current basket: park it in exchange
-      await ref
-          .read(parkedCartsProvider.notifier)
-          .park(_state, note: _l.posAutoParked, cashierName: _session?.user.name);
+      try {
+        await ref
+            .read(parkedCartsProvider.notifier)
+            .park(_state, note: _l.posAutoParked, cashierName: _session?.user.name);
+      } catch (e) {
+        // the current basket stays on the till; the receipt taken goes back
+        // to the parked list (it is never lost between the two)
+        try {
+          await ref.read(parkedCartsProvider.notifier).park(p.cart, note: p.note, cashierName: p.cashierName);
+        } catch (_) {
+          // not written either: it stays in the list on screen
+        }
+        _err(e);
+        return _done();
+      }
     }
     var cart = p.cart;
     var repriced = 0;
@@ -768,7 +838,19 @@ class PosActions {
   }
 
   Future<void> pay() async {
-    if (_paying) return;
+    if (_paying || _payWaiting) return;
+    // a scan still being looked up goes into the receipt first
+    if (_scanRun != null) {
+      _payWaiting = true;
+      try {
+        while (_scanRun != null) {
+          await _scanRun!.future;
+        }
+      } finally {
+        _payWaiting = false;
+      }
+      if (!context.mounted || _paying) return;
+    }
     _paying = true;
     try {
       await _pay();
@@ -858,4 +940,91 @@ class PosActions {
     }
     _done();
   }
+}
+
+/// One camera session of the till: what waits for the camera to close, and
+/// how the codes of one box meet across frames. The box's barcode of an
+/// IMEI phone read on its own waits (its IMEI is asked afterwards); that
+/// phone going in by its IMEI in the same session settles it (no second
+/// phone is asked for), in either order; an IMEI no phone has goes with
+/// the barcode waiting (asked with it, filled in); a code already waiting
+/// is not queued twice.
+class PosCameraSession {
+  final _later = <({String code, String? imei, String? productId, String? name})>[];
+  final _choices = <({String code, String? imei})>[];
+
+  /// Phones put in by their IMEI, per product, whose box barcode was not
+  /// read (yet).
+  final _phones = <String, int>{};
+
+  /// The codes for the till's queue once the camera closed (choices last).
+  List<({String code, String? imei})> get queued => [
+        for (final x in _later) (code: x.code, imei: x.imei),
+        ..._choices,
+      ];
+
+  /// The answer for the scanner page to [r], what [a] did with one camera
+  /// code.
+  ScanFeedback take(PosActions a, PosCameraScan r, AppLocalizations l) => takeResult(r, l,
+      phoneProduct: a.cameraPhoneProduct, laterImeiProduct: a.laterImeiProduct, unknownImei: a.unknownImei);
+
+  /// [take] with what the till did spelled out: [phoneProduct] — a phone of
+  /// this product went in by its IMEI; [laterImeiProduct] — this IMEI
+  /// product's barcode waits; [unknownImei] — no phone has this IMEI.
+  ScanFeedback takeResult(PosCameraScan r, AppLocalizations l,
+      {String? phoneProduct, ({String id, String name})? laterImeiProduct, String? unknownImei}) {
+    final phone = phoneProduct;
+    if (phone != null) {
+      final i = _later.indexWhere((x) => x.productId == phone && x.imei == null);
+      if (i >= 0) {
+        _later.removeAt(i);
+      } else {
+        _phones[phone] = (_phones[phone] ?? 0) + 1;
+      }
+      return r.feedback;
+    }
+    final unknown = unknownImei;
+    if (unknown != null) {
+      final i = _later.lastIndexWhere((x) => x.productId != null && x.imei == null);
+      if (i < 0) return r.feedback;
+      final x = _later[i];
+      _later[i] = (code: x.code, imei: unknown, productId: x.productId, name: x.name);
+      return ScanFeedback(ScanFeedbackKind.info, l.posCameraImeiFor(unknown, x.name ?? x.code));
+    }
+    if (!r.later) return r.feedback;
+    final code = r.code.trim();
+    if (r.choice) {
+      if (!_choices.any((x) => x.code == code)) _choices.add((code: code, imei: r.imei));
+      return r.feedback;
+    }
+    final box = laterImeiProduct;
+    if (box != null) {
+      final n = _phones[box.id] ?? 0;
+      if (n > 0 && r.imei == null) {
+        _phones[box.id] = n - 1;
+        return ScanFeedback(ScanFeedbackKind.info, l.posCameraBoxInCart(box.name));
+      }
+      _later.add((code: code, imei: r.imei, productId: box.id, name: box.name));
+      return r.feedback;
+    }
+    // an IMEI asked about afterwards (sold, on several products…): once
+    if (ImeiNumber.isValid(code) && _later.any((x) => x.code == code)) {
+      return ScanFeedback(ScanFeedbackKind.info, l.posCameraLaterAlready(code));
+    }
+    _later.add((code: code, imei: r.imei, productId: null, name: null));
+    return r.feedback;
+  }
+}
+
+/// Leaving the till with lines in the receipt (Android back): the receipt
+/// is parked — asked first. True to go on.
+Future<bool> confirmLeaveTill(BuildContext context, WidgetRef ref) {
+  final l = context.l10n;
+  final n = ref.read(cartProvider).lines.length;
+  return confirm(
+    context,
+    title: l.appExitPendingTitle,
+    message: l.posLeaveParks('$n'),
+    ok: l.appExitAnyway,
+  );
 }

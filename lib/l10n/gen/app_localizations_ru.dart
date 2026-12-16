@@ -1159,6 +1159,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appUpdateLaunchBusy => 'Запуск установки…';
 
   @override
+  String get appRestorePendingStrip =>
+      'Подготовлено восстановление из копии: перезапустите DreamPOS. Продажи до перезапуска будут заменены копией.';
+
+  @override
   String get domCustomerDiscount => 'Скидка клиента';
 
   @override
@@ -3269,7 +3273,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String imeiSaleNotFound(String imei) {
-    return 'IMEI $imei не найден ни у одного товара';
+    return 'IMEI $imei нет ни у одного телефона. Отсканируйте сначала штрихкод товара, затем этот IMEI';
   }
 
   @override
@@ -3410,6 +3414,32 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String imeiJoinLast(String n) {
     return 'Это IMEI 2 телефона $n';
+  }
+
+  @override
+  String get imeiOtherModelTitle => 'Это IMEI 2?';
+
+  @override
+  String imeiOtherModelMessage(String imei, String first, String n) {
+    return '$imei — другая модель, чем IMEI 1 $first (первые 8 цифр разные). Обычно это IMEI следующей коробки. Записать его как IMEI 2 телефона $n?';
+  }
+
+  @override
+  String get imeiOtherModelOk => 'Да, это IMEI 2';
+
+  @override
+  String imeiOtherModelRefused(String imei, String n) {
+    return '$imei не записан как IMEI 2. Сканируйте IMEI 2 телефона $n или нажмите Enter без IMEI 2';
+  }
+
+  @override
+  String imeiSamePhoneAs(String n) {
+    return 'Это другой номер того же телефона, что №$n (IMEI 1 и IMEI 2 одного телефона). Сканируйте IMEI следующего телефона';
+  }
+
+  @override
+  String imeiProductDeleted(String imei, String name) {
+    return 'IMEI $imei: телефон на складе, но карточка товара «$name» удалена. Восстановите товар, чтобы продать его';
   }
 
   @override
@@ -4817,6 +4847,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get invImeiJoinYes => 'Да, IMEI 2';
+
+  @override
+  String invCountPhoneTwice(String name, String imei) {
+    return '$name: телефон с IMEI $imei уже посчитан';
+  }
+
+  @override
+  String invCountImeiUnknown(String imei) {
+    return 'IMEI $imei нет ни у одного телефона — посчитайте коробку по штрихкоду товара';
+  }
 
   @override
   String get mktTitle => 'Маркетинг';
@@ -6613,7 +6653,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String platformUpdatesDefault(String channel) {
-    return 'Как у магазинов ($channel)';
+    return 'Как у магазинов: $channel';
   }
 
   @override
@@ -8911,7 +8951,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String posCameraLaterImei(String name) {
-    return '$name: IMEI спросим, когда закроете камеру';
+    return '$name: IMEI спросим, когда закроете камеру — или наведите на IMEI сейчас';
   }
 
   @override
@@ -8960,6 +9000,26 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String posScanIsSerial(String code) {
     return '$code похож на серийный номер (S/N). Сканируйте штрихкод товара или IMEI';
+  }
+
+  @override
+  String posCameraImeiFor(String imei, String name) {
+    return 'IMEI $imei — для «$name»: проверим, когда закроете камеру';
+  }
+
+  @override
+  String posCameraBoxInCart(String name) {
+    return '$name: этот телефон уже в чеке по IMEI';
+  }
+
+  @override
+  String posCameraLaterAlready(String code) {
+    return '$code: уже ждёт — проверим, когда закроете камеру';
+  }
+
+  @override
+  String posLeaveParks(String count) {
+    return 'В чеке позиций: $count. Чек будет отложен — вернуть его можно кнопкой «Отложенные» (F9).';
   }
 
   @override
@@ -13656,7 +13716,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsRestartMessage =>
-      'Восстановление подготовлено.\n\n1. Закройте DreamPOS на этом компьютере.\n2. Запустите программу снова — данные будут заменены копией.\n3. Войдите и проверьте товары и последние продажи.\n\nДо перезапуска не проводите продажи: они будут потеряны.';
+      'Восстановление подготовлено.\n\n1. Закройте DreamPOS на этом устройстве.\n2. Запустите программу снова — данные будут заменены копией.\n3. Войдите и проверьте товары и последние продажи.\n\nДо перезапуска не проводите продажи: они будут потеряны.';
 
   @override
   String get settingsGotIt => 'Понятно';
@@ -14491,6 +14551,37 @@ class AppLocalizationsRu extends AppLocalizations {
   String settingsScanCheckShort(String min, String text) {
     return 'Символы пришли быстро, но код короче наименьшей длины ($min): «$text». Уменьшите «Наименьшую длину кода».';
   }
+
+  @override
+  String settingsErrBackupNewer(String name, String file, String schema) {
+    return 'Копия «$name» сделана более новой версией DreamPOS (схема v$file, эта версия — v$schema). Восстановить её здесь нельзя: сначала установите новую версию DreamPOS';
+  }
+
+  @override
+  String get settingsRestartNow => 'Перезапустить сейчас';
+
+  @override
+  String get settingsRestartLater => 'Позже';
+
+  @override
+  String settingsFileSavedPhone(String path) {
+    return 'Таблица скопирована — вставьте её в сообщение или заметку. Файл сохранён в памяти приложения: $path';
+  }
+
+  @override
+  String get settingsBackupPhoneNote =>
+      'На телефоне копии хранятся в памяти приложения: их не видно в «Файлах», и они удаляются вместе с приложением. Данные магазина защищает синхронизация с облаком.';
+
+  @override
+  String get settingsScanCheckImei => 'IMEI телефона (не штрихкод товара)';
+
+  @override
+  String get settingsScanCheckSerial =>
+      'похоже на серийный номер S/N (не штрихкод товара)';
+
+  @override
+  String get settingsScannerCameraTip =>
+      'Камера телефона: на коробке смартфона рядом штрихкод товара, IMEI и S/N — приблизьте (1×/2×/3×), выберите узкую рамку или нажмите на нужный код на экране.';
 
   @override
   String get shiftClosingTitle => 'Закрытие смены';

@@ -15,6 +15,7 @@ import 'package:dreampos/core/diagnostics/crash_log.dart';
 import 'package:dreampos/core/env/app_env.dart';
 import 'package:dreampos/core/providers.dart';
 import 'package:dreampos/features/settings/settings_providers.dart';
+import 'package:dreampos/l10n/l10n.dart';
 import 'package:dreampos/features/settings/settings_screen.dart';
 import 'package:dreampos/modules/m08_pos/application/cart_controller.dart' show cartProvider;
 import 'package:dreampos/modules/m22_data/application/backup_service.dart';
@@ -268,6 +269,24 @@ void main() {
     ));
     await settle(tester);
     expect(find.byKey(const ValueKey('app-banner-update-required')), findsOneWidget);
+    // audit 2026-12-13: the way to update is right on the strip
+    expect(
+        find.descendant(
+            of: find.byKey(const ValueKey('app-banner-update-required')),
+            matching: find.text(L.current.appUpdateOpen)),
+        findsOneWidget);
+    await dispose(tester, f, c);
+  });
+
+  testWidgets('a restore waiting for the restart is said on every screen', (tester) async {
+    final (f, c, _) = await pumpAbout(tester);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: ProviderContainer(parent: c, overrides: [pendingRestoreProvider.overrideWith((ref) async => true)]),
+      child: const MaterialApp(home: Scaffold(body: AppStatusBanner())),
+    ));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('app-banner-restore-pending')), findsOneWidget);
+    expect(find.text(L.current.appRestorePendingStrip), findsOneWidget);
     await dispose(tester, f, c);
   });
 

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path/path.dart' as p;
 
+import '../../../core/app_version.g.dart' show kSchemaVersion;
 import '../../../core/db/database.dart';
 import '../../../core/db/db_location.dart';
 import '../../../core/db/web_db.dart';
@@ -38,6 +39,17 @@ String autoBackupFileName(String reason, String version, DateTime t) {
   final v = version.replaceAll(RegExp(r'[^0-9A-Za-z.+-]'), '_');
   return 'auto-before-$reason-$v-${t.year}${_two(t.month)}${_two(t.day)}-${_two(t.hour)}${_two(t.minute)}${_two(t.second)}.sqlite';
 }
+
+/// `auto-daily-<YYYYMMDD-HHMMSS>.sqlite`: the daily automatic backup
+/// (setting `auto_backup_daily`); only the newest
+/// [BackupService.dailyBackupKeep] are kept.
+String dailyBackupFileName(DateTime t) =>
+    'auto-daily-${t.year}${_two(t.month)}${_two(t.day)}-${_two(t.hour)}${_two(t.minute)}${_two(t.second)}.sqlite';
+
+final _dailyRe = RegExp(r'^auto-daily-(\d{8}-\d{6})(?:-(\d+))?\.sqlite$');
+
+/// True for a daily automatic backup's file name.
+bool isDailyBackupName(String name) => _dailyRe.hasMatch(name);
 
 final _autoRe = RegExp(r'^auto-before-([a-z]+)-.+-(\d{8}-\d{6})(?:-(\d+))?\.sqlite$');
 
@@ -158,13 +170,17 @@ class BackupService {
   Future<File> pendingRestoreFile() async => File('${await dbPath()}$pendingRestoreSuffix');
 
   /// Consistent snapshot via `VACUUM INTO` (safe while the app is running).
-  Future<BackupInfo> create({DateTime? now, String? userId}) async {
+  /// [daily]: the daily automatic backup — named `auto-daily-…` and only
+  /// the newest [dailyBackupKeep] of them are kept (each holds the database
+  /// and all photos: a till running for months would fill its disk).
+  Future<BackupInfo> create({DateTime? now, String? userId, bool daily = false}) async {
     final t = now ?? DateTime.now();
     final dir = await backupsDir();
-    var name = backupFileName(t);
+    String nameOf(DateTime t) => daily ? dailyBackupFileName(t) : backupFileName(t);
+    var name = nameOf(t);
     var n = 2;
     while (await File(p.join(dir.path, name)).exists()) {
-      name = backupFileName(t).replaceFirst('.sqlite', '-${n++}.sqlite');
+      name = nameOf(t).replaceFirst('.sqlite', '-${n++}.sqlite');
     }
     // The photo folder is written even when empty: it marks a backup that
     // knows about photos, so restoring it also restores "no photos". Photos
@@ -172,7 +188,33 @@ class BackupService {
     final info = await _snapshot(p.join(dir.path, name), t);
     await db.setSetting(SettingKeys.lastBackupAt, t.toUtc().toIso8601String());
     await db.audit(AuditCodes.backupCreate, userId: userId, entity: 'backup', details: name);
+    if (daily) await pruneDailyBackups(dir);
     return info;
+  }
+
+  /// Daily automatic backups kept.
+  static const dailyBackupKeep = 14;
+
+  /// Deletes the daily automatic backups in [dir] except the newest [keep]
+  /// (with their photo folder and parked receipts). Ordinary backups, the
+  /// ones made by hand, are never touched. Best effort.
+  static Future<void> pruneDailyBackups(Directory dir, {int keep = dailyBackupKeep}) async {
+    final mine = <File>[];
+    await for (final e in dir.list()) {
+      if (e is File && isDailyBackupName(p.basename(e.path))) mine.add(e);
+    }
+    String key(File f) {
+      final m = _dailyRe.firstMatch(p.basename(f.path))!;
+      return '${m.group(1)}-${(m.group(2) ?? '1').padLeft(4, '0')}';
+    }
+
+    mine.sort((a, b) => key(b).compareTo(key(a)));
+    for (final f in mine.skip(keep)) {
+      final stem = p.basenameWithoutExtension(f.path);
+      await _deleteQuietly(f);
+      await _deleteQuietly(Directory(p.join(dir.path, '$stem.photos')));
+      await _deleteQuietly(File(p.join(dir.path, '$stem.parked.json')));
+    }
   }
 
   /// Browser build: the database as a `.sqlite` download (same format as a
@@ -443,6 +485,12 @@ class BackupService {
   Future<File> stageRestore(BackupInfo backup, {String? userId}) async {
     if (!await isValidBackup(backup.file)) {
       throw Exception(L.current.settingsErrNotBackup(backup.name));
+    }
+    // a copy made by a newer DreamPOS: this version would not open it after
+    // the restart and the till would stay locked — refused now
+    final version = await DbLocation.sqliteUserVersion(backup.file);
+    if (version != null && version > kSchemaVersion) {
+      throw Exception(L.current.settingsErrBackupNewer(backup.name, '$version', '$kSchemaVersion'));
     }
     final target = await pendingRestoreFile();
     await target.parent.create(recursive: true);

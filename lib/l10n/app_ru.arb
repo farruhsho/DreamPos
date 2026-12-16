@@ -707,6 +707,7 @@
     }
   },
   "appUpdateLaunchBusy": "Запуск установки…",
+  "appRestorePendingStrip": "Подготовлено восстановление из копии: перезапустите DreamPOS. Продажи до перезапуска будут заменены копией.",
   "domCustomerDiscount": "Скидка клиента",
   "errPinInUse": "Этот PIN уже используется другим сотрудником",
   "errTooManyAttempts": "Слишком много неверных попыток. Подождите {minutes} минут",
@@ -2512,7 +2513,7 @@
       }
     }
   },
-  "imeiSaleNotFound": "IMEI {imei} не найден ни у одного товара",
+  "imeiSaleNotFound": "IMEI {imei} нет ни у одного телефона. Отсканируйте сначала штрихкод товара, затем этот IMEI",
   "@imeiSaleNotFound": {
     "placeholders": {
       "imei": {
@@ -2684,6 +2685,52 @@
   "@imeiJoinLast": {
     "placeholders": {
       "n": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiOtherModelTitle": "Это IMEI 2?",
+  "imeiOtherModelMessage": "{imei} — другая модель, чем IMEI 1 {first} (первые 8 цифр разные). Обычно это IMEI следующей коробки. Записать его как IMEI 2 телефона {n}?",
+  "@imeiOtherModelMessage": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      },
+      "first": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiOtherModelOk": "Да, это IMEI 2",
+  "imeiOtherModelRefused": "{imei} не записан как IMEI 2. Сканируйте IMEI 2 телефона {n} или нажмите Enter без IMEI 2",
+  "@imeiOtherModelRefused": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiSamePhoneAs": "Это другой номер того же телефона, что №{n} (IMEI 1 и IMEI 2 одного телефона). Сканируйте IMEI следующего телефона",
+  "@imeiSamePhoneAs": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiProductDeleted": "IMEI {imei}: телефон на складе, но карточка товара «{name}» удалена. Восстановите товар, чтобы продать его",
+  "@imeiProductDeleted": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      },
+      "name": {
         "type": "String"
       }
     }
@@ -3971,6 +4018,25 @@
     }
   },
   "invImeiJoinYes": "Да, IMEI 2",
+  "invCountPhoneTwice": "{name}: телефон с IMEI {imei} уже посчитан",
+  "@invCountPhoneTwice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "invCountImeiUnknown": "IMEI {imei} нет ни у одного телефона — посчитайте коробку по штрихкоду товара",
+  "@invCountImeiUnknown": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
   "mktTitle": "Маркетинг",
   "mktTabPromos": "Акции",
   "mktTabGiftCards": "Сертификаты",
@@ -5404,7 +5470,7 @@
   "platformBackToSetup": "Вернуться к настройке магазина",
   "platformUpdatesTitle": "Обновления этого устройства",
   "platformUpdatesHint": "Тестовый канал получает новые версии раньше магазинов — проверьте версию сами, прежде чем выпускать её в основной канал. Переключается только это устройство; магазины остаются на основном канале.",
-  "platformUpdatesDefault": "Как у магазинов ({channel})",
+  "platformUpdatesDefault": "Как у магазинов: {channel}",
   "@platformUpdatesDefault": {
     "placeholders": {
       "channel": {
@@ -7221,7 +7287,7 @@
       }
     }
   },
-  "posCameraLaterImei": "{name}: IMEI спросим, когда закроете камеру",
+  "posCameraLaterImei": "{name}: IMEI спросим, когда закроете камеру — или наведите на IMEI сейчас",
   "@posCameraLaterImei": {
     "placeholders": {
       "name": {
@@ -7279,6 +7345,41 @@
   "@posScanIsSerial": {
     "placeholders": {
       "code": {
+        "type": "String"
+      }
+    }
+  },
+  "posCameraImeiFor": "IMEI {imei} — для «{name}»: проверим, когда закроете камеру",
+  "@posCameraImeiFor": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "posCameraBoxInCart": "{name}: этот телефон уже в чеке по IMEI",
+  "@posCameraBoxInCart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "posCameraLaterAlready": "{code}: уже ждёт — проверим, когда закроете камеру",
+  "@posCameraLaterAlready": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "posLeaveParks": "В чеке позиций: {count}. Чек будет отложен — вернуть его можно кнопкой «Отложенные» (F9).",
+  "@posLeaveParks": {
+    "placeholders": {
+      "count": {
         "type": "String"
       }
     }
@@ -11210,7 +11311,7 @@
   },
   "settingsRestore": "Восстановить",
   "settingsRestartTitle": "Перезапустите программу",
-  "settingsRestartMessage": "Восстановление подготовлено.\n\n1. Закройте DreamPOS на этом компьютере.\n2. Запустите программу снова — данные будут заменены копией.\n3. Войдите и проверьте товары и последние продажи.\n\nДо перезапуска не проводите продажи: они будут потеряны.",
+  "settingsRestartMessage": "Восстановление подготовлено.\n\n1. Закройте DreamPOS на этом устройстве.\n2. Запустите программу снова — данные будут заменены копией.\n3. Войдите и проверьте товары и последние продажи.\n\nДо перезапуска не проводите продажи: они будут потеряны.",
   "settingsGotIt": "Понятно",
   "settingsRestoreCancelled": "Восстановление отменено",
   "settingsBackupDesc": "Копия базы данных защищает от потери данных при поломке компьютера, вирусе или ошибке. Храните копии также на флешке или в облаке.",
@@ -11710,6 +11811,34 @@
       }
     }
   },
+  "settingsErrBackupNewer": "Копия «{name}» сделана более новой версией DreamPOS (схема v{file}, эта версия — v{schema}). Восстановить её здесь нельзя: сначала установите новую версию DreamPOS",
+  "@settingsErrBackupNewer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      },
+      "schema": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRestartNow": "Перезапустить сейчас",
+  "settingsRestartLater": "Позже",
+  "settingsFileSavedPhone": "Таблица скопирована — вставьте её в сообщение или заметку. Файл сохранён в памяти приложения: {path}",
+  "@settingsFileSavedPhone": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBackupPhoneNote": "На телефоне копии хранятся в памяти приложения: их не видно в «Файлах», и они удаляются вместе с приложением. Данные магазина защищает синхронизация с облаком.",
+  "settingsScanCheckImei": "IMEI телефона (не штрихкод товара)",
+  "settingsScanCheckSerial": "похоже на серийный номер S/N (не штрихкод товара)",
+  "settingsScannerCameraTip": "Камера телефона: на коробке смартфона рядом штрихкод товара, IMEI и S/N — приблизьте (1×/2×/3×), выберите узкую рамку или нажмите на нужный код на экране.",
   "shiftClosingTitle": "Закрытие смены",
   "shiftClosed": "Смена закрыта",
   "shiftCloseConfirmTitle": "Закрыть смену?",

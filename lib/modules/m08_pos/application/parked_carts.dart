@@ -145,8 +145,21 @@ class ParkedCartsController extends AsyncNotifier<List<ParkedCart>> {
     await tmp.rename(file.path);
   }
 
+  /// The list goes on screen at once; when it cannot be written, the list
+  /// shown goes back to what it was and the error goes to the caller (a
+  /// receipt is never shown as parked when it is not).
   Future<void> _save(List<ParkedCart> list) async {
+    final before = state;
     state = AsyncData(list);
+    try {
+      await _persist(list);
+    } catch (_) {
+      state = before;
+      rethrow;
+    }
+  }
+
+  Future<void> _persist(List<ParkedCart> list) async {
     if (_inPrefs) {
       final data = encodeParked(list);
       final Future<void> done = _writing.then((_) async {

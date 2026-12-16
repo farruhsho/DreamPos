@@ -7,8 +7,10 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../../../core/barcode/scan_label.dart' show imeiDigitsOf, looksLikeSerial;
 import '../../../core/db/database.dart';
 import '../../../core/design/design.dart';
+import '../../../core/hardware/camera/camera_scan.dart' show cameraScanSupportProvider;
 import '../../../core/hardware/hid_scan_listener.dart';
 import '../../../core/hardware/pdf_fonts.dart';
 import '../../../core/hardware/scan_config.dart';
@@ -423,6 +425,9 @@ class _ScannerCard extends ConsumerWidget {
           HidScanPrefix.f7 => 'F7',
         };
     final tips = [
+      // a phone or tablet scans with its camera: how to take one code of a
+      // phone box first
+      if (ref.watch(cameraScanSupportProvider)) l.settingsScannerCameraTip,
       l.settingsScannerTip1,
       l.settingsScannerTip2,
       l.settingsScannerTip3,
@@ -564,6 +569,10 @@ class _ScannerCheckDialogState extends ConsumerState<_ScannerCheckDialog> {
   /// The kind of code, when it is clear from the code itself.
   static String? _kind(String code, AppLocalizations l) {
     if (_marking.hasMatch(code)) return l.settingsScanCheckMarking;
+    // a phone box: IMEI (15 digits, Luhn) and S/N next to the product's
+    // barcode — say which one the scanner read
+    if (imeiDigitsOf(code) != null) return l.settingsScanCheckImei;
+    if (looksLikeSerial(code)) return l.settingsScanCheckSerial;
     if (!RegExp(r'^\d+$').hasMatch(code)) return null;
     return switch (code.length) {
       8 => 'EAN-8',

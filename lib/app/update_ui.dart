@@ -504,3 +504,11 @@ class UpdateRequiredGate extends ConsumerWidget {
     );
   }
 }
+
+/// Name of an update channel (SA U‑3; `test` = platform-plus R2).
+String updateChannelLabel(AppLocalizations l, String channel) => switch (channel) {
+      UpdateChannels.beta => l.settingsUpdateChannelBeta,
+      UpdateChannels.pilot => l.settingsUpdateChannelPilot,
+      UpdateChannels.test => l.settingsUpdateChannelTest,
+      _ => l.settingsUpdateChannelStable,
+    };

@@ -42,7 +42,9 @@ import 'package:dreampos/modules/m07_purchasing/domain/receipt_service.dart';
 import 'package:dreampos/modules/m08_pos/application/cart_controller.dart';
 import 'package:dreampos/modules/m08_pos/application/parked_carts.dart' show parkedCartsFileProvider;
 import 'package:dreampos/modules/m08_pos/application/receipt.dart';
+import 'package:dreampos/modules/m08_pos/data/sales_queries.dart';
 import 'package:dreampos/modules/m08_pos/domain/sale_service.dart';
+import 'package:dreampos/modules/m09_returns/domain/sales_logic.dart';
 import 'package:dreampos/modules/m22_data/application/subscription_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -181,6 +183,17 @@ void main() {
 
   final imeiField = find.byKey(const ValueKey('imei-field'));
 
+  /// «Два IMEI» starts on for a phone whose units have IMEI 2: [on] is
+  /// checked, then the switch is set off (one number per phone).
+  Future<void> dualOff(WidgetTester tester, {bool on = true}) async {
+    final sw = find.descendant(of: find.byKey(const ValueKey('imei-dual')), matching: find.byType(Switch));
+    expect(tester.widget<Switch>(sw).value, on, reason: 'the phone has units with IMEI 2');
+    if (tester.widget<Switch>(sw).value) {
+      await tester.tap(sw);
+      await _settle(tester);
+    }
+  }
+
   testWidgets('receipt: every IMEI of a tracked phone (checks), a USB scan goes to the line, «Без IMEI» is audited',
       (tester) async {
     final s = await pump(tester, const Scaffold(body: Padding(padding: EdgeInsets.all(16), child: ReceiptTab())));
@@ -202,6 +215,7 @@ void main() {
     await tester.tap(find.text(_l.imeiLineScan).last);
     await _settle(tester);
     expect(find.text(_l.imeiScanProgress('1', '2')), findsOneWidget);
+    await dualOff(tester);
 
     // live checks: Luhn, IMEISV, twice, already in stock
     final bad = '${imeiOf(4).substring(0, 14)}${(int.parse(imeiOf(4)[14]) + 1) % 10}';
@@ -372,7 +386,8 @@ void main() {
     // the same phone again: said on the camera page, nothing after it
     await tester.tap(find.byKey(const Key('pos-camera')));
     await _settle(tester);
-    expect(camera.feedback.last.kind, ScanFeedbackKind.error);
+    // the same phone seen again is no error (its label is still in view)
+    expect(camera.feedback.last.kind, ScanFeedbackKind.info);
     expect(camera.feedback.last.message, _l.imeiInCart(imeiOf(1)));
     expect(cart().lines, hasLength(1));
     expect(find.text(_l.imeiSaleWarnTitle), findsNothing);
@@ -588,6 +603,7 @@ void main() {
     await tester.tap(find.text(_l.imeiLineScan).last);
     await _settle(tester);
     expect(find.text(_l.imeiScanProgress('0', '2')), findsOneWidget);
+    await dualOff(tester);
     await submit(tester, imeiField, imeiOf(1));
     expect(find.text(_l.errImeiDuplicate(imeiOf(1))), findsOneWidget, reason: 'already in stock');
     await submit(tester, imeiField, imeiOf(41));
@@ -750,4 +766,16 @@ void main() {
     expect(uz.imeiSkip, 'IMEIsiz');
     expect(uz.imeiSaleSoldAt('1', '05.12.2026', '7'), contains('05.12.2026 kuni sotilgan'));
   });
+
+  // Audit 2026-12-13: a phone return starts from the phone's IMEI.
+  test('«Продажи» search: the IMEI 1 or IMEI 2 of a sold phone finds its sale', () async {
+    final s = await _Store.create();
+    addTearDown(() => s.db.close());
+    Future<int> hits(String q) async => (await watchSales(s.db, SalesFilter(period: Period.all, query: q)).first).length;
+    expect(await hits(imeiOf(2)), 1);
+    expect(await hits(imeiOf(52)), 1);
+    expect(await hits('${imeiOf(2).substring(0, 2)} ${imeiOf(2).substring(2)}'), 1, reason: 'with a space');
+    expect(await hits(imeiOf(1)), 0, reason: 'in stock, not sold');
+  });
 }
+

@@ -117,7 +117,7 @@
   "settingsRestoreMessage": "The backup from {date} will replace ALL current data: products, sales, customers, shifts and settings. Everything done after that date will be lost.\n\nA backup of the current data is created automatically before restoring.\n\nThe data is replaced the next time the app starts.",
   "settingsRestore": "Restore",
   "settingsRestartTitle": "Restart the app",
-  "settingsRestartMessage": "Restore is ready.\n\n1. Close DreamPOS on this computer.\n2. Start the app again: the data will be replaced with the backup.\n3. Sign in and check the products and latest sales.\n\nDo not make sales before restarting: they will be lost.",
+  "settingsRestartMessage": "Restore is ready.\n\n1. Close DreamPOS on this device.\n2. Start the app again: the data will be replaced with the backup.\n3. Sign in and check the products and latest sales.\n\nDo not make sales before restarting: they will be lost.",
   "settingsGotIt": "Got it",
   "settingsRestoreCancelled": "Restore cancelled",
   "settingsBackupDesc": "A database backup protects against data loss from a broken computer, a virus or a mistake. Also keep copies on a USB stick or in the cloud.",
@@ -347,5 +347,13 @@
   "settingsScanCheckByPrefix": "recognised by prefix",
   "settingsScanCheckMarking": "GS1 marking code",
   "settingsScanCheckSlow": "The characters came slowly, as from a keyboard: “{text}”. This is not a scan. If it is a scanner, give it a prefix.",
-  "settingsScanCheckShort": "The characters came fast, but the code is shorter than the shortest code ({min}): “{text}”. Lower “Shortest code”."
+  "settingsScanCheckShort": "The characters came fast, but the code is shorter than the shortest code ({min}): “{text}”. Lower “Shortest code”.",
+  "settingsErrBackupNewer": "The backup «{name}» was made by a newer DreamPOS (schema v{file}, this version is v{schema}). It cannot be restored here: install the new DreamPOS first",
+  "settingsRestartNow": "Restart now",
+  "settingsRestartLater": "Later",
+  "settingsFileSavedPhone": "The table is copied — paste it into a message or a note. The file is saved in the app’s own storage: {path}",
+  "settingsBackupPhoneNote": "On a phone the backups are kept in the app’s own storage: they are not visible in «Files» and are removed with the app. The cloud sync protects the store’s data.",
+  "settingsScanCheckImei": "A phone’s IMEI (not a product barcode)",
+  "settingsScanCheckSerial": "looks like a serial number S/N (not a product barcode)",
+  "settingsScannerCameraTip": "Phone camera: a smartphone box has the product barcode, the IMEI and the S/N side by side — zoom in (1×/2×/3×), pick the narrow frame or tap the code you need on the screen."
 }

@@ -299,7 +299,7 @@
   "posCameraAdded": "+{added} {name} · {total} in the receipt",
   "posCameraInCart": "{name} · {total} in the receipt",
   "posCameraLaterWeight": "{name}: the weight is asked when you close the camera",
-  "posCameraLaterImei": "{name}: the IMEI is asked when you close the camera",
+  "posCameraLaterImei": "{name}: the IMEI is asked when you close the camera — or point at the IMEI now",
   "posCameraLaterCode": "IMEI {code}: checked when you close the camera",
   "posCameraLaterChoice": "“{code}”: several products — choose one when you close the camera",
   "posShareReceipt": "Share receipt",
@@ -311,5 +311,9 @@
   "posPreCheckBusy": "The pre-check is already being prepared or waits in the print window",
   "posPreCheckPrintFailed": "Could not print the pre-check: {error}",
   "posPreCheckShareFailed": "Could not share the pre-check: {error}",
-  "posScanIsSerial": "{code} looks like a serial number (S/N). Scan the product barcode or the IMEI"
+  "posScanIsSerial": "{code} looks like a serial number (S/N). Scan the product barcode or the IMEI",
+  "posCameraImeiFor": "IMEI {imei} — for «{name}»: checked when you close the camera",
+  "posCameraBoxInCart": "{name}: this phone is in the receipt already, by its IMEI",
+  "posCameraLaterAlready": "{code}: waiting already — checked when you close the camera",
+  "posLeaveParks": "Lines in the receipt: {count}. The receipt will be parked — bring it back with «Parked» (F9)."
 }

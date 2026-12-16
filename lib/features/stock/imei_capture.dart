@@ -6,6 +6,7 @@
 // check digit, not an IMEISV, not twice, and by the caller's [ImeiChecker]
 // (already in stock, sold…). With «Два IMEI» every phone takes two scans
 // (IMEI 2 may be skipped with an empty Enter).
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,15 +36,20 @@ class ImeiCaptureResult {
 /// The verdict on one phone's numbers: [error] refuses them, [info]
 /// accepts them with a note, [confirm] accepts them only when the user says
 /// so (the question; refused otherwise); [unitId] = the phone the message
-/// is about («Подробнее» opens its card).
+/// is about («Подробнее» opens its card). [phone]: the phone (unit id) an
+/// accepted number belongs to, when the check knows it (a write-off): two
+/// rows of one phone — IMEI 1 and IMEI 2 scanned as two phones — are
+/// refused.
 class ImeiCheck {
-  const ImeiCheck.ok([this.info]) : error = null, unitId = null, confirm = null;
-  const ImeiCheck.error(String this.error, {this.unitId}) : info = null, confirm = null;
-  const ImeiCheck.confirm(String this.confirm, {this.unitId}) : error = null, info = null;
+  const ImeiCheck.ok([this.info]) : error = null, unitId = null, confirm = null, phone = null;
+  const ImeiCheck.okPhone(String this.phone) : error = null, unitId = null, confirm = null, info = null;
+  const ImeiCheck.error(String this.error, {this.unitId}) : info = null, confirm = null, phone = null;
+  const ImeiCheck.confirm(String this.confirm, {this.unitId}) : error = null, info = null, phone = null;
   final String? error;
   final String? info;
   final String? confirm;
   final String? unitId;
+  final String? phone;
 }
 
 typedef ImeiChecker = Future<ImeiCheck> Function(ImeiPair numbers);
@@ -70,6 +76,7 @@ Future<ImeiCaptureResult?> showImeiCapture(
   String? skipHint,
   String? productId,
   String? prefill,
+  bool dualFromProduct = true,
 }) =>
     showFormDialog<ImeiCaptureResult>(
       context,
@@ -87,6 +94,7 @@ Future<ImeiCaptureResult?> showImeiCapture(
         skipHint: skipHint,
         productId: productId,
         prefill: prefill,
+        dualFromProduct: dualFromProduct,
       ),
     );
 
@@ -104,6 +112,7 @@ class ImeiCaptureView extends ConsumerStatefulWidget {
     this.skipHint,
     this.productId,
     this.prefill,
+    this.dualFromProduct = true,
   });
   final String productName;
   final int total;
@@ -116,6 +125,11 @@ class ImeiCaptureView extends ConsumerStatefulWidget {
   final String? skipHint;
   final String? productId;
   final String? prefill;
+
+  /// «Два IMEI» starts on when phones of [productId] already have IMEI 2
+  /// (receipts, «Добавить IMEI»); off for a write-off, where one number
+  /// finds the phone.
+  final bool dualFromProduct;
 
   @override
   ConsumerState<ImeiCaptureView> createState() => _ImeiCaptureViewState();
@@ -142,15 +156,63 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
   String? _errorUnit;
   bool _busy = false;
 
+  /// Scans that arrived while one was being checked (a USB scanner reads
+  /// IMEI 1 and IMEI 2 faster than the database answers): taken in turn,
+  /// never dropped.
+  final _queue = <Future<String?> Function()>[];
+
+  /// The dialog was closed (a phone taken in single mode, «Готово»): the
+  /// scans still queued are dropped.
+  bool _closed = false;
+
+  /// The phone (unit id) of each row's IMEI 1, when the check told it.
+  final _phones = <String, String>{};
+
+  /// «Два IMEI» was set by the user (or by a label): the product's own
+  /// default no longer applies.
+  bool _dualTouched = false;
+
+  /// A phone or tablet with a camera: the camera is the main input, so the
+  /// field does not take the focus by itself (no on-screen keyboard over
+  /// the dialog); a USB scanner on a desktop till keeps the focus.
+  bool get _touchCamera =>
+      ref.read(cameraScanSupportProvider) &&
+      switch (defaultTargetPlatform) {
+        TargetPlatform.windows || TargetPlatform.linux || TargetPlatform.macOS => false,
+        _ => true,
+      };
+
   @override
   void initState() {
     super.initState();
+    _initDual();
     final pre = widget.prefill;
     if (pre != null && pre.trim().isNotEmpty) {
       _field.text = pre;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _submit(pre);
       });
+    }
+  }
+
+  /// «Два IMEI» starts on for a product whose phones already have IMEI 2
+  /// (almost every smartphone is dual-SIM: the second number is never
+  /// taken for another phone because the switch was forgotten).
+  Future<void> _initDual() async {
+    final pid = widget.productId;
+    if (pid == null || widget.single || !widget.dualFromProduct) return;
+    try {
+      final db = ref.read(databaseProvider);
+      final q = db.select(db.imeiUnits)
+        ..where((t) => t.productId.equals(pid))
+        ..where((t) => t.serialKey2.isNotNull())
+        ..where((t) => t.deletedAt.isNull())
+        ..limit(1);
+      final dual = (await q.get()).isNotEmpty;
+      if (!mounted || !dual || _dualTouched || _first != null) return;
+      setState(() => _dual = true);
+    } catch (_) {
+      // the default stays off
     }
   }
 
@@ -193,6 +255,7 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
     setState(() {
       _rows.add(ImeiPair(x, y));
       _dual = true;
+      _dualTouched = true;
       _error = null;
       _errorUnit = null;
       _info = l.imeiPairJoined('${_rows.length}');
@@ -239,9 +302,22 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
     }
     final digits = ImeiNumber.strip(text);
     if (_first != null) {
-      if (digits == _first) return l.errImeiSame;
+      final first = _first!;
+      if (digits == first) return l.errImeiSame;
       if (_used.contains(digits)) return l.imeiAlreadyInDoc(digits);
-      return _add(ImeiPair(_first!, digits));
+      // IMEI 2 of one phone has its IMEI 1's model (the first 8 digits): a
+      // number of another model is most likely the next box — asked, never
+      // paired silently
+      if (!sameImeiPhone(first, digits)) {
+        final ok = await confirm(context,
+            title: l.imeiOtherModelTitle,
+            message: l.imeiOtherModelMessage(digits, first, '${_rows.length + 1}'),
+            ok: l.imeiOtherModelOk,
+            cancel: l.commonCancel);
+        if (!mounted) return null;
+        if (!ok) return l.imeiOtherModelRefused(digits, '${_rows.length + 1}');
+      }
+      return _add(ImeiPair(first, digits));
     }
     if (_used.contains(digits)) return widget.single ? l.imeiInCart(digits) : l.imeiAlreadyInDoc(digits);
     if (!widget.single && _rows.length >= widget.total) {
@@ -259,6 +335,8 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
         _show(error: c.error, unit: c.unitId);
         return c.error;
       }
+      final same = _samePhone(c);
+      if (same != null) return same;
       setState(() {
         _first = digits;
         _error = null;
@@ -283,6 +361,7 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
     setState(() {
       _rows[i] = ImeiPair(a, b);
       _dual = true;
+      _dualTouched = true;
       _error = null;
       _errorUnit = null;
       _info = c.info ?? l.imeiPairJoined('${i + 1}');
@@ -327,7 +406,12 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
       if (_used.contains(x)) return widget.single ? l.imeiInCart(x) : l.imeiAlreadyInDoc(x);
     }
     if (!widget.single && _rows.length >= widget.total) return l.imeiAllScanned('${widget.total}');
-    if (!widget.single) setState(() => _dual = true);
+    if (!widget.single) {
+      setState(() {
+        _dual = true;
+        _dualTouched = true;
+      });
+    }
     return _add(ImeiPair(a, b));
   }
 
@@ -342,6 +426,17 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
     return ok ? ImeiCheck.ok(question) : ImeiCheck.error(l.imeiSameElsewhereRefused(digits), unitId: c.unitId);
   }
 
+  /// The refusal when the phone [c] found is already a row (its other
+  /// number was scanned as a phone of its own); null otherwise.
+  String? _samePhone(ImeiCheck c) {
+    final phone = c.phone;
+    if (phone == null) return null;
+    for (var i = 0; i < _rows.length; i++) {
+      if (_phones[_rows[i].imei1] == phone) return context.l10n.imeiSamePhoneAs('${i + 1}');
+    }
+    return null;
+  }
+
   Future<String?> _add(ImeiPair pair) async {
     final c = await _confirmed(await widget.check(pair), pair.imei1);
     if (!mounted) return null;
@@ -349,6 +444,10 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
       _show(error: c.error, unit: c.unitId);
       return c.error;
     }
+    final same = _samePhone(c);
+    if (same != null) return same;
+    if (c.phone != null) _phones[pair.imei1] = c.phone!;
+    if (widget.single) _closed = true;
     setState(() {
       _first = null;
       _rows.add(pair);
@@ -360,29 +459,39 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
     return null;
   }
 
-  Future<void> _submit(String raw) => _run(() => _accept(raw));
+  /// A scanned / typed code: the field is emptied at once (the next scan
+  /// types into an empty field); a refused code comes back, selected.
+  Future<void> _submit(String raw) {
+    if (_field.text == raw) _field.clear();
+    return _run(() => _accept(raw), text: raw);
+  }
 
   Future<void> _submitLabel(ScanLabel label) => _run(() => _acceptLabel(label));
 
-  Future<void> _run(Future<String?> Function() accept) async {
-    if (_busy) return;
-    setState(() {
-      _busy = true;
-      _offer = null;
-    });
-    try {
+  Future<void> _run(Future<String?> Function() accept, {String? text}) async {
+    _queue.add(() async {
       final err = await accept();
-      if (!mounted) return;
-      if (err != null) {
-        _show(error: err, unit: _errorUnit);
-        _field.selection = TextSelection(baseOffset: 0, extentOffset: _field.text.length);
-      } else {
-        _field.clear();
+      if (err != null && mounted && text != null && _field.text.isEmpty && _queue.isEmpty) {
+        _field.text = text;
+        _field.selection = TextSelection(baseOffset: 0, extentOffset: text.length);
       }
+      return err;
+    });
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      while (_queue.isNotEmpty && mounted && !_closed) {
+        final next = _queue.removeAt(0);
+        setState(() => _offer = null);
+        final err = await next();
+        if (!mounted) return;
+        if (err != null) _show(error: err, unit: _errorUnit);
+      }
+      _queue.clear();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-    if (mounted) _focus.requestFocus();
+    if (mounted && !_closed && (!_touchCamera || _focus.hasFocus)) _focus.requestFocus();
   }
 
   /// Camera, continuous mode: the same check, the result on the scanner.
@@ -402,7 +511,10 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
     return ScanFeedback.ok(last?.imei2 == null ? progress : '$progress · ${last!.imei1} / ${last.imei2}');
   }
 
-  void _done() => Navigator.of(context).pop(ImeiCaptureResult([..._rows]));
+  void _done() {
+    _closed = true;
+    Navigator.of(context).pop(ImeiCaptureResult([..._rows]));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -420,7 +532,7 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
         fieldKey: const ValueKey('imei-field'),
         controller: _field,
         focusNode: _focus,
-        autofocus: true,
+        autofocus: !_touchCamera,
         mono: true,
         label: _first != null ? l.imeiImei2 : l.imeiScanFieldLabel,
         hint: fieldHint,
@@ -431,10 +543,15 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
         keyboardType: TextInputType.number,
         textInputAction: TextInputAction.done,
         onSubmitted: _submit,
+        // Enter keeps the focus here: the scanner's next number (IMEI 2)
+        // must not land outside the dialog
+        onEditingComplete: () {},
       ),
     );
 
-    return Padding(
+    // scrolls: on a phone the keyboard leaves little room, and the buttons
+    // must stay reachable
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(DdSpace.s24, DdSpace.s4, DdSpace.s24, DdSpace.s16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -465,7 +582,12 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
                   DdSwitch(
                     key: const ValueKey('imei-dual'),
                     value: _dual,
-                    onChanged: _first != null ? null : (v) => setState(() => _dual = v),
+                    onChanged: _first != null
+                        ? null
+                        : (v) => setState(() {
+                              _dual = v;
+                              _dualTouched = true;
+                            }),
                   ),
                 ]),
               ),
@@ -515,11 +637,11 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
             ),
           if (_rows.isNotEmpty && !widget.single) ...[
             const SizedBox(height: DdSpace.s8),
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: _rows.length,
-                itemBuilder: (_, i) {
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < _rows.length; i++)
+                  Builder(builder: (_) {
                   final r = _rows[i];
                   return Container(
                     key: ValueKey('imei-row-$i'),
@@ -544,8 +666,8 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
                       ),
                     ]),
                   );
-                },
-              ),
+                  }),
+              ],
             ),
           ],
           if (widget.allowSkip && widget.skipHint != null) ...[
@@ -635,7 +757,7 @@ ImeiChecker imeiWriteoffCheck(WidgetRef ref, String productId) => (pair) async {
         return ImeiCheck.error(
             '${l.errImeiNotInStock(key)}. ${l.imeiStatusLine(imeiStatusLabel(own.unit.status, l))}', unitId: own.unit.id);
       }
-      return const ImeiCheck.ok();
+      return ImeiCheck.okPhone(own.unit.id);
     };
 
 /// The till's check of one phone of [product]: its unit must be in stock
@@ -794,9 +916,12 @@ Future<ImeiScanAtSale> scanImeiAtSale(BuildContext context, WidgetRef ref, Strin
         await (db.select(db.products)..where((t) => t.id.equals(sellable.unit.productId))).getSingleOrNull();
     if (p != null && p.deletedAt == null) return (product: p, imei: sellable.unit.serialKey, handled: false);
   }
-  final u = hits.first.unit;
+  final u = sellable?.unit ?? hits.first.unit;
   final String message;
-  if (u.isBlocked) {
+  if (sellable != null) {
+    // in stock, not blocked — but its product card was deleted
+    message = l.imeiProductDeleted(digits, sellable.productName);
+  } else if (u.isBlocked) {
     message = l.errImeiBlocked(digits);
   } else if (u.status == ImeiStatus.sold) {
     message = await _soldText(ref, u, l) ?? l.errImeiSold(digits);

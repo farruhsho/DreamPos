@@ -25,6 +25,17 @@ class ScanDebouncer {
     return last == null || now.difference(last) >= gap;
   }
 
+  /// Records sightings of [codes] that were handled before, without
+  /// handling anything: a frame that is not handled (a scan still running,
+  /// several codes to choose from) keeps a code that never left the view
+  /// from counting again later. Codes never handled stay new.
+  void refresh(Iterable<String> codes) {
+    final now = _clock();
+    for (final c in codes) {
+      if (_lastSeen.containsKey(c)) _lastSeen[c] = now;
+    }
+  }
+
   /// Forgets every code (e.g. after the camera was paused).
   void reset() => _lastSeen.clear();
 

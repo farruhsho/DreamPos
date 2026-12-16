@@ -1144,6 +1144,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appUpdateLaunchBusy => 'Starting the installation…';
 
   @override
+  String get appRestorePendingStrip =>
+      'A restore from a backup is ready: restart DreamPOS. Sales made before the restart will be replaced by the backup.';
+
+  @override
   String get domCustomerDiscount => 'Customer discount';
 
   @override
@@ -3262,7 +3266,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String imeiSaleNotFound(String imei) {
-    return 'IMEI $imei is not found for any product';
+    return 'No phone has IMEI $imei. Scan the product barcode first, then this IMEI';
   }
 
   @override
@@ -3403,6 +3407,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String imeiJoinLast(String n) {
     return 'This is IMEI 2 of phone $n';
+  }
+
+  @override
+  String get imeiOtherModelTitle => 'Is this IMEI 2?';
+
+  @override
+  String imeiOtherModelMessage(String imei, String first, String n) {
+    return '$imei is another model than IMEI 1 $first (the first 8 digits differ). Usually it is the IMEI of the next box. Record it as IMEI 2 of phone $n?';
+  }
+
+  @override
+  String get imeiOtherModelOk => 'Yes, it is IMEI 2';
+
+  @override
+  String imeiOtherModelRefused(String imei, String n) {
+    return '$imei was not recorded as IMEI 2. Scan IMEI 2 of phone $n or press Enter without IMEI 2';
+  }
+
+  @override
+  String imeiSamePhoneAs(String n) {
+    return 'This is another number of the same phone as No. $n (IMEI 1 and IMEI 2 of one phone). Scan the IMEI of the next phone';
+  }
+
+  @override
+  String imeiProductDeleted(String imei, String name) {
+    return 'IMEI $imei: the phone is in stock, but the product card «$name» was deleted. Restore the product to sell it';
   }
 
   @override
@@ -4811,6 +4841,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invImeiJoinYes => 'Yes, IMEI 2';
+
+  @override
+  String invCountPhoneTwice(String name, String imei) {
+    return '$name: the phone with IMEI $imei is counted already';
+  }
+
+  @override
+  String invCountImeiUnknown(String imei) {
+    return 'No phone has IMEI $imei — count the box by the product barcode';
+  }
 
   @override
   String get mktTitle => 'Marketing';
@@ -6601,7 +6641,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformUpdatesDefault(String channel) {
-    return 'Same as the stores ($channel)';
+    return 'Same as the stores: $channel';
   }
 
   @override
@@ -8884,7 +8924,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String posCameraLaterImei(String name) {
-    return '$name: the IMEI is asked when you close the camera';
+    return '$name: the IMEI is asked when you close the camera — or point at the IMEI now';
   }
 
   @override
@@ -8934,6 +8974,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String posScanIsSerial(String code) {
     return '$code looks like a serial number (S/N). Scan the product barcode or the IMEI';
+  }
+
+  @override
+  String posCameraImeiFor(String imei, String name) {
+    return 'IMEI $imei — for «$name»: checked when you close the camera';
+  }
+
+  @override
+  String posCameraBoxInCart(String name) {
+    return '$name: this phone is in the receipt already, by its IMEI';
+  }
+
+  @override
+  String posCameraLaterAlready(String code) {
+    return '$code: waiting already — checked when you close the camera';
+  }
+
+  @override
+  String posLeaveParks(String count) {
+    return 'Lines in the receipt: $count. The receipt will be parked — bring it back with «Parked» (F9).';
   }
 
   @override
@@ -13625,7 +13685,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsRestartMessage =>
-      'Restore is ready.\n\n1. Close DreamPOS on this computer.\n2. Start the app again: the data will be replaced with the backup.\n3. Sign in and check the products and latest sales.\n\nDo not make sales before restarting: they will be lost.';
+      'Restore is ready.\n\n1. Close DreamPOS on this device.\n2. Start the app again: the data will be replaced with the backup.\n3. Sign in and check the products and latest sales.\n\nDo not make sales before restarting: they will be lost.';
 
   @override
   String get settingsGotIt => 'Got it';
@@ -14457,6 +14517,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsScanCheckShort(String min, String text) {
     return 'The characters came fast, but the code is shorter than the shortest code ($min): “$text”. Lower “Shortest code”.';
   }
+
+  @override
+  String settingsErrBackupNewer(String name, String file, String schema) {
+    return 'The backup «$name» was made by a newer DreamPOS (schema v$file, this version is v$schema). It cannot be restored here: install the new DreamPOS first';
+  }
+
+  @override
+  String get settingsRestartNow => 'Restart now';
+
+  @override
+  String get settingsRestartLater => 'Later';
+
+  @override
+  String settingsFileSavedPhone(String path) {
+    return 'The table is copied — paste it into a message or a note. The file is saved in the app’s own storage: $path';
+  }
+
+  @override
+  String get settingsBackupPhoneNote =>
+      'On a phone the backups are kept in the app’s own storage: they are not visible in «Files» and are removed with the app. The cloud sync protects the store’s data.';
+
+  @override
+  String get settingsScanCheckImei => 'A phone’s IMEI (not a product barcode)';
+
+  @override
+  String get settingsScanCheckSerial =>
+      'looks like a serial number S/N (not a product barcode)';
+
+  @override
+  String get settingsScannerCameraTip =>
+      'Phone camera: a smartphone box has the product barcode, the IMEI and the S/N side by side — zoom in (1×/2×/3×), pick the narrow frame or tap the code you need on the screen.';
 
   @override
   String get shiftClosingTitle => 'Close shift';

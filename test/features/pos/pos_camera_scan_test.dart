@@ -12,12 +12,13 @@ import 'package:dreampos/core/db/database.dart';
 import 'package:dreampos/core/hardware/camera/camera_scan.dart';
 import 'package:dreampos/core/permissions.dart';
 import 'package:dreampos/core/providers.dart';
+import 'package:dreampos/features/pos/pos_actions.dart';
 import 'package:dreampos/features/pos/pos_screen.dart';
 import 'package:dreampos/features/sales/sale_detail.dart';
 import 'package:dreampos/l10n/l10n.dart';
 import 'package:dreampos/modules/m03_access/domain/auth_service.dart';
 import 'package:dreampos/modules/m08_pos/application/cart_controller.dart';
-import 'package:dreampos/modules/m08_pos/application/parked_carts.dart' show parkedCartsFileProvider;
+import 'package:dreampos/modules/m08_pos/application/parked_carts.dart' show parkedCartsFileProvider, parkedCartsProvider;
 import 'package:dreampos/modules/m08_pos/application/providers.dart';
 import 'package:dreampos/modules/m14_shifts/application/providers.dart';
 import 'package:flutter/foundation.dart';
@@ -511,4 +512,146 @@ void main() {
     expect(tester.takeException(), isNull);
     await close(tester, f);
   });
+
+  // ------------------------------------------------ audit 2026-12-13 fixes
+
+  group('camera session', () {
+    PosCameraScan later(String code, {String? imei, bool choice = false}) =>
+        (feedback: const ScanFeedback(ScanFeedbackKind.info, 'later'), later: true, choice: choice, code: code, imei: imei);
+    const added = (feedback: ScanFeedback(ScanFeedbackKind.ok, 'added'), later: false, choice: false, code: '', imei: null);
+    final imei = '356938035643809';
+    const box = (id: 'p1', name: 'Galaxy');
+
+    test('a box barcode waiting is settled by its phone going in by IMEI (either order)', () {
+      final s = PosCameraSession();
+      s.takeResult(later('4600000000015'), _l, laterImeiProduct: box);
+      expect(s.queued, hasLength(1));
+      s.takeResult(added, _l, phoneProduct: 'p1');
+      expect(s.queued, isEmpty, reason: 'no second phone asked for');
+      // the IMEI first, the barcode after it: «already in the receipt»
+      s.takeResult(added, _l, phoneProduct: 'p1');
+      final again = s.takeResult(later('4600000000015'), _l, laterImeiProduct: box);
+      expect(again.kind, ScanFeedbackKind.info);
+      expect(again.message, _l.posCameraBoxInCart('Galaxy'));
+      expect(s.queued, isEmpty);
+      // a second box of that model is a second phone: it waits
+      final next = s.takeResult(later('4600000000015'), _l, laterImeiProduct: box);
+      expect(next.message, 'later');
+      expect(s.queued, hasLength(1));
+    });
+
+    test('an IMEI no phone has goes with the barcode waiting; a repeated IMEI or choice waits once', () {
+      final s = PosCameraSession();
+      s.takeResult(later('4600000000015'), _l, laterImeiProduct: box);
+      final fb = s.takeResult(
+          (feedback: const ScanFeedback.error('not found'), later: false, choice: false, code: imei, imei: null), _l,
+          unknownImei: imei);
+      expect(fb.message, _l.posCameraImeiFor(imei, 'Galaxy'));
+      expect(s.queued.single, (code: '4600000000015', imei: imei));
+
+      final t = PosCameraSession();
+      t.takeResult(later(imei), _l);
+      final twice = t.takeResult(later(imei), _l);
+      expect(twice.message, _l.posCameraLaterAlready(imei));
+      t.takeResult(later('сок', choice: true), _l);
+      t.takeResult(later('сок', choice: true), _l);
+      expect(t.queued, [(code: imei, imei: null), (code: 'сок', imei: null)]);
+      // without a barcode waiting an unknown IMEI keeps its own answer
+      final u = PosCameraSession();
+      final fb2 = u.takeResult(
+          (feedback: const ScanFeedback.error('not found'), later: false, choice: false, code: imei, imei: null), _l,
+          unknownImei: imei);
+      expect(fb2.kind, ScanFeedbackKind.error);
+      expect(u.queued, isEmpty);
+    });
+  });
+
+  Future<Product> bread(Fixture f) => (f.db.select(f.db.products)..where((t) => t.barcode.equals(_bread))).getSingle();
+
+  testWidgets('F12 while a scan is still looked up waits for it; nothing joins the receipt while paying',
+      (tester) async {
+    final f = (await tester.runAsync(_store))!;
+    await pump(tester, f, size: const Size(1280, 800), hasCamera: false);
+    final b = (await tester.runAsync(() => bread(f)))!;
+    container.read(cartProvider.notifier).addProduct(b);
+    await _settle(tester);
+    PosActions.scanQueueStarted();
+    final ctx = tester.element(find.byType(PosScreen));
+    unawaited(PosActions(ctx, ctx as WidgetRef).pay());
+    await _settle(tester);
+    expect(find.byKey(const Key('pay-total')), findsNothing, reason: 'the scan goes into this receipt first');
+    PosActions.scanQueueEnded();
+    await _settle(tester);
+    expect(find.byKey(const Key('pay-total')), findsOneWidget);
+    // a lookup that ends now (the scan queue, a tap) is refused, not added
+    // behind the payment window
+    final added = (await tester.runAsync(() => PosActions(ctx, ctx as WidgetRef).addProduct(b)))!;
+    expect(added, isFalse);
+    expect(cart().lines.single.qty, 1);
+    await tester.tap(find.byTooltip(_l.posCloseEsc).last);
+    await _settle(tester);
+    expect(find.byKey(const Key('pay-total')), findsNothing);
+    await quiet(tester);
+    expect(tester.takeException(), isNull);
+    await close(tester, f);
+  });
+
+  testWidgets('a line removed (Delete) is journaled as pos.line_delete', (tester) async {
+    final f = (await tester.runAsync(_store))!;
+    await pump(tester, f, size: const Size(1280, 800), hasCamera: false);
+    final b = (await tester.runAsync(() => bread(f)))!;
+    container.read(cartProvider.notifier).addProduct(b, qty: 2);
+    await _settle(tester);
+    final ctx = tester.element(find.byType(PosScreen));
+    PosActions(ctx, ctx as WidgetRef).removeLine(cart().lines.single);
+    await _settle(tester);
+    expect(cart().lines, isEmpty);
+    final rows = (await tester.runAsync(
+        () => (f.db.select(f.db.auditLog)..where((t) => t.action.equals('pos.line_delete'))).get()))!;
+    expect(rows, hasLength(1));
+    expect(rows.single.entityId, b.id);
+    expect(rows.single.details, contains('Хлеб белый × 2'));
+    expect(tester.takeException(), isNull);
+    await close(tester, f);
+  });
+
+  testWidgets('phone receipt page without a shift: the reason and «Открыть смену» are on it', (tester) async {
+    final f = (await tester.runAsync(() => _store(shift: false)))!;
+    await pump(tester, f);
+    final b = (await tester.runAsync(() => bread(f)))!;
+    container.read(cartProvider.notifier).addProduct(b);
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('pos-open-cart')));
+    await _settle(tester);
+    expect(find.byKey(const Key('pos-open-shift')).hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await close(tester, f);
+  });
+
+  testWidgets('Android back on the till with a receipt: asked, then the receipt is parked (never lost)',
+      (tester) async {
+    final f = (await tester.runAsync(_store))!;
+    final calls = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      calls.add(call.method);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await pump(tester, f);
+    final b = (await tester.runAsync(() => bread(f)))!;
+    container.read(cartProvider.notifier).addProduct(b);
+    await _settle(tester);
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+    expect(find.text(_l.appExitPendingTitle), findsOneWidget);
+    expect(calls, isNot(contains('SystemNavigator.pop')));
+    await tester.tap(find.text(_l.appExitAnyway).last);
+    await _settle(tester);
+    expect(cart().lines, isEmpty);
+    expect(container.read(parkedCartsProvider).value, hasLength(1));
+    expect(calls, contains('SystemNavigator.pop'));
+    expect(tester.takeException(), isNull);
+    await close(tester, f);
+  });
 }
+

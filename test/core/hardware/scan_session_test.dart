@@ -148,4 +148,65 @@ void main() {
     expect(got?.primary, 'PH-0042');
     expect(asked, unorderedEquals(['PH-0042', _sn]), reason: 'each code asked once');
   });
+
+  // Audit 2026-12-13: the debouncer was not fed while a scan was handled or
+  // while several codes were in view, so the same code fired again.
+  test('a code still in view while its scan is handled (a slow answer, a question) is not taken again', () {
+    var now = DateTime(2026, 12, 13, 10);
+    final s = ScanSession(expect: ScanExpect.product, debouncer: ScanDebouncer(clock: () => now));
+    final ean = seenCodesOf(frame({_ean: label[_ean]!}), preview);
+    expect(s.onFrame(ean)?.primary, _ean);
+    // the handler takes 3 s (a confirm dialog read): frames keep coming
+    for (var i = 0; i < 10; i++) {
+      now = now.add(const Duration(milliseconds: 300));
+      s.onBusyFrame(ean);
+    }
+    now = now.add(const Duration(milliseconds: 300));
+    expect(s.onFrame(ean), isNull, reason: 'never left the view');
+    // out of view for the gap: a new scan (the same product again)
+    now = now.add(const Duration(seconds: 2));
+    expect(s.onFrame(ean)?.primary, _ean);
+  });
+
+  test('a code taken, then seen only among several codes, is not taken again when alone', () {
+    var now = DateTime(2026, 12, 13, 10);
+    final s = ScanSession(expect: ScanExpect.product, debouncer: ScanDebouncer(clock: () => now));
+    final ean = seenCodesOf(frame({_ean: label[_ean]!}), preview);
+    final two = seenCodesOf(frame({_ean: label[_ean]!, _ean2: label[_sn]!}), preview);
+    expect(s.onFrame(ean)?.primary, _ean);
+    for (var i = 0; i < 10; i++) {
+      now = now.add(const Duration(milliseconds: 300));
+      expect(s.onFrame(two), isNull);
+      expect(s.hint, ScanHint.choose);
+    }
+    now = now.add(const Duration(milliseconds: 300));
+    expect(s.onFrame(ean), isNull, reason: 'it stayed in view the whole time');
+    // a code never taken is still new when it is alone
+    final other = seenCodesOf(frame({_ean2: label[_sn]!}), preview);
+    expect(s.onFrame(other)?.primary, _ean2);
+  });
+
+  test('one phone (the page closes on its code): a lone EAN or S/N is never taken — «point at the IMEI»', () {
+    final s = ScanSession(expect: ScanExpect.imei, imeiOnly: true);
+    expect(s.onFrame(seenCodesOf(frame({_ean: label[_ean]!}), preview)), isNull);
+    expect(s.hint, ScanHint.noImei);
+    expect(s.onFrame(seenCodesOf(frame({_sn: label[_sn]!}), preview)), isNull);
+    expect(s.hint, ScanHint.noImei);
+    final got = s.onFrame(seenCodesOf(frame({imei1: label[imei1]!}), preview));
+    expect(got?.imeis, [imei1]);
+    // a page that stays open (continuous) still takes the EAN (it explains it)
+    final cont = ScanSession(expect: ScanExpect.imei);
+    expect(cont.onFrame(seenCodesOf(frame({_ean: label[_ean]!}), preview))?.primary, _ean);
+  });
+
+  test('ScanDebouncer.refresh keeps handled codes only', () {
+    var now = DateTime(2026, 12, 13, 10);
+    final d = ScanDebouncer(clock: () => now);
+    expect(d.accept('A'), isTrue);
+    now = now.add(const Duration(seconds: 1));
+    d.refresh(['A', 'B']);
+    now = now.add(const Duration(seconds: 1));
+    expect(d.accept('A'), isFalse, reason: 'refreshed 1 s ago');
+    expect(d.accept('B'), isTrue, reason: 'never handled: still new');
+  });
 }

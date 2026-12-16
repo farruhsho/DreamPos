@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../app_version.g.dart' show kSchemaVersion;
 import 'store_profiles.dart';
 import 'web_db.dart';
 import 'web_db_ops.dart';
@@ -156,6 +157,21 @@ class DbLocation {
     }
   }
 
+  /// The schema version (`PRAGMA user_version`, bytes 60..63 of the
+  /// header) of the SQLite file [f]; null when it is not one.
+  static Future<int?> sqliteUserVersion(File f) async {
+    if (!await isSqliteFile(f)) return null;
+    final raf = await f.open();
+    try {
+      await raf.setPosition(60);
+      final b = await raf.read(4);
+      if (b.length < 4) return null;
+      return (b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3];
+    } finally {
+      await raf.close();
+    }
+  }
+
   /// Returns true if a restore was applied.
   /// [databasePath] is for tests (default [dbPath]).
   static Future<bool> applyPendingRestore({DateTime? now, String? databasePath}) async {
@@ -184,9 +200,12 @@ class DbLocation {
     }
     await _deleteQuietly(swapPending);
     final ts = (now ?? DateTime.now()).toIso8601String().replaceAll(RegExp(r'[:.]'), '-');
-    // 1. refuse anything that is not a SQLite database
-    if (!await isSqliteFile(restore)) {
-      await restore.rename('$db.invalid-restore-$ts');
+    // 1. refuse anything that is not a SQLite database, and a database of a
+    // newer DreamPOS (this version would refuse to open it: the till would
+    // stay locked) — the current data stays in place
+    final version = await sqliteUserVersion(restore);
+    if (version == null || version > kSchemaVersion) {
+      await restore.rename('$db.${version == null ? 'invalid' : 'newer'}-restore-$ts');
       await _deleteQuietly(stagedPhotos);
       await _deleteQuietly(stagedParked);
       return false;

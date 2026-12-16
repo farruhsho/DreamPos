@@ -299,7 +299,7 @@
   "posCameraAdded": "+{added} {name} · чекте {total}",
   "posCameraInCart": "{name} · чекте {total}",
   "posCameraLaterWeight": "{name}: салмагын камераны жапканда сурайбыз",
-  "posCameraLaterImei": "{name}: IMEI номерин камераны жапканда сурайбыз",
+  "posCameraLaterImei": "{name}: IMEI номерин камераны жапканда сурайбыз — же азыр IMEIге багыттаңыз",
   "posCameraLaterCode": "IMEI {code}: камераны жапканда текшеребиз",
   "posCameraLaterChoice": "«{code}»: бир нече товар — камераны жапканда тандайсыз",
   "posShareReceipt": "Чекти жөнөтүү",
@@ -311,5 +311,9 @@
   "posPreCheckBusy": "Алдын ала эсеп даярдалып жатат же басып чыгаруу терезесинде күтүп турат",
   "posPreCheckPrintFailed": "Алдын ала эсепти басып чыгаруу мүмкүн болгон жок: {error}",
   "posPreCheckShareFailed": "Алдын ала эсепти жөнөтүү мүмкүн болгон жок: {error}",
-  "posScanIsSerial": "{code} сериялык номерге (S/N) окшош. Товардын штрихкодун же IMEIни сканерлеңиз"
+  "posScanIsSerial": "{code} сериялык номерге (S/N) окшош. Товардын штрихкодун же IMEIни сканерлеңиз",
+  "posCameraImeiFor": "IMEI {imei} — «{name}» үчүн: камераны жапканда текшеребиз",
+  "posCameraBoxInCart": "{name}: бул телефон IMEI боюнча чекте бар",
+  "posCameraLaterAlready": "{code}: мурунтан күтүүдө — камераны жапканда текшеребиз",
+  "posLeaveParks": "Чектеги позициялар: {count}. Чек кийинкиге калтырылат — аны «Калтырылгандар» (F9) баскычы менен кайтарса болот."
 }

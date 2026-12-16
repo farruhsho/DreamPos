@@ -12,11 +12,13 @@
 //  * Platform-plus R3 subscription: expired (everyone), grace / ending soon /
 //    not checked for 7 days (those who manage the store), see
 //    subscription_ui.dart.
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_version.g.dart';
 import '../core/design/design.dart';
+import '../features/settings/settings_providers.dart' show pendingRestoreProvider;
 import '../l10n/l10n.dart';
 import '../modules/m22_data/application/providers.dart';
 import '../modules/m22_data/application/update_controller.dart';
@@ -45,15 +47,43 @@ class AppStatusBanner extends ConsumerWidget {
         strip: true,
       );
     }
-    if (update.required && min != null) {
+    // a restore from a backup waits for the restart: sales made meanwhile
+    // on this device would be replaced by the copy
+    if (!kIsWeb && (ref.watch(pendingRestoreProvider).value ?? false)) {
       return DdBanner(
-        key: const ValueKey('app-banner-update-required'),
+        key: const ValueKey('app-banner-restore-pending'),
         variant: DdBannerVariant.warning,
-        message: l.appUpdateRequiredMessage('$min', kAppVersion),
-        strip: true,
+        message: l.appRestorePendingStrip,
+        strip: !DdLayout.of(context).isPhone,
       );
     }
     final sub = subscriptionStrip(context, ref);
+    if (update.required && min != null) {
+      // the way to update right on the strip; the subscription strip (sales
+      // stop in N days…) is not hidden by it
+      final action = updateAction(context, ref);
+      final downloading = update.phase == UpdatePhase.downloading;
+      final ready = update.phase == UpdatePhase.verified || update.phase == UpdatePhase.prepared;
+      final required = DdBanner(
+        key: const ValueKey('app-banner-update-required'),
+        variant: DdBannerVariant.warning,
+        message: l.appUpdateRequiredMessage('$min', kAppVersion),
+        strip: !DdLayout.of(context).isPhone || action == null,
+        actions: [
+          if (action != null)
+            DdBannerAction(
+              label: ready
+                  ? l.appUpdateButtonInstall
+                  : downloading
+                      ? l.appUpdateShowProgress
+                      : l.appUpdateOpen,
+              onPressed: action,
+            ),
+        ],
+      );
+      if (sub == null) return required;
+      return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [required, sub]);
+    }
     if (sub != null) return sub;
     final r = update.release;
     final web = ref.read(updateControllerProvider.notifier).platform == UpdatePlatforms.web;

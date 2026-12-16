@@ -2040,6 +2040,12 @@ abstract class AppLocalizations {
   /// **'Запуск установки…'**
   String get appUpdateLaunchBusy;
 
+  /// No description provided for @appRestorePendingStrip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготовлено восстановление из копии: перезапустите DreamPOS. Продажи до перезапуска будут заменены копией.'**
+  String get appRestorePendingStrip;
+
   /// No description provided for @domCustomerDiscount.
   ///
   /// In ru, this message translates to:
@@ -5510,7 +5516,7 @@ abstract class AppLocalizations {
   /// No description provided for @imeiSaleNotFound.
   ///
   /// In ru, this message translates to:
-  /// **'IMEI {imei} не найден ни у одного товара'**
+  /// **'IMEI {imei} нет ни у одного телефона. Отсканируйте сначала штрихкод товара, затем этот IMEI'**
   String imeiSaleNotFound(String imei);
 
   /// No description provided for @imeiDetails.
@@ -5716,6 +5722,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Это IMEI 2 телефона {n}'**
   String imeiJoinLast(String n);
+
+  /// No description provided for @imeiOtherModelTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это IMEI 2?'**
+  String get imeiOtherModelTitle;
+
+  /// No description provided for @imeiOtherModelMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'{imei} — другая модель, чем IMEI 1 {first} (первые 8 цифр разные). Обычно это IMEI следующей коробки. Записать его как IMEI 2 телефона {n}?'**
+  String imeiOtherModelMessage(String imei, String first, String n);
+
+  /// No description provided for @imeiOtherModelOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Да, это IMEI 2'**
+  String get imeiOtherModelOk;
+
+  /// No description provided for @imeiOtherModelRefused.
+  ///
+  /// In ru, this message translates to:
+  /// **'{imei} не записан как IMEI 2. Сканируйте IMEI 2 телефона {n} или нажмите Enter без IMEI 2'**
+  String imeiOtherModelRefused(String imei, String n);
+
+  /// No description provided for @imeiSamePhoneAs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это другой номер того же телефона, что №{n} (IMEI 1 и IMEI 2 одного телефона). Сканируйте IMEI следующего телефона'**
+  String imeiSamePhoneAs(String n);
+
+  /// No description provided for @imeiProductDeleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei}: телефон на складе, но карточка товара «{name}» удалена. Восстановите товар, чтобы продать его'**
+  String imeiProductDeleted(String imei, String name);
 
   /// No description provided for @invReceipt.
   ///
@@ -8013,6 +8055,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Да, IMEI 2'**
   String get invImeiJoinYes;
+
+  /// No description provided for @invCountPhoneTwice.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: телефон с IMEI {imei} уже посчитан'**
+  String invCountPhoneTwice(String name, String imei);
+
+  /// No description provided for @invCountImeiUnknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} нет ни у одного телефона — посчитайте коробку по штрихкоду товара'**
+  String invCountImeiUnknown(String imei);
 
   /// No description provided for @mktTitle.
   ///
@@ -10982,7 +11036,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformUpdatesDefault.
   ///
   /// In ru, this message translates to:
-  /// **'Как у магазинов ({channel})'**
+  /// **'Как у магазинов: {channel}'**
   String platformUpdatesDefault(String channel);
 
   /// No description provided for @platformUpdatesTest.
@@ -14684,7 +14738,7 @@ abstract class AppLocalizations {
   /// No description provided for @posCameraLaterImei.
   ///
   /// In ru, this message translates to:
-  /// **'{name}: IMEI спросим, когда закроете камеру'**
+  /// **'{name}: IMEI спросим, когда закроете камеру — или наведите на IMEI сейчас'**
   String posCameraLaterImei(String name);
 
   /// No description provided for @posCameraLaterCode.
@@ -14758,6 +14812,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{code} похож на серийный номер (S/N). Сканируйте штрихкод товара или IMEI'**
   String posScanIsSerial(String code);
+
+  /// No description provided for @posCameraImeiFor.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} — для «{name}»: проверим, когда закроете камеру'**
+  String posCameraImeiFor(String imei, String name);
+
+  /// No description provided for @posCameraBoxInCart.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: этот телефон уже в чеке по IMEI'**
+  String posCameraBoxInCart(String name);
+
+  /// No description provided for @posCameraLaterAlready.
+  ///
+  /// In ru, this message translates to:
+  /// **'{code}: уже ждёт — проверим, когда закроете камеру'**
+  String posCameraLaterAlready(String code);
+
+  /// No description provided for @posLeaveParks.
+  ///
+  /// In ru, this message translates to:
+  /// **'В чеке позиций: {count}. Чек будет отложен — вернуть его можно кнопкой «Отложенные» (F9).'**
+  String posLeaveParks(String count);
 
   /// No description provided for @prodRoundNearest.
   ///
@@ -22523,7 +22601,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRestartMessage.
   ///
   /// In ru, this message translates to:
-  /// **'Восстановление подготовлено.\n\n1. Закройте DreamPOS на этом компьютере.\n2. Запустите программу снова — данные будут заменены копией.\n3. Войдите и проверьте товары и последние продажи.\n\nДо перезапуска не проводите продажи: они будут потеряны.'**
+  /// **'Восстановление подготовлено.\n\n1. Закройте DreamPOS на этом устройстве.\n2. Запустите программу снова — данные будут заменены копией.\n3. Войдите и проверьте товары и последние продажи.\n\nДо перезапуска не проводите продажи: они будут потеряны.'**
   String get settingsRestartMessage;
 
   /// No description provided for @settingsGotIt.
@@ -23905,6 +23983,54 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Символы пришли быстро, но код короче наименьшей длины ({min}): «{text}». Уменьшите «Наименьшую длину кода».'**
   String settingsScanCheckShort(String min, String text);
+
+  /// No description provided for @settingsErrBackupNewer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копия «{name}» сделана более новой версией DreamPOS (схема v{file}, эта версия — v{schema}). Восстановить её здесь нельзя: сначала установите новую версию DreamPOS'**
+  String settingsErrBackupNewer(String name, String file, String schema);
+
+  /// No description provided for @settingsRestartNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перезапустить сейчас'**
+  String get settingsRestartNow;
+
+  /// No description provided for @settingsRestartLater.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позже'**
+  String get settingsRestartLater;
+
+  /// No description provided for @settingsFileSavedPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Таблица скопирована — вставьте её в сообщение или заметку. Файл сохранён в памяти приложения: {path}'**
+  String settingsFileSavedPhone(String path);
+
+  /// No description provided for @settingsBackupPhoneNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'На телефоне копии хранятся в памяти приложения: их не видно в «Файлах», и они удаляются вместе с приложением. Данные магазина защищает синхронизация с облаком.'**
+  String get settingsBackupPhoneNote;
+
+  /// No description provided for @settingsScanCheckImei.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI телефона (не штрихкод товара)'**
+  String get settingsScanCheckImei;
+
+  /// No description provided for @settingsScanCheckSerial.
+  ///
+  /// In ru, this message translates to:
+  /// **'похоже на серийный номер S/N (не штрихкод товара)'**
+  String get settingsScanCheckSerial;
+
+  /// No description provided for @settingsScannerCameraTip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Камера телефона: на коробке смартфона рядом штрихкод товара, IMEI и S/N — приблизьте (1×/2×/3×), выберите узкую рамку или нажмите на нужный код на экране.'**
+  String get settingsScannerCameraTip;
 
   /// No description provided for @shiftClosingTitle.
   ///

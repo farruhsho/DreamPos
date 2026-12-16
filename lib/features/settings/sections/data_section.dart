@@ -1,7 +1,10 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/store_profiles_ui.dart' show StoreProfilesSettingsGroup;
@@ -33,6 +36,11 @@ class _DataSectionState extends ConsumerState<DataSection> {
     setState(() => _busy = what);
     final svc = ref.read(backupServiceProvider);
     String? path;
+    // a phone's documents folder is the app's own: no file manager shows
+    // it — the table also goes to the clipboard (as the platform exports do)
+    final phone = !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+    var copied = false;
     await runGuarded(context, () async {
       if (kIsWeb) {
         path = await svc.downloadExport(what, userId: currentUserId(ref));
@@ -42,6 +50,16 @@ class _DataSectionState extends ConsumerState<DataSection> {
           ? await svc.exportProducts(userId: currentUserId(ref))
           : await svc.exportCustomers(userId: currentUserId(ref));
       path = f.path;
+      if (phone) {
+        try {
+          final text = await f.readAsString();
+          // not awaited: the clipboard never blocks the message
+          unawaited(Clipboard.setData(ClipboardData(text: text)));
+          copied = true;
+        } catch (_) {
+          // the file is there; only the copy failed
+        }
+      }
     });
     if (!mounted) return;
     setState(() {
@@ -49,7 +67,8 @@ class _DataSectionState extends ConsumerState<DataSection> {
       if (path != null) _lastExport = path;
     });
     if (path != null) {
-      showSuccess(context, kIsWeb ? context.l10n.webFileDownloaded(path!) : context.l10n.settingsFileSaved(path!));
+      final l = context.l10n;
+      showSuccess(context, kIsWeb ? l.webFileDownloaded(path!) : (copied ? l.settingsFileSavedPhone(path!) : l.settingsFileSaved(path!)));
     }
   }
 

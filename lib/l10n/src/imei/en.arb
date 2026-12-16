@@ -72,7 +72,7 @@
   "imeiSaleOfferHint": "Scan the IMEI to find the sale by it later.",
   "imeiSaleSoldAt": "IMEI {imei} was sold on {date}, sale No. {no}",
   "imeiSaleNewUnit": "IMEI {imei} is recorded with the sale: phones of this product without an IMEI in stock: {n}",
-  "imeiSaleNotFound": "IMEI {imei} is not found for any product",
+  "imeiSaleNotFound": "No phone has IMEI {imei}. Scan the product barcode first, then this IMEI",
   "imeiDetails": "Details",
   "imeiCartLine": "IMEI {imei}",
   "imeiCartSkipped": "No IMEI",
@@ -106,5 +106,11 @@
   "imeiScanIsSerial": "{code} looks like a serial number (S/N), not an IMEI. An IMEI is 15 digits, labelled IMEI or IMEI1 on the box",
   "imeiPairJoined": "IMEI 2 added to phone {n}",
   "imeiPairAdded": "Phone {n}: IMEI 1 and IMEI 2 from one box",
-  "imeiJoinLast": "This is IMEI 2 of phone {n}"
+  "imeiJoinLast": "This is IMEI 2 of phone {n}",
+  "imeiOtherModelTitle": "Is this IMEI 2?",
+  "imeiOtherModelMessage": "{imei} is another model than IMEI 1 {first} (the first 8 digits differ). Usually it is the IMEI of the next box. Record it as IMEI 2 of phone {n}?",
+  "imeiOtherModelOk": "Yes, it is IMEI 2",
+  "imeiOtherModelRefused": "{imei} was not recorded as IMEI 2. Scan IMEI 2 of phone {n} or press Enter without IMEI 2",
+  "imeiSamePhoneAs": "This is another number of the same phone as No. {n} (IMEI 1 and IMEI 2 of one phone). Scan the IMEI of the next phone",
+  "imeiProductDeleted": "IMEI {imei}: the phone is in stock, but the product card «{name}» was deleted. Restore the product to sell it"
 }

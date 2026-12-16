@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +7,7 @@ import '../../../core/design/design.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../../../modules/m22_data/application/backup_service.dart';
+import '../../../modules/m22_data/application/store_profiles.dart' show appRestartProvider;
 import '../../../modules/m01_tenancy/domain/settings_logic.dart';
 import '../settings_providers.dart';
 import '../settings_widgets.dart';
@@ -79,15 +81,26 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     setState(() => _busy = false);
     _refresh();
     if (done) {
-      await showDialog<void>(
+      // «Перезапустить сейчас» where the app can restart itself: no sale is
+      // made between the staging and the restart
+      final restart = ref.read(appRestartProvider);
+      final now = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
           icon: const SettingsIcon(DdIcons.rotateCcw, tone: DdTone.info, size: DdSizesTokens.avatarMd),
           title: Text(c.l10n.settingsRestartTitle),
           content: Text(c.l10n.settingsRestartMessage),
-          actions: [FilledButton(onPressed: () => Navigator.pop(c), child: Text(c.l10n.settingsGotIt))],
+          actions: [
+            if (restart != null) TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.l10n.settingsRestartLater)),
+            FilledButton(
+              key: const ValueKey('backup-restart-now'),
+              onPressed: () => Navigator.pop(c, restart != null),
+              child: Text(restart != null ? c.l10n.settingsRestartNow : c.l10n.settingsGotIt),
+            ),
+          ],
         ),
       );
+      if (now == true && restart != null) await restart();
     }
   }
 
@@ -128,6 +141,14 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       description: l.settingsBackupDesc,
       actions: [create],
       children: [
+        // a phone keeps its copies in the app's own memory: they go with the
+        // app (and with the phone)
+        if (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS)
+          InfoBanner(
+            lucide: DdIcons.info,
+            tone: DdTone.info,
+            text: l.settingsBackupPhoneNote,
+          ),
         if (pending)
           InfoBanner(
             lucide: DdIcons.rotateCcw,
