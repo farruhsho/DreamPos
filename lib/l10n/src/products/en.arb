@@ -464,5 +464,6 @@
   "prodStickerContent": "What to print on the sticker",
   "prodStickerPrice": "Price",
   "prodStickerSpecs": "Details",
-  "prodSpecStickerOpen": "On a sticker"
+  "prodSpecStickerOpen": "On a sticker",
+  "prodBarcodeIsImei": "{code} is a phone’s IMEI, not a product barcode. Scan the EAN barcode on the box"
 }

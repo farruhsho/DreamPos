@@ -316,6 +316,17 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
             cancel: l.commonCancel);
         if (!mounted) return null;
         if (!ok) return l.imeiOtherModelRefused(digits, '${_rows.length + 1}');
+      } else if (!consecutiveImeis(first, digits)) {
+        // the same model, but not the next number: as likely IMEI 1 of the
+        // next box of this model (a USB scanner, one number per box) as
+        // IMEI 2 of a maker that numbers them apart — asked
+        final ok = await confirm(context,
+            title: l.imeiOtherModelTitle,
+            message: l.imeiSecondApartMessage(digits, first, '${_rows.length + 1}'),
+            ok: l.imeiOtherModelOk,
+            cancel: l.commonCancel);
+        if (!mounted) return null;
+        if (!ok) return l.imeiOtherModelRefused(digits, '${_rows.length + 1}');
       }
       return _add(ImeiPair(first, digits));
     }
@@ -388,9 +399,16 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
     final (a, b) = (imeis[0], imeis[1]);
     final first = _first;
     if (first != null) {
+      // the other number goes through «IMEI 2» (asked there when unsure)
       if (first == a || first == b) return _accept(first == a ? b : a);
       return l.imeiScanSecondHint('${_rows.length + 1}');
     }
+    // two numbers of one model that do not follow each other: one phone
+    // (a maker that numbers them apart) or two boxes side by side — asked
+    if (!label.imeisSure && !await askSamePhone(context, a, b)) {
+      return mounted ? l.imeiPairRefused : null;
+    }
+    if (!mounted) return null;
     // one number of the phone is in already: the other joins it
     for (var i = 0; i < _rows.length; i++) {
       final r = _rows[i];
@@ -670,7 +688,8 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
               ],
             ),
           ],
-          if (widget.allowSkip && widget.skipHint != null) ...[
+          // «без IMEI» says nothing once every phone has its IMEI
+          if (widget.allowSkip && widget.skipHint != null && _rows.length < widget.total) ...[
             const SizedBox(height: DdSpace.s12),
             Text(widget.skipHint!, style: t.bodySm.copyWith(color: c.textTertiary)),
           ],
@@ -703,11 +722,12 @@ class _ImeiCaptureViewState extends ConsumerState<ImeiCaptureView> {
 // ------------------------------------------------------------------ checks
 
 /// A unit's sale as a short line («IMEI … уже продан 05.12.2026, чек №12»).
-Future<String?> _soldText(WidgetRef ref, ImeiUnit u, AppLocalizations l) async {
+/// [scanned]: the number the cashier scanned (IMEI 2 names IMEI 2).
+Future<String?> _soldText(WidgetRef ref, ImeiUnit u, AppLocalizations l, {String? scanned}) async {
   final card = await ref.read(imeiLookupProvider).card(u.id);
   final sold = card?.sold;
   if (sold == null) return null;
-  return l.imeiSaleSoldAt(u.serialNo, formatDate(sold.at), sold.docNo ?? '—');
+  return l.imeiSaleSoldAt(scanned ?? u.serialNo, formatDate(sold.at), sold.docNo ?? '—');
 }
 
 /// The goods receipt / «Добавить IMEI» check of one phone of [productId]:
@@ -783,7 +803,7 @@ ImeiChecker imeiSaleCheck(WidgetRef ref, Product product, {Set<String> sameProdu
         final u = own.unit;
         if (u.isBlocked) return ImeiCheck.error(l.errImeiBlocked(key), unitId: u.id);
         if (u.status == ImeiStatus.sold) {
-          return ImeiCheck.error(await _soldText(ref, u, l) ?? l.errImeiSold(key), unitId: u.id);
+          return ImeiCheck.error(await _soldText(ref, u, l, scanned: key) ?? l.errImeiSold(key), unitId: u.id);
         }
         if (u.status != ImeiStatus.inStock) {
           return ImeiCheck.error(
@@ -924,7 +944,7 @@ Future<ImeiScanAtSale> scanImeiAtSale(BuildContext context, WidgetRef ref, Strin
   } else if (u.isBlocked) {
     message = l.errImeiBlocked(digits);
   } else if (u.status == ImeiStatus.sold) {
-    message = await _soldText(ref, u, l) ?? l.errImeiSold(digits);
+    message = await _soldText(ref, u, l, scanned: digits) ?? l.errImeiSold(digits);
   } else {
     message = '${l.errImeiNotInStock(digits)}. ${l.imeiStatusLine(imeiStatusLabel(u.status, l))}';
   }
@@ -932,4 +952,13 @@ Future<ImeiScanAtSale> scanImeiAtSale(BuildContext context, WidgetRef ref, Strin
   final open = await confirm(context, title: l.imeiSaleWarnTitle, message: '${hits.first.productName}\n$message', ok: l.imeiDetails, cancel: l.commonClose);
   if (open && context.mounted) await openImeiCard(context, u.id);
   return (product: null, imei: null, handled: true);
+}
+
+/// «Это IMEI 1 и IMEI 2 одного телефона?» for two numbers [a], [b] of one
+/// model read together that do not follow each other (see
+/// [ScanLabel.imeisSure]). True: one phone.
+Future<bool> askSamePhone(BuildContext context, String a, String b) {
+  final l = context.l10n;
+  return confirm(context,
+      title: l.imeiPairAskTitle, message: l.imeiPairAskMessage(a, b), ok: l.imeiPairAskOk, cancel: l.imeiPairAskNo);
 }

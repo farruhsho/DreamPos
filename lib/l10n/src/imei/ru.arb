@@ -112,5 +112,11 @@
   "imeiOtherModelOk": "Да, это IMEI 2",
   "imeiOtherModelRefused": "{imei} не записан как IMEI 2. Сканируйте IMEI 2 телефона {n} или нажмите Enter без IMEI 2",
   "imeiSamePhoneAs": "Это другой номер того же телефона, что №{n} (IMEI 1 и IMEI 2 одного телефона). Сканируйте IMEI следующего телефона",
-  "imeiProductDeleted": "IMEI {imei}: телефон на складе, но карточка товара «{name}» удалена. Восстановите товар, чтобы продать его"
+  "imeiProductDeleted": "IMEI {imei}: телефон на складе, но карточка товара «{name}» удалена. Восстановите товар, чтобы продать его",
+  "imeiSecondApartMessage": "{imei} — та же модель, что IMEI 1 {first}, но номер не следующий. Чаще всего это IMEI 1 следующей коробки. Записать его как IMEI 2 телефона {n}?",
+  "imeiPairAskTitle": "Один телефон?",
+  "imeiPairAskMessage": "{a} и {b} — одна модель, но номера не идут подряд. Это IMEI 1 и IMEI 2 одной коробки?\n\nЕсли это две разные коробки, нажмите «Нет» и наведите на IMEI одной коробки.",
+  "imeiPairAskOk": "Да, один телефон",
+  "imeiPairAskNo": "Нет",
+  "imeiPairRefused": "Не записано — наведите на IMEI одной коробки"
 }

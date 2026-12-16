@@ -315,5 +315,6 @@
   "posCameraImeiFor": "IMEI {imei} — для «{name}»: проверим, когда закроете камеру",
   "posCameraBoxInCart": "{name}: этот телефон уже в чеке по IMEI",
   "posCameraLaterAlready": "{code}: уже ждёт — проверим, когда закроете камеру",
-  "posLeaveParks": "В чеке позиций: {count}. Чек будет отложен — вернуть его можно кнопкой «Отложенные» (F9)."
+  "posLeaveParks": "В чеке позиций: {count}. Чек будет отложен — вернуть его можно кнопкой «Отложенные» (F9).",
+  "posNotFoundSerial": "Это S/N, не штрихкод: {code}"
 }

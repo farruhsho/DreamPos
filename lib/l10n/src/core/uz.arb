@@ -197,5 +197,6 @@
   "coreScanWindowNormal": "Ramka: oddiy",
   "coreScanWindowLarge": "Ramka: katta",
   "coreScanWindowStrip": "Ramka: tor chiziq (yorliqning bitta qatori)",
-  "coreScanZoom": "Yaqinlashtirish"
+  "coreScanZoom": "Yaqinlashtirish",
+  "coreScanNoProduct": "Ramkada faqat IMEI — mahsulot shtrix-kodiga (EAN) qarating"
 }

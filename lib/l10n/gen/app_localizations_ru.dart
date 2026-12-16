@@ -733,6 +733,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get coreScanZoom => 'Приближение';
 
   @override
+  String get coreScanNoProduct =>
+      'В рамке только IMEI — наведите на штрихкод товара (EAN)';
+
+  @override
   String get navDashboard => 'Обзор';
 
   @override
@@ -3443,6 +3447,28 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String imeiSecondApartMessage(String imei, String first, String n) {
+    return '$imei — та же модель, что IMEI 1 $first, но номер не следующий. Чаще всего это IMEI 1 следующей коробки. Записать его как IMEI 2 телефона $n?';
+  }
+
+  @override
+  String get imeiPairAskTitle => 'Один телефон?';
+
+  @override
+  String imeiPairAskMessage(String a, String b) {
+    return '$a и $b — одна модель, но номера не идут подряд. Это IMEI 1 и IMEI 2 одной коробки?\n\nЕсли это две разные коробки, нажмите «Нет» и наведите на IMEI одной коробки.';
+  }
+
+  @override
+  String get imeiPairAskOk => 'Да, один телефон';
+
+  @override
+  String get imeiPairAskNo => 'Нет';
+
+  @override
+  String get imeiPairRefused => 'Не записано — наведите на IMEI одной коробки';
+
+  @override
   String get invReceipt => 'Приход';
 
   @override
@@ -4856,6 +4882,26 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String invCountImeiUnknown(String imei) {
     return 'IMEI $imei нет ни у одного телефона — посчитайте коробку по штрихкоду товара';
+  }
+
+  @override
+  String invImeiPendingReplaced(String imei, String old) {
+    return 'IMEI $imei запомнен вместо $old (это другая коробка) — отсканируйте штрихкод товара этой коробки';
+  }
+
+  @override
+  String invReceiptRemovePhones(String name, String count) {
+    return 'Удалить строку «$name» вместе с отсканированными IMEI ($count)?';
+  }
+
+  @override
+  String invCountSameBoxImei(String name, String imei) {
+    return '$name: IMEI $imei — той же коробки, что штрихкод перед ним. Не считаем второй раз';
+  }
+
+  @override
+  String invCountSameBoxBarcode(String name) {
+    return '$name: штрихкод той же коробки, что IMEI перед ним. Не считаем второй раз';
   }
 
   @override
@@ -9023,6 +9069,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String posNotFoundSerial(String code) {
+    return 'Это S/N, не штрихкод: $code';
+  }
+
+  @override
   String get prodRoundNearest => 'До ближайшего';
 
   @override
@@ -10682,6 +10733,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get prodSpecStickerOpen => 'На наклейку';
+
+  @override
+  String prodBarcodeIsImei(String code) {
+    return '$code — это IMEI телефона, а не штрихкод товара. Отсканируйте штрихкод EAN на коробке';
+  }
 
   @override
   String get profilesSwitch => 'Сменить магазин';

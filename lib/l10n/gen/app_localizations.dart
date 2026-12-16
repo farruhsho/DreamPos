@@ -1296,6 +1296,12 @@ abstract class AppLocalizations {
   /// **'Приближение'**
   String get coreScanZoom;
 
+  /// No description provided for @coreScanNoProduct.
+  ///
+  /// In ru, this message translates to:
+  /// **'В рамке только IMEI — наведите на штрихкод товара (EAN)'**
+  String get coreScanNoProduct;
+
   /// No description provided for @navDashboard.
   ///
   /// In ru, this message translates to:
@@ -5759,6 +5765,42 @@ abstract class AppLocalizations {
   /// **'IMEI {imei}: телефон на складе, но карточка товара «{name}» удалена. Восстановите товар, чтобы продать его'**
   String imeiProductDeleted(String imei, String name);
 
+  /// No description provided for @imeiSecondApartMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'{imei} — та же модель, что IMEI 1 {first}, но номер не следующий. Чаще всего это IMEI 1 следующей коробки. Записать его как IMEI 2 телефона {n}?'**
+  String imeiSecondApartMessage(String imei, String first, String n);
+
+  /// No description provided for @imeiPairAskTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Один телефон?'**
+  String get imeiPairAskTitle;
+
+  /// No description provided for @imeiPairAskMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'{a} и {b} — одна модель, но номера не идут подряд. Это IMEI 1 и IMEI 2 одной коробки?\n\nЕсли это две разные коробки, нажмите «Нет» и наведите на IMEI одной коробки.'**
+  String imeiPairAskMessage(String a, String b);
+
+  /// No description provided for @imeiPairAskOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Да, один телефон'**
+  String get imeiPairAskOk;
+
+  /// No description provided for @imeiPairAskNo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет'**
+  String get imeiPairAskNo;
+
+  /// No description provided for @imeiPairRefused.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не записано — наведите на IMEI одной коробки'**
+  String get imeiPairRefused;
+
   /// No description provided for @invReceipt.
   ///
   /// In ru, this message translates to:
@@ -8067,6 +8109,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'IMEI {imei} нет ни у одного телефона — посчитайте коробку по штрихкоду товара'**
   String invCountImeiUnknown(String imei);
+
+  /// No description provided for @invImeiPendingReplaced.
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} запомнен вместо {old} (это другая коробка) — отсканируйте штрихкод товара этой коробки'**
+  String invImeiPendingReplaced(String imei, String old);
+
+  /// No description provided for @invReceiptRemovePhones.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить строку «{name}» вместе с отсканированными IMEI ({count})?'**
+  String invReceiptRemovePhones(String name, String count);
+
+  /// No description provided for @invCountSameBoxImei.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: IMEI {imei} — той же коробки, что штрихкод перед ним. Не считаем второй раз'**
+  String invCountSameBoxImei(String name, String imei);
+
+  /// No description provided for @invCountSameBoxBarcode.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: штрихкод той же коробки, что IMEI перед ним. Не считаем второй раз'**
+  String invCountSameBoxBarcode(String name);
 
   /// No description provided for @mktTitle.
   ///
@@ -14837,6 +14903,12 @@ abstract class AppLocalizations {
   /// **'В чеке позиций: {count}. Чек будет отложен — вернуть его можно кнопкой «Отложенные» (F9).'**
   String posLeaveParks(String count);
 
+  /// No description provided for @posNotFoundSerial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это S/N, не штрихкод: {code}'**
+  String posNotFoundSerial(String code);
+
   /// No description provided for @prodRoundNearest.
   ///
   /// In ru, this message translates to:
@@ -17632,6 +17704,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'На наклейку'**
   String get prodSpecStickerOpen;
+
+  /// No description provided for @prodBarcodeIsImei.
+  ///
+  /// In ru, this message translates to:
+  /// **'{code} — это IMEI телефона, а не штрихкод товара. Отсканируйте штрихкод EAN на коробке'**
+  String prodBarcodeIsImei(String code);
 
   /// No description provided for @profilesSwitch.
   ///

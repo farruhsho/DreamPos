@@ -711,6 +711,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get coreScanZoom => 'Yaqinlashtirish';
 
   @override
+  String get coreScanNoProduct =>
+      'Ramkada faqat IMEI — mahsulot shtrix-kodiga (EAN) qarating';
+
+  @override
   String get navDashboard => 'Bosh sahifa';
 
   @override
@@ -3436,6 +3440,28 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String imeiSecondApartMessage(String imei, String first, String n) {
+    return '$imei — IMEI 1 $first bilan bir model, lekin raqam keyingisi emas. Koʻpincha bu keyingi qutining IMEI 1 si. Uni $n-telefonning IMEI 2 si sifatida yozaymi?';
+  }
+
+  @override
+  String get imeiPairAskTitle => 'Bitta telefonmi?';
+
+  @override
+  String imeiPairAskMessage(String a, String b) {
+    return '$a va $b — bitta model, lekin raqamlar ketma-ket emas. Bu bitta qutining IMEI 1 va IMEI 2 simi?\n\nAgar bu ikki xil quti boʻlsa, «Yoʻq» ni bosing va bitta qutining IMEI siga qarating.';
+  }
+
+  @override
+  String get imeiPairAskOk => 'Ha, bitta telefon';
+
+  @override
+  String get imeiPairAskNo => 'Yoʻq';
+
+  @override
+  String get imeiPairRefused => 'Yozilmadi — bitta qutining IMEI siga qarating';
+
+  @override
   String get invReceipt => 'Kirim';
 
   @override
@@ -4853,6 +4879,26 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String invCountImeiUnknown(String imei) {
     return 'IMEI $imei hech bir telefonda yoʻq — qutini mahsulot shtrix-kodi boʻyicha sanang';
+  }
+
+  @override
+  String invImeiPendingReplaced(String imei, String old) {
+    return 'IMEI $imei $old oʻrniga eslab qolindi (bu boshqa quti) — shu qutining mahsulot shtrix-kodini skanerlang';
+  }
+
+  @override
+  String invReceiptRemovePhones(String name, String count) {
+    return '«$name» qatorini skanerlangan IMEI lar ($count) bilan birga oʻchiraymi?';
+  }
+
+  @override
+  String invCountSameBoxImei(String name, String imei) {
+    return '$name: IMEI $imei — undan oldingi shtrix-kod bilan bitta quti. Ikkinchi marta sanamaymiz';
+  }
+
+  @override
+  String invCountSameBoxBarcode(String name) {
+    return '$name: shtrix-kod undan oldingi IMEI bilan bitta quti. Ikkinchi marta sanamaymiz';
   }
 
   @override
@@ -8998,6 +9044,11 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String posNotFoundSerial(String code) {
+    return 'Bu S/N, shtrix-kod emas: $code';
+  }
+
+  @override
   String get prodRoundNearest => 'Eng yaqiniga';
 
   @override
@@ -10663,6 +10714,11 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get prodSpecStickerOpen => 'Yorliqqa';
+
+  @override
+  String prodBarcodeIsImei(String code) {
+    return '$code — bu telefon IMEI si, mahsulot shtrix-kodi emas. Qutidagi EAN shtrix-kodini skanerlang';
+  }
 
   @override
   String get profilesSwitch => 'Do\'konni almashtirish';

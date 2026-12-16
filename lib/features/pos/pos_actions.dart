@@ -106,6 +106,22 @@ class PosActions {
   ({String id, String name})? laterImeiProduct;
   String? unknownImei;
 
+  /// [submitSearch] found nothing because the code is the S/N of a phone
+  /// box (the field says so, as the notification does).
+  bool notFoundIsSerial = false;
+
+  /// The label also carried the product barcode of the phone found by its
+  /// IMEI (added now, or in the receipt already): that box's barcode is
+  /// accounted for.
+  String? cameraBoxProduct;
+
+  /// The label repeats a box barcode handled a moment ago
+  /// ([ScanLabel.repeatsPrimary]): its IMEIs complete that box.
+  bool cameraRepeat = false;
+
+  /// The product of the phone [_cameraPhone] found in the receipt already.
+  String? _inCartProduct;
+
   CartController get _cart => ref.read(cartProvider.notifier);
   CartState get _state => ref.read(cartProvider);
   Session? get _session => ref.read(sessionProvider);
@@ -260,7 +276,9 @@ class PosActions {
       }
     }
     // the S/N of a phone box (its neighbour on the label): say what to scan
-    _err(phoneShop && looksLikeSerial(input.code) ? _l.posScanIsSerial(input.code) : _l.posProductNotFound(input.code));
+    final serial = phoneShop && looksLikeSerial(input.code);
+    if (serial) notFoundIsSerial = true;
+    _err(serial ? _l.posScanIsSerial(input.code) : _l.posProductNotFound(input.code));
     return ScanOutcome.notFound;
   }
 
@@ -327,11 +345,17 @@ class PosActions {
   Future<PosCameraScan> cameraScanLabel(ScanLabel label) async {
     if (!label.isLabel) return cameraScan(label.primary);
     final code = label.product ?? label.primary;
+    cameraRepeat = label.repeatsPrimary;
     final phoneShop = ref.read(imeiHooksProvider) != null && ref.read(phoneShopProvider);
     if (phoneShop && !_paying && posCanSell(ref)) {
       for (final d in label.imeis) {
         final fb = await _cameraPhone(d);
-        if (fb != null) return (feedback: fb, later: false, choice: false, code: d, imei: null);
+        if (fb != null) {
+          // the box's own barcode came with it (not the one handled a
+          // moment ago): that box is accounted for
+          if (label.product != null && !label.repeatsPrimary) cameraBoxProduct = cameraPhoneProduct ?? _inCartProduct;
+          return (feedback: fb, later: false, choice: false, code: d, imei: null);
+        }
       }
     }
     final r = await cameraScan(code);
@@ -353,6 +377,7 @@ class PosActions {
     if (taken.contains(digits) || hits.any((h) => taken.contains(h.unit.serialKey))) {
       // the same phone seen again (its other IMEI, the label still in view):
       // nothing wrong, nothing added
+      _inCartProduct = hits.firstWhere((h) => taken.contains(h.unit.serialKey), orElse: () => hits.first).unit.productId;
       return ScanFeedback(ScanFeedbackKind.info, l.imeiInCart(digits));
     }
     final sellable = hits.where((h) => h.unit.status == ImeiStatus.inStock && !h.unit.isBlocked).toList();
@@ -766,7 +791,9 @@ class PosActions {
         try {
           await ref.read(parkedCartsProvider.notifier).park(p.cart, note: p.note, cashierName: p.cashierName);
         } catch (_) {
-          // not written either: it stays in the list on screen
+          // not written either: it stays in the list on screen (memory
+          // only; the next write that works stores it)
+          await ref.read(parkedCartsProvider.notifier).keepShown(p);
         }
         _err(e);
         return _done();
@@ -966,29 +993,54 @@ class PosCameraSession {
   /// The answer for the scanner page to [r], what [a] did with one camera
   /// code.
   ScanFeedback take(PosActions a, PosCameraScan r, AppLocalizations l) => takeResult(r, l,
-      phoneProduct: a.cameraPhoneProduct, laterImeiProduct: a.laterImeiProduct, unknownImei: a.unknownImei);
+      phoneProduct: a.cameraPhoneProduct,
+      laterImeiProduct: a.laterImeiProduct,
+      unknownImei: a.unknownImei,
+      boxProduct: a.cameraBoxProduct,
+      repeat: a.cameraRepeat);
+
+  /// The box barcode waiting that the previous code added (an IMEI read
+  /// right after it is that box's): its index in [_later].
+  int? _justWaiting;
 
   /// [take] with what the till did spelled out: [phoneProduct] — a phone of
   /// this product went in by its IMEI; [laterImeiProduct] — this IMEI
-  /// product's barcode waits; [unknownImei] — no phone has this IMEI.
+  /// product's barcode waits; [unknownImei] — no phone has this IMEI;
+  /// [boxProduct] — the label also carried the barcode of that phone's
+  /// box; [repeat] — the label repeats the box barcode handled a moment ago.
   ScanFeedback takeResult(PosCameraScan r, AppLocalizations l,
-      {String? phoneProduct, ({String id, String name})? laterImeiProduct, String? unknownImei}) {
+      {String? phoneProduct,
+      ({String id, String name})? laterImeiProduct,
+      String? unknownImei,
+      String? boxProduct,
+      bool repeat = false}) {
+    final just = _justWaiting;
+    _justWaiting = null;
     final phone = phoneProduct;
     if (phone != null) {
       final i = _later.indexWhere((x) => x.productId == phone && x.imei == null);
       if (i >= 0) {
         _later.removeAt(i);
-      } else {
+      } else if (boxProduct != phone) {
+        // its box barcode not read yet: the barcode read later is this box
         _phones[phone] = (_phones[phone] ?? 0) + 1;
       }
       return r.feedback;
     }
+    if (boxProduct != null) {
+      // a phone in the receipt by its IMEI, now read with its box barcode
+      final n = _phones[boxProduct] ?? 0;
+      if (n > 0) _phones[boxProduct] = n - 1;
+      return r.feedback;
+    }
     final unknown = unknownImei;
     if (unknown != null) {
-      final i = _later.lastIndexWhere((x) => x.productId != null && x.imei == null);
-      if (i < 0) return r.feedback;
-      final x = _later[i];
-      _later[i] = (code: x.code, imei: unknown, productId: x.productId, name: x.name);
+      // only the box barcode read just before it: an IMEI read after
+      // another box (of another model, maybe) is not guessed onto it
+      if (just == null || just >= _later.length || _later.any((x) => x.imei == unknown)) return r.feedback;
+      final x = _later[just];
+      if (x.productId == null || x.imei != null) return r.feedback;
+      _later[just] = (code: x.code, imei: unknown, productId: x.productId, name: x.name);
       return ScanFeedback(ScanFeedbackKind.info, l.posCameraImeiFor(unknown, x.name ?? x.code));
     }
     if (!r.later) return r.feedback;
@@ -1004,7 +1056,21 @@ class PosCameraSession {
         _phones[box.id] = n - 1;
         return ScanFeedback(ScanFeedbackKind.info, l.posCameraBoxInCart(box.name));
       }
-      _later.add((code: code, imei: r.imei, productId: box.id, name: box.name));
+      final imei = r.imei;
+      if (imei != null && _later.any((x) => x.imei == imei)) {
+        // the same box read again with more of its label in view
+        return ScanFeedback(ScanFeedbackKind.info, l.posCameraLaterAlready(imei));
+      }
+      if (repeat) {
+        // the box barcode read a moment ago, now with its IMEI: that box
+        final i = _later.lastIndexWhere((x) => x.productId == box.id && x.imei == null);
+        if (i >= 0) {
+          if (imei != null) _later[i] = (code: _later[i].code, imei: imei, productId: box.id, name: box.name);
+          return imei == null ? r.feedback : ScanFeedback(ScanFeedbackKind.info, l.posCameraImeiFor(imei, box.name));
+        }
+      }
+      _later.add((code: code, imei: imei, productId: box.id, name: box.name));
+      if (imei == null) _justWaiting = _later.length - 1;
       return r.feedback;
     }
     // an IMEI asked about afterwards (sold, on several products…): once

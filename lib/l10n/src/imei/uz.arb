@@ -112,5 +112,11 @@
   "imeiOtherModelOk": "Ha, bu IMEI 2",
   "imeiOtherModelRefused": "{imei} IMEI 2 sifatida yozilmadi. {n}-telefonning IMEI 2 sini skanerlang yoki IMEI 2 siz Enter bosing",
   "imeiSamePhoneAs": "Bu №{n} telefonning boshqa raqami (bitta telefonning IMEI 1 va IMEI 2 si). Keyingi telefonning IMEI sini skanerlang",
-  "imeiProductDeleted": "IMEI {imei}: telefon omborda, lekin «{name}» mahsulot kartasi oʻchirilgan. Sotish uchun mahsulotni tiklang"
+  "imeiProductDeleted": "IMEI {imei}: telefon omborda, lekin «{name}» mahsulot kartasi oʻchirilgan. Sotish uchun mahsulotni tiklang",
+  "imeiSecondApartMessage": "{imei} — IMEI 1 {first} bilan bir model, lekin raqam keyingisi emas. Koʻpincha bu keyingi qutining IMEI 1 si. Uni {n}-telefonning IMEI 2 si sifatida yozaymi?",
+  "imeiPairAskTitle": "Bitta telefonmi?",
+  "imeiPairAskMessage": "{a} va {b} — bitta model, lekin raqamlar ketma-ket emas. Bu bitta qutining IMEI 1 va IMEI 2 simi?\n\nAgar bu ikki xil quti boʻlsa, «Yoʻq» ni bosing va bitta qutining IMEI siga qarating.",
+  "imeiPairAskOk": "Ha, bitta telefon",
+  "imeiPairAskNo": "Yoʻq",
+  "imeiPairRefused": "Yozilmadi — bitta qutining IMEI siga qarating"
 }

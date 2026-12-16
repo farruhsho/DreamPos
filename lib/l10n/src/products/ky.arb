@@ -464,5 +464,6 @@
   "prodStickerContent": "Чаптамага эмне басылсын",
   "prodStickerPrice": "Баа",
   "prodStickerSpecs": "Мүнөздөмөлөр",
-  "prodSpecStickerOpen": "Чаптамага"
+  "prodSpecStickerOpen": "Чаптамага",
+  "prodBarcodeIsImei": "{code} — бул телефондун IMEIси, товардын штрихкоду эмес. Кутудагы EAN штрихкодун сканерлеңиз"
 }

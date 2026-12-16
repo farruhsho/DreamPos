@@ -315,5 +315,6 @@
   "posCameraImeiFor": "IMEI {imei} — «{name}» uchun: kamerani yopganingizda tekshiramiz",
   "posCameraBoxInCart": "{name}: bu telefon IMEI boʻyicha chekda bor",
   "posCameraLaterAlready": "{code}: allaqachon kutmoqda — kamerani yopganingizda tekshiramiz",
-  "posLeaveParks": "Chekdagi pozitsiyalar: {count}. Chek kechiktiriladi — uni «Kechiktirilganlar» (F9) tugmasi bilan qaytarish mumkin."
+  "posLeaveParks": "Chekdagi pozitsiyalar: {count}. Chek kechiktiriladi — uni «Kechiktirilganlar» (F9) tugmasi bilan qaytarish mumkin.",
+  "posNotFoundSerial": "Bu S/N, shtrix-kod emas: {code}"
 }

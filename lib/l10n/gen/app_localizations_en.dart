@@ -718,6 +718,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coreScanZoom => 'Zoom';
 
   @override
+  String get coreScanNoProduct =>
+      'Only IMEIs in the frame — point at the product barcode (EAN)';
+
+  @override
   String get navDashboard => 'Overview';
 
   @override
@@ -3436,6 +3440,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String imeiSecondApartMessage(String imei, String first, String n) {
+    return '$imei is the same model as IMEI 1 $first, but not the next number. Most often it is IMEI 1 of the next box. Record it as IMEI 2 of phone $n?';
+  }
+
+  @override
+  String get imeiPairAskTitle => 'One phone?';
+
+  @override
+  String imeiPairAskMessage(String a, String b) {
+    return '$a and $b are one model, but the numbers do not follow each other. Are they IMEI 1 and IMEI 2 of one box?\n\nIf these are two different boxes, tap «No» and point at the IMEI of one box.';
+  }
+
+  @override
+  String get imeiPairAskOk => 'Yes, one phone';
+
+  @override
+  String get imeiPairAskNo => 'No';
+
+  @override
+  String get imeiPairRefused => 'Not recorded — point at the IMEI of one box';
+
+  @override
   String get invReceipt => 'Goods receipt';
 
   @override
@@ -4850,6 +4876,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String invCountImeiUnknown(String imei) {
     return 'No phone has IMEI $imei — count the box by the product barcode';
+  }
+
+  @override
+  String invImeiPendingReplaced(String imei, String old) {
+    return 'IMEI $imei kept instead of $old (another box) — scan the product barcode of this box';
+  }
+
+  @override
+  String invReceiptRemovePhones(String name, String count) {
+    return 'Delete the line «$name» with its scanned IMEIs ($count)?';
+  }
+
+  @override
+  String invCountSameBoxImei(String name, String imei) {
+    return '$name: IMEI $imei is the same box as the barcode before it. Not counted again';
+  }
+
+  @override
+  String invCountSameBoxBarcode(String name) {
+    return '$name: the barcode is the same box as the IMEI before it. Not counted again';
   }
 
   @override
@@ -8997,6 +9043,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String posNotFoundSerial(String code) {
+    return 'This is an S/N, not a barcode: $code';
+  }
+
+  @override
   String get prodRoundNearest => 'To nearest';
 
   @override
@@ -10647,6 +10698,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prodSpecStickerOpen => 'On a sticker';
+
+  @override
+  String prodBarcodeIsImei(String code) {
+    return '$code is a phone’s IMEI, not a product barcode. Scan the EAN barcode on the box';
+  }
 
   @override
   String get profilesSwitch => 'Switch store';

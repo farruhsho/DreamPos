@@ -209,4 +209,38 @@ void main() {
     expect(d.accept('A'), isFalse, reason: 'refreshed 1 s ago');
     expect(d.accept('B'), isTrue, reason: 'never handled: still new');
   });
+
+  // Review 2026-12-16: the box barcode read alone, then with its IMEIs, was
+  // delivered twice as a new box (counted / added twice).
+  test('the box barcode alone, then with its IMEIs: the second label completes the first, never a new box', () {
+    var now = DateTime(2026, 12, 16, 10);
+    final s = ScanSession(expect: ScanExpect.product, debouncer: ScanDebouncer(clock: () => now));
+    final first = s.onFrame(seenCodesOf(frame({_ean: label[_ean]!}), preview))!;
+    expect(first.completes, isFalse);
+    expect(first.imeis, isEmpty);
+    now = now.add(const Duration(milliseconds: 300));
+    final more = s.onFrame(seenCodesOf(frame(label), preview))!;
+    expect(more.primary, _ean);
+    expect(more.imeis, [imei1, imei2]);
+    expect(more.completes, isTrue);
+    expect(more.repeatsPrimary, isTrue);
+    expect(more.seenBefore, {_ean});
+    now = now.add(const Duration(milliseconds: 300));
+    expect(s.onFrame(seenCodesOf(frame(label), preview)), isNull);
+    // IMEI first, then the whole label: the barcode is new, the IMEI not
+    final t = ScanSession(expect: ScanExpect.product, debouncer: ScanDebouncer(clock: () => now));
+    expect(t.onFrame(seenCodesOf(frame({imei1: label[imei1]!}), preview))?.primary, imei1);
+    now = now.add(const Duration(milliseconds: 300));
+    final whole = t.onFrame(seenCodesOf(frame(label), preview))!;
+    expect(whole.primary, _ean);
+    expect(whole.repeatsPrimary, isFalse);
+    expect(whole.seenBefore, {imei1});
+  });
+
+  test('a product card\'s barcode: IMEIs alone in view are never taken — «point at the product barcode»', () {
+    final s = ScanSession(expect: ScanExpect.barcode, imeiOnly: true);
+    expect(s.onFrame(seenCodesOf(frame({imei1: label[imei1]!, imei2: label[imei2]!}), preview)), isNull);
+    expect(s.hint, ScanHint.noProduct);
+    expect(s.onFrame(seenCodesOf(frame(label), preview))?.primary, _ean);
+  });
 }

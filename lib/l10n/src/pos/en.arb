@@ -315,5 +315,6 @@
   "posCameraImeiFor": "IMEI {imei} — for «{name}»: checked when you close the camera",
   "posCameraBoxInCart": "{name}: this phone is in the receipt already, by its IMEI",
   "posCameraLaterAlready": "{code}: waiting already — checked when you close the camera",
-  "posLeaveParks": "Lines in the receipt: {count}. The receipt will be parked — bring it back with «Parked» (F9)."
+  "posLeaveParks": "Lines in the receipt: {count}. The receipt will be parked — bring it back with «Parked» (F9).",
+  "posNotFoundSerial": "This is an S/N, not a barcode: {code}"
 }

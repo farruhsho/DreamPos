@@ -197,5 +197,6 @@
   "coreScanWindowNormal": "Рамка: обычная",
   "coreScanWindowLarge": "Рамка: большая",
   "coreScanWindowStrip": "Рамка: узкая полоса (одна строка наклейки)",
-  "coreScanZoom": "Приближение"
+  "coreScanZoom": "Приближение",
+  "coreScanNoProduct": "В рамке только IMEI — наведите на штрихкод товара (EAN)"
 }

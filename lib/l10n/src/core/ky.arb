@@ -197,5 +197,6 @@
   "coreScanWindowNormal": "Алкак: кадимки",
   "coreScanWindowLarge": "Алкак: чоң",
   "coreScanWindowStrip": "Алкак: кууш тилке (этикетканын бир сабы)",
-  "coreScanZoom": "Жакындатуу"
+  "coreScanZoom": "Жакындатуу",
+  "coreScanNoProduct": "Алкакта IMEI гана — товардын штрихкодуна (EAN) багыттаңыз"
 }

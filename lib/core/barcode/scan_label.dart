@@ -24,6 +24,10 @@ enum ScanExpect {
 
   /// A phone's IMEI (one phone: IMEI 1 and IMEI 2 of one label together).
   imei,
+
+  /// A product's own barcode to write into its card: an IMEI (or the MEID
+  /// next to it) is never taken — one phone's number is not a product code.
+  barcode,
 }
 
 /// What a code looks like.
@@ -115,6 +119,28 @@ ScanCodeKind classifyScanCode(String raw, {bool known = false}) {
 /// the same TAC (the first 8 digits: the model).
 bool sameImeiPhone(String a, String b) => a != b && a.length == 15 && b.length == 15 && a.substring(0, 8) == b.substring(0, 8);
 
+/// The MEID of a CDMA-capable phone as its box prints it next to the IMEI:
+/// the first 14 digits of IMEI 1 (no check digit). Its 14 digits may pass
+/// the GTIN-14 check by chance — it is never a product code.
+bool isMeidOf(String code, Iterable<String> imeis) {
+  final c = code.trim();
+  if (c.length != 14 || !_digitsOnly.hasMatch(c)) return false;
+  return imeis.any((i) => (imeiDigitsOf(i) ?? '').startsWith(c));
+}
+
+/// The product codes among [codes] (each trimmed, once): not an IMEI, not
+/// the MEID of an IMEI in view, and an EAN / UPC / GTIN or a code the
+/// catalog knows ([known]).
+List<String> _productCodes(List<String> codes, Set<String> known) {
+  final imeis = [for (final c in codes) ?imeiDigitsOf(c)];
+  return [
+    for (final c in codes)
+      if (imeiDigitsOf(c) == null &&
+          (known.contains(c) || (isProductBarcode(c) && !isMeidOf(c, imeis))))
+        c,
+  ];
+}
+
 /// Two IMEIs with the same TAC whose numbers (without the check digit)
 /// follow each other: IMEI 1 and IMEI 2 of one phone as most makers number
 /// them (two phones of one batch differ by 2 and more).
@@ -135,7 +161,7 @@ bool consecutiveImeis(String a, String b) {
 /// or 2, IMEI 1 first; empty when the IMEIs in view belong to several
 /// phones), [codes] every code in view.
 class ScanLabel {
-  const ScanLabel._(this.primary, this.codes, this.products, this.imeis);
+  const ScanLabel._(this.primary, this.codes, this.products, this.imeis, {this.seenBefore = const {}});
 
   /// One code (a USB scanner, a typed code, a frame with one code).
   factory ScanLabel.single(String code, {bool known = false}) {
@@ -152,18 +178,39 @@ class ScanLabel {
       if (t.isNotEmpty && !all.contains(t)) all.add(t);
     }
     final p = primary.trim();
-    final products = [
-      for (final c in all)
-        if (imeiDigitsOf(c) == null && (known.contains(c) || isProductBarcode(c))) c,
-    ];
+    final products = _productCodes(all, known);
     final imeis = _phoneImeis(all, around: imeiDigitsOf(p));
     return ScanLabel._(p, List.unmodifiable(all), List.unmodifiable(products), List.unmodifiable(imeis));
   }
+
+  /// The camera read this label again with more of it in view (the box's
+  /// barcode first, its IMEIs a moment later): [seenBefore] are its codes
+  /// handled already. A screen that counts or adds a unit per label adds
+  /// none for it — it only completes the unit handled before.
+  ScanLabel completing(Set<String> seenBefore) =>
+      ScanLabel._(primary, codes, products, imeis, seenBefore: Set.unmodifiable(seenBefore));
 
   final String primary;
   final List<String> codes;
   final List<String> products;
   final List<String> imeis;
+
+  /// Codes of this label the camera handled a moment ago (see
+  /// [completing]); empty for a new label.
+  final Set<String> seenBefore;
+
+  /// Part of this label was handled a moment ago: it completes that scan.
+  bool get completes => seenBefore.isNotEmpty;
+
+  /// [primary] itself was handled a moment ago: a screen that takes only
+  /// the code has nothing new to do.
+  bool get repeatsPrimary => seenBefore.contains(primary);
+
+  /// The two [imeis] surely belong to one phone (their numbers follow each
+  /// other). False for two numbers of the same model that do not: they may
+  /// be IMEI 1 and IMEI 2 of a maker that numbers them apart, or the IMEIs
+  /// of two boxes side by side — a screen that records the pair asks.
+  bool get imeisSure => imeis.length < 2 || consecutiveImeis(imeis[0], imeis[1]);
 
   /// The product code of the label (null: none, or several).
   String? get product => products.length == 1 ? products.single : null;
@@ -222,6 +269,12 @@ class ScanPickNoImei extends ScanPick {
   const ScanPickNoImei();
 }
 
+/// Only IMEIs where a product's own barcode is expected
+/// ([ScanExpect.barcode]): the page says to point at the product barcode.
+class ScanPickNoProduct extends ScanPick {
+  const ScanPickNoProduct();
+}
+
 /// Take this.
 class ScanPickOne extends ScanPick {
   const ScanPickOne(this.label);
@@ -245,6 +298,9 @@ class ScanPickChoose extends ScanPick {
 ///  * [ScanExpect.imei]: the IMEIs of one phone (IMEI 1 and 2, with the
 ///    product code); IMEIs of several phones — the user chooses; no IMEI —
 ///    [ScanPickNoImei];
+///  * [ScanExpect.barcode]: the one product code (never an IMEI or a
+///    MEID); several codes — the user chooses; only IMEIs —
+///    [ScanPickNoProduct];
 ///  * [ScanExpect.any]: the user chooses.
 ScanPick pickScanCodes(List<String> seen, ScanExpect expect, {Set<String> known = const {}}) {
   final codes = <String>[];
@@ -253,12 +309,21 @@ ScanPick pickScanCodes(List<String> seen, ScanExpect expect, {Set<String> known 
     if (t.isNotEmpty && !codes.contains(t)) codes.add(t);
   }
   if (codes.isEmpty) return const ScanPickNone();
+  if (codes.length == 1 && expect == ScanExpect.barcode && imeiDigitsOf(codes.single) != null) {
+    return const ScanPickNoProduct();
+  }
   if (codes.length == 1) return ScanPickOne(ScanLabel.of(codes.single, codes, known: known));
   final imeis = [for (final c in codes) if (imeiDigitsOf(c) != null) c];
-  final products = [
-    for (final c in codes)
-      if (imeiDigitsOf(c) == null && (known.contains(c) || isProductBarcode(c))) c,
-  ];
+  final products = _productCodes(codes, known);
+  if (expect == ScanExpect.barcode) {
+    // never a phone's number: a product code, else any other code to tap
+    final rest = [for (final c in codes) if (imeiDigitsOf(c) == null && !isMeidOf(c, imeis)) c];
+    if (products.length == 1) return ScanPickOne(ScanLabel.single(products.single, known: true));
+    if (products.length > 1) return ScanPickChoose(products);
+    if (rest.length == 1) return ScanPickOne(ScanLabel.single(rest.single, known: known.contains(rest.single)));
+    if (rest.isNotEmpty) return ScanPickChoose(rest);
+    return const ScanPickNoProduct();
+  }
   final phone = _phoneImeis(imeis);
   ScanPick phonePick() {
     // the IMEI 1 of the phone (its code as read: the label keeps the digits)
@@ -279,6 +344,8 @@ ScanPick pickScanCodes(List<String> seen, ScanExpect expect, {Set<String> known 
       if (phone.isNotEmpty) return phonePick();
       if (imeis.isNotEmpty) return ScanPickChoose(imeis);
       return const ScanPickNoImei();
+    case ScanExpect.barcode:
+      throw StateError('handled above');
   }
 }
 

@@ -382,5 +382,9 @@
   "invImeiJoinAsk": "IMEI {imei}: бардык телефондордо IMEI бар. Бул акыркы «{name}» телефонунун IMEI 2си бы?",
   "invImeiJoinYes": "Ооба, IMEI 2",
   "invCountPhoneTwice": "{name}: IMEI {imei} телефону мурунтан саналган",
-  "invCountImeiUnknown": "IMEI {imei} эч бир телефондо жок — кутуну товардын штрихкоду боюнча санаңыз"
+  "invCountImeiUnknown": "IMEI {imei} эч бир телефондо жок — кутуну товардын штрихкоду боюнча санаңыз",
+  "invImeiPendingReplaced": "IMEI {imei} {old} ордуна эстеп калынды (бул башка куту) — ушул кутунун товар штрихкодун сканерлеңиз",
+  "invReceiptRemovePhones": "«{name}» сабын сканерленген IMEIлер ({count}) менен кошо өчүрөйүнбү?",
+  "invCountSameBoxImei": "{name}: IMEI {imei} — алдындагы штрихкод менен бир куту. Экинчи жолу санабайбыз",
+  "invCountSameBoxBarcode": "{name}: штрихкод алдындагы IMEI менен бир куту. Экинчи жолу санабайбыз"
 }

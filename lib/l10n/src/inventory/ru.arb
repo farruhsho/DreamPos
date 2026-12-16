@@ -382,5 +382,9 @@
   "invImeiJoinAsk": "IMEI {imei}: у всех телефонов уже есть IMEI. Это IMEI 2 последнего телефона «{name}»?",
   "invImeiJoinYes": "Да, IMEI 2",
   "invCountPhoneTwice": "{name}: телефон с IMEI {imei} уже посчитан",
-  "invCountImeiUnknown": "IMEI {imei} нет ни у одного телефона — посчитайте коробку по штрихкоду товара"
+  "invCountImeiUnknown": "IMEI {imei} нет ни у одного телефона — посчитайте коробку по штрихкоду товара",
+  "invImeiPendingReplaced": "IMEI {imei} запомнен вместо {old} (это другая коробка) — отсканируйте штрихкод товара этой коробки",
+  "invReceiptRemovePhones": "Удалить строку «{name}» вместе с отсканированными IMEI ({count})?",
+  "invCountSameBoxImei": "{name}: IMEI {imei} — той же коробки, что штрихкод перед ним. Не считаем второй раз",
+  "invCountSameBoxBarcode": "{name}: штрихкод той же коробки, что IMEI перед ним. Не считаем второй раз"
 }

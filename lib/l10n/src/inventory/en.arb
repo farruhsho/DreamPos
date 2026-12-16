@@ -382,5 +382,9 @@
   "invImeiJoinAsk": "IMEI {imei}: every phone has its IMEI already. Is it IMEI 2 of the last «{name}»?",
   "invImeiJoinYes": "Yes, IMEI 2",
   "invCountPhoneTwice": "{name}: the phone with IMEI {imei} is counted already",
-  "invCountImeiUnknown": "No phone has IMEI {imei} — count the box by the product barcode"
+  "invCountImeiUnknown": "No phone has IMEI {imei} — count the box by the product barcode",
+  "invImeiPendingReplaced": "IMEI {imei} kept instead of {old} (another box) — scan the product barcode of this box",
+  "invReceiptRemovePhones": "Delete the line «{name}» with its scanned IMEIs ({count})?",
+  "invCountSameBoxImei": "{name}: IMEI {imei} is the same box as the barcode before it. Not counted again",
+  "invCountSameBoxBarcode": "{name}: the barcode is the same box as the IMEI before it. Not counted again"
 }

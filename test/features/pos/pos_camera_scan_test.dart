@@ -564,6 +564,52 @@ void main() {
       expect(fb2.kind, ScanFeedbackKind.error);
       expect(u.queued, isEmpty);
     });
+
+    // review 2026-12-16
+    test('the box barcode alone, then the same label with its IMEI: one phone asked for, with that IMEI', () {
+      final s = PosCameraSession();
+      s.takeResult(later('4600000000015'), _l, laterImeiProduct: box);
+      final fb = s.takeResult(later('4600000000015', imei: imei), _l, laterImeiProduct: box, repeat: true);
+      expect(fb.message, _l.posCameraImeiFor(imei, 'Galaxy'));
+      expect(s.queued, [(code: '4600000000015', imei: imei)]);
+      // IMEI 2 coming into view: the same box again — still one
+      final again = s.takeResult(later('4600000000015', imei: imei), _l, laterImeiProduct: box, repeat: true);
+      expect(again.message, _l.posCameraLaterAlready(imei));
+      expect(s.queued, hasLength(1));
+      // a second box of the model read fresh (not a repeat): a second phone
+      final other = '356938035643817';
+      s.takeResult(later('4600000000015', imei: other), _l, laterImeiProduct: box);
+      expect(s.queued, hasLength(2));
+    });
+
+    test('an unknown IMEI goes only with the box barcode read just before it', () {
+      final s = PosCameraSession();
+      s.takeResult(later('4600000000015'), _l, laterImeiProduct: box);
+      // another box's code in between (a plain product)
+      s.takeResult(added, _l);
+      final fb = s.takeResult(
+          (feedback: const ScanFeedback.error('not found'), later: false, choice: false, code: imei, imei: null), _l,
+          unknownImei: imei);
+      expect(fb.kind, ScanFeedbackKind.error);
+      expect(s.queued.single, (code: '4600000000015', imei: null));
+    });
+
+    test('a phone sold by IMEI and then read with its box barcode: the next box barcode is a new phone', () {
+      final s = PosCameraSession();
+      // IMEI alone: the phone goes in (its box barcode not seen)
+      s.takeResult(added, _l, phoneProduct: 'p1');
+      // the whole label now: the phone is in the receipt, its barcode seen
+      s.takeResult((feedback: const ScanFeedback(ScanFeedbackKind.info, 'in cart'), later: false, choice: false, code: imei, imei: null),
+          _l,
+          boxProduct: 'p1');
+      final next = s.takeResult(later('4600000000015'), _l, laterImeiProduct: box);
+      expect(next.message, 'later');
+      expect(s.queued, hasLength(1));
+      // a whole label at once: the phone with its barcode — nothing pending
+      final t = PosCameraSession();
+      t.takeResult(added, _l, phoneProduct: 'p1', boxProduct: 'p1');
+      expect(t.takeResult(later('4600000000015'), _l, laterImeiProduct: box).message, 'later');
+    });
   });
 
   Future<Product> bread(Fixture f) => (f.db.select(f.db.products)..where((t) => t.barcode.equals(_bread))).getSingle();

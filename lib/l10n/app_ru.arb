@@ -402,6 +402,7 @@
   "coreScanWindowLarge": "Рамка: большая",
   "coreScanWindowStrip": "Рамка: узкая полоса (одна строка наклейки)",
   "coreScanZoom": "Приближение",
+  "coreScanNoProduct": "В рамке только IMEI — наведите на штрихкод товара (EAN)",
   "navDashboard": "Обзор",
   "navPos": "Касса",
   "navSales": "Чеки",
@@ -2735,6 +2736,35 @@
       }
     }
   },
+  "imeiSecondApartMessage": "{imei} — та же модель, что IMEI 1 {first}, но номер не следующий. Чаще всего это IMEI 1 следующей коробки. Записать его как IMEI 2 телефона {n}?",
+  "@imeiSecondApartMessage": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      },
+      "first": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiPairAskTitle": "Один телефон?",
+  "imeiPairAskMessage": "{a} и {b} — одна модель, но номера не идут подряд. Это IMEI 1 и IMEI 2 одной коробки?\n\nЕсли это две разные коробки, нажмите «Нет» и наведите на IMEI одной коробки.",
+  "@imeiPairAskMessage": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiPairAskOk": "Да, один телефон",
+  "imeiPairAskNo": "Нет",
+  "imeiPairRefused": "Не записано — наведите на IMEI одной коробки",
   "invReceipt": "Приход",
   "invMoveReceiptReversal": "Сторно прихода",
   "invWriteoff": "Списание",
@@ -4033,6 +4063,47 @@
   "@invCountImeiUnknown": {
     "placeholders": {
       "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "invImeiPendingReplaced": "IMEI {imei} запомнен вместо {old} (это другая коробка) — отсканируйте штрихкод товара этой коробки",
+  "@invImeiPendingReplaced": {
+    "placeholders": {
+      "imei": {
+        "type": "String"
+      },
+      "old": {
+        "type": "String"
+      }
+    }
+  },
+  "invReceiptRemovePhones": "Удалить строку «{name}» вместе с отсканированными IMEI ({count})?",
+  "@invReceiptRemovePhones": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "invCountSameBoxImei": "{name}: IMEI {imei} — той же коробки, что штрихкод перед ним. Не считаем второй раз",
+  "@invCountSameBoxImei": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "imei": {
+        "type": "String"
+      }
+    }
+  },
+  "invCountSameBoxBarcode": "{name}: штрихкод той же коробки, что IMEI перед ним. Не считаем второй раз",
+  "@invCountSameBoxBarcode": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }
@@ -7384,6 +7455,14 @@
       }
     }
   },
+  "posNotFoundSerial": "Это S/N, не штрихкод: {code}",
+  "@posNotFoundSerial": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "prodRoundNearest": "До ближайшего",
   "prodRoundUp": "Вверх",
   "prodRoundDown": "Вниз",
@@ -8664,6 +8743,14 @@
   "prodSpecStickerOpen": "На наклейку",
   "@prodSpecStickerOpen": {
     "description": "Sticker printing (label printer): prodSpecStickerOpen"
+  },
+  "prodBarcodeIsImei": "{code} — это IMEI телефона, а не штрихкод товара. Отсканируйте штрихкод EAN на коробке",
+  "@prodBarcodeIsImei": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
   },
   "profilesSwitch": "Сменить магазин",
   "profilesAdd": "Добавить магазин",

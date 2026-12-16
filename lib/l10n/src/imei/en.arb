@@ -112,5 +112,11 @@
   "imeiOtherModelOk": "Yes, it is IMEI 2",
   "imeiOtherModelRefused": "{imei} was not recorded as IMEI 2. Scan IMEI 2 of phone {n} or press Enter without IMEI 2",
   "imeiSamePhoneAs": "This is another number of the same phone as No. {n} (IMEI 1 and IMEI 2 of one phone). Scan the IMEI of the next phone",
-  "imeiProductDeleted": "IMEI {imei}: the phone is in stock, but the product card «{name}» was deleted. Restore the product to sell it"
+  "imeiProductDeleted": "IMEI {imei}: the phone is in stock, but the product card «{name}» was deleted. Restore the product to sell it",
+  "imeiSecondApartMessage": "{imei} is the same model as IMEI 1 {first}, but not the next number. Most often it is IMEI 1 of the next box. Record it as IMEI 2 of phone {n}?",
+  "imeiPairAskTitle": "One phone?",
+  "imeiPairAskMessage": "{a} and {b} are one model, but the numbers do not follow each other. Are they IMEI 1 and IMEI 2 of one box?\n\nIf these are two different boxes, tap «No» and point at the IMEI of one box.",
+  "imeiPairAskOk": "Yes, one phone",
+  "imeiPairAskNo": "No",
+  "imeiPairRefused": "Not recorded — point at the IMEI of one box"
 }

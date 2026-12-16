@@ -80,6 +80,11 @@ class ScanFeedback {
 
   const ScanFeedback.error(String message) : this(ScanFeedbackKind.error, message);
 
+  /// Nothing to say and nothing done: no signal, the last message stays
+  /// (a label read again with more of it in view by a screen that takes
+  /// only the code — see [ScanLabel.repeatsPrimary]).
+  static const nothing = ScanFeedback(ScanFeedbackKind.info, '');
+
   final ScanFeedbackKind kind;
   final String message;
   final Future<ScanFeedback?> Function()? onPlusOne;
@@ -95,6 +100,12 @@ class ScanFeedback {
 
 /// Handles one accepted code in continuous mode.
 typedef ScanHandler = Future<ScanFeedback> Function(String code);
+
+/// [onCode] for a screen that takes only the code: a label that repeats a
+/// code handled a moment ago (the box's barcode read again with its IMEIs
+/// now in view) is the same box — nothing new.
+Future<ScanFeedback> _onePrimary(ScanLabel label, ScanHandler onCode) =>
+    label.repeatsPrimary ? Future.value(ScanFeedback.nothing) : onCode(label.primary);
 
 /// Handles what was read at once in continuous mode: the code and the
 /// rest of its label (a phone box: product code, IMEI 1, IMEI 2).
@@ -136,7 +147,7 @@ class MobileCameraScanner extends CameraScanner {
 
   @override
   Future<void> scanMany(BuildContext context, {required ScanHandler onCode, String? title}) =>
-      scanLabels(context, title: title, onLabel: (label) => onCode(label.primary));
+      scanLabels(context, title: title, onLabel: (label) => _onePrimary(label, onCode));
 
   @override
   Future<ScanLabel?> scanLabel(BuildContext context, {String? title, ScanExpect expect = ScanExpect.any}) =>
@@ -353,6 +364,10 @@ class _CameraScanPageState extends ConsumerState<CameraScanPage> {
     } catch (e) {
       fb = ScanFeedback.error('$e');
     }
+    if (identical(fb, ScanFeedback.nothing)) {
+      _setBusy(false);
+      return;
+    }
     _accepted++;
     await _signal(fb.kind);
     _show(fb);
@@ -507,8 +522,9 @@ class _CameraScanPageState extends ConsumerState<CameraScanPage> {
   String _hintText(AppLocalizations l) => switch (_session.hint) {
         ScanHint.choose => l.coreScanChoose,
         ScanHint.noImei => l.coreScanNoImei,
+        ScanHint.noProduct => l.coreScanNoProduct,
         ScanHint.none => switch (widget.expect) {
-            ScanExpect.product => l.coreScanHintProduct,
+            ScanExpect.product || ScanExpect.barcode => l.coreScanHintProduct,
             ScanExpect.imei => l.coreScanHintImei,
             ScanExpect.any => l.coreScanHint,
           },
@@ -1239,7 +1255,7 @@ class CameraScanButton extends ConsumerWidget {
       final scanner = ref.read(cameraScannerProvider);
       if (onScan != null || onScanLabel != null) {
         await scanner.scanLabels(context,
-            title: title, expect: expect, onLabel: onScanLabel ?? (label) => onScan!(label.primary));
+            title: title, expect: expect, onLabel: onScanLabel ?? (label) => _onePrimary(label, onScan!));
       } else {
         final label = await scanner.scanLabel(context, title: title, expect: expect);
         if (label == null) return;

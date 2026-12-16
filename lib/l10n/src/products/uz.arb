@@ -464,5 +464,6 @@
   "prodStickerContent": "Yorliqqa nima chop etilsin",
   "prodStickerPrice": "Narx",
   "prodStickerSpecs": "Xususiyatlar",
-  "prodSpecStickerOpen": "Yorliqqa"
+  "prodSpecStickerOpen": "Yorliqqa",
+  "prodBarcodeIsImei": "{code} — bu telefon IMEI si, mahsulot shtrix-kodi emas. Qutidagi EAN shtrix-kodini skanerlang"
 }

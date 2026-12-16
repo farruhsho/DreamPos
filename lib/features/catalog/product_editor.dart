@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/barcode/scan_code.dart';
+import '../../core/barcode/scan_label.dart' show imeiDigitsOf;
 import '../../core/db/database.dart';
 import '../../core/hardware/camera/camera_scan.dart';
 import '../../core/money.dart';
@@ -457,6 +458,12 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
     final gtin = gs1Gtin(raw.trim());
     final code = gtin == null ? raw.trim() : (gtin.startsWith('0') ? gtin.substring(1) : gtin);
     final l = context.l10n;
+    // one phone's IMEI is not the product's barcode (the manual entry of
+    // the web scanner has no camera page to refuse it)
+    if (imeiDigitsOf(code) != null) {
+      showError(_toastContext, l.prodBarcodeIsImei(code));
+      return;
+    }
     final owner = await ref.read(productsRepoProvider).barcodeOwner(code, excludeId: widget.product?.id);
     if (!mounted) return;
     setState(() {
@@ -1099,7 +1106,7 @@ class _ProductEditorState extends ConsumerState<ProductEditor> {
             child: DdIcon(DdIcons.scan, size: DdSizesTokens.iconSm, color: c.textTertiary),
           ),
           suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
-            CameraScanButton(onCode: _onCameraBarcode, outlined: false, title: l.commonBarcode, expect: ScanExpect.product),
+            CameraScanButton(onCode: _onCameraBarcode, outlined: false, title: l.commonBarcode, expect: ScanExpect.barcode),
             IconButton(
               key: const ValueKey('generate-barcode'),
               tooltip: l.prodGenerateBarcode,

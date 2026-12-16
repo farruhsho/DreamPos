@@ -20,6 +20,7 @@ import '../../modules/m06_stock/application/imei_providers.dart';
 import '../../modules/m22_data/application/subscription_providers.dart' show phoneShopProvider;
 import '../../modules/m06_stock/application/inventory_logic.dart';
 import '../../modules/m06_stock/application/inventory_pdf.dart';
+import 'imei_ui.dart' show imeiStatusLabel;
 import 'stock_tab.dart' show InvChipBar;
 import 'stock_ui.dart';
 import '../../l10n/l10n.dart';
@@ -546,9 +547,52 @@ class _CountEditorState extends ConsumerState<CountEditor> {
     if (imei == null) return const _ScanHit();
     final phone = await _phoneOf(imei);
     if (phone == null) return _ScanHit(imei: imei);
+    if (phone.status != ImeiStatus.inStock && mounted) {
+      // an empty box kept after the sale, a written-off phone: not here
+      final l = context.l10n;
+      return _ScanHit(imei: imei, refusal: '${l.errImeiNotInStock(imei)}. ${l.imeiStatusLine(imeiStatusLabel(phone.status, l))}');
+    }
     final p = await productById(db, phone.productId);
     if (p == null) return _ScanHit(imei: imei);
     return _ScanHit(product: p, item: byProduct[p.id], imei: imei, phone: phone.id);
+  }
+
+  /// The last box counted by one of its codes only (its barcode, or its
+  /// IMEI) in a phone shop: the other code of that box read next completes
+  /// it — one box, one +1.
+  ({String productId, String? phone, DateTime at})? _openBox;
+
+  /// How long a box stays open for its other code.
+  static const _boxWindow = Duration(seconds: 30);
+
+  /// True when [hit] is the other code of the box counted just before
+  /// (its barcode, then its IMEI, or the other way round): nothing more to
+  /// count. [both]: the scan carried the barcode and the IMEI together (a
+  /// camera label) — a box of its own unless [repeat] (the camera read the
+  /// same barcode a moment ago, now with its IMEIs).
+  bool _completesBox(_ScanHit hit, {bool both = false, bool repeat = false}) {
+    final box = _openBox;
+    final p = hit.product;
+    if (box == null || p == null || box.productId != p.id) return false;
+    if (DateTime.now().difference(box.at) > _boxWindow) return false;
+    if (both && !repeat) return false;
+    final phone = hit.phone;
+    final completes = box.phone == null ? phone != null : phone == null;
+    if (completes) _openBox = null;
+    return completes;
+  }
+
+  /// [hit] was counted +1: the box stays open for its other code.
+  void _counted(_ScanHit hit, {bool both = false}) {
+    final p = hit.product;
+    _openBox = p == null || both || !ref.read(phoneShopProvider) ? null : (productId: p.id, phone: hit.phone, at: DateTime.now());
+  }
+
+  /// The message for a code that completed the box before it.
+  String _sameBoxText(_ScanHit hit) {
+    final l = context.l10n;
+    final name = hit.product?.name ?? '';
+    return hit.phone != null ? l.invCountSameBoxImei(name, hit.imei ?? '') : l.invCountSameBoxBarcode(name);
   }
 
   /// The phone with IMEI [digits] (one in stock first).
@@ -588,6 +632,10 @@ class _CountEditorState extends ConsumerState<CountEditor> {
     final hit = await _lookup(c);
     if (!mounted) return;
     final found = hit.product;
+    if (hit.refusal != null) {
+      showError(context, hit.refusal!);
+      return;
+    }
     if (found == null) {
       showError(context, hit.imei != null ? l.invCountImeiUnknown(hit.imei!) : l.invProductNotFound(c));
       return;
@@ -595,6 +643,12 @@ class _CountEditorState extends ConsumerState<CountEditor> {
     final twice = _phoneCounted(hit);
     if (twice != null) {
       showError(context, twice);
+      return;
+    }
+    if (_completesBox(hit)) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(duration: const Duration(milliseconds: 2000), content: Text(_sameBoxText(hit))));
       return;
     }
     final item = hit.item;
@@ -607,6 +661,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
       );
       if (!add) _countedPhones.remove(hit.phone);
       if (!add || !mounted) return;
+      _counted(hit);
       await runGuarded(
         context,
         () => _repo.addCountItem(widget.countId, found, counted: 1),
@@ -616,6 +671,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
       return;
     }
     final next = _current(item) + 1;
+    _counted(hit);
     await _setCounted(item, next);
     if (mounted) {
       ScaffoldMessenger.of(context)
@@ -640,7 +696,8 @@ class _CountEditorState extends ConsumerState<CountEditor> {
     final scanner = ref.read(cameraScannerProvider);
     await scanner.scanLabels(context,
         expect: ScanExpect.product,
-        onLabel: (label) => _onCameraCode(label.primary, imeis: label.isLabel ? label.imeis : const []),
+        onLabel: (label) =>
+            _onCameraCode(label.primary, imeis: label.isLabel ? label.imeis : const [], repeat: label.repeatsPrimary),
         title: context.l10n.invCount);
     await _scanQueue;
     if (!mounted || _notInSheet.isEmpty) return;
@@ -667,10 +724,10 @@ class _CountEditorState extends ConsumerState<CountEditor> {
   }
 
   /// One camera code, in the same strict order as hardware scans.
-  Future<ScanFeedback> _onCameraCode(String code, {List<String> imeis = const []}) {
+  Future<ScanFeedback> _onCameraCode(String code, {List<String> imeis = const [], bool repeat = false}) {
     final done = Completer<ScanFeedback>();
     _scanQueue = _scanQueue.then((_) async {
-      done.complete(await _cameraOne(code.trim(), imeis: imeis));
+      done.complete(await _cameraOne(code.trim(), imeis: imeis, repeat: repeat));
     }).catchError((Object e) {
       if (!done.isCompleted) done.complete(ScanFeedback.error(errorText(e)));
     });
@@ -678,22 +735,33 @@ class _CountEditorState extends ConsumerState<CountEditor> {
   }
 
   /// [imeis]: the phone's IMEIs read with the product's barcode (a box
-  /// label): the box is counted once even when scanned again.
-  Future<ScanFeedback> _cameraOne(String c, {List<String> imeis = const []}) async {
+  /// label): the box is counted once even when scanned again. [repeat]:
+  /// the camera handled this code a moment ago (the box's barcode, now
+  /// with its IMEIs in view) — never a second +1.
+  Future<ScanFeedback> _cameraOne(String c, {List<String> imeis = const [], bool repeat = false}) async {
     final l = context.l10n;
     var hit = await _lookup(c);
     if (!mounted) return ScanFeedback.error(l.invProductNotFound(c));
     final p = hit.product;
+    if (hit.refusal != null) return ScanFeedback.error(hit.refusal!);
     if (p == null && hit.imei != null) return ScanFeedback.error(l.invCountImeiUnknown(hit.imei!));
+    var both = false;
     if (p != null && hit.phone == null && imeis.isNotEmpty && ref.read(phoneShopProvider)) {
       final phone = await _phoneOf(imeis.first);
       if (!mounted) return ScanFeedback.error(l.invProductNotFound(c));
-      if (phone != null && phone.productId == p.id) {
+      if (phone != null && phone.productId == p.id && phone.status == ImeiStatus.inStock) {
         hit = _ScanHit(product: p, item: hit.item, imei: imeis.first, phone: phone.id);
+        both = true;
       }
     }
     final twice = _phoneCounted(hit);
     if (twice != null) return ScanFeedback(ScanFeedbackKind.info, twice);
+    if (_completesBox(hit, both: both, repeat: repeat)) return ScanFeedback(ScanFeedbackKind.info, _sameBoxText(hit));
+    // the same barcode a moment ago, nothing new to tie to it
+    if (repeat) {
+      if (hit.phone != null) _countedPhones.remove(hit.phone);
+      return ScanFeedback.nothing;
+    }
     if (p == null) {
       final creator = ref.read(productCreatorProvider);
       return ScanFeedback.unknown(
@@ -723,6 +791,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
       );
     }
     final item = hit.item;
+    _counted(hit, both: both);
     if (item == null) return _pendingFeedback(p, add: 1);
     await _setCounted(item, _current(item) + 1);
     return _itemFeedback(item, p);
@@ -1255,7 +1324,7 @@ class _CountEditorState extends ConsumerState<CountEditor> {
 /// Sheet line of a scanned code: [product] null = unknown code, [item]
 /// null = a known product that is not in the sheet.
 class _ScanHit {
-  const _ScanHit({this.product, this.item, this.imei, this.phone});
+  const _ScanHit({this.product, this.item, this.imei, this.phone, this.refusal});
   final Product? product;
   final InventoryCountItem? item;
 
@@ -1263,4 +1332,7 @@ class _ScanHit {
   /// (unit id; null when no phone has it).
   final String? imei;
   final String? phone;
+
+  /// Why the phone found is not counted (not in stock: sold, written off…).
+  final String? refusal;
 }

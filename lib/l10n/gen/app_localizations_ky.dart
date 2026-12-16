@@ -708,6 +708,10 @@ class AppLocalizationsKy extends AppLocalizations {
   String get coreScanZoom => 'Жакындатуу';
 
   @override
+  String get coreScanNoProduct =>
+      'Алкакта IMEI гана — товардын штрихкодуна (EAN) багыттаңыз';
+
+  @override
   String get navDashboard => 'Сереп';
 
   @override
@@ -3428,6 +3432,29 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String imeiSecondApartMessage(String imei, String first, String n) {
+    return '$imei — IMEI 1 $first менен бир модель, бирок номер кийинкиси эмес. Көбүнчө бул кийинки кутунун IMEI 1и. Аны $n-телефондун IMEI 2си катары жазайынбы?';
+  }
+
+  @override
+  String get imeiPairAskTitle => 'Бир телефонбу?';
+
+  @override
+  String imeiPairAskMessage(String a, String b) {
+    return '$a жана $b — бир модель, бирок номерлер катары менен эмес. Бул бир кутунун IMEI 1 жана IMEI 2сиби?\n\nЭгер бул эки башка куту болсо, «Жок» басып, бир кутунун IMEIсине багыттаңыз.';
+  }
+
+  @override
+  String get imeiPairAskOk => 'Ооба, бир телефон';
+
+  @override
+  String get imeiPairAskNo => 'Жок';
+
+  @override
+  String get imeiPairRefused =>
+      'Жазылган жок — бир кутунун IMEIсине багыттаңыз';
+
+  @override
   String get invReceipt => 'Кириш';
 
   @override
@@ -4845,6 +4872,26 @@ class AppLocalizationsKy extends AppLocalizations {
   @override
   String invCountImeiUnknown(String imei) {
     return 'IMEI $imei эч бир телефондо жок — кутуну товардын штрихкоду боюнча санаңыз';
+  }
+
+  @override
+  String invImeiPendingReplaced(String imei, String old) {
+    return 'IMEI $imei $old ордуна эстеп калынды (бул башка куту) — ушул кутунун товар штрихкодун сканерлеңиз';
+  }
+
+  @override
+  String invReceiptRemovePhones(String name, String count) {
+    return '«$name» сабын сканерленген IMEIлер ($count) менен кошо өчүрөйүнбү?';
+  }
+
+  @override
+  String invCountSameBoxImei(String name, String imei) {
+    return '$name: IMEI $imei — алдындагы штрихкод менен бир куту. Экинчи жолу санабайбыз';
+  }
+
+  @override
+  String invCountSameBoxBarcode(String name) {
+    return '$name: штрихкод алдындагы IMEI менен бир куту. Экинчи жолу санабайбыз';
   }
 
   @override
@@ -8985,6 +9032,11 @@ class AppLocalizationsKy extends AppLocalizations {
   }
 
   @override
+  String posNotFoundSerial(String code) {
+    return 'Бул S/N, штрихкод эмес: $code';
+  }
+
+  @override
   String get prodRoundNearest => 'Жакынкыга';
 
   @override
@@ -10642,6 +10694,11 @@ class AppLocalizationsKy extends AppLocalizations {
 
   @override
   String get prodSpecStickerOpen => 'Чаптамага';
+
+  @override
+  String prodBarcodeIsImei(String code) {
+    return '$code — бул телефондун IMEIси, товардын штрихкоду эмес. Кутудагы EAN штрихкодун сканерлеңиз';
+  }
 
   @override
   String get profilesSwitch => 'Дүкөндү алмаштыруу';

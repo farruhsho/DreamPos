@@ -208,6 +208,15 @@ class ParkedCartsController extends AsyncNotifier<List<ParkedCart>> {
   }
 
   Future<void> remove(String id) async => take(id);
+
+  /// Puts [p] back in the list on screen without writing (it could not be
+  /// written): a receipt taken out is never lost while the till runs; the
+  /// next successful write stores it with the rest.
+  Future<void> keepShown(ParkedCart p) async {
+    final list = await _current();
+    if (list.any((x) => x.id == p.id)) return;
+    state = AsyncData([...list, p]);
+  }
 }
 
 final parkedCartsProvider =

@@ -667,4 +667,159 @@ void main() {
       await close(tester, s);
     });
   });
+
+  group('review 2026-12-16', () {
+    const phone = Size(390, 844);
+    const till = Size(1280, 800);
+
+    Future<(_Store, String)> countOf(WidgetTester tester, {Future<void> Function(_Store)? setup}) async {
+      final s0 = (await tester.runAsync(_Store.create))!;
+      if (setup != null) await tester.runAsync(() => setup(s0));
+      final repo = ProviderContainer(overrides: [databaseProvider.overrideWithValue(s0.db)]);
+      addTearDown(repo.dispose);
+      final countId = (await tester.runAsync(() => repo
+          .read(inventoryRepoProvider)
+          .createCount(scope: CountScope.selected, productIds: [s0.phone.id], userId: s0.f.owner.id)))!;
+      final s = await pump(tester, Scaffold(body: CountEditor(countId: countId)), size: till, store: s0);
+      return (s, countId);
+    }
+
+    Future<double?> counted(WidgetTester tester, _Store s, String countId) async => (await tester.runAsync(
+          () => (s.db.select(s.db.inventoryCountItems)..where((i) => i.countId.equals(countId))).get(),
+        ))!
+            .single
+            .countedQty;
+
+    testWidgets('count camera: the box barcode alone, then with its IMEIs — one box, +1 once', (tester) async {
+      final (s, countId) = await countOf(tester);
+      camera.frames.addAll([
+        [_phoneCode],
+        [_phoneCode, imeiOf(11), imeiOf(10)],
+        [_phoneCode, imeiOf(11), imeiOf(10), _sn],
+      ]);
+      await tester.tap(find.byKey(const ValueKey('camera-scan')).first);
+      await _settle(tester);
+      expect(camera.feedback, hasLength(2));
+      expect(camera.feedback.first.kind, ScanFeedbackKind.ok);
+      expect(camera.feedback[1].message, _l.invCountSameBoxImei(_phoneName, imeiOf(10)));
+      expect(await counted(tester, s, countId), 1);
+      // the phone is tied to that box: read again later, it is counted already
+      camera.frames.add([imeiOf(11)]);
+      await tester.tap(find.byKey(const ValueKey('camera-scan')).first);
+      await _settle(tester);
+      expect(camera.feedback.last.message, _l.invCountPhoneTwice(_phoneName, imeiOf(11)));
+      expect(await counted(tester, s, countId), 1);
+      expect(tester.takeException(), isNull);
+      await close(tester, s);
+    });
+
+    testWidgets('count USB: barcode then IMEI (or IMEI then barcode) of one box is +1; a sold phone\'s IMEI is refused',
+        (tester) async {
+      final (s, countId) = await countOf(tester, setup: (s) async {
+        await receivePhones(s.db, s.phone.id, [imeiOf(20), imeiOf(30)], imei2: [imeiOf(21), imeiOf(31)], userId: s.f.owner.id);
+        // its box kept after the sale
+        await (s.db.update(s.db.imeiUnits)..where((t) => t.serialKey.equals(imeiOf(30))))
+            .write(const ImeiUnitsCompanion(status: Value('sold')));
+      });
+      final scan = find.widgetWithText(TextField, _l.invScanPlusOne);
+      await submit(tester, scan, _phoneCode);
+      await submit(tester, scan, imeiOf(11));
+      expect(find.text(_l.invCountSameBoxImei(_phoneName, imeiOf(11))), findsOneWidget);
+      expect(await counted(tester, s, countId), 1);
+      await tester.pump(const Duration(seconds: 3));
+      await submit(tester, scan, imeiOf(20));
+      await submit(tester, scan, _phoneCode);
+      expect(find.text(_l.invCountSameBoxBarcode(_phoneName)), findsOneWidget);
+      expect(await counted(tester, s, countId), 2);
+      await tester.pump(const Duration(seconds: 3));
+      // two boxes by barcode: two
+      await submit(tester, scan, _phoneCode);
+      expect(await counted(tester, s, countId), 3);
+      await tester.pump(const Duration(seconds: 3));
+      // an empty box of a sold phone
+      await submit(tester, scan, imeiOf(30));
+      expect(find.textContaining(_l.errImeiNotInStock(imeiOf(30))), findsOneWidget);
+      expect(await counted(tester, s, countId), 3);
+      expect(tester.takeException(), isNull);
+      await close(tester, s);
+    });
+
+    testWidgets('receipt USB: an IMEI of another box replaces the one kept; the next number joins only a dual model',
+        (tester) async {
+      final s = await pump(tester, const Scaffold(body: Padding(padding: EdgeInsets.all(8), child: ReceiptTab())),
+          size: till);
+      final scan = find.widgetWithText(TextField, _l.invScanLong);
+      // IMEIs before any barcode: two boxes of the model, not one phone
+      await submit(tester, scan, imeiOf(1200));
+      expect(find.text(_l.invImeiPending(imeiOf(1200))), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await submit(tester, scan, imeiOf(1300));
+      expect(find.text(_l.invImeiPendingReplaced(imeiOf(1300), imeiOf(1200))), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await submit(tester, scan, _phoneCode);
+      expect(find.text(_l.imeiLineProgress('1', '1')), findsOneWidget);
+      // a model with no IMEI 2 known: the consecutive number is the next box
+      // (asked), not joined silently
+      await submit(tester, scan, _offerCode);
+      await submit(tester, scan, imeiOf(1400, prefix: '86'));
+      await submit(tester, scan, imeiOf(1401, prefix: '86'));
+      expect(find.text(_l.invImeiJoinAsk(imeiOf(1401, prefix: '86'), _offerName)), findsOneWidget);
+      expect(find.text(_l.imeiLineProgress('1', '1')), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(seconds: 7));
+      await close(tester, s);
+    });
+
+    testWidgets('receipt camera: two numbers of one model not in a row are asked; «Нет» takes the box alone',
+        (tester) async {
+      final s = await pump(tester, const Scaffold(body: Padding(padding: EdgeInsets.all(8), child: ReceiptTab())),
+          size: phone);
+      camera.frames.add([_phoneCode, imeiOf(1500), imeiOf(1600)]);
+      await tester.tap(find.byKey(const ValueKey('camera-scan')).first);
+      await _settle(tester);
+      expect(find.text(_l.imeiPairAskTitle), findsOneWidget);
+      await tester.tap(find.text(_l.imeiPairAskNo).last);
+      await _settle(tester);
+      expect(camera.feedback.single.kind, isNot(ScanFeedbackKind.error));
+      expect(find.text(_l.imeiLineProgress('0', '1')), findsOneWidget, reason: 'the box, its IMEI still to scan');
+      // «Да»: one phone with both numbers
+      camera.frames.add([_phoneCode, imeiOf(1700), imeiOf(1800)]);
+      await tester.tap(find.byKey(const ValueKey('camera-scan')).first);
+      await _settle(tester);
+      await tester.tap(find.text(_l.imeiPairAskOk).last);
+      await _settle(tester);
+      expect(camera.feedback.last.message, contains('${imeiOf(1700)}/${imeiOf(1800)}'));
+      expect(tester.takeException(), isNull);
+      await close(tester, s);
+    });
+
+    testWidgets('IMEI dialog, «Два IMEI» on: the next box\'s IMEI of the same model is asked, never paired silently',
+        (tester) async {
+      late BuildContext ctx;
+      late WidgetRef ref;
+      final s = await pump(tester, host((c, r) => (ctx, ref) = (c, r)), size: till);
+      ImeiScanned? result;
+      unawaited(askImeiAtReceipt(ctx, ref, s.phone, total: 2).then((r) => result = r));
+      await _settle(tester);
+      await submit(tester, imeiField, imeiOf(1900));
+      await submit(tester, imeiField, imeiOf(2000));
+      expect(find.text(_l.imeiSecondApartMessage(imeiOf(2000), imeiOf(1900), '1')), findsOneWidget);
+      await tester.tap(find.text(_l.commonCancel).last);
+      await _settle(tester);
+      expect(find.text(_l.imeiOtherModelRefused(imeiOf(2000), '1')), findsOneWidget);
+      // the next number joins at once
+      await submit(tester, imeiField, imeiOf(1901));
+      expect(find.text(_l.imeiScanProgress('1', '2')), findsOneWidget);
+      expect(find.text(_l.imeiReceiptSkipHint), findsOneWidget);
+      await submit(tester, imeiField, imeiOf(2100));
+      await submit(tester, imeiField, imeiOf(2101));
+      expect(find.text(_l.imeiScanProgress('2', '2')), findsOneWidget);
+      expect(find.text(_l.imeiReceiptSkipHint), findsNothing, reason: 'every phone has its IMEI');
+      await tester.tap(find.byKey(const ValueKey('imei-done')));
+      await _settle(tester);
+      expect(result!.imeis, [(imeiOf(1900), imeiOf(1901)), (imeiOf(2100), imeiOf(2101))]);
+      expect(tester.takeException(), isNull);
+      await close(tester, s);
+    });
+  });
 }

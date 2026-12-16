@@ -62,7 +62,7 @@ List<SeenCode> seenCodesOf(BarcodeCapture capture, Size preview,
 }
 
 /// What the scanner page shows under the window besides the default hint.
-enum ScanHint { none, choose, noImei }
+enum ScanHint { none, choose, noImei, noProduct }
 
 /// The decisions of one scanner page, frame by frame (no widgets: tests
 /// drive it with synthetic frames). Codes the catalog may know are asked
@@ -119,6 +119,11 @@ class ScanSession {
         choices = const [];
         hint = ScanHint.noImei;
         return null;
+      case ScanPickNoProduct():
+        keep();
+        choices = const [];
+        hint = ScanHint.noProduct;
+        return null;
       case ScanPickChoose(:final codes):
         keep();
         choices = [for (final c in codes) seen.firstWhere((s) => s.code == c)];
@@ -131,16 +136,19 @@ class ScanSession {
         return null;
       case ScanPickOne(:final label):
         // new when any code that matters (the code, the phone's IMEIs) is
-        // new: IMEI 2 coming into view after IMEI 1 completes the phone
+        // new: IMEI 2 coming into view after IMEI 1 completes the phone.
+        // Codes handled a moment ago come with it as [ScanLabel.seenBefore]:
+        // the box's barcode read alone and then with its IMEIs is one box,
+        // not two.
         final relevant = {label.primary, ...label.imeis};
-        var fresh = false;
+        final before = <String>{};
         for (final c in relevant) {
-          if (debouncer.accept(c)) fresh = true;
+          if (!debouncer.accept(c)) before.add(c);
         }
-        if (!fresh) return null;
+        if (before.length == relevant.length) return null;
         choices = const [];
         hint = ScanHint.none;
-        return label;
+        return before.isEmpty ? label : label.completing(before);
     }
   }
 

@@ -390,7 +390,14 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
       // model is asked ([_joinOffer]: it may be one box too many)
       final p = last != null && _lines.contains(last) ? last.imeis.lastOrNull : null;
       if (digits.length == 1 && p != null && p.imei2 == null) {
-        if (consecutiveImeis(p.imei1, digits.single)) return _joinSecond(last!, p, digits.single);
+        // the next number joins silently only for a model known to have two
+        // (single-IMEI phones and tablets of one batch follow each other too:
+        // that is the next box, scanned IMEI first)
+        if (consecutiveImeis(p.imei1, digits.single) && await _dualModel(last!)) {
+          if (!mounted) return (handled: true, error: null, line: last);
+          return _joinSecond(last, p, digits.single);
+        }
+        if (!mounted) return (handled: true, error: null, line: last);
         if (sameImeiPhone(p.imei1, digits.single)) _joinOffer = (line: last!, pair: p, digits: digits.single);
       }
       return (handled: false, error: null, line: null);
@@ -413,6 +420,23 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
       _lastLine = target;
     });
     return (handled: true, error: null, line: target);
+  }
+
+  /// The phones of [line]'s product have two IMEIs: one of this receipt
+  /// has IMEI 2, or one in the database does.
+  Future<bool> _dualModel(_Line line) async {
+    if (_lines.any((x) => x.product.id == line.product.id && x.imeis.any((p) => p.imei2 != null))) return true;
+    try {
+      final db = ref.read(databaseProvider);
+      final q = db.select(db.imeiUnits)
+        ..where((t) => t.productId.equals(line.product.id))
+        ..where((t) => t.serialKey2.isNotNull())
+        ..where((t) => t.deletedAt.isNull())
+        ..limit(1);
+      return (await q.get()).isNotEmpty;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Why [d] cannot come in as a phone of [productId] (in stock already…);
@@ -456,11 +480,17 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
   }
 
   /// An IMEI no phone line waits for: kept for the next product scan (one
-  /// phone: a second number of the same model joins it).
-  void _keepPending(String code) {
+  /// phone: the next number of the same model joins it). Returns the
+  /// number it replaced (another box's IMEI whose barcode never came).
+  String? _keepPending(String code) {
     final d = ImeiNumber.strip(code);
-    final keep = _pending.length == 1 && sameImeiPhone(_pending.single, d);
-    _pending = keep ? [_pending.single, d] : [d];
+    final was = _pending;
+    if (was.length == 1 && consecutiveImeis(was.single, d)) {
+      _pending = [was.single, d];
+      return null;
+    }
+    _pending = [d];
+    return was.isEmpty || was.contains(d) ? null : was.first;
   }
 
   Future<void> _onScan(String code) async {
@@ -485,8 +515,12 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
               if (r.error != null && mounted) showError(context, r.error!);
             });
       } else if (imei != null && !imei.handled && ref.read(phoneShopProvider)) {
-        _keepPending(code);
-        ddShowToast(context, message: l.invImeiPending(ImeiNumber.strip(code)), tone: DdTone.info);
+        final dropped = _keepPending(code);
+        ddShowToast(context,
+            message: dropped == null
+                ? l.invImeiPending(ImeiNumber.strip(code))
+                : l.invImeiPendingReplaced(ImeiNumber.strip(code), dropped),
+            tone: dropped == null ? DdTone.info : DdTone.warning);
       } else if (imei == null || !imei.handled) {
         showError(context,
             looksLikeSerial(code.trim()) && ref.read(phoneShopProvider) ? l.imeiScanIsSerial(code.trim()) : l.invScanNotFound(code.trim()));
@@ -515,10 +549,19 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     }
     final p = await findByCode(ref.read(databaseProvider), code);
     if (!mounted) return ScanFeedback.error(l.invScanNotFound(code));
-    if (p == null || _imeiPrompt(p) == ImeiPrompt.none) return _onCameraCode(code);
+    if (p == null || _imeiPrompt(p) == ImeiPrompt.none) return label.repeatsPrimary ? ScanFeedback.nothing : _onCameraCode(code);
+    // two numbers of the model that do not follow each other: maybe two
+    // boxes side by side — asked; «Нет» takes the box without IMEIs
+    if (!label.imeisSure && !await askSamePhone(context, label.imeis[0], label.imeis[1])) {
+      if (!mounted) return ScanFeedback.error(l.invScanNotFound(code));
+      return label.repeatsPrimary ? ScanFeedback(ScanFeedbackKind.info, l.imeiPairRefused) : _onCameraCode(code);
+    }
+    if (!mounted) return ScanFeedback.error(l.invScanNotFound(code));
     final line = _lines.where((x) => x.product.id == p.id).firstOrNull;
     final known = label.imeis.any((d) => _lines.any((x) => x.imeis.any((q) => q.keys.contains(d))));
-    final grow = !known && (line == null || !_waits(line));
+    // the box's barcode taken a moment ago (read alone, then with its
+    // IMEIs): its line got the +1 then — the IMEIs complete it
+    final grow = !known && (line == null || (!label.repeatsPrimary && !_waits(line)));
     if (grow) _add(p);
     final target = _lines.where((x) => x.product.id == p.id).first;
     final r = await _attachImeis(label.imeis, into: known ? null : target);
@@ -540,6 +583,10 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
   /// IMEIs without the product's barcode: to the phone line waiting.
   Future<ScanFeedback> _onCameraImeis(List<String> imeis) async {
     final l = context.l10n;
+    if (imeis.length == 2 && !consecutiveImeis(imeis[0], imeis[1]) && !await askSamePhone(context, imeis[0], imeis[1])) {
+      return ScanFeedback(ScanFeedbackKind.info, l.imeiPairRefused);
+    }
+    if (!mounted) return ScanFeedback.error(l.invScanNotFound(imeis.first));
     _joinOffer = null;
     final r = await _attachImeis(imeis);
     if (!mounted) return ScanFeedback.error(l.invScanNotFound(imeis.first));
@@ -617,6 +664,21 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
   Future<void> _pick() async {
     final p = await pickProduct(context, title: context.l10n.invAddToReceipt);
     if (p != null) _add(p);
+  }
+
+  /// The line's delete button: a line with scanned IMEIs is asked first
+  /// (a toast above it may take the tap meant for its button).
+  Future<void> _removeAsked(_Line line) async {
+    if (line.imeis.isNotEmpty) {
+      final l = context.l10n;
+      final ok = await confirm(context,
+          title: l.commonDelete,
+          message: l.invReceiptRemovePhones(line.product.name, '${line.imeis.length}'),
+          ok: l.commonDelete,
+          cancel: l.commonCancel);
+      if (!ok || !mounted || !_lines.contains(line)) return;
+    }
+    _remove(line);
   }
 
   void _remove(_Line l) => setState(() {
@@ -1087,7 +1149,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
                         imeiMissing: _imeiMissing(_lines[i]),
                         onImei: () => _scanImeis(_lines[i]),
                         onChanged: () => setState(() {}),
-                        onRemove: () => _remove(_lines[i]),
+                        onRemove: () => _removeAsked(_lines[i]),
                       ),
                     if (table)
                       Container(

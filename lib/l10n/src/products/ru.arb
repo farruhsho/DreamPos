@@ -479,5 +479,6 @@
   "prodSpecStickerOpen": "На наклейку",
   "@prodSpecStickerOpen": {
     "description": "Sticker printing (label printer): prodSpecStickerOpen"
-  }
+  },
+  "prodBarcodeIsImei": "{code} — это IMEI телефона, а не штрихкод товара. Отсканируйте штрихкод EAN на коробке"
 }

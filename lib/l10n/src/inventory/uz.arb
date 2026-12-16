@@ -382,5 +382,9 @@
   "invImeiJoinAsk": "IMEI {imei}: barcha telefonlarda IMEI bor. Bu oxirgi «{name}» telefonining IMEI 2 simi?",
   "invImeiJoinYes": "Ha, IMEI 2",
   "invCountPhoneTwice": "{name}: IMEI {imei} li telefon allaqachon sanalgan",
-  "invCountImeiUnknown": "IMEI {imei} hech bir telefonda yoʻq — qutini mahsulot shtrix-kodi boʻyicha sanang"
+  "invCountImeiUnknown": "IMEI {imei} hech bir telefonda yoʻq — qutini mahsulot shtrix-kodi boʻyicha sanang",
+  "invImeiPendingReplaced": "IMEI {imei} {old} oʻrniga eslab qolindi (bu boshqa quti) — shu qutining mahsulot shtrix-kodini skanerlang",
+  "invReceiptRemovePhones": "«{name}» qatorini skanerlangan IMEI lar ({count}) bilan birga oʻchiraymi?",
+  "invCountSameBoxImei": "{name}: IMEI {imei} — undan oldingi shtrix-kod bilan bitta quti. Ikkinchi marta sanamaymiz",
+  "invCountSameBoxBarcode": "{name}: shtrix-kod undan oldingi IMEI bilan bitta quti. Ikkinchi marta sanamaymiz"
 }

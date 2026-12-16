@@ -197,5 +197,6 @@
   "coreScanWindowNormal": "Frame: normal",
   "coreScanWindowLarge": "Frame: large",
   "coreScanWindowStrip": "Frame: narrow strip (one line of a label)",
-  "coreScanZoom": "Zoom"
+  "coreScanZoom": "Zoom",
+  "coreScanNoProduct": "Only IMEIs in the frame — point at the product barcode (EAN)"
 }

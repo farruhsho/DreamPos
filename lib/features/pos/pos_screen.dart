@@ -343,7 +343,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         if (choose) _showTill();
       }
       if (outcome == ScanOutcome.notFound) {
-        _scanError = context.l10n.posNotFound(text);
+        _scanError = actions.notFoundIsSerial ? context.l10n.posNotFoundSerial(text) : context.l10n.posNotFound(text);
         _errorTimer?.cancel();
         _errorTimer = Timer(const Duration(seconds: 3), () {
           if (mounted) setState(() => _scanError = null);

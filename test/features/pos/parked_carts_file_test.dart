@@ -83,5 +83,17 @@ void main() {
     await expectLater(n.park(cart, note: 'x'), throwsA(anything));
     expect(c.read(parkedCartsProvider).value, isEmpty, reason: 'not shown as parked when it is not');
   });
-}
 
+  test('a receipt taken out whose re-park fails too stays on screen (memory only)', () async {
+    SharedPreferences.setMockInitialValues({});
+    final blocked = Directory(p.join(dir.path, 'blocked2'))..createSync();
+    final c = till(path: () async => blocked.path);
+    expect(await c.read(parkedCartsProvider.future), isEmpty);
+    final n = c.read(parkedCartsProvider.notifier);
+    final taken = decodeParked(_legacy).single;
+    await n.keepShown(taken);
+    expect(c.read(parkedCartsProvider).value!.single.id, taken.id);
+    await n.keepShown(taken);
+    expect(c.read(parkedCartsProvider).value, hasLength(1), reason: 'once');
+  });
+}
